@@ -16,7 +16,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 //   Dart → JS:  window.mployaSetView(lat,lng,zoom)  y  window.mployaSetPins(pins, selectedId)
 //
 // PINES (11/9/2026): agrupa pines cercanos con Leaflet.markercluster (un solo
-// círculo violeta de marca, no el semáforo por densidad del plugin) y agrega
+// círculo azul de marca, no el semáforo por densidad del plugin) y agrega
 // una insignia de video sobre el pin cuando `has_video` es real. Espejo exacto
 // de `web/map.html` — cualquier cambio acá tiene que replicarse ahí también.
 
@@ -141,12 +141,12 @@ const String _html = r'''
   <style>
     html, body, #map { height: 100%; margin: 0; padding: 0; background: #F8F9FB; }
     .leaflet-div-icon { background: transparent; border: none; }
-    /* Un solo círculo violeta de marca con el número adentro, no el
+    /* Un solo círculo azul de marca con el número adentro, no el
        semáforo verde/amarillo/rojo por densidad que trae el plugin por
        defecto — mismo criterio de "un acento, no arcoíris" del resto de la app. */
     .mp-cluster {
       width: 40px; height: 40px; border-radius: 50%;
-      background: #4129F0; color: #fff; border: 3px solid #fff;
+      background: #1F5ED9; color: #fff; border: 3px solid #fff;
       box-shadow: 0 2px 8px rgba(0,0,0,.35);
       display: flex; align-items: center; justify-content: center;
       font: 700 14px -apple-system, sans-serif;
@@ -189,7 +189,7 @@ const String _html = r'''
         // categoría/rubro inventado — esa dimensión no existe en el dato.
         var badge = p.video
           ? '<div style="position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;'
-            + 'border-radius:50%;background:#4129F0;border:2px solid #fff;'
+            + 'border-radius:50%;background:#1F5ED9;border:2px solid #fff;'
             + 'display:flex;align-items:center;justify-content:center;">'
             + '<div style="width:0;height:0;border-style:solid;border-width:3px 0 3px 5px;'
             + 'border-color:transparent transparent transparent #fff;margin-left:1px;"></div></div>'
@@ -197,7 +197,7 @@ const String _html = r'''
         var html =
           '<div style="position:relative;width:' + size + 'px;height:' + size + 'px;">'
           + '<div style="width:100%;height:100%;border-radius:50%;'
-          + 'border:' + (sel ? 3 : 2) + 'px solid #4129F0;background:#fff;overflow:hidden;'
+          + 'border:' + (sel ? 3 : 2) + 'px solid #1F5ED9;background:#fff;overflow:hidden;'
           + 'box-shadow:0 2px 8px rgba(0,0,0,.35);">' + inner + '</div>' + badge + '</div>';
         var icon = L.divIcon({ html: html, className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
         var mk = L.marker([p.lat, p.lng], { icon: icon });

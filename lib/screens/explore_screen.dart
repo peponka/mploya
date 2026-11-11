@@ -461,7 +461,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
     final isCompany = item['type'] == 'empresa';
     final hasVideo = item['video'] == true;
     if (isCompany) return '#185FA5';
-    return hasVideo ? '#2563EB' : '#6D48E5';
+    return hasVideo ? '#2563EB' : '#1F5ED9';
   }
 
   /// Aviso superpuesto al mapa cuando no hay nada real que mostrar.

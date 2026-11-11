@@ -599,11 +599,17 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
       children: [
         Icon(icon, size: 12.5, color: s.textTertiary),
         const SizedBox(width: 4),
-        Text(
-          label,
-          style: MpTokens.caption.copyWith(
-            color: s.textSecondary,
-            fontSize: 12.5,
+        // Flexible + elipsis: un salario largo ("USD 1.500 – 2.800
+        // mensuales, dependiendo…") desbordaba la tarjeta (franja amarilla).
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: MpTokens.caption.copyWith(
+              color: s.textSecondary,
+              fontSize: 12.5,
+            ),
           ),
         ),
       ],

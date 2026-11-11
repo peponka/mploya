@@ -120,7 +120,7 @@ class MpTokens {
   static const Color catOrange = accent;
 
   /// Rol "Candidato Confidencial" (medido: #4860E0) + categoría índigo.
-  static const Color catIndigo = Color(0xFF5965CD);
+  static const Color catIndigo = Color(0xFF009D82); // turquesa profundo (antes índigo)
 
   /// Rol "Soy Empresa" + categoría verde.
   static const Color catGreen = success;

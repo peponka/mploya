@@ -17,7 +17,7 @@ import '../../theme/mploya_tokens.dart';
 ///  · no conoce fixtures ni importa `lib/preview/`;
 ///  · no inventa usuarios, vacantes, métricas ni mensajes.
 ///
-/// La paleta sale entera de `MpTokens` (violeta #4129F0), que es el sistema con
+/// La paleta sale entera de `MpTokens` (violeta #1F5ED9), que es el sistema con
 /// el que se midieron los 87 PNG de FINAL_SCREENS.
 /// ─────────────────────────────────────────────────────────────────────────────
 

@@ -200,7 +200,7 @@ class MpBottomNav extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               centerLabel!,
-              style: MpTokens.micro.copyWith(color: s.textTertiary),
+              style: MpTokens.micro.copyWith(color: s.textSecondary),
             ),
           ],
         ],
