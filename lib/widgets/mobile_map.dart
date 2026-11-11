@@ -141,6 +141,7 @@ const String _html = r'''
   <style>
     html, body, #map { height: 100%; margin: 0; padding: 0; background: #F8F9FB; }
     .leaflet-div-icon { background: transparent; border: none; }
+    .leaflet-control-attribution { font-size: 9px; background: rgba(255,255,255,0.7) !important; }
     /* Un solo círculo azul de marca con el número adentro, no el
        semáforo verde/amarillo/rojo por densidad que trae el plugin por
        defecto — mismo criterio de "un acento, no arcoíris" del resto de la app. */
@@ -156,12 +157,37 @@ const String _html = r'''
 <body>
   <div id="map"></div>
   <script>
-    var map = L.map('map', { zoomControl: false, attributionControl: false })
+    var map = L.map('map', { zoomControl: false, attributionControl: true })
       .setView([-34.6037, -58.3816], 13);
-    L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-      { maxZoom: 19 }
-    ).addTo(map);
+    // Mapa base claro (CARTO Positron, gratis y sin clave): combina con la
+    // estética de mploya.ai. Si sus tiles fallan, cae a OpenStreetMap y, como
+    // último recurso, al World_Street_Map de Esri que se usaba antes.
+    var mpTileSources = [
+      { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        attr: '&copy; OpenStreetMap &copy; CARTO', sub: 'abcd' },
+      { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        attr: '&copy; OpenStreetMap', sub: 'abc' },
+      { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        attr: 'Esri', sub: 'abc' }
+    ];
+    var mpTileIndex = 0, mpTileErrors = 0, mpTileLayer = null;
+    function mpUseTiles(i) {
+      if (mpTileLayer) map.removeLayer(mpTileLayer);
+      var src = mpTileSources[i];
+      mpTileErrors = 0;
+      mpTileLayer = L.tileLayer(src.url, {
+        maxZoom: 19, subdomains: src.sub, attribution: src.attr
+      });
+      mpTileLayer.on('tileerror', function () {
+        mpTileErrors++;
+        if (mpTileErrors >= 4 && mpTileIndex < mpTileSources.length - 1) {
+          mpTileIndex++;
+          mpUseTiles(mpTileIndex);
+        }
+      });
+      mpTileLayer.addTo(map);
+    }
+    mpUseTiles(0);
 
     var clusterGroup = L.markerClusterGroup({
       maxClusterRadius: 50,
