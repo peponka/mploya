@@ -780,7 +780,7 @@ class _SavedJobCard extends StatelessWidget {
                                 t.startsWith('#') ? t : '#$t',
                                 style: const TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF5F3DC4),
+                                  color: Color(0xFF1F5ED9),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),

@@ -180,7 +180,7 @@ class MessageBubble extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 16,
                                     color: isMe ? CupertinoColors.white : context.textPrimary,
-                                    fontFamily: '.SF Pro Text',
+                                    fontFamily: 'DM Sans',
                                     height: 1.35,
                                     letterSpacing: -0.2,
                                   ),

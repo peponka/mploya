@@ -111,7 +111,7 @@ class WebPage extends StatelessWidget {
 }
 
 const Color kMployaBlue = Color(0xFF22A8F2);
-const Color kMployaPurple = Color(0xFF6D48E5);
+const Color kMployaPurple = Color(0xFF1F5ED9);
 
 class WebButton extends StatelessWidget {
   final IconData? icon;

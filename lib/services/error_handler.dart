@@ -206,7 +206,7 @@ class _ToastWidgetState extends State<_ToastWidget>
                           color: Colors.white,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          fontFamily: '.SF Pro Text',
+                          fontFamily: 'DM Sans',
                         ),
                       ),
                     ),

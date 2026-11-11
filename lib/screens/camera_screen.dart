@@ -358,7 +358,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                   label: 'Analizar con Claude AI',
                   subtitle: 'Feedback profundo con IA avanzada',
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF6C3FC8), Color(0xFF9B6FE8)],
+                    colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)],
                   ),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -505,7 +505,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
               SizedBox(
                 width: double.infinity,
                 child: CupertinoButton(
-                  color: const Color(0xFF6C3FC8),
+                  color: const Color(0xFF1F5ED9),
                   borderRadius: BorderRadius.circular(14),
                   onPressed: () {
                     final text = controller.text.trim();
@@ -1250,7 +1250,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                             color: Colors.white,
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            fontFamily: '.SF Pro Display',
+                            fontFamily: 'DM Sans',
                             letterSpacing: -0.4,
                           ),
                         ),
@@ -1259,7 +1259,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.5),
                             fontSize: 13,
-                            fontFamily: '.SF Pro Text',
+                            fontFamily: 'DM Sans',
                           ),
                         ),
                       ],
@@ -1292,7 +1292,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                                 color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                fontFamily: '.SF Pro Text',
+                                fontFamily: 'DM Sans',
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -1302,7 +1302,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                                 color: MployaTheme.brandAccent,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                fontFamily: '.SF Pro Text',
+                                fontFamily: 'DM Sans',
                               ),
                             ),
                           ],
@@ -1422,7 +1422,7 @@ class _RoleRow extends StatelessWidget {
                       color: Colors.white,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      fontFamily: '.SF Pro Text',
+                      fontFamily: 'DM Sans',
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1431,7 +1431,7 @@ class _RoleRow extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.45),
                       fontSize: 12,
-                      fontFamily: '.SF Pro Text',
+                      fontFamily: 'DM Sans',
                     ),
                   ),
                 ],
@@ -1845,7 +1845,7 @@ class _ClaudeVideoCoachSheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [Color(0xFF6C3FC8), Color(0xFF9B6FE8)]),
+                        gradient: const LinearGradient(colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)]),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(

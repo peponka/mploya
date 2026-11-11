@@ -197,12 +197,12 @@ class _HeadhunterInterviewFlowScreenState
                       : data.candidateHeadline?.isNotEmpty == true
                       ? data.candidateHeadline!
                       : 'Candidato',
-                  style: const TextStyle(color: Color(0xFFCDC6E8)),
+                  style: const TextStyle(color: Color(0xFFB8D4F5)),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   data.jobTitle,
-                  style: const TextStyle(color: Color(0xFFAFA3D4), fontSize: 13),
+                  style: const TextStyle(color: Color(0xFF3D84EA), fontSize: 13),
                 ),
               ],
             ),

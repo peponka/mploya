@@ -590,7 +590,7 @@ class _VideoReplyScreenState extends State<VideoReplyScreen>
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [NexTheme.brandAccent, Color(0xFFFF8A50)],
+                  colors: [NexTheme.brandAccent, Color(0xFF1F5ED9)],
                 ),
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: [

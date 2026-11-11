@@ -123,7 +123,7 @@ class MisHerramientasScreen extends StatelessWidget {
             ),
             _ToolTile(
               icon: CupertinoIcons.chart_bar_fill,
-              color: const Color(0xFF8B5CF6),
+              color: const Color(0xFF3D84EA),
               title: 'Estadísticas de mi perfil',
               onTap: () => _push(context, const ProfileAnalyticsDashboardScreen()),
             ),
@@ -162,7 +162,7 @@ class MisHerramientasScreen extends StatelessWidget {
             ),
             _ToolTile(
               icon: CupertinoIcons.flame_fill,
-              color: const Color(0xFFFF6B35),
+              color: const Color(0xFF1F5ED9),
               title: 'Reto de pitch',
               subtitle: 'Mejorá tu pitch con desafíos',
               onTap: () => _push(context, const PitchChallengeScreen()),
@@ -237,7 +237,7 @@ class MisHerramientasScreen extends StatelessWidget {
           tiles: [
             _ToolTile(
               icon: CupertinoIcons.chart_bar_fill,
-              color: const Color(0xFF8B5CF6),
+              color: const Color(0xFF3D84EA),
               title: 'Estadísticas',
               subtitle: 'Vistas, engagement y conversión',
               onTap: () => _push(context, const ProfileAnalyticsDashboardScreen()),

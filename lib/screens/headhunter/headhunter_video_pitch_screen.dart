@@ -292,7 +292,7 @@ class _HeadhunterVideoPitchScreenState
                 ? 'Se muestra en tu perfil profesional.'
                 : 'Podés grabarlo con la cámara y publicarlo en tu perfil.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFFCDC6E8), height: 1.35),
+            style: const TextStyle(color: Color(0xFFB8D4F5), height: 1.35),
           ),
           const SizedBox(height: MpTokens.space16),
           MpButton(

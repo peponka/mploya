@@ -429,7 +429,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                 height: 44,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF4129F0), Color(0xFF6D5AF5)],
+                    colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)],
                   ),
                   borderRadius: BorderRadius.circular(13),
                 ),
@@ -511,7 +511,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                     Icon(
                       CupertinoIcons.checkmark_alt,
                       size: 14,
-                      color: Color(0xFF4129F0),
+                      color: Color(0xFF1F5ED9),
                     ),
                     SizedBox(width: 4),
                     Text(
@@ -519,7 +519,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                         style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF4129F0),
+                        color: Color(0xFF1F5ED9),
                       ),
                     ),
                   ],
@@ -558,12 +558,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: active
-                        ? const Color(0xFF4129F0)
+                        ? const Color(0xFF1F5ED9)
                         : const Color(0xFFF4F6F9),
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
                       color: active
-                          ? const Color(0xFF4129F0)
+                          ? const Color(0xFF1F5ED9)
                           : const Color(0xFFE8ECF1),
                     ),
                   ),
@@ -751,7 +751,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                           TextSpan(
                               text: linkText,
                               style: const TextStyle(
-                                color: Color(0xFF4129F0),
+                                color: Color(0xFF1F5ED9),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -851,7 +851,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         group: 'Esta semana',
         cat: 'connections',
         row: _glamRow(
-          color: const Color(0xFF4129F0),
+          color: const Color(0xFF1F5ED9),
           initials: 'AR',
           circle: true,
           title: 'Ana R. quiere conectar',
@@ -1045,9 +1045,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         return const Color(0xFFEF4444);
       case 'jobAlert':
       case 'job_application':
-        return const Color(0xFF4129F0);
+        return const Color(0xFF1F5ED9);
       case 'nexus':
-        return const Color(0xFF7C3AED);
+        return const Color(0xFF1F5ED9);
       default:
         return const Color(0xFF64748B);
     }
@@ -1179,7 +1179,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                                 vertical: 1,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF4129F0),
+                                color: const Color(0xFF1F5ED9),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: const Text(
@@ -1211,7 +1211,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                             Text(
                               "(Latinaics)",
                               style: TextStyle(
-                                color: Color(0xFF4129F0),
+                                color: Color(0xFF1F5ED9),
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1428,7 +1428,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                                         vertical: 3,
                                       ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF4129F0),
+                                  color: const Color(0xFF1F5ED9),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                       child: const Text(
@@ -1467,7 +1467,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected
-                ? const Color(0xFF4129F0)
+                ? const Color(0xFF1F5ED9)
                 : const Color(0xFF1E293B),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: const Color(0xFF475569).withOpacity(0.3)),
@@ -2102,11 +2102,11 @@ class RadarChartPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     final paintFill = Paint()
-      ..color = const Color(0xFF4129F0).withOpacity(0.25)
+      ..color = const Color(0xFF1F5ED9).withOpacity(0.25)
       ..style = PaintingStyle.fill;
 
     final paintBorder = Paint()
-      ..color = const Color(0xFF4129F0)
+      ..color = const Color(0xFF1F5ED9)
       ..strokeWidth = 2
       ..style = PaintingStyle.stroke;
 
@@ -2227,7 +2227,7 @@ class QuantumNexusPainter extends CustomPainter {
 
     // Connection curved lines
     final linePaint = Paint()
-      ..color = const Color(0xFF4129F0).withOpacity(0.22)
+      ..color = const Color(0xFF1F5ED9).withOpacity(0.22)
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 
@@ -2254,7 +2254,7 @@ class QuantumNexusPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(dotX, dotY),
         3.0,
-        Paint()..color = const Color(0xFF4129F0),
+        Paint()..color = const Color(0xFF1F5ED9),
       );
     }
 
@@ -2264,8 +2264,8 @@ class QuantumNexusPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     
     final glowRadius = 42.0 + 3.0 * sin(animationValue * 2 * pi);
-    canvas.drawCircle(center, glowRadius, Paint()..color = const Color(0xFF4129F0).withOpacity(0.2));
-    canvas.drawCircle(center, 37.0, Paint()..color = const Color(0xFF4129F0));
+    canvas.drawCircle(center, glowRadius, Paint()..color = const Color(0xFF1F5ED9).withOpacity(0.2));
+    canvas.drawCircle(center, 37.0, Paint()..color = const Color(0xFF1F5ED9));
     canvas.drawCircle(center, 33.5, centerGlow);
 
     final textPainter = TextPainter(
@@ -2321,13 +2321,13 @@ class QuantumNexusPainter extends CustomPainter {
       canvas.drawCircle(
         pos,
         16.0,
-        Paint()..color = const Color(0xFF4129F0).withOpacity(0.12),
+        Paint()..color = const Color(0xFF1F5ED9).withOpacity(0.12),
       );
       canvas.drawCircle(pos, 12.0, Paint()..color = const Color(0xFFCBD5E1));
       canvas.drawCircle(pos, 10.5, centerGlow);
 
       final iconPaint = Paint()
-        ..color = const Color(0xFF4129F0)
+        ..color = const Color(0xFF1F5ED9)
         ..strokeWidth = 1.2
         ..style = PaintingStyle.stroke;
       
@@ -2422,7 +2422,7 @@ class TalentMobilityMapPainter extends CustomPainter {
     final bogota = Offset(size.width * 0.32, size.height * 0.24);
 
     final flowPaint = Paint()
-      ..color = const Color(0xFF4129F0).withOpacity(0.65)
+      ..color = const Color(0xFF1F5ED9).withOpacity(0.65)
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 
@@ -2520,7 +2520,7 @@ class GlobalImpactScorePainter extends CustomPainter {
     }
 
     drawPolygon(bluePoints, const Color(0xFF2563EB));
-    drawPolygon(orangePoints, const Color(0xFF4129F0));
+    drawPolygon(orangePoints, const Color(0xFF1F5ED9));
   }
 
   @override

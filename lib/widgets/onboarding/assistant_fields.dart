@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-const _assistantPrimary = Color(0xFF5B3DF5);
-const _assistantBorder = Color(0xFFE3DAFF);
+const _assistantPrimary = Color(0xFF1F5ED9);
+const _assistantBorder = Color(0xFFE5F5FD);
 const _assistantText = Color(0xFF15163D);
 const _assistantMuted = Color(0xFF69708F);
 
@@ -23,7 +23,7 @@ class AssistantSectionCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFFFFFFF), Color(0xFFF8F5FF)],
+          colors: [Color(0xFFFFFFFF), Color(0xFFE5F5FD)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -31,7 +31,7 @@ class AssistantSectionCard extends StatelessWidget {
         border: Border.all(color: _assistantBorder),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0F5B3DF5),
+            color: Color(0x0F1F5ED9),
             blurRadius: 18,
             offset: Offset(0, 8),
           ),
@@ -104,7 +104,7 @@ class AssistantTextField extends StatelessWidget {
         border: Border.all(color: _assistantBorder),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x085B3DF5),
+            color: Color(0x081F5ED9),
             blurRadius: 10,
             offset: Offset(0, 4),
           ),

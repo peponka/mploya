@@ -105,3 +105,18 @@ flutter:
     - assets/icons/
     - assets/animations/
     - assets/videos/
+
+  # Tipografía de marca (igual que mploya.ai). Licencia: assets/fonts/dm_sans/OFL.txt
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/dm_sans/DMSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/dm_sans/DMSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/dm_sans/DMSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/dm_sans/DMSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/dm_sans/DMSans-ExtraBold.ttf
+          weight: 800

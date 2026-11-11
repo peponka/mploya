@@ -173,7 +173,7 @@ class _EmpresaPanelScreenState extends State<EmpresaPanelScreen> {
         label: 'Postulados',
         value: _funnel['applied'] ?? 0,
         progress: 1,
-        color: const Color(0xFF6B4DFF),
+        color: const Color(0xFF3D84EA),
         icon: CupertinoIcons.doc_text_fill,
       ),
       _StageData(
@@ -187,7 +187,7 @@ class _EmpresaPanelScreenState extends State<EmpresaPanelScreen> {
         label: 'Entrevistas',
         value: _funnel['interview'] ?? 0,
         progress: (_funnel['interview'] ?? 0) / applied,
-        color: const Color(0xFFFF8A3D),
+        color: const Color(0xFF1F5ED9),
         icon: CupertinoIcons.person_2_fill,
       ),
       _StageData(
@@ -354,7 +354,7 @@ class _EmpresaPanelScreenState extends State<EmpresaPanelScreen> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3EFFF),
+                  color: const Color(0xFFE5F5FD),
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: const Row(
@@ -590,9 +590,9 @@ class _EmpresaPanelScreenState extends State<EmpresaPanelScreen> {
 
   Widget _donutCard(Map<String, double> distribution) {
     final colors = [
-      const Color(0xFF6B4DFF),
+      const Color(0xFF3D84EA),
       const Color(0xFF3B82F6),
-      const Color(0xFFFF8A3D),
+      const Color(0xFF1F5ED9),
       const Color(0xFF22C55E),
       const Color(0xFF16A34A),
     ];
@@ -742,12 +742,12 @@ class _EmpresaPanelScreenState extends State<EmpresaPanelScreen> {
                 backgroundColor: const Color(0xFFF2F4FA),
                 valueColor: AlwaysStoppedAnimation<Color>(
                   entry.key == 'Screening'
-                      ? const Color(0xFF6B4DFF)
+                      ? const Color(0xFF3D84EA)
                       : entry.key == 'Entrevistas'
                       ? const Color(0xFF3B82F6)
                       : entry.key == 'Oferta'
                       ? const Color(0xFF22C55E)
-                      : const Color(0xFF8B5CF6),
+                      : const Color(0xFF3D84EA),
                 ),
               ),
             ),
@@ -837,7 +837,7 @@ class _EmpresaPanelScreenState extends State<EmpresaPanelScreen> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2ECFF),
+                  color: const Color(0xFFE5F5FD),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Text(

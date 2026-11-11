@@ -91,7 +91,7 @@ class _SearchScreenState extends State<SearchScreen> {
           borderRadius: BorderRadius.circular(20),
           autofocus: true,
           style: TextStyle(
-            fontFamily: '.SF Pro Text',
+            fontFamily: 'DM Sans',
             fontSize: 15,
             color: context.textPrimary,
           ),

@@ -169,7 +169,7 @@ class _ReplyVideoModalState extends State<ReplyVideoModal> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(children: [
-              const Icon(CupertinoIcons.play_circle_fill, color: Color(0xFF5F3DC4), size: 20),
+              const Icon(CupertinoIcons.play_circle_fill, color: Color(0xFF1F5ED9), size: 20),
               const SizedBox(width: 8),
               Text('Respuesta de ${widget.senderName}', style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
               const Spacer(),

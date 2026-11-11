@@ -94,7 +94,7 @@ class _NexusMatchOverlayState extends State<NexusMatchOverlay>
         color: [
           MployaTheme.brandAccent,
           const Color(0xFFD4AF37),
-          const Color(0xFF5F3DC4),
+          const Color(0xFF1F5ED9),
           const Color(0xFFFF6B6B),
           const Color(0xFF00C9A7),
           Colors.white,

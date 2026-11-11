@@ -667,7 +667,7 @@ class _CandidateProfileFormScreenState
           children: [
             Icon(
               CupertinoIcons.person_crop_circle_fill,
-              color: Color(0xFFF97316),
+              color: Color(0xFF1F5ED9),
               size: 26,
             ),
             SizedBox(width: 12),

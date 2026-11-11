@@ -18,7 +18,7 @@ class RoleSelectionScreen extends StatefulWidget {
 }
 
 class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
-  static const Color _accent = Color(0xFFF97316);
+  static const Color _accent = Color(0xFF1F5ED9);
   static const Color _textPrimary = Color(0xFF121826);
   static const Color _textSecondary = Color(0xFF6B7280);
 
@@ -109,8 +109,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
         subtitle: 'Mostrá tu video, skills y activá matches con IA.',
         role: 'candidato',
         icon: CupertinoIcons.person_crop_circle_fill,
-        tint: Color(0xFFF97316),
-        background: Color(0xFFFFF0E5),
+        tint: Color(0xFF1F5ED9),
+        background: Color(0xFFE5F5FD),
       ),
       _RoleCardData(
         title: 'Confidencial',
@@ -134,8 +134,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
         subtitle: 'Gestioná búsquedas y conectá empresas con candidatos.',
         role: 'headhunter',
         icon: CupertinoIcons.person_2_square_stack_fill,
-        tint: Color(0xFF7C3AED),
-        background: Color(0xFFF5F3FF),
+        tint: Color(0xFF1F5ED9),
+        background: Color(0xFFE5F5FD),
       ),
     ];
 
@@ -146,7 +146,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFFFFBF7), Color(0xFFFFF3E8), Color(0xFFFFFFFF)],
+            colors: [Color(0xFFFFFBF7), Color(0xFFEFF9FD), Color(0xFFFFFFFF)],
             stops: [0.0, 0.42, 1.0],
           ),
         ),
@@ -160,7 +160,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                   right: isWide ? 40 : -30,
                   child: _GlowOrb(
                     size: isWide ? 230 : 180,
-                    color: const Color(0x33F97316),
+                    color: const Color(0x331F5ED9),
                   ),
                 ),
                 Positioned(
@@ -201,7 +201,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                             const SizedBox(height: 10),
                             ShaderMask(
                               shaderCallback: (bounds) => const LinearGradient(
-                                colors: [Color(0xFFF97316), Color(0xFFF59E0B)],
+                                colors: [Color(0xFF1F5ED9), Color(0xFF65CDF3)],
                               ).createShader(bounds),
                               child: const Text(
                                 'Elegí tu punto de partida',
@@ -345,7 +345,7 @@ class _RoleCard extends StatelessWidget {
           border: Border.all(
             color: isSelected
                 ? _RoleSelectionScreenState._accent
-                : const Color(0xFFFFE7D2),
+                : const Color(0xFFDDEBFB),
             width: isSelected ? 2 : 1.2,
           ),
           boxShadow: [
@@ -353,7 +353,7 @@ class _RoleCard extends StatelessWidget {
               color:
                   (isSelected
                           ? _RoleSelectionScreenState._accent
-                          : const Color(0xFFF97316))
+                          : const Color(0xFF1F5ED9))
                       .withValues(alpha: isSelected ? 0.18 : 0.08),
               blurRadius: isSelected ? 28 : 22,
               offset: const Offset(0, 14),
@@ -382,7 +382,7 @@ class _RoleCard extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF5F3FF),
+                      color: const Color(0xFFE5F5FD),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: const Text(
@@ -390,7 +390,7 @@ class _RoleCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF6D28D9),
+                        color: Color(0xFF1F5ED9),
                       ),
                     ),
                   )
@@ -483,7 +483,7 @@ class _BrandLockup extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFF97316), Color(0xFFF59E0B)],
+              colors: [Color(0xFF1F5ED9), Color(0xFF65CDF3)],
             ),
             borderRadius: BorderRadius.circular(28),
             boxShadow: [

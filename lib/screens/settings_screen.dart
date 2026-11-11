@@ -195,7 +195,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 _SettingsTile(
                   icon: CupertinoIcons.lock_fill,
-                  iconBg: const Color(0xFF5F3DC4),
+                  iconBg: const Color(0xFF1F5ED9),
                   title: 'Contraseña y seguridad',
                   onTap: _showChangePassword,
                 ),
@@ -233,7 +233,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 if (_accountType == 'empresa' || _accountType == 'headhunter')
                   _SettingsToggle(
                     icon: CupertinoIcons.eye_slash_fill,
-                    iconBg: const Color(0xFF5F3DC4),
+                    iconBg: const Color(0xFF1F5ED9),
                     title: 'Contratación a ciegas',
                     value: _blindHiring,
                     onChanged: (v) {
@@ -311,7 +311,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             width: 30,
                             height: 30,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF5F3DC4),
+                              color: const Color(0xFF1F5ED9),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Icon(CupertinoIcons.moon_fill, size: 16, color: Colors.white),

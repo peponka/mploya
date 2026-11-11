@@ -328,9 +328,9 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF5F3DC4).withValues(alpha: 0.10),
+                                  color: const Color(0xFF1F5ED9).withValues(alpha: 0.10),
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: const Color(0xFF5F3DC4).withValues(alpha: 0.25)),
+                                  border: Border.all(color: const Color(0xFF1F5ED9).withValues(alpha: 0.25)),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -338,14 +338,14 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
                                     Text(
                                       '#$tag',
                                       style: const TextStyle(
-                                        color: Color(0xFF5F3DC4),
+                                        color: Color(0xFF1F5ED9),
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                     const SizedBox(width: 4),
                                     Icon(CupertinoIcons.xmark_circle_fill,
-                                        size: 14, color: const Color(0xFF5F3DC4).withValues(alpha: 0.5)),
+                                        size: 14, color: const Color(0xFF1F5ED9).withValues(alpha: 0.5)),
                                   ],
                                 ),
                               ),

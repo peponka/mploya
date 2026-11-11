@@ -4,56 +4,57 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class NexTheme {
-  // FINAL_SCREENS palette
-  static const Color brandAccent = Color(0xFF5B3DF5);
-  static const Color brandAccentDark = Color(0xFF7C68FF);
-  static const Color accentLight = Color(0xFFF1EEFF);
-  static const Color accentDark = Color(0xFF3620B8);
-  static const Color brandAccentSoft = Color(0xFFE9E4FF);
-  static const Color brandOrange = Color(0xFFFF6B2C);
-  static const Color brandOrangeSoft = Color(0xFFFFEEE5);
-  static const Color brandMint = Color(0xFF18C58F);
-  static const Color brandSky = Color(0xFF22A8F2);
-  static const Color shellDark = Color(0xFF0D1120);
-  static const Color shellDarkSoft = Color(0xFF151B2E);
-  static const Color shellStrokeDark = Color(0xFF262E4A);
-  static const Color shellBg = Color(0xFFF4F6FB);
-  static const Color shellBgSoft = Color(0xFFEEF2F9);
+  // Paleta mploya.ai (nov 2026): azul #1F5ED9, celeste #65CDF3, turquesa #52D0B3.
+  // Los nombres viejos se conservan: brandOrange hoy es el turquesa de acento.
+  static const Color brandAccent = Color(0xFF1F5ED9);
+  static const Color brandAccentDark = Color(0xFF3D84EA);
+  static const Color accentLight = Color(0xFFE5F5FD);
+  static const Color accentDark = Color(0xFF0A46B9);
+  static const Color brandAccentSoft = Color(0xFFDDEBFB);
+  static const Color brandOrange = Color(0xFF52D0B3);
+  static const Color brandOrangeSoft = Color(0xFFE3F7F2);
+  static const Color brandMint = Color(0xFF52D0B3);
+  static const Color brandSky = Color(0xFF65CDF3);
+  static const Color shellDark = Color(0xFF0D1A32);
+  static const Color shellDarkSoft = Color(0xFF152235);
+  static const Color shellStrokeDark = Color(0xFF232E3F);
+  static const Color shellBg = Color(0xFFFCFEFF);
+  static const Color shellBgSoft = Color(0xFFEFF9FD);
   static const Color shellCard = Color(0xFFFFFFFF);
-  static const Color shellStroke = Color(0xFFE7EBF4);
+  static const Color shellStroke = Color(0xFFD9E3EA);
 
-  static const Color premiumStart = Color(0xFF5B3DF5);
-  static const Color premiumEnd = Color(0xFF8B6BFF);
-  static const Color premiumGold = Color(0xFFF59E0B);
+  static const Color premiumStart = Color(0xFF1F5ED9);
+  static const Color premiumEnd = Color(0xFF65CDF3);
+  static const Color premiumGold = Color(0xFFF4A437);
   static const Color premiumGoldSoft = Color(0xFFFEF3C7);
-  static const Color premiumGoldBright = Color(0xFF5B3DF5);
+  static const Color premiumGoldBright = Color(0xFF1F5ED9);
 
-  static const Color openToWork = Color(0xFF5B3DF5);
-  static const Color hiring = Color(0xFF22A8F2);
-  static const Color danger = Color(0xFFEF4444);
-  static const Color success = Color(0xFF18C58F);
-  static const Color info = Color(0xFF22A8F2);
+  static const Color openToWork = Color(0xFF1F5ED9);
+  static const Color hiring = Color(0xFF009D82);
+  static const Color danger = Color(0xFFDF202E);
+  static const Color success = Color(0xFF29AC68);
+  static const Color info = Color(0xFF3D84EA);
 
-  static const Color aiAccent = Color(0xFF6C3FC8);
-  static const Color aiAccentLight = Color(0xFF9B6FE8);
+  static const Color aiAccent = Color(0xFF1F5ED9);
+  static const Color aiAccentLight = Color(0xFF65CDF3);
 
   static const Color lightBg = shellBg;
   static const Color lightCard = shellCard;
-  static const Color lightText = Color(0xFF10162A);
-  static const Color lightSecondary = Color(0xFF64708B);
-  static const Color lightTertiary = Color(0xFF98A2B3);
+  static const Color lightText = Color(0xFF122032);
+  static const Color lightSecondary = Color(0xFF5C6B7A);
+  static const Color lightTertiary = Color(0xFF8D9AA8);
   static const Color lightDivider = shellStroke;
   static const Color lightNavBar = Color(0xF7FFFFFF);
   static const Color lightSurface = Color(0xFFFFFFFF);
 
-  static const Color darkBg = Color(0xFF090C17);
-  static const Color darkCard = Color(0xFF141A2C);
+  static const Color darkBg = Color(0xFF040D1C);
+  static const Color darkCard = Color(0xFF0A1628);
   static const Color darkText = Color(0xFFF5F7FF);
-  static const Color darkSecondary = Color(0xFFA6AEC8);
-  static const Color darkTertiary = Color(0xFF75809D);
-  static const Color darkDivider = Color(0xFF27304A);
-  static const Color darkNavBar = Color(0xF50C1020);
-  static const Color darkSurface = Color(0xFF0F1425);
+  static const Color darkSecondary = Color(0xFFA0B0C1);
+  static const Color darkTertiary = Color(0xFF657383);
+  static const Color darkDivider = Color(0xFF232E3F);
+  static const Color darkNavBar = Color(0xF50A1628);
+  static const Color darkSurface = Color(0xFF0A1628);
 
   static const double spaceXXS = 2;
   static const double spaceXS = 4;
@@ -73,7 +74,7 @@ class NexTheme {
 
   static List<BoxShadow> get cardShadowLight => [
         BoxShadow(
-          color: const Color(0xFF131A2B).withValues(alpha: 0.05),
+          color: const Color(0xFF0D1A32).withValues(alpha: 0.05),
           blurRadius: 32,
           offset: const Offset(0, 16),
         ),
@@ -109,19 +110,19 @@ class NexTheme {
       ];
 
   static LinearGradient get brandGradient => const LinearGradient(
-        colors: [Color(0xFF5B3DF5), Color(0xFF7C68FF)],
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
+        colors: [Color(0xFF1F5ED9), Color(0xFF65CDF3)],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
       );
 
   static LinearGradient get accentGradient => const LinearGradient(
-        colors: [Color(0xFFFF7C45), Color(0xFFFF5E2B)],
+        colors: [Color(0xFF52D0B3), Color(0xFF009D82)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       );
 
   static LinearGradient get shellGradient => const LinearGradient(
-        colors: [Color(0xFFF8FAFF), Color(0xFFF1F4FB)],
+        colors: [Color(0xFFFCFEFF), Color(0xFFEFF9FD)],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       );
@@ -200,6 +201,23 @@ class NexTheme {
     );
   }
 
+  /// Tema Material para los widgets Material (Scaffold, TextField, etc.) que
+  /// viven dentro del CupertinoApp: sin esto usan Roboto y el violeta por
+  /// defecto de Material 3.
+  static ThemeData materialTheme({required bool dark}) => ThemeData(
+        useMaterial3: true,
+        fontFamily: 'DM Sans',
+        brightness: dark ? Brightness.dark : Brightness.light,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: brandAccent,
+          brightness: dark ? Brightness.dark : Brightness.light,
+          primary: dark ? brandAccentDark : brandAccent,
+          secondary: brandMint,
+          error: danger,
+        ),
+        scaffoldBackgroundColor: dark ? darkBg : lightBg,
+      );
+
   static CupertinoThemeData get lightTheme => const CupertinoThemeData(
         brightness: Brightness.light,
         primaryColor: brandAccent,
@@ -209,20 +227,20 @@ class NexTheme {
         textTheme: CupertinoTextThemeData(
           primaryColor: brandAccent,
           textStyle: TextStyle(
-            fontFamily: '.SF Pro Text',
+            fontFamily: 'DM Sans',
             fontSize: 16,
             color: lightText,
             letterSpacing: -0.2,
           ),
           navTitleTextStyle: TextStyle(
-            fontFamily: '.SF Pro Display',
+            fontFamily: 'DM Sans',
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: lightText,
             letterSpacing: -0.3,
           ),
           navLargeTitleTextStyle: TextStyle(
-            fontFamily: '.SF Pro Display',
+            fontFamily: 'DM Sans',
             fontSize: 34,
             fontWeight: FontWeight.w800,
             color: lightText,
@@ -240,20 +258,20 @@ class NexTheme {
         textTheme: CupertinoTextThemeData(
           primaryColor: brandAccentDark,
           textStyle: TextStyle(
-            fontFamily: '.SF Pro Text',
+            fontFamily: 'DM Sans',
             fontSize: 16,
             color: darkText,
             letterSpacing: -0.2,
           ),
           navTitleTextStyle: TextStyle(
-            fontFamily: '.SF Pro Display',
+            fontFamily: 'DM Sans',
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: darkText,
             letterSpacing: -0.3,
           ),
           navLargeTitleTextStyle: TextStyle(
-            fontFamily: '.SF Pro Display',
+            fontFamily: 'DM Sans',
             fontSize: 34,
             fontWeight: FontWeight.w800,
             color: darkText,
@@ -312,7 +330,7 @@ extension NexContext on BuildContext {
 
   LinearGradient get shellGradient => isDark
       ? const LinearGradient(
-          colors: [Color(0xFF090C17), Color(0xFF0F1425)],
+          colors: [Color(0xFF040D1C), Color(0xFF0A1628)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         )

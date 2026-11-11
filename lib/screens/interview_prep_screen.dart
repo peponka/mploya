@@ -40,9 +40,9 @@ class _InterviewPrepScreenState extends State<InterviewPrepScreen> {
           : SafeArea(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.all(16), children: [
               // Header
               Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF5F3DC4), Color(0xFF7C3AED)]),
+                gradient: const LinearGradient(colors: [Color(0xFF1F5ED9), Color(0xFF1F5ED9)]),
                 borderRadius: BorderRadius.circular(MployaTheme.radiusLG),
-                boxShadow: [BoxShadow(color: const Color(0xFF5F3DC4).withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))]),
+                boxShadow: [BoxShadow(color: const Color(0xFF1F5ED9).withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))]),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),

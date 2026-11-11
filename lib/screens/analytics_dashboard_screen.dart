@@ -239,14 +239,14 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                       decoration: BoxDecoration(
                         color: context.cardColor,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0xFF5F3DC4).withValues(alpha: 0.15)),
+                        border: Border.all(color: const Color(0xFF1F5ED9).withValues(alpha: 0.15)),
                       ),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF5F3DC4).withValues(alpha: 0.1),
+                              color: const Color(0xFF1F5ED9).withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Text('👻', style: TextStyle(fontSize: 20)),
@@ -271,7 +271,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF5F3DC4),
+                              color: const Color(0xFF1F5ED9),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: const Text('Ver', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
@@ -301,7 +301,7 @@ class _AnalyticsDashboardScreenState extends State<AnalyticsDashboardScreen> {
                           icon: CupertinoIcons.person_crop_circle_badge_checkmark,
                           label: 'Ghost Apps',
                           value: '$_ghostApplications',
-                          color: const Color(0xFF5F3DC4),
+                          color: const Color(0xFF1F5ED9),
                         ),
                       ),
                     ],

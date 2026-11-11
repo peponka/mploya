@@ -2,9 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../web_centered.dart';
 
-const _assistantPrimary = Color(0xFF5B3DF5);
-const _assistantPrimarySoft = Color(0xFFF2EEFF);
-const _assistantBorder = Color(0xFFE3DAFF);
+const _assistantPrimary = Color(0xFF1F5ED9);
+const _assistantPrimarySoft = Color(0xFFE5F5FD);
+const _assistantBorder = Color(0xFFE5F5FD);
 const _assistantText = Color(0xFF15163D);
 const _assistantMuted = Color(0xFF69708F);
 
@@ -35,7 +35,7 @@ class AssistantShell extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFF8F5FF), Color(0xFFFFFFFF), Color(0xFFF6F8FF)],
+          colors: [Color(0xFFE5F5FD), Color(0xFFFFFFFF), Color(0xFFF6F8FF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -164,7 +164,7 @@ class _AssistantTopBar extends StatelessWidget {
           height: 42,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [_assistantPrimary, Color(0xFF8F7BFF)],
+              colors: [_assistantPrimary, Color(0xFF3D84EA)],
             ),
             borderRadius: BorderRadius.circular(14),
           ),
@@ -324,7 +324,7 @@ class AssistantFooterBar extends StatelessWidget {
               height: 52,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [_assistantPrimary, Color(0xFF7E66FF)],
+                  colors: [_assistantPrimary, Color(0xFF3D84EA)],
                 ),
                 borderRadius: BorderRadius.circular(18),
                 boxShadow: [

@@ -96,7 +96,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFFF9500), Color(0xFFFF5E3A)],
+          colors: [Color(0xFFFF9500), Color(0xFF1F5ED9)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

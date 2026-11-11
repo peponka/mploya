@@ -31,7 +31,7 @@ class NexAvatar extends StatelessWidget {
       const Color(0xFF1565C0),
       const Color(0xFF057642),
       const Color(0xFFB24020),
-      const Color(0xFF5F3DC4),
+      const Color(0xFF1F5ED9),
       const Color(0xFFC2185B),
       const Color(0xFF00838F),
       const Color(0xFF0C447C),

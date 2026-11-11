@@ -33,7 +33,7 @@ const kSampleVideoUrls = [
 
 const kThumbnailGradients = [
   [Color(0xFFD4E4FF), Color(0xFFB8C8E8)],
-  [Color(0xFFFFE0CC), Color(0xFFFFBD99)],
+  [Color(0xFFDDEBFB), Color(0xFFA9C8F2)],
   [Color(0xFFD8F5E8), Color(0xFFAADEC5)],
   [Color(0xFFF0D8FF), Color(0xFFD8AAEE)],
   [Color(0xFFFFF3D0), Color(0xFFFFD97A)],

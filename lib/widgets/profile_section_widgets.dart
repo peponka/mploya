@@ -110,13 +110,13 @@ class EducationItem extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: const Color(0xFF5F3DC4).withValues(alpha: 0.1),
+              color: const Color(0xFF1F5ED9).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Center(
               child: Icon(
                 CupertinoIcons.book_fill,
-                color: Color(0xFF5F3DC4),
+                color: Color(0xFF1F5ED9),
                 size: 20,
               ),
             ),

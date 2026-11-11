@@ -130,7 +130,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
                   gradient: LinearGradient(
                     colors: [
                       MployaTheme.brandAccent.withValues(alpha: 0.15),
-                      const Color(0xFF5F3DC4).withValues(alpha: 0.1),
+                      const Color(0xFF1F5ED9).withValues(alpha: 0.1),
                     ],
                   ),
                   border: Border.all(color: MployaTheme.brandAccent.withValues(alpha: 0.3)),

@@ -282,7 +282,7 @@ class _SavedProfileCard extends StatelessWidget {
       case 'confidential':
       case 'stealth':
         roleLabel = 'Stealth';
-        roleColor = const Color(0xFF5F3DC4);
+        roleColor = const Color(0xFF1F5ED9);
         break;
       default:
         roleLabel = 'Candidato';

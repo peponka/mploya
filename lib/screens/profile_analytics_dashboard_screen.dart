@@ -56,7 +56,7 @@ class _ProfileAnalyticsDashboardScreenState extends State<ProfileAnalyticsDashbo
               Row(children: [
                 Expanded(child: _statCard('Búsquedas', '${_week?.totalSearchAppearances ?? 0}', const Color(0xFF34C759), CupertinoIcons.search)),
                 const SizedBox(width: 12),
-                Expanded(child: _statCard('Mensajes', '${_week?.totalMessages ?? 0}', const Color(0xFF5F3DC4), CupertinoIcons.chat_bubble_fill)),
+                Expanded(child: _statCard('Mensajes', '${_week?.totalMessages ?? 0}', const Color(0xFF1F5ED9), CupertinoIcons.chat_bubble_fill)),
               ]),
               const SizedBox(height: 20),
 

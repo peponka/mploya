@@ -332,7 +332,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFFF8F5FF),
+      backgroundColor: const Color(0xFFE5F5FD),
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -355,7 +355,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFFE3DAFF)),
+                            border: Border.all(color: const Color(0xFFE5F5FD)),
                           ),
                           child: const Icon(
                             CupertinoIcons.chevron_back,
@@ -371,7 +371,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                         ),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF5B3DF5), Color(0xFF7E66FF)],
+                            colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)],
                           ),
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -397,7 +397,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFFE3DAFF)),
+                            border: Border.all(color: const Color(0xFFE5F5FD)),
                           ),
                           child: const Icon(
                             CupertinoIcons.xmark,
@@ -444,7 +444,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(28),
                               border: Border.all(
-                                color: const Color(0xFFE3DAFF),
+                                color: const Color(0xFFE5F5FD),
                               ),
                             ),
                             child: Column(
@@ -454,7 +454,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                   children: [
                                     Icon(
                                       CupertinoIcons.lightbulb_fill,
-                                      color: Color(0xFF5B3DF5),
+                                      color: Color(0xFF1F5ED9),
                                     ),
                                     SizedBox(width: 10),
                                     Text(
@@ -493,7 +493,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                             padding: const EdgeInsets.all(20),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF201642), Color(0xFF3B2F6A)],
+                                colors: [Color(0xFF0D1A32), Color(0xFF1A2B4A)],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
@@ -501,7 +501,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                               boxShadow: [
                                 BoxShadow(
                                   color: const Color(
-                                    0xFF5B3DF5,
+                                    0xFF1F5ED9,
                                   ).withValues(alpha: 0.18),
                                   blurRadius: 24,
                                   offset: const Offset(0, 12),
@@ -708,7 +708,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(28),
                               border: Border.all(
-                                color: const Color(0xFFE3DAFF),
+                                color: const Color(0xFFE5F5FD),
                               ),
                             ),
                             child: Column(
@@ -718,7 +718,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                   children: [
                                     Icon(
                                       CupertinoIcons.sparkles,
-                                      color: Color(0xFF5B3DF5),
+                                      color: Color(0xFF1F5ED9),
                                     ),
                                     SizedBox(width: 10),
                                     Text(
@@ -764,14 +764,14 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: const Color(0xFFE3DAFF),
+                                color: const Color(0xFFE5F5FD),
                               ),
                             ),
                             alignment: Alignment.center,
                             child: const Text(
                               'Atras',
                               style: TextStyle(
-                                color: Color(0xFF5B3DF5),
+                                color: Color(0xFF1F5ED9),
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -791,13 +791,13 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                             height: 60,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF5B3DF5), Color(0xFF7E66FF)],
+                                colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)],
                               ),
                               borderRadius: BorderRadius.circular(20),
                               boxShadow: [
                                 BoxShadow(
                                   color: const Color(
-                                    0xFF5B3DF5,
+                                    0xFF1F5ED9,
                                   ).withValues(alpha: 0.25),
                                   blurRadius: 24,
                                   offset: const Offset(0, 12),
@@ -844,7 +844,7 @@ class _PitchProgressRow extends StatelessWidget {
             margin: EdgeInsets.only(right: index == 3 ? 0 : 8),
             height: 8,
             decoration: BoxDecoration(
-              color: const Color(0xFF5B3DF5),
+              color: const Color(0xFF1F5ED9),
               borderRadius: BorderRadius.circular(999),
             ),
           ),
@@ -869,13 +869,13 @@ class _GuideBullet extends StatelessWidget {
           height: 22,
           margin: const EdgeInsets.only(top: 1),
           decoration: const BoxDecoration(
-            color: Color(0xFFF2EEFF),
+            color: Color(0xFFE5F5FD),
             shape: BoxShape.circle,
           ),
           child: const Icon(
             CupertinoIcons.check_mark,
             size: 14,
-            color: Color(0xFF5B3DF5),
+            color: Color(0xFF1F5ED9),
           ),
         ),
         const SizedBox(width: 12),

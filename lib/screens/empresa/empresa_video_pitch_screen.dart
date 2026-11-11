@@ -433,7 +433,7 @@ class _CompanyVideoPitchPoster extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF1B1436), Color(0xFF2E1F63), Color(0xFF0E0A1E)],
+              colors: [Color(0xFF0D1A32), Color(0xFF1A2B4A), Color(0xFF0D1A32)],
             ),
           ),
           child: Center(

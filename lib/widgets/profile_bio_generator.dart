@@ -35,7 +35,7 @@ void showGenerarBioSheet(BuildContext context, NexUser profile) {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [Color(0xFF6C3FC8), Color(0xFF9B6FE8)]),
+                            gradient: const LinearGradient(colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)]),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(CupertinoIcons.sparkles, color: Colors.white, size: 18),
@@ -69,7 +69,7 @@ void showGenerarBioSheet(BuildContext context, NexUser profile) {
                                 margin: const EdgeInsets.symmetric(horizontal: 4),
                                 padding: const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
-                                  color: selectedTone == t ? const Color(0xFF6C3FC8) : CupertinoColors.tertiarySystemFill.resolveFrom(context),
+                                  color: selectedTone == t ? const Color(0xFF1F5ED9) : CupertinoColors.tertiarySystemFill.resolveFrom(context),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Center(
@@ -91,7 +91,7 @@ void showGenerarBioSheet(BuildContext context, NexUser profile) {
                     SizedBox(
                       width: double.infinity,
                       child: CupertinoButton(
-                        color: const Color(0xFF6C3FC8),
+                        color: const Color(0xFF1F5ED9),
                         borderRadius: BorderRadius.circular(14),
                         onPressed: isLoading
                             ? null
@@ -175,11 +175,11 @@ Widget _buildBioResultView(BuildContext ctx, ClaudeBioResult result, NexUser pro
               .map((k) => Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6C3FC8).withValues(alpha: 0.1),
+                      color: const Color(0xFF1F5ED9).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF6C3FC8).withValues(alpha: 0.3), width: 0.5),
+                      border: Border.all(color: const Color(0xFF1F5ED9).withValues(alpha: 0.3), width: 0.5),
                     ),
-                    child: Text(k, style: const TextStyle(fontSize: 12, color: Color(0xFF6C3FC8), fontWeight: FontWeight.w600)),
+                    child: Text(k, style: const TextStyle(fontSize: 12, color: Color(0xFF1F5ED9), fontWeight: FontWeight.w600)),
                   ))
               .toList(),
         ),
@@ -227,7 +227,7 @@ class BioResultCard extends StatelessWidget {
                 onTap: () {
                   // Copy to clipboard
                 },
-                child: const Icon(CupertinoIcons.doc_on_doc, size: 14, color: Color(0xFF6C3FC8)),
+                child: const Icon(CupertinoIcons.doc_on_doc, size: 14, color: Color(0xFF1F5ED9)),
               ),
             ],
           ),

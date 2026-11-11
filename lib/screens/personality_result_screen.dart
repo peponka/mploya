@@ -120,26 +120,26 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              const Color(0xFF6C3FC8).withValues(alpha: 0.3),
-                              const Color(0xFF9B6FE8).withValues(alpha: 0.3),
+                              const Color(0xFF1F5ED9).withValues(alpha: 0.3),
+                              const Color(0xFF3D84EA).withValues(alpha: 0.3),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color:
-                                const Color(0xFF9B6FE8).withValues(alpha: 0.3),
+                                const Color(0xFF3D84EA).withValues(alpha: 0.3),
                           ),
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(CupertinoIcons.sparkles,
-                                size: 14, color: Color(0xFF9B6FE8)),
+                                size: 14, color: Color(0xFF3D84EA)),
                             SizedBox(width: 6),
                             Text(
                               'IA Personality',
                               style: TextStyle(
-                                color: Color(0xFF9B6FE8),
+                                color: Color(0xFF3D84EA),
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13,
                               ),
@@ -296,7 +296,7 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                                 colors: [
                                   MployaTheme.brandAccent
                                       .withValues(alpha: 0.1),
-                                  const Color(0xFF6C3FC8)
+                                  const Color(0xFF1F5ED9)
                                       .withValues(alpha: 0.05),
                                 ],
                               ),

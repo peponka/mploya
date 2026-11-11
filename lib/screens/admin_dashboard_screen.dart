@@ -439,8 +439,8 @@ class _OverviewTabState extends State<_OverviewTab> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: LayoutBuilder(builder: (ctx, bc) => Stack(children: [
-                                Container(height: 6, decoration: BoxDecoration(color: const Color(0xFFFF6B35).withValues(alpha: 0.12), borderRadius: BorderRadius.circular(3))),
-                                Container(height: 6, width: bc.maxWidth * (e.value / maxVal), decoration: BoxDecoration(color: const Color(0xFFFF6B35), borderRadius: BorderRadius.circular(3))),
+                                Container(height: 6, decoration: BoxDecoration(color: const Color(0xFF1F5ED9).withValues(alpha: 0.12), borderRadius: BorderRadius.circular(3))),
+                                Container(height: 6, width: bc.maxWidth * (e.value / maxVal), decoration: BoxDecoration(color: const Color(0xFF1F5ED9), borderRadius: BorderRadius.circular(3))),
                               ])),
                             ),
                             const SizedBox(width: 8),

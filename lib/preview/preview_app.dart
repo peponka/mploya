@@ -233,7 +233,7 @@ class _PreviewHomeState extends State<_PreviewHome> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: activo ? const Color(0xFF4129F0) : const Color(0xFF1C1C22),
+          color: activo ? const Color(0xFF1F5ED9) : const Color(0xFF1C1C22),
           borderRadius: BorderRadius.circular(999),
         ),
         child: Text(
@@ -325,7 +325,7 @@ class PreviewBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: const Color(0xFF4129F0),
+      color: const Color(0xFF1F5ED9),
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       child: const Text(
         texto,

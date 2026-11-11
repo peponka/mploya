@@ -875,7 +875,7 @@ class _TikTokReelCardState extends ConsumerState<TikTokReelCard>
                     width: 34,
                     height: 34,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFFFF4EB),
+                      color: Color(0xFFEFF9FD),
                       shape: BoxShape.circle,
                     ),
                     child: CustomPaint(

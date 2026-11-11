@@ -451,8 +451,8 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Color(0xFF1B1436),
-                      Color(0xFF241A46),
+                      Color(0xFF0D1A32),
+                      Color(0xFF0D1A32),
                       MpTokens.darkBg,
                     ],
                   ),

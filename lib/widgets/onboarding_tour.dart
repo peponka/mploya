@@ -79,7 +79,7 @@ class _OnboardingTourOverlayState extends State<OnboardingTourOverlay>
       title: 'Tu Video-Pitch de 60"',
       description:
           'Grabá un video corto contando quién sos y qué buscás. Las empresas te descubren por tu pitch, no por un PDF.',
-      gradient: [Color(0xFF5F3DC4), Color(0xFFAE3EC9)],
+      gradient: [Color(0xFF1F5ED9), Color(0xFFAE3EC9)],
       tip: 'Los perfiles con video reciben 3x más visitas',
     ),
     _TourStep(
@@ -124,7 +124,7 @@ class _OnboardingTourOverlayState extends State<OnboardingTourOverlay>
       title: 'Trending & Descubrimiento',
       description:
           'Explorá los hashtags más populares y descubrí talento por tendencias. El algoritmo aprende tus preferencias para mostrarte los mejores perfiles.',
-      gradient: [Color(0xFFE65100), Color(0xFFFF6D00)],
+      gradient: [Color(0xFF0A46B9), Color(0xFF1F5ED9)],
       tip: 'El feed se adapta a ti con cada interacción',
     ),
     _TourStep(

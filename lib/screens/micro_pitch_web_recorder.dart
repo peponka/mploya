@@ -273,7 +273,7 @@ class _WebRecorderDialogState extends State<_WebRecorderDialog> {
                               color: Colors.white,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              fontFamily: '.SF Pro Display',
+                              fontFamily: 'DM Sans',
                             ),
                           ),
                         ],

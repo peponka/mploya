@@ -360,14 +360,14 @@ Responde SOLO en JSON válido:
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(padding: const EdgeInsets.all(6), decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF5F3DC4), Color(0xFFAE3EC9)]), borderRadius: BorderRadius.circular(8)),
+            gradient: const LinearGradient(colors: [Color(0xFF1F5ED9), Color(0xFFAE3EC9)]), borderRadius: BorderRadius.circular(8)),
             child: const Icon(CupertinoIcons.sparkles, size: 14, color: Colors.white)),
           const SizedBox(width: 10),
           const Text('Resumen Profesional', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
           const Spacer(),
           Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(
-            color: const Color(0xFF5F3DC4).withValues(alpha: 0.08), borderRadius: BorderRadius.circular(8)),
-            child: const Text('IA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF5F3DC4)))),
+            color: const Color(0xFF1F5ED9).withValues(alpha: 0.08), borderRadius: BorderRadius.circular(8)),
+            child: const Text('IA', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF1F5ED9)))),
         ]),
         const SizedBox(height: 14),
         if (_generating)
@@ -463,9 +463,9 @@ Responde SOLO en JSON válido:
 
   Widget _strengthsCard() {
     final items = _aiStrengths!.split(';').where((s) => s.trim().isNotEmpty).toList();
-    return _sectionCard('Fortalezas Clave', CupertinoIcons.bolt_fill, const Color(0xFF8B5CF6),
+    return _sectionCard('Fortalezas Clave', CupertinoIcons.bolt_fill, const Color(0xFF3D84EA),
       items.map((s) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Icon(CupertinoIcons.checkmark_alt, size: 14, color: Color(0xFF8B5CF6)),
+        const Icon(CupertinoIcons.checkmark_alt, size: 14, color: Color(0xFF3D84EA)),
         const SizedBox(width: 10),
         Expanded(child: Text(s.trim(), style: const TextStyle(fontSize: 14, color: Color(0xFF3A3A3C), height: 1.4))),
       ]))).toList());
@@ -483,8 +483,8 @@ Responde SOLO en JSON válido:
       color: const Color(0xFFF2F2F7), borderRadius: BorderRadius.circular(14),
       onPressed: () { HapticFeedback.lightImpact(); _generateAISummary(_profile!); },
       child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(CupertinoIcons.sparkles, color: Color(0xFF5F3DC4), size: 18), SizedBox(width: 8),
-        Text('Regenerar con IA', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF5F3DC4))),
+        Icon(CupertinoIcons.sparkles, color: Color(0xFF1F5ED9), size: 18), SizedBox(width: 8),
+        Text('Regenerar con IA', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1F5ED9))),
       ]))),
   ]);
 

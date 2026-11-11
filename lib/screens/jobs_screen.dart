@@ -145,7 +145,7 @@ class _VacanteFeedReel extends StatelessWidget {
                                     ? 'M'
                                     : v.empresa[0].toUpperCase(),
                                 style: const TextStyle(
-                                  color: Color(0xFF352278),
+                                  color: Color(0xFF1A2B4A),
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900,
                                 ),
@@ -163,7 +163,7 @@ class _VacanteFeedReel extends StatelessWidget {
                                           ? 'M'
                                           : v.empresa[0].toUpperCase(),
                                       style: const TextStyle(
-                                        color: Color(0xFF352278),
+                                        color: Color(0xFF1A2B4A),
                                         fontSize: 22,
                                         fontWeight: FontWeight.w900,
                                       ),

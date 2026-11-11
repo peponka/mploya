@@ -1206,7 +1206,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
     final item = _selectedItem!;
     final isCompany = item['type'] == 'empresa';
     final hasVideo = item['video'] == true;
-    final color = isCompany ? const Color(0xFF185FA5) : (hasVideo ? const Color(0xFF2563EB) : const Color(0xFF6D48E5));
+    final color = isCompany ? const Color(0xFF185FA5) : (hasVideo ? const Color(0xFF2563EB) : const Color(0xFF1F5ED9));
 
     return Positioned(
       bottom: 80, // Floating safely above the bottom navigation bar

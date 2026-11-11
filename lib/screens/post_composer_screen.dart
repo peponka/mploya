@@ -319,7 +319,7 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
                   const _MediaButton(
                     icon: CupertinoIcons.calendar,
                     label: 'Evento',
-                    color: Color(0xFF5F3DC4),
+                    color: Color(0xFF1F5ED9),
                   ),
                   const _MediaButton(
                     icon: CupertinoIcons.text_quote,

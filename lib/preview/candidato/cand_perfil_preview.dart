@@ -258,7 +258,7 @@ class _Portada extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [MpTokens.primary, Color(0xFF6E3BE8), MpTokens.primaryLight],
+            colors: [MpTokens.primary, Color(0xFF1F5ED9), MpTokens.primaryLight],
           ),
         ),
         child: Stack(
@@ -469,7 +469,7 @@ class _VideoPitch extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF1B1436), Color(0xFF3A2680)],
+                colors: [Color(0xFF0D1A32), Color(0xFF1A2B4A)],
               ),
             ),
             child: Stack(

@@ -174,12 +174,12 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF5F3DC4), Color(0xFFAE3EC9)],
+              colors: [Color(0xFF1F5ED9), Color(0xFFAE3EC9)],
             ),
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF5F3DC4).withValues(alpha: 0.3),
+                color: const Color(0xFF1F5ED9).withValues(alpha: 0.3),
                 blurRadius: 20,
                 offset: const Offset(0, 8),
               ),
@@ -269,8 +269,8 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
                     _hasParticipated ? '✓ Ya Participaste' : '🎬 Participar Ahora',
                     style: TextStyle(
                       color: _hasParticipated
-                          ? const Color(0xFF5F3DC4).withValues(alpha: 0.5)
-                          : const Color(0xFF5F3DC4),
+                          ? const Color(0xFF1F5ED9).withValues(alpha: 0.5)
+                          : const Color(0xFF1F5ED9),
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),

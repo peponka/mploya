@@ -191,7 +191,7 @@ class ReelActionsBar extends StatelessWidget {
                   color: connectionStatus == 'accepted'
                       ? NexTheme.brandAccent
                       : connectionStatus == 'pending'
-                          ? const Color(0xFF5F3DC4)
+                          ? const Color(0xFF1F5ED9)
                           : Colors.white,
                   shape: BoxShape.circle,
                   border: Border.all(color: const Color(0xFF2C2C2E), width: 1.5),

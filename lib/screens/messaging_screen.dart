@@ -1349,7 +1349,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: context.textPrimary,
-                      fontFamily: '.SF Pro Text',
+                      fontFamily: 'DM Sans',
                     ),
                   ),
                   Row(
@@ -1578,7 +1578,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                         child: CupertinoTextField(
                           controller: _controller,
                           placeholder: 'Escribe un mensaje...',
-                          placeholderStyle: TextStyle(color: context.textTertiary, fontFamily: '.SF Pro Text'),
+                          placeholderStyle: TextStyle(color: context.textTertiary, fontFamily: 'DM Sans'),
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                           style: TextStyle(fontSize: 16, color: context.textPrimary),
                           maxLines: null,
@@ -1722,7 +1722,7 @@ class _EmptyChat extends StatelessWidget {
                 fontWeight: FontWeight.w800,
                 color: context.textPrimary,
                 letterSpacing: -0.5,
-                fontFamily: '.SF Pro Display',
+                fontFamily: 'DM Sans',
               ),
             ),
             const SizedBox(height: 16),
@@ -1731,7 +1731,7 @@ class _EmptyChat extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF5F3DC4), Color(0xFFAE3EC9)],
+                  colors: [Color(0xFF1F5ED9), Color(0xFFAE3EC9)],
                 ),
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1804,7 +1804,7 @@ class _IcebreakerPill extends StatelessWidget {
                 ),
               ),
             ),
-            const Icon(CupertinoIcons.arrow_right_circle_fill, color: Color(0xFF5F3DC4), size: 20),
+            const Icon(CupertinoIcons.arrow_right_circle_fill, color: Color(0xFF1F5ED9), size: 20),
           ],
         ),
       ),
@@ -1997,7 +1997,7 @@ class _MessageBubble extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 16,
                                         color: isMe ? CupertinoColors.white : context.textPrimary,
-                                        fontFamily: '.SF Pro Text',
+                                        fontFamily: 'DM Sans',
                                         height: 1.35,
                                         letterSpacing: -0.2,
                                       ),

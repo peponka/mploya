@@ -93,7 +93,7 @@ class _ProfilePersonalitySectionState extends State<ProfilePersonalitySection> {
               Container(
                 width: 32, height: 32,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF6C3FC8), Color(0xFF9B6FE8)]),
+                  gradient: const LinearGradient(colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)]),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(CupertinoIcons.sparkles, color: Colors.white, size: 16),
@@ -123,10 +123,10 @@ class _ProfilePersonalitySectionState extends State<ProfilePersonalitySection> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: const Color(0xFFFAF7FF),
+                color: const Color(0xFFE5F5FD),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFF6C3FC8).withValues(alpha: 0.14)),
-                boxShadow: [BoxShadow(color: const Color(0xFF6C3FC8).withValues(alpha: 0.10), blurRadius: 20, offset: const Offset(0, 8))],
+                border: Border.all(color: const Color(0xFF1F5ED9).withValues(alpha: 0.14)),
+                boxShadow: [BoxShadow(color: const Color(0xFF1F5ED9).withValues(alpha: 0.10), blurRadius: 20, offset: const Offset(0, 8))],
               ),
               child: Column(
                 children: [
@@ -136,7 +136,7 @@ class _ProfilePersonalitySectionState extends State<ProfilePersonalitySection> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFF6C3FC8), Color(0xFF9B6FE8)]),
+                          gradient: const LinearGradient(colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)]),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -149,7 +149,7 @@ class _ProfilePersonalitySectionState extends State<ProfilePersonalitySection> {
                         '${_saved!.overallScore}/100',
                         style: const TextStyle(
                           fontSize: 20, fontWeight: FontWeight.w900,
-                          color: Color(0xFF6C3FC8),
+                          color: Color(0xFF1F5ED9),
                         ),
                       ),
                     ],
@@ -173,14 +173,14 @@ class _ProfilePersonalitySectionState extends State<ProfilePersonalitySection> {
                               value: s.score / 100.0,
                               backgroundColor: const Color(0xFFE5E5EA),
                               valueColor: AlwaysStoppedAnimation(
-                                s.score >= 75 ? MployaTheme.brandAccent : const Color(0xFF6C3FC8),
+                                s.score >= 75 ? MployaTheme.brandAccent : const Color(0xFF1F5ED9),
                               ),
                               minHeight: 5,
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Text('${s.score}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF6C3FC8))),
+                        Text('${s.score}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF1F5ED9))),
                       ],
                     ),
                   ))),
@@ -204,12 +204,12 @@ class _ProfilePersonalitySectionState extends State<ProfilePersonalitySection> {
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF6C3FC8), Color(0xFF9B6FE8)],
+                    colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)],
                   ),
                   borderRadius: BorderRadius.circular(999),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF6C3FC8).withValues(alpha: 0.30),
+                      color: const Color(0xFF1F5ED9).withValues(alpha: 0.30),
                       blurRadius: 16,
                       offset: const Offset(0, 8),
                     ),
@@ -235,16 +235,16 @@ class _ProfilePersonalitySectionState extends State<ProfilePersonalitySection> {
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF4F0FF),
+                  color: const Color(0xFFE5F5FD),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFF6C3FC8).withValues(alpha: 0.15)),
+                  border: Border.all(color: const Color(0xFF1F5ED9).withValues(alpha: 0.15)),
                 ),
                 child: Row(
                   children: [
                     Container(
                       width: 40, height: 40,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [Color(0xFF6C3FC8), Color(0xFF9B6FE8)]),
+                        gradient: const LinearGradient(colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)]),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(CupertinoIcons.wand_stars, color: Colors.white, size: 18),
@@ -268,7 +268,7 @@ class _ProfilePersonalitySectionState extends State<ProfilePersonalitySection> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Color(0xFF6C3FC8), Color(0xFF9B6FE8)]),
+                          gradient: const LinearGradient(colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)]),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Text('Analizar',

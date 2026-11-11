@@ -159,7 +159,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
       ('Pendientes', byStage('pendiente'), const Color(0xFF185FA5)),
       ('Revisión Inicial', byStage('revision'), const Color(0xFF3B82F6)),
       ('Listo para Entrevista', byStage('entrevista'), const Color(0xFF10B981)),
-      ('Listo para Contratar', byStage('contratar'), const Color(0xFF8B5CF6)),
+      ('Listo para Contratar', byStage('contratar'), const Color(0xFF3D84EA)),
     ];
 
     return Column(
@@ -280,7 +280,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
+              color: const Color(0xFF1F5ED9).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Center(
@@ -289,7 +289,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF7C3AED),
+                  color: Color(0xFF1F5ED9),
                 ),
               ),
             ),
@@ -570,7 +570,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
+                color: const Color(0xFF1F5ED9).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Center(
@@ -579,7 +579,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF7C3AED),
+                    color: Color(0xFF1F5ED9),
                   ),
                 ),
               ),
@@ -783,7 +783,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
               const Spacer(),
               Text(
                 '${c.match}%',
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF7C3AED)),
+                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Color(0xFF1F5ED9)),
               ),
             ],
           ),
@@ -817,7 +817,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
+                color: const Color(0xFF1F5ED9).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Center(
@@ -826,7 +826,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF7C3AED),
+                    color: Color(0xFF1F5ED9),
                   ),
                 ),
               ),

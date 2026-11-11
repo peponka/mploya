@@ -249,7 +249,7 @@ class _CompanyTalentFeedScreenState
                 ),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF6B4DFF), Color(0xFF4A32D8)],
+                    colors: [Color(0xFF3D84EA), Color(0xFF1F5ED9)],
                   ),
                   borderRadius: BorderRadius.circular(18),
                 ),
@@ -384,12 +384,12 @@ class _CompanyTalentFeedScreenState
                       width: 42,
                       height: 42,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6B4DFF).withValues(alpha: 0.16),
+                        color: const Color(0xFF3D84EA).withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
                         CupertinoIcons.sparkles,
-                        color: Color(0xFFC5BCFF),
+                        color: Color(0xFFB8D4F5),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -516,7 +516,7 @@ class _CompanyTalentFeedScreenState
                     height: 48,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF6B4DFF), Color(0xFF4A32D8)],
+                        colors: [Color(0xFF3D84EA), Color(0xFF1F5ED9)],
                       ),
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -695,7 +695,7 @@ class _CompanyTalentFeedScreenState
         decoration: BoxDecoration(
           gradient: filled
               ? const LinearGradient(
-                  colors: [Color(0xFF6B4DFF), Color(0xFF4A32D8)],
+                  colors: [Color(0xFF3D84EA), Color(0xFF1F5ED9)],
                 )
               : null,
           color: filled ? null : const Color(0xFF171E33),

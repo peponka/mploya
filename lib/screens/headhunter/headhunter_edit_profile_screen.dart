@@ -322,13 +322,13 @@ class _HeadhunterEditProfileScreenState
     width: 78,
     height: 78,
     decoration: const BoxDecoration(
-      color: Color(0xFFEDEAFF),
+      color: Color(0xFFE5F5FD),
       shape: BoxShape.circle,
     ),
     child: const Icon(
       CupertinoIcons.person_fill,
       size: 34,
-      color: Color(0xFF4C2CF3),
+      color: Color(0xFF1F5ED9),
     ),
   );
 

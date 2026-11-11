@@ -624,7 +624,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                 companyName,
                 style: const TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF5B39E6),
+                  color: Color(0xFF1F5ED9),
                   fontWeight: FontWeight.w700,
                 ),
               ),

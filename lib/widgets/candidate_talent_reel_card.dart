@@ -362,7 +362,7 @@ class _CandidateTalentReelCardState extends State<CandidateTalentReelCard>
               shape: BoxShape.circle,
               gradient: highlighted
                   ? const LinearGradient(
-                      colors: [Color(0xFF6C49FF), Color(0xFF4E2FE3)],
+                      colors: [Color(0xFF3D84EA), Color(0xFF1F5ED9)],
                     )
                   : null,
               color: highlighted ? null : Colors.black.withValues(alpha: 0.32),
@@ -504,7 +504,7 @@ class _CandidateTalentReelCardState extends State<CandidateTalentReelCard>
                   children: [
                     Icon(
                       CupertinoIcons.sparkles,
-                      color: Color(0xFFB5A6FF),
+                      color: Color(0xFFB8D4F5),
                       size: 14,
                     ),
                     SizedBox(width: 8),
@@ -825,8 +825,8 @@ class _CandidateTalentReelCardState extends State<CandidateTalentReelCard>
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
                                   colors: [
-                                    Color(0xFF6B4DFF),
-                                    Color(0xFF4A32D8),
+                                    Color(0xFF3D84EA),
+                                    Color(0xFF1F5ED9),
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(16),

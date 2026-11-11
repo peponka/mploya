@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart'
     show kDebugMode, kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -293,10 +294,15 @@ class MployaApp extends StatelessWidget {
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) {
             final bgColor =
-                isDark ? const Color(0xFF000000) : const Color(0xFFF5F5F7);
+                isDark ? const Color(0xFF040D1C) : const Color(0xFFEFF9FD);
             final containerColor =
                 isDark ? const Color(0xFF000000) : CupertinoColors.white;
-            final content = child ?? const SizedBox.shrink();
+            // Widgets Material dentro del CupertinoApp: misma tipografía y
+            // paleta que mploya.ai (DM Sans + azul).
+            final content = Theme(
+              data: MployaTheme.materialTheme(dark: isDark),
+              child: child ?? const SizedBox.shrink(),
+            );
 
             // ── Web ancho: usar todo el viewport (layout web real). ──
             // El frame "celular" de 430px se reserva solo para móvil real o

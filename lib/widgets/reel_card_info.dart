@@ -174,7 +174,7 @@ class ReelMutualConnections extends StatelessWidget {
                       height: 20,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFF5F3DC4),
+                        color: const Color(0xFF1F5ED9),
                         border: Border.all(color: Colors.black54, width: 1.5),
                         image: (avatarUrl != null && avatarUrl.isNotEmpty)
                             ? DecorationImage(image: CachedNetworkImageProvider(avatarUrl), fit: BoxFit.cover)
@@ -285,7 +285,7 @@ class ReelVideoReplyIndicator extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      const Color(0xFF5F3DC4).withValues(alpha: 0.50),
+                      const Color(0xFF1F5ED9).withValues(alpha: 0.50),
                       const Color(0xFFAE3EC9).withValues(alpha: 0.35),
                     ],
                   ),

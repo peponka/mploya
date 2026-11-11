@@ -3,6 +3,12 @@ import 'package:flutter/widgets.dart';
 /// ─────────────────────────────────────────────────────────────────────────────
 /// MPLOYA · TOKENS DE DISEÑO
 ///
+/// NOV 2026: la paleta pasó a la identidad de la web mploya.ai (azul #1F5ED9,
+/// celeste #65CDF3, turquesa #52D0B3, DM Sans). Los NOMBRES se mantienen para
+/// no romper las ~100 pantallas que los usan: `brandOrange` y `primary` hoy son
+/// el mismo azul, y `catOrange` es el turquesa. Los comentarios "Medido: …" de
+/// abajo describen la paleta anterior (violeta/naranja) y quedan como historia.
+///
 /// FUENTE ÚNICA DE VERDAD:
 ///   design-reference/FINAL_SCREENS_CODEX/MPLOYA_FINAL_SCREENS_LIMPIO/FINAL_SCREENS
 ///   (87 PNG)
@@ -33,25 +39,25 @@ class MpTokens {
 
   /// Naranja de marca. Medido: #FE5001 (n=995), toda la familia cae en
   /// #FE4E01–#FE5401 en las 87 pantallas. Altísima consistencia.
-  static const Color brandOrange = Color(0xFFFE5001);
+  static const Color brandOrange = Color(0xFF1F5ED9);
 
   /// El CTA naranja de auth es un degradado vertical. Extremos medidos en
   /// `iniciar sesion.png` / `crear cuenta.png`: ~#FF8A00 arriba → #FE5001 abajo.
-  static const Color brandOrangeTop = Color(0xFFFF8A00);
+  static const Color brandOrangeTop = Color(0xFF65CDF3);
   static const Color brandOrangeBottom = brandOrange;
 
   /// Violeta de producto. Medido: #4129F0 (n=433) y #4128F0 (n=333) — el mismo
   /// color. Es el color del FAB central, los botones primarios y el bloque hero
   /// del dashboard de headhunter.
-  static const Color primary = Color(0xFF4129F0);
+  static const Color primary = Color(0xFF1F5ED9);
 
   /// Variante profunda para hero llenos y estado :pressed.
   /// Medido en el hero de `headhunter dashboard.png`: #3820D8 / #4028E8.
-  static const Color primaryDeep = Color(0xFF3820D8);
+  static const Color primaryDeep = Color(0xFF0A46B9);
 
   /// Variante clara para tintes, bordes activos y el final del degradado.
   /// Medido en acentos de `perfil de candidato.png`: #6870F0 / #9078E8.
-  static const Color primaryLight = Color(0xFF6D5AF5);
+  static const Color primaryLight = Color(0xFF65CDF3);
 
   // ───────────────────────────────────────────────────────────────────────────
   // SEMÁNTICOS
@@ -59,28 +65,48 @@ class MpTokens {
 
   /// Verde de éxito sobre superficie clara (texto "USD 120.000 anuales",
   /// checks de plan). Medido: #01813C (n=35).
-  static const Color successDeep = Color(0xFF01813C);
+  static const Color successDeep = Color(0xFF007840);
 
   /// Verde de íconos, barras de progreso y donas de dashboard.
   /// Medido en `dashboard empresa.png`: #20B068.
-  static const Color success = Color(0xFF20B068);
+  static const Color success = Color(0xFF29AC68);
 
   /// Azul profundo de enlaces y etiquetas ("Ver todas", "Ver pipeline").
   /// Medido: #0041B3 (n=314).
-  static const Color infoDeep = Color(0xFF0041B3);
+  static const Color infoDeep = Color(0xFF1F5ED9);
 
   /// Azul brillante de íconos y series de gráfico.
   /// Medido en `dashboard empresa.png`: #4070F8.
-  static const Color info = Color(0xFF4070F8);
+  static const Color info = Color(0xFF3D84EA);
 
   /// Rojo de error, badges de no leídos y acciones destructivas.
   /// Medido: #FD2E38 (n=46).
-  static const Color danger = Color(0xFFFD2E38);
+  static const Color danger = Color(0xFFDF202E);
 
   /// Ámbar premium (coronas, "Más popular", tips).
   /// Medido: #F8AF18 / #F7D005.
-  static const Color premium = Color(0xFFF8AF18);
+  static const Color premium = Color(0xFFF4A437);
   static const Color premiumBright = Color(0xFFF7D005);
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // IDENTIDAD WEB (mploya.ai) — nov 2026
+  // Colores leídos de las variables CSS del sitio (oklch → sRGB).
+  // ───────────────────────────────────────────────────────────────────────────
+
+  /// Celeste del degradado de marca (fin del degradado azul → celeste).
+  static const Color sky = Color(0xFF65CDF3);
+
+  /// Turquesa de acento (reemplaza al naranja como color de acento).
+  static const Color accent = Color(0xFF52D0B3);
+
+  /// Turquesa profundo, para texto/íconos de acento sobre fondo claro.
+  static const Color accentDeep = Color(0xFF009D82);
+
+  /// Azul tinta (bloques oscuros, texto sobre celeste).
+  static const Color ink = Color(0xFF0D1A32);
+
+  /// Celeste muy claro de fondos secundarios y botones secundarios.
+  static const Color secondarySoft = Color(0xFFE5F5FD);
 
   // ───────────────────────────────────────────────────────────────────────────
   // TINTES DE CATEGORÍA
@@ -91,16 +117,16 @@ class MpTokens {
   // ───────────────────────────────────────────────────────────────────────────
 
   /// Rol "Soy Candidato" + categoría naranja.
-  static const Color catOrange = brandOrange;
+  static const Color catOrange = accent;
 
   /// Rol "Candidato Confidencial" (medido: #4860E0) + categoría índigo.
-  static const Color catIndigo = Color(0xFF4860E0);
+  static const Color catIndigo = Color(0xFF5965CD);
 
   /// Rol "Soy Empresa" + categoría verde.
   static const Color catGreen = success;
 
   /// Rol "Soy Headhunter" (medido: #8040D8) + categoría púrpura.
-  static const Color catPurple = Color(0xFF8040D8);
+  static const Color catPurple = Color(0xFF9E77DC);
 
   /// Categoría azul (entrevistas, mensajes).
   static const Color catBlue = info;
@@ -115,31 +141,31 @@ class MpTokens {
 
   /// Fondo de página. Medido: #F8F8FF (blanco fantasma, levísimo tinte violeta)
   /// — aparece masivamente en `crear vacante.png` y `creditos y planes.png`.
-  static const Color lightBg = Color(0xFFF8F8FF);
+  static const Color lightBg = Color(0xFFFCFEFF);
 
   /// Superficie de tarjeta: blanco puro. Es el neutral dominante de todas las
   /// pantallas claras (n≈110.000–127.000 por imagen).
   static const Color lightCard = Color(0xFFFFFFFF);
 
   /// Relleno sutil (inputs en reposo, filas alternas, chips inactivos).
-  static const Color lightFill = Color(0xFFF4F4FA);
+  static const Color lightFill = Color(0xFFEEF5FA);
 
   /// Borde de tarjeta e input. Medido: #F0F0F8 / #F0F0FF.
-  static const Color lightBorder = Color(0xFFEDEDF6);
+  static const Color lightBorder = Color(0xFFD9E3EA);
 
   /// Borde algo más marcado (divisores, input enfocado en reposo).
-  static const Color lightBorderStrong = Color(0xFFE2E2EE);
+  static const Color lightBorderStrong = Color(0xFFC6D3DD);
 
   /// Texto principal. Los mockups tipografían los títulos en negro real: la
   /// rampa medida es #000000 → #202020 (puro antialiasing sobre blanco).
   /// Se usa un negro apenas desaturado para no vibrar en pantallas OLED.
-  static const Color lightText = Color(0xFF0A0A0F);
+  static const Color lightText = Color(0xFF122032);
 
   /// Texto secundario (subtítulos, descripciones).
-  static const Color lightTextSecondary = Color(0xFF5B5B6B);
+  static const Color lightTextSecondary = Color(0xFF5C6B7A);
 
   /// Texto terciario (timestamps, ayudas, placeholders).
-  static const Color lightTextTertiary = Color(0xFF9A9AAC);
+  static const Color lightTextTertiary = Color(0xFF8D9AA8);
 
   // ───────────────────────────────────────────────────────────────────────────
   // NEUTRALES · SUPERFICIE OSCURA
@@ -149,26 +175,26 @@ class MpTokens {
 
   /// Fondo de página. Medido en `centro de notificaciones.png`: #000810
   /// (n=44.211) — negro azulado, no gris.
-  static const Color darkBg = Color(0xFF000810);
+  static const Color darkBg = Color(0xFF040D1C);
 
   /// Superficie de tarjeta. Medido: #081018 (n=75.294), el neutral dominante.
-  static const Color darkCard = Color(0xFF081018);
+  static const Color darkCard = Color(0xFF0A1628);
 
   /// Superficie elevada (fila resaltada, sheet, chip activo).
   /// Medido: #101820 / #101028.
-  static const Color darkElevated = Color(0xFF101820);
+  static const Color darkElevated = Color(0xFF152235);
 
   /// Borde sobre oscuro. Medido: #182028.
-  static const Color darkBorder = Color(0xFF182028);
+  static const Color darkBorder = Color(0xFF232E3F);
 
   /// Texto principal sobre oscuro.
   static const Color darkText = Color(0xFFF7F8FC);
 
   /// Texto secundario sobre oscuro.
-  static const Color darkTextSecondary = Color(0xFFA3AABD);
+  static const Color darkTextSecondary = Color(0xFFA0B0C1);
 
   /// Texto terciario sobre oscuro.
-  static const Color darkTextTertiary = Color(0xFF6B7386);
+  static const Color darkTextTertiary = Color(0xFF657383);
 
   // ───────────────────────────────────────────────────────────────────────────
   // DEGRADADOS
@@ -183,9 +209,9 @@ class MpTokens {
 
   /// CTA de auth ("Iniciar sesión", "Crear cuenta"). Degradado VERTICAL.
   static const LinearGradient brandGradient = LinearGradient(
-    colors: [brandOrangeTop, brandOrangeBottom],
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
+    colors: [primary, sky],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
   );
 
   /// Bloque hero lleno (banda de métricas del dashboard de headhunter).

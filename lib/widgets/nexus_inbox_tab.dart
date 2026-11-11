@@ -273,7 +273,7 @@ class _NexusSignalCardState extends State<_NexusSignalCard> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: isMicroPitch
-                          ? [const Color(0xFF5F3DC4), const Color(0xFFAE3EC9)]
+                          ? [const Color(0xFF1F5ED9), const Color(0xFFAE3EC9)]
                           : [MployaTheme.brandAccent, const Color(0xFF00C65E)],
                     ),
                     borderRadius: BorderRadius.circular(8),
