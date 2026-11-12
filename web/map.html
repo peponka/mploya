@@ -33,12 +33,10 @@
   <script>
     var map = L.map('map', { zoomControl: false, attributionControl: true })
       .setView([-34.6037, -58.3816], 13);
-    // Mapa base claro (CARTO Positron, gratis y sin clave): combina con la
-    // estética de mploya.ai. Si sus tiles fallan, cae a OpenStreetMap y, como
-    // último recurso, al World_Street_Map de Esri que se usaba antes.
+    // Mapa base: OpenStreetMap (gratis, sin clave). Si sus tiles fallan, cae al
+    // World_Street_Map de Esri que se usaba antes. (CARTO se descartó: ahora
+    // exige clave y devuelve tiles con marca de agua en vez de un error.)
     var mpTileSources = [
-      { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-        attr: '&copy; OpenStreetMap &copy; CARTO', sub: 'abcd' },
       { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         attr: '&copy; OpenStreetMap', sub: 'abc' },
       { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
