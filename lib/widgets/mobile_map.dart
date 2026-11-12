@@ -70,7 +70,8 @@ class _MobileMapState extends State<_MobileMap> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFFF8F9FB))
       ..addJavaScriptChannel('MployaMap', onMessageReceived: _onJsMessage)
-      ..loadHtmlString(_html);
+      // baseUrl: OpenStreetMap exige un Referer válido; sin él bloquea los tiles.
+      ..loadHtmlString(_html, baseUrl: 'https://mploya.ai/');
   }
 
   void _onJsMessage(JavaScriptMessage message) {
