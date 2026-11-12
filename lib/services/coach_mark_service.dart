@@ -192,7 +192,7 @@ class CoachMarkService {
       if (_alive(cmEmpresaFeedMatchKey))
         _t(cmEmpresaFeedMatchKey, 'Elegí una vacante 🎯',
             'El Match IA se calcula siempre contra una vacante concreta.\nTocá acá para elegir una y ver el % de cada candidato.',
-            ContentAlign.left),
+            ContentAlign.bottom),
     ];
 
     if (targets.isEmpty || !context.mounted) return;

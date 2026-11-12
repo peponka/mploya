@@ -205,7 +205,9 @@ void main() {
       final size = Size(width, 900);
       await _pump(tester, size, _host(size: size));
       expect(tester.takeException(), isNull);
-      expect(find.text('Seleccionar vacante'), findsOneWidget);
+      // Feed limpio (nov 2026): la tarjeta de vacante pasó a la píldora de
+      // la barra superior de la pantalla; el card ya no la dibuja.
+      expect(find.text('Interesado'), findsOneWidget);
     });
   }
 
@@ -227,9 +229,9 @@ void main() {
           _host(size: size, match: 96, jobTitle: 'UX/UI Designer Senior'),
         );
         expect(tester.takeException(), isNull);
-        // Las seis acciones siguen presentes: se comprime, no se recorta.
-        for (final label in ['Match IA', 'Guardar', 'Mensaje', 'Invitar',
-            'Interesado', 'Compartir']) {
+        // Las cuatro acciones del feed limpio siguen presentes: se
+        // comprime, no se recorta.
+        for (final label in ['Interesado', 'Guardar', 'Mensaje', 'Más']) {
           expect(find.text(label), findsOneWidget, reason: label);
         }
       },
@@ -245,8 +247,8 @@ void main() {
       _host(size: size, match: 96, jobTitle: 'UX/UI Designer Senior'),
     );
 
-    // El botón "Interesado" mide 54pt de lado en el diseño aprobado. Si el
-    // FittedBox estuviera comprimiendo, mediría menos.
+    // El botón "Interesado" mide 48pt de lado en el feed limpio (nov 2026).
+    // Si el FittedBox estuviera comprimiendo, mediría menos.
     final interesado = find.ancestor(
       of: find.text('Interesado'),
       matching: find.byType(Column),
@@ -256,8 +258,8 @@ void main() {
           .descendant(of: interesado.first, matching: find.byType(Container))
           .first,
     );
-    expect(circulo.width, closeTo(54, 0.5));
-    expect(circulo.height, closeTo(54, 0.5));
+    expect(circulo.width, closeTo(48, 0.5));
+    expect(circulo.height, closeTo(48, 0.5));
   });
 
   testWidgets('sin vacante NO se muestra ningún porcentaje', (tester) async {
@@ -266,7 +268,6 @@ void main() {
       const Size(393, 852),
       _host(size: const Size(393, 852)),
     );
-    expect(find.text('Elegí vacante'), findsOneWidget);
     expect(find.text('Match IA'), findsNothing);
     expect(find.textContaining('%'), findsNothing);
   });
@@ -285,7 +286,8 @@ void main() {
     expect(find.textContaining('Postular'), findsNothing);
     expect(find.text('Ver vacante'), findsNothing);
     // Las acciones del recruiter sí están.
-    for (final label in ['Guardar', 'Mensaje', 'Invitar', 'Interesado']) {
+    // "Invitar" vive en la hoja de "Más" desde el feed limpio (nov 2026).
+    for (final label in ['Guardar', 'Mensaje', 'Interesado']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
   });

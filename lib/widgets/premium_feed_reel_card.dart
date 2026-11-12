@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -42,11 +44,6 @@ class PremiumFeedReelCard extends ConsumerStatefulWidget {
   ConsumerState<PremiumFeedReelCard> createState() =>
       _PremiumFeedReelCardState();
 }
-
-/// Estira [hijo] sólo en los formatos anchos; en mobile lo deja a su tamaño
-/// natural, para que el CTA de al lado no quede recortado.
-Widget _flexible(bool estirar, Widget hijo) =>
-    estirar ? Expanded(child: hijo) : hijo;
 
 class _IdentityInitials extends StatelessWidget {
   const _IdentityInitials({required this.initials, required this.size});
@@ -143,6 +140,53 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
   bool _wasPlayingBeforeRoute = false;
   bool _isMuted = false;
 
+  /// Feed limpio (nov 2026): a los 3 s la información y las acciones se
+  /// atenúan; tocar la pantalla las devuelve. Mismo criterio que el feed de
+  /// talento de Empresa.
+  static const Duration _chromeIdle = Duration(seconds: 3);
+  bool _chromeVisible = true;
+  Timer? _chromeTimer;
+  bool _showMuteFeedback = false;
+  Timer? _muteFeedbackTimer;
+
+  static const List<Shadow> _textShadow = [
+    Shadow(color: Color(0x73000000), blurRadius: 8, offset: Offset(0, 1)),
+  ];
+
+  void _scheduleChromeHide() {
+    _chromeTimer?.cancel();
+    if (widget.esPreview) return;
+    _chromeTimer = Timer(_chromeIdle, () {
+      if (mounted) setState(() => _chromeVisible = false);
+    });
+  }
+
+  void _showChrome() {
+    if (!_chromeVisible) setState(() => _chromeVisible = true);
+    _scheduleChromeHide();
+  }
+
+  /// Tap sobre el video: con la información oculta sólo la muestra; si el
+  /// video está en pausa lo reproduce; si no, activa o silencia el sonido.
+  void _onVideoTap() {
+    if (!_chromeVisible) {
+      _showChrome();
+      return;
+    }
+    final playing = _controller?.value.isPlaying ?? false;
+    if (!playing) {
+      _togglePlayPause();
+    } else {
+      _toggleMute();
+      _muteFeedbackTimer?.cancel();
+      setState(() => _showMuteFeedback = true);
+      _muteFeedbackTimer = Timer(const Duration(milliseconds: 700), () {
+        if (mounted) setState(() => _showMuteFeedback = false);
+      });
+    }
+    _scheduleChromeHide();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -154,6 +198,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     if (widget.esPreview) return;
     _initVideo();
     _loadBookmarkState();
+    _scheduleChromeHide();
   }
 
   @override
@@ -167,6 +212,8 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
 
   @override
   void dispose() {
+    _chromeTimer?.cancel();
+    _muteFeedbackTimer?.cancel();
     currentMainTabNotifier.removeListener(_onTabChanged);
     if (_controller != null && !_usesPreloaded) {
       _controller!.dispose();
@@ -280,6 +327,8 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
       if (!_controller!.value.isPlaying) {
         _controller!.setVolume(_isMuted ? 0 : 1);
         _controller!.play();
+        // Llegó a pantalla: se muestra la info y corre la cuenta otra vez.
+        _showChrome();
       }
     } else if (info.visibleFraction < 0.2 && _controller!.value.isPlaying) {
       _controller!.pause();
@@ -300,12 +349,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     setState(() {});
   }
 
-  // La composición aprobada no tiene botón de mute visible, así que este
-  // método quedó sin disparador en la UI. Se conserva intacto —igual que
-  // `_isMuted`, que sigue gobernando el volumen real del controller— por si
-  // vuelve a exponerse un control de audio; no es lógica muerta a borrar,
-  // es lógica de video que la instrucción pidió no tocar.
-  // ignore: unused_element
+  // Feed limpio (nov 2026): se dispara tocando el video (ver _onVideoTap).
   void _toggleMute() {
     if (_controller == null) return;
     setState(() => _isMuted = !_isMuted);
@@ -423,32 +467,6 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         viewerType == 'headhunter' &&
         isConfidentialAccountType(author.accountType);
 
-    Widget glassPill(IconData icon, String label) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.26),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: Colors.white),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     // Los cuatro botones de la composición aprobada son Guardar, Match,
     // Comentar y Compartir. Comentar se deja afuera a propósito: no hay
     // ningún conteo real de comentarios en el camino productivo (`Post.
@@ -467,25 +485,35 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: tamano,
-              height: tamano,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: activo
-                    ? MpTokens.primary
-                    : Colors.black.withValues(alpha: 0.30),
-                border: activo
-                    ? null
-                    : Border.all(color: Colors.white.withValues(alpha: 0.14)),
+            // Feed limpio: sólo la acción principal lleva placa; el resto es
+            // el ícono solo, con sombra para leerse sobre cualquier video.
+            if (activo)
+              Container(
+                width: tamano,
+                height: tamano,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: MpTokens.primary,
+                  boxShadow: MpTokens.glow(MpTokens.primary),
+                ),
+                child: Icon(
+                  icon,
+                  color: Colors.white,
+                  size: widget.webMode ? 23 : 21,
+                ),
+              )
+            else
+              SizedBox(
+                width: tamano,
+                height: widget.webMode ? 40 : 36,
+                child: Icon(
+                  icon,
+                  color: Colors.white,
+                  size: widget.webMode ? 30 : 28,
+                  shadows: _textShadow,
+                ),
               ),
-              child: Icon(
-                icon,
-                color: Colors.white,
-                size: widget.webMode ? 23 : 21,
-              ),
-            ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             if (value != null)
               Text(
                 value,
@@ -493,6 +521,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
                   color: Colors.white,
+                  shadows: _textShadow,
                 ),
               ),
             Text(
@@ -502,6 +531,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
+                shadows: _textShadow,
               ),
             ),
           ],
@@ -509,12 +539,23 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
       );
     }
 
+    // Envuelve lo que se atenúa a los 3 s. Oculto no recibe toques: el primer
+    // tap sólo devuelve la información.
+    Widget chrome(Widget child) => IgnorePointer(
+          ignoring: !_chromeVisible,
+          child: AnimatedOpacity(
+            opacity: _chromeVisible ? 1 : 0,
+            duration: const Duration(milliseconds: 350),
+            child: child,
+          ),
+        );
+
     final overlay = Stack(
       fit: StackFit.expand,
       children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: _togglePlayPause,
+          onTap: _onVideoTap,
           child: protectedForHeadhunter
               ? const DecoratedBox(
                   decoration: BoxDecoration(
@@ -559,16 +600,17 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: _togglePlayPause,
+              onTap: _onVideoTap,
             ),
           ),
         // Acciones laterales simples: Guardar, Match, Compartir. Sin badges
         // de match ni botón de mute arriba — la composición aprobada no los
         // tiene; el % de match vive sólo en la barra inferior.
         Positioned(
-          top: widget.webMode ? 24 : 20,
-          right: widget.webMode ? 24 : 14,
-          child: Column(
+          bottom: widget.webMode ? 28 : 112,
+          right: widget.webMode ? 20 : 10,
+          child: chrome(Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               sideAction(
                 icon: _isBookmarked
@@ -594,7 +636,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                 onTap: _shareProfile,
               ),
             ],
-          ),
+          )),
         ),
         if (mostrarFondoIdle || protectedForHeadhunter)
           const SizedBox.shrink()
@@ -622,33 +664,77 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
               ),
             ),
           ),
-        // Información de la vacante: compacta, directo sobre el video —sin
-        // caja oscura envolvente—, y la barra de match+CTA como único
-        // elemento con superficie propia (blanca), igual que en la
-        // composición aprobada.
+        // Velo inferior sólo en el tercio de abajo (se va con la info).
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 300,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: _chromeVisible ? 1 : 0,
+              duration: const Duration(milliseconds: 350),
+              child: const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [Color(0x99000000), Color(0x00000000)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        // Feedback de sonido al tocar el video.
+        Center(
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              opacity: _showMuteFeedback ? 1 : 0,
+              duration: const Duration(milliseconds: 150),
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: const BoxDecoration(
+                  color: Color(0x66000000),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  _isMuted
+                      ? CupertinoIcons.volume_off
+                      : CupertinoIcons.volume_up,
+                  size: 28,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ),
+        // Información (feed limpio, nov 2026): empresa + título en una línea,
+        // salario/ubicación como texto y una fila chica de Match + CTA. Antes
+        // eran título de 2 líneas a 24pt, píldoras y una barra blanca de
+        // Match que tapaban buena parte del video.
         Positioned(
           left: widget.webMode ? 28 : 16,
-          right: widget.webMode ? 138 : 86,
-          // En móvil la barra flota sobre el reel. La información queda por
-          // encima de esa zona para conservar el video a pantalla completa.
+          right: widget.webMode ? 120 : 76,
           bottom: widget.webMode ? 28 : 112,
-          child: Column(
+          child: chrome(Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 children: [
                   Container(
-                    width: widget.webMode ? 40 : 34,
-                    height: widget.webMode ? 40 : 34,
+                    width: 26,
+                    height: 26,
                     decoration: BoxDecoration(
                       color: MpTokens.primary.withValues(alpha: 0.86),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     alignment: Alignment.center,
                     child: author.avatarUrl?.trim().isNotEmpty == true
                         ? ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(8),
                             child: Image.network(
                               author.avatarUrl!,
                               width: double.infinity,
@@ -656,198 +742,145 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) => _IdentityInitials(
                                 initials: author.initials,
-                                size: widget.webMode ? 15 : 13,
+                                size: 11,
                               ),
                             ),
                           )
                         : _IdentityInitials(
                             initials: author.initials,
-                            size: widget.webMode ? 15 : 13,
+                            size: 11,
                           ),
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 8),
                   Flexible(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            subtitle.isNotEmpty ? subtitle : author.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: widget.webMode ? 14 : 13,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Text(
-                            roleLabel,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      subtitle.isNotEmpty ? subtitle : author.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13,
+                        shadows: _textShadow,
+                      ),
                     ),
                   ),
                   if (author.isVerified) ...[
                     const SizedBox(width: 5),
                     const Icon(
                       CupertinoIcons.checkmark_seal_fill,
-                      color: Color(0xFF4ADE80),
+                      color: MpTokens.sky,
                       size: 14,
                     ),
                   ],
+                  const SizedBox(width: 6),
+                  Text(
+                    roleLabel,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.75),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      shadows: _textShadow,
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 9),
+              const SizedBox(height: 6),
               Text(
                 title,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: widget.webMode ? 32 : 24,
+                  fontSize: widget.webMode ? 26 : 20,
                   fontWeight: FontWeight.w800,
                   color: Colors.white,
-                  height: 1.05,
+                  height: 1.1,
+                  shadows: _textShadow,
                 ),
               ),
               if (salary.isNotEmpty || location.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (salary.isNotEmpty)
-                      glassPill(CupertinoIcons.money_dollar_circle, salary),
-                    if (location.isNotEmpty)
-                      glassPill(CupertinoIcons.location_solid, location),
-                  ],
+                const SizedBox(height: 3),
+                Text(
+                  [
+                    if (salary.isNotEmpty) salary,
+                    if (location.isNotEmpty) location,
+                  ].join('  ·  '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white.withValues(alpha: 0.9),
+                    shadows: _textShadow,
+                  ),
                 ),
               ],
-              const SizedBox(height: 14),
-              // La fila de acciones se ajusta al ancho REAL de la ficha, no
-              // al formato: en desktop el reel se acota a 470 px, así que con
-              // las medidas anchas el CTA salía recortado ("Ver v…").
-              LayoutBuilder(
-                builder: (context, restriccion) {
-                  final compacto = restriccion.maxWidth < 340;
-                  // La CTA abre el detalle, no es el foco principal del reel.
-                  // Una altura de 72 y ancho expandido la convertían en un
-                  // bloque tosco que tapaba el video cuando no había match.
-                  final alto = compacto ? 42.0 : 46.0;
-                  final anchoCta = compacto ? 118.0 : 136.0;
-                  return Row(
-                    key: widget.isFirstCard ? cmFeedActionsKey : null,
-                    children: [
-                      // Sin match calculado la ficha no dibuja el anillo: se
-                      // dejaba un porcentaje inventado donde no había dato.
-                      if (matchScore != null) ...[
-                        _flexible(
-                          !compacto,
-                          Container(
-                            height: alto,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: compacto ? 11 : 16,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              children: [
-                                SizedBox(
-                                  width: compacto ? 36 : 42,
-                                  height: compacto ? 36 : 42,
-                                  child: CustomPaint(
-                                    painter: _ProgressRingPainter(
-                                      progress: matchScore / 100,
-                                      color: matchScore >= 85
-                                          ? const Color(0xFF4ADE80)
-                                          : MpTokens.primary,
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        '$matchScore%',
-                                        style: const TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w800,
-                                          color: Color(0xFF111827),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                if (!compacto) ...[
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      'Match IA',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.8,
-                                        ),
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                      ],
-                      SizedBox(
-                        width: anchoCta,
-                        child: GestureDetector(
-                          onTap: _openProfile,
-                          child: Container(
-                            height: alto,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: compacto ? 12 : 16,
-                            ),
-                            decoration: BoxDecoration(
-                              color: MpTokens.primary,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              detailActionLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: compacto ? 13 : 14,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
+              const SizedBox(height: 10),
+              Row(
+                key: widget.isFirstCard ? cmFeedActionsKey : null,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Sin match calculado no se dibuja nada (no inventar datos).
+                  if (matchScore != null) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: MpTokens.accent,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$matchScore% match',
+                        style: const TextStyle(
+                          color: MpTokens.ink,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ],
-                  );
-                },
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  GestureDetector(
+                    onTap: _openProfile,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            detailActionLabel,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            CupertinoIcons.chevron_right,
+                            size: 12,
+                            color: Colors.white,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
-          ),
+          )),
         ),
       ],
     );
@@ -894,40 +927,5 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         },
       ),
     );
-  }
-}
-
-class _ProgressRingPainter extends CustomPainter {
-  final double progress;
-  final Color color;
-
-  const _ProgressRingPainter({required this.progress, required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 2;
-    final bg = Paint()
-      ..color = const Color(0x33FFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4;
-    final fg = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round;
-    canvas.drawCircle(center, radius, bg);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -1.5708,
-      progress.clamp(0, 1) * 6.2832,
-      false,
-      fg,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _ProgressRingPainter oldDelegate) {
-    return oldDelegate.progress != progress || oldDelegate.color != color;
   }
 }

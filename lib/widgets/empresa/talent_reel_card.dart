@@ -1,9 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../models/models.dart';
-import '../../services/coach_mark_service.dart';
 import '../../navigation/main_navigation.dart';
 import '../../screens/chat_inmail_screen.dart';
 import '../../screens/empresa/empresa_candidato_perfil_screen.dart';
@@ -63,6 +64,14 @@ class TalentReelCard extends StatefulWidget {
   final VoidCallback onSelectJob;
   final VoidCallback? onShortlist;
 
+  /// Tocar el video activa o silencia el sonido (como en TikTok). El estado
+  /// vive en la pantalla para que no se reinicie al pasar de candidato.
+  final VoidCallback? onToggleMute;
+
+  /// Avisa a la pantalla si la información está visible o atenuada, para que
+  /// la barra superior se atenúe junto con el card.
+  final ValueChanged<bool>? onChromeVisibleChanged;
+
   /// Primer card del feed embebido: acá se ancla el coach mark que
   /// explica que el Match IA necesita una vacante elegida (29/8/2026).
   final bool isFirstCard;
@@ -79,6 +88,8 @@ class TalentReelCard extends StatefulWidget {
     this.selectedJobMeta,
     this.matchPercentage,
     this.onShortlist,
+    this.onToggleMute,
+    this.onChromeVisibleChanged,
     this.isFirstCard = false,
   });
 
@@ -120,11 +131,23 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
   bool _interested = false;
   bool _wasPlayingBeforeRoute = false;
 
+  /// Feed limpio (nov 2026): a los 3 s de reproducción la información y el
+  /// riel se atenúan para dejar el video despejado; tocar la pantalla los
+  /// vuelve a mostrar.
+  static const Duration _chromeIdle = Duration(seconds: 3);
+  bool _chromeVisible = true;
+  Timer? _chromeTimer;
+
+  /// Ícono de sonido que aparece un instante en el centro al tocar el video.
+  bool _showMuteFeedback = false;
+  Timer? _muteFeedbackTimer;
+
   @override
   void initState() {
     super.initState();
     _initVideo();
     _loadSavedState();
+    _scheduleChromeHide();
   }
 
   @override
@@ -148,10 +171,65 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
         oldWidget.muted != widget.muted) {
       _syncPlayback();
     }
+    // Al llegar a este candidato la información se muestra de nuevo y vuelve
+    // a correr la cuenta para atenuarse.
+    // Se asigna directo (estamos dentro del build del padre) y se le avisa
+    // a la pantalla recién en el próximo frame.
+    if (widget.isActive && !oldWidget.isActive) {
+      _chromeVisible = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.isActive) {
+          widget.onChromeVisibleChanged?.call(true);
+        }
+      });
+      _scheduleChromeHide();
+    }
+  }
+
+  // ── Feed limpio: mostrar / atenuar la información ────────────────────────
+
+  void _scheduleChromeHide() {
+    _chromeTimer?.cancel();
+    if (!widget.isActive) return;
+    _chromeTimer = Timer(_chromeIdle, () {
+      if (!mounted || !widget.isActive) return;
+      setState(() => _chromeVisible = false);
+      widget.onChromeVisibleChanged?.call(false);
+    });
+  }
+
+  void _showChrome() {
+    if (!_chromeVisible) {
+      setState(() => _chromeVisible = true);
+      widget.onChromeVisibleChanged?.call(true);
+    }
+    _scheduleChromeHide();
+  }
+
+  /// Tap sobre el video: si la información está atenuada, sólo la muestra;
+  /// si ya está visible, activa o silencia el sonido.
+  void _onVideoTap() {
+    if (!_chromeVisible) {
+      _showChrome();
+      return;
+    }
+    if (widget.onToggleMute == null) {
+      _togglePlayPause();
+    } else {
+      widget.onToggleMute!();
+      _muteFeedbackTimer?.cancel();
+      setState(() => _showMuteFeedback = true);
+      _muteFeedbackTimer = Timer(const Duration(milliseconds: 700), () {
+        if (mounted) setState(() => _showMuteFeedback = false);
+      });
+    }
+    _scheduleChromeHide();
   }
 
   @override
   void dispose() {
+    _chromeTimer?.cancel();
+    _muteFeedbackTimer?.cancel();
     feedRouteObserver.unsubscribe(this);
     if (_controller != null && !_usesPreloaded) {
       _controller!.dispose();
@@ -250,15 +328,6 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
     setState(() {});
   }
 
-  /// Duración del pitch, para la píldora "▶ 0:58" del mockup.
-  String? _durationLabel() {
-    final duration = _controller?.value.duration;
-    if (duration == null || duration.inSeconds <= 0) return null;
-    final minutes = duration.inMinutes;
-    final seconds = duration.inSeconds % 60;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
-  }
-
   // ── Acciones del recruiter ────────────────────────────────────────────────
 
   Future<void> _loadSavedState() async {
@@ -346,6 +415,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
       builder: (sheetContext) => CupertinoActionSheet(
         title: Text(widget.candidate.name),
         actions: [
+
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(sheetContext);
@@ -360,6 +430,25 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
             },
             child: const Text('Agregar al pipeline'),
           ),
+          // "Invitar" salió del riel (feed limpio, nov 2026) y vive acá.
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(sheetContext);
+              _openScheduling();
+            },
+            child: const Text('Invitar a entrevista'),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(sheetContext);
+              widget.onSelectJob();
+            },
+            child: Text(
+              widget.selectedJobTitle == null
+                  ? 'Elegir vacante para el Match'
+                  : 'Cambiar vacante del Match',
+            ),
+          ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),
@@ -369,172 +458,186 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
     );
   }
 
-  // ── Datos derivados ───────────────────────────────────────────────────────
+  // ── UI · feed limpio (nov 2026) ───────────────────────────────────────────
+  //
+  // Rediseño pedido por Pedro: la pantalla anterior tapaba más de la mitad del
+  // video (6 botones grandes con placa, 5 chips, bio de 2 líneas y la tarjeta
+  // de vacante). Ahora:
+  //   · riel de 4 acciones (Interesado · Guardar · Mensaje · Compartir), sin
+  //     placa salvo la principal; "Invitar" y "Elegir vacante" pasaron a la
+  //     hoja de Compartir y a la píldora de vacante de la barra superior;
+  //   · info en 2 líneas (nombre + Match, puesto) + 2 habilidades; la bio, la
+  //     meta y la disponibilidad se ven en el perfil (tocando el nombre);
+  //   · velo sólo en el tercio inferior;
+  //   · a los 3 s la información se atenúa; tocar la pantalla la devuelve.
 
-  /// Años de experiencia DERIVADOS de datos reales.
-  ///
-  /// La versión anterior hacía `experience.length * 2`, o sea inventaba dos
-  /// años por puesto. Acá se busca el año más antiguo declarado en las
-  /// duraciones ("2020 - 2022") y se cuenta desde ahí. Si no hay ningún año
-  /// parseable devuelve null y la línea no se muestra: preferimos no decir nada
-  /// antes que decir un número falso.
-  int? _experienceYears() {
-    var earliest = 9999;
-    final yearPattern = RegExp(r'(19|20)\d{2}');
-
-    for (final item in widget.candidate.experience) {
-      for (final match in yearPattern.allMatches(item.duration)) {
-        final year = int.tryParse(match.group(0)!);
-        if (year != null && year < earliest) earliest = year;
-      }
-    }
-
-    if (earliest == 9999) return null;
-    final years = DateTime.now().year - earliest;
-    return years > 0 ? years : null;
-  }
-
-  String? _availabilityLabel() {
-    if (widget.candidate.isOpenToWork) return 'Disponible: Inmediata';
-    if (widget.candidate.accountType.toLowerCase().startsWith('confidenc')) {
-      return 'Perfil confidencial';
-    }
-    return null;
-  }
+  static const List<Shadow> _textShadow = [
+    Shadow(color: Color(0x73000000), blurRadius: 8, offset: Offset(0, 1)),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return MpSurface(
       style: MpSurfaceStyle.dark,
       child: GestureDetector(
-        onTap: _togglePlayPause,
+        onTap: _onVideoTap,
         behavior: HitTestBehavior.opaque,
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Alto real del REEL, que no es el de la pantalla: la barra
-            // inferior le resta ~80pt (en un 393x852 el reel mide ~772).
-            final alto = constraints.maxHeight;
-
-            // FIX (Pedro, 30/8/2026): la barra superior de la pantalla
-            // (volver · Para ti/Explorar · sonido · menú) se dibuja ENCIMA de
-            // este card, dentro de un SafeArea, y mide 58pt (42 de botón +
-            // 8+8 de padding) más el notch. Acá se reservaba 0 en pantallas
-            // altas, así que el riel —alineado abajo, pero más alto que el
-            // hueco libre— terminaba metiéndose DEBAJO de esa barra: el
-            // anillo de Match ("Elegí vacante" / "Match IA") quedaba pisando
-            // los botones de sonido y menú. El golden test no lo detectaba
-            // porque monta el card solo, sin la barra de la pantalla.
             final topInset = MediaQuery.of(context).padding.top;
+            // La barra superior de la pantalla mide ~58pt + notch: el riel
+            // nunca sube por encima de eso (bug del 30/8/2026).
             final railTop = topInset + 66;
 
-            // Separador inferior. El bloque de datos sólo ocupa TODO el ancho
-            // en su última fila (la tarjeta de vacante, ~85pt); el resto del
-            // texto ya se angosta solo para no cruzarse con el riel. 130
-            // despeja esa tarjeta con margen y, al mismo tiempo, le devuelve
-            // al riel el alto que ahora se reserva arriba, para que siga
-            // entrando a tamaño natural en vez de comprimirse.
-            final railBottom =
-                alto >= 740 ? 130.0 : (alto >= 620 ? 120.0 : 100.0);
-
             return Stack(
-          fit: StackFit.expand,
-          children: [
-            // Con video se usa el fondo compartido. Ante error se dibuja un
-            // respaldo propio: el del widget compartido centra dos líneas de
-            // texto que quedaban PISANDO el nombre del candidato. Fondo
-            // degradado (no negro plano) + ícono en placa + una sola línea,
-            // todo por encima de donde arranca el bloque de datos.
-            if (_hasError)
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF0D1A32),
-                      Color(0xFF0D1A32),
-                      MpTokens.darkBg,
-                    ],
+              fit: StackFit.expand,
+              children: [
+                if (_hasError)
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0xFF0D1A32),
+                          Color(0xFF0D1A32),
+                          MpTokens.darkBg,
+                        ],
+                      ),
+                    ),
+                    child: Align(
+                      alignment: Alignment(0, -0.32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _NoVideoBadge(),
+                          SizedBox(height: 12),
+                          Text(
+                            'Sin video pitch todavía',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.2,
+                              color: Color(0xBFFFFFFF),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  ReelVideoBackground(
+                    author: widget.candidate,
+                    controller: _controller,
+                    isInitialized: _isInitialized,
+                    hasError: _hasError,
                   ),
-                ),
-                child: Align(
-                  // Arriba del bloque de datos, no detrás del nombre.
-                  alignment: Alignment(0, -0.32),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _NoVideoBadge(),
-                      SizedBox(height: 12),
-                      Text(
-                        'Sin video pitch todavía',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.2,
-                          color: Color(0xBFFFFFFF),
+                // Velo superior finito: sólo para que se lea la barra de
+                // arriba (Para ti / Explorar) sobre videos claros.
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 130,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x59000000), Color(0x00000000)],
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
-              )
-            else
-              ReelVideoBackground(
-                author: widget.candidate,
-                controller: _controller,
-                isInitialized: _isInitialized,
-                hasError: _hasError,
-              ),
-            // Velo inferior: sin esto el texto blanco no se lee sobre el video.
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [
-                    Color(0xF2000000),
-                    Color(0xA6000000),
-                    Color(0x00000000),
-                  ],
-                  stops: [0.0, 0.45, 0.82],
+                // Velo inferior sólo en el tercio de abajo, y se va con la
+                // información para que el video quede limpio.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: constraints.maxHeight * 0.38,
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: _chromeVisible ? 1 : 0,
+                      duration: const Duration(milliseconds: 350),
+                      child: const DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            colors: [Color(0xB3000000), Color(0x00000000)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            if (!_isInitialized && !_hasError)
-              const Center(
-                child: CupertinoActivityIndicator(
-                  radius: 16,
-                  color: Color(0xFFFFFFFF),
+                if (!_isInitialized && !_hasError)
+                  const Center(
+                    child: CupertinoActivityIndicator(
+                      radius: 16,
+                      color: Color(0xFFFFFFFF),
+                    ),
+                  ),
+                // Feedback de sonido al tocar el video.
+                Center(
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      opacity: _showMuteFeedback ? 1 : 0,
+                      duration: const Duration(milliseconds: 150),
+                      child: Container(
+                        width: 64,
+                        height: 64,
+                        decoration: const BoxDecoration(
+                          color: Color(0x66000000),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          widget.muted
+                              ? CupertinoIcons.volume_off
+                              : CupertinoIcons.volume_up,
+                          size: 28,
+                          color: const Color(0xFFFFFFFF),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            // El riel mide ~546pt. En pantallas bajas (iPhone SE 667, teclado
-            // abierto, DevTools acoplado abajo) no entraba y se salía por
-            // arriba, encimándose con la barra superior.
-            //
-            // Se le acota el alto REAL disponible y se reduce en bloque con
-            // FittedBox: en 852pt sobra espacio, así que no escala nada y la
-            // pantalla aprobada queda idéntica. Sólo comprime cuando hace falta,
-            // y lo hace de forma uniforme (no achica sólo el texto).
-            Positioned(
-              right: MpTokens.space12,
-              bottom: railBottom,
-              top: railTop,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.bottomCenter,
-                child: _actionRail(),
-              ),
-            ),
-            // El bloque inferior ocupa todo el ancho; sólo el TEXTO se angosta
-            // para no meterse debajo del riel. La tarjeta de vacante va a ancho
-            // completo, como en el PNG — así su texto no se corta.
-            Positioned(
-              left: MpTokens.screenPadding,
-              right: MpTokens.screenPadding,
-              bottom: MpTokens.space12,
-              child: _candidateInfo(),
-            ),
-          ],
+                // Riel + info: se atenúan juntos. Con la info oculta no
+                // reciben toques, así el primer tap sólo la vuelve a mostrar.
+                Positioned.fill(
+                  child: IgnorePointer(
+                    ignoring: !_chromeVisible,
+                    child: AnimatedOpacity(
+                      opacity: _chromeVisible ? 1 : 0,
+                      duration: const Duration(milliseconds: 350),
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            right: MpTokens.space12,
+                            bottom: MpTokens.space24,
+                            top: railTop,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.bottomCenter,
+                              child: _actionRail(),
+                            ),
+                          ),
+                          Positioned(
+                            left: MpTokens.screenPadding,
+                            // Reserva para el riel (botón de 48 + margen).
+                            right: 76,
+                            bottom: MpTokens.space24,
+                            child: _candidateInfo(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             );
           },
         ),
@@ -548,11 +651,16 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        KeyedSubtree(
-          key: widget.isFirstCard ? cmEmpresaFeedMatchKey : null,
-          child: _matchIndicator(),
+        // Acción principal del recruiter: la única con placa de color.
+        _railAction(
+          icon: _interested
+              ? CupertinoIcons.hand_thumbsup_fill
+              : CupertinoIcons.hand_thumbsup,
+          label: 'Interesado',
+          solid: true,
+          onTap: _markInterested,
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
         _railAction(
           icon: _isSaved
               ? CupertinoIcons.bookmark_fill
@@ -561,100 +669,19 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
           active: _isSaved,
           onTap: _toggleSaved,
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
         _railAction(
           icon: CupertinoIcons.chat_bubble_text,
           label: 'Mensaje',
           onTap: _openChat,
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
         _railAction(
-          icon: CupertinoIcons.calendar,
-          label: 'Invitar',
-          onTap: _openScheduling,
-        ),
-        const SizedBox(height: 18),
-        // Acción principal del recruiter: relleno violeta en el mockup.
-        _railAction(
-          icon: CupertinoIcons.hand_thumbsup_fill,
-          label: 'Interesado',
-          solid: true,
-          onTap: _markInterested,
-        ),
-        const SizedBox(height: 18),
-        _railAction(
-          icon: CupertinoIcons.arrowshape_turn_up_right,
-          label: 'Compartir',
+          icon: CupertinoIcons.ellipsis_circle,
+          label: 'Más',
           onTap: _share,
         ),
       ],
-    );
-  }
-
-  /// Anillo de Match. Sin vacante seleccionada NO hay porcentaje: se invita a
-  /// elegir vacante, porque el Match de Empresa es contra una vacante.
-  Widget _matchIndicator() {
-    final match = widget.matchPercentage;
-
-    return GestureDetector(
-      onTap: widget.onSelectJob,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 58,
-            height: 58,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Disco oscuro bajo el anillo, como en el mockup.
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: const BoxDecoration(
-                    color: Color(0xCC0A0A12),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                if (match != null)
-                  MpProgressRing(
-                    value: match / 100,
-                    size: 58,
-                    stroke: 4.5,
-                    color: MpTokens.primaryLight,
-                    center: Text(
-                      '$match%',
-                      style: MpTokens.label.copyWith(
-                        color: const Color(0xFFFFFFFF),
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  )
-                else
-                  const Icon(
-                    CupertinoIcons.sparkles,
-                    size: 25,
-                    color: Color(0xFFFFFFFF),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 7),
-          SizedBox(
-            width: 78,
-            child: Text(
-              match != null ? 'Match IA' : 'Elegí vacante',
-              textAlign: TextAlign.center,
-              style: MpTokens.micro.copyWith(
-                color: const Color(0xFFFFFFFF),
-                fontSize: 12.5,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -666,38 +693,52 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
     bool active = false,
   }) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        onTap();
+        _scheduleChromeHide();
+      },
       behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: solid
-                  ? MpTokens.primary
-                  : (active ? const Color(0xCC2A2A38) : const Color(0xB31A1A22)),
-              shape: BoxShape.circle,
-              boxShadow: solid ? MpTokens.glow(MpTokens.primary) : null,
-            ),
-            child: Icon(icon, size: 24, color: const Color(0xFFFFFFFF)),
-          ),
-          const SizedBox(height: 7),
-          SizedBox(
-            width: 78,
-            child: Text(
+      child: SizedBox(
+        width: 56,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (solid)
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: MpTokens.primary,
+                  shape: BoxShape.circle,
+                  boxShadow: MpTokens.glow(MpTokens.primary),
+                ),
+                child: Icon(icon, size: 23, color: const Color(0xFFFFFFFF)),
+              )
+            else
+              SizedBox(
+                width: 48,
+                height: 36,
+                child: Icon(
+                  icon,
+                  size: 29,
+                  color: active ? MpTokens.sky : const Color(0xFFFFFFFF),
+                  shadows: _textShadow,
+                ),
+              ),
+            const SizedBox(height: 4),
+            Text(
               label,
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: MpTokens.micro.copyWith(
                 color: const Color(0xFFFFFFFF),
-                fontSize: 12.5,
+                fontSize: 11.5,
+                shadows: _textShadow,
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -707,29 +748,19 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
   Widget _candidateInfo() {
     const white = Color(0xFFFFFFFF);
     final candidate = widget.candidate;
-    final years = _experienceYears();
-    final skills = candidate.tags.take(4).toList();
+    final skills = candidate.tags.take(2).toList();
     final extra = candidate.tags.length - skills.length;
-    final availability = _availabilityLabel();
-    final duration = _durationLabel();
+    final match = widget.matchPercentage;
 
-    // Reserva para el riel de acciones: 54 del botón + 12 de margen + aire.
-    const railInset = 78.0;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(right: railInset),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-        GestureDetector(
-          onTap: _openProfile,
-          behavior: HitTestBehavior.opaque,
-          child: Row(
+    return GestureDetector(
+      // Tocar el bloque abre el perfil completo (bio, experiencia, idiomas).
+      onTap: _openProfile,
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
@@ -737,338 +768,84 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                   candidate.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: MpTokens.h1.copyWith(
+                  style: MpTokens.h2.copyWith(
                     color: white,
-                    fontSize: 24,
-                    letterSpacing: -0.8,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    shadows: _textShadow,
                   ),
                 ),
               ),
               if (candidate.isVerified) ...[
-                const SizedBox(width: 7),
-                const MpVerifiedBadge(size: 18, color: MpTokens.primaryLight),
+                const SizedBox(width: 6),
+                const MpVerifiedBadge(size: 16, color: MpTokens.sky),
+              ],
+              if (match != null) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: MpTokens.accent,
+                    borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+                  ),
+                  child: Text(
+                    '$match% match',
+                    style: MpTokens.micro.copyWith(
+                      color: MpTokens.ink,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ],
             ],
           ),
-        ),
-        if (candidate.headline.isNotEmpty) ...[
-          const SizedBox(height: 3),
-          Text(
-            candidate.headline,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: MpTokens.bodyStrong.copyWith(
-              color: MpTokens.primaryLight,
-              fontSize: 15.5,
+          if (candidate.headline.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              candidate.headline,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: MpTokens.bodyStrong.copyWith(
+                color: MpTokens.sky,
+                fontSize: 14.5,
+                shadows: _textShadow,
+              ),
             ),
-          ),
-        ],
-        const SizedBox(height: 9),
-        // Sin separador "·": cuando la meta pasa a dos líneas el punto quedaba
-        // colgando al final de la primera. El espaciado ya separa los datos.
-        Wrap(
-          spacing: 14,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (candidate.location?.isNotEmpty ?? false)
-              _meta(CupertinoIcons.placemark, candidate.location!),
-            if (years != null)
-              _meta(CupertinoIcons.briefcase, '$years años exp.'),
           ],
-        ),
-        if (availability != null) ...[
-          const SizedBox(height: 5),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                CupertinoIcons.bolt_fill,
-                size: 15,
-                color: Color(0xFF3DDC84),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                availability,
-                style: MpTokens.bodyStrong.copyWith(
-                  color: const Color(0xFF3DDC84),
-                  fontSize: 14.5,
-                ),
-              ),
-            ],
-          ),
-        ],
-        if (skills.isNotEmpty) ...[
-          const SizedBox(height: 11),
-          Wrap(
-            spacing: 7,
-            runSpacing: 7,
-            children: [
-              for (final skill in skills) _skillChip(skill),
-              if (extra > 0) _skillChip('+$extra'),
-            ],
-          ),
-        ],
-        if (candidate.about?.isNotEmpty ?? false) ...[
-          const SizedBox(height: 12),
-          _quote(candidate.about!),
-        ],
-        if (duration != null) ...[
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xB31A1A22),
-                  borderRadius: BorderRadius.circular(MpTokens.radiusPill),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      CupertinoIcons.play_fill,
-                      size: 12,
-                      color: white,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      duration,
-                      style: MpTokens.micro.copyWith(color: white, fontSize: 12.5),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'Video Pitch',
-                style: MpTokens.micro.copyWith(
-                  color: const Color(0xB3FFFFFF),
-                  fontSize: 12.5,
-                ),
-              ),
-            ],
-          ),
-        ],
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        _jobContextCard(),
-      ],
-    );
-  }
-
-  Widget _meta(IconData icon, String label) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: const Color(0xE6FFFFFF)),
-        const SizedBox(width: 5),
-        Text(
-          label,
-          style: MpTokens.body.copyWith(
-            color: const Color(0xE6FFFFFF),
-            fontSize: 14.5,
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Cita del pitch con las comillas decorativas del mockup.
-  Widget _quote(String text) {
-    return Stack(
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 22, right: 18),
-          child: Text(
-            text,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: MpTokens.body.copyWith(
-              color: const Color(0xFFFFFFFF),
-              fontSize: 14.5,
-              height: 1.42,
+          if (skills.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final skill in skills) _skillChip(skill),
+                if (extra > 0) _skillChip('+$extra'),
+              ],
             ),
-          ),
-        ),
-        const Positioned(
-          left: 0,
-          top: -4,
-          child: Text(
-            '“',
-            style: TextStyle(
-              color: Color(0x99FFFFFF),
-              fontSize: 34,
-              fontWeight: FontWeight.w700,
-              height: 1,
-            ),
-          ),
-        ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 
   Widget _skillChip(String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xA61A1A22),
+        color: const Color(0x2EFFFFFF),
         borderRadius: BorderRadius.circular(MpTokens.radiusPill),
       ),
       child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: MpTokens.micro.copyWith(
           color: const Color(0xFFFFFFFF),
-          fontSize: 13,
-        ),
-      ),
-    );
-  }
-
-  /// Tarjeta de contexto: contra qué vacante se mira a este candidato.
-  ///
-  /// El mockup pone acá un botón violeta "Ver vacante". Como la Empresa no está
-  /// buscando trabajo, el botón hace la acción del recruiter: elegir o cambiar
-  /// la vacante contra la que se calcula el Match.
-  Widget _jobContextCard() {
-    final hasJob = widget.selectedJobTitle != null;
-    const white = Color(0xFFFFFFFF);
-
-    return GestureDetector(
-      onTap: widget.onSelectJob,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.all(11),
-        decoration: BoxDecoration(
-          color: const Color(0xB3121218),
-          borderRadius: BorderRadius.circular(MpTokens.radiusLG),
-          border: Border.all(color: const Color(0x1FFFFFFF)),
-        ),
-        child: Row(
-          children: [
-            // Con nombre de empresa real se usa su monograma; sin él va un
-            // ícono, no un monograma sacado del título de la vacante.
-            if (widget.selectedJobCompany != null)
-              MpCompanyLogo(
-                name: widget.selectedJobCompany!,
-                color: const Color(0xFF16161E),
-                size: 48,
-              )
-            else
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: hasJob
-                      ? const Color(0xFF16161E)
-                      : MpTokens.primary.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(MpTokens.radiusMD),
-                ),
-                child: Icon(
-                  hasJob ? CupertinoIcons.briefcase_fill : CupertinoIcons.add,
-                  size: 22,
-                  color: hasJob ? white : MpTokens.primaryLight,
-                ),
-              ),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    hasJob ? widget.selectedJobTitle! : 'Seleccionar vacante',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: MpTokens.title.copyWith(color: white, fontSize: 15),
-                  ),
-                  const SizedBox(height: 2),
-                  if (hasJob && widget.selectedJobCompany != null)
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            widget.selectedJobCompany!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: MpTokens.micro.copyWith(
-                              color: white,
-                              fontSize: 12.5,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        const MpVerifiedBadge(
-                          size: 12,
-                          color: MpTokens.primaryLight,
-                        ),
-                      ],
-                    ),
-                  if (widget.selectedJobMeta != null) ...[
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        const Icon(
-                          CupertinoIcons.briefcase,
-                          size: 11,
-                          color: Color(0x99FFFFFF),
-                        ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            widget.selectedJobMeta!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: MpTokens.micro.copyWith(
-                              color: const Color(0x99FFFFFF),
-                              fontSize: 11.5,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                  if (!hasJob)
-                    // Dos líneas: la frase completa no entra en una sola en
-                    // 393pt y antes quedaba en "…para calcu…".
-                    Text(
-                      'Elegí una vacante para calcular el Match',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: MpTokens.micro.copyWith(
-                        color: const Color(0x99FFFFFF),
-                        fontSize: 11.5,
-                        height: 1.3,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 9,
-              ),
-              decoration: BoxDecoration(
-                color: MpTokens.primary,
-                borderRadius: BorderRadius.circular(MpTokens.radiusMD),
-              ),
-              child: Text(
-                hasJob ? 'Cambiar' : 'Elegir',
-                style: MpTokens.label.copyWith(
-                  color: white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+          fontSize: 12,
         ),
       ),
     );

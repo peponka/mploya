@@ -76,6 +76,10 @@ class _EmpresaTalentFeedScreenState
   /// pasar de candidato.
   bool _muted = false;
 
+  /// La barra superior se atenúa junto con la información del card activo
+  /// (feed limpio, nov 2026).
+  bool _chromeVisible = true;
+
   @override
   void initState() {
     super.initState();
@@ -395,7 +399,10 @@ class _EmpresaTalentFeedScreenState
       scrollDirection: Axis.vertical,
       itemCount: rows.length,
       onPageChanged: (index) {
-        setState(() => _currentPage = index);
+        setState(() {
+          _currentPage = index;
+          _chromeVisible = true;
+        });
         // Se precargan los próximos para que el siguiente arranque sin espera.
         _primeVideoPreload(rows.skip(index).take(4).toList());
       },
@@ -411,42 +418,128 @@ class _EmpresaTalentFeedScreenState
           selectedJobMeta: _selectedJobMeta(),
           matchPercentage: _matchFor(rows, index),
           onSelectJob: _openJobSelector,
+          onToggleMute: () => setState(() => _muted = !_muted),
+          onChromeVisibleChanged: (visible) {
+            if (index == _currentPage && mounted) {
+              setState(() => _chromeVisible = visible);
+            }
+          },
         );
       },
     );
   }
 
+  /// Barra superior del feed limpio (nov 2026): pestañas a la izquierda,
+  /// píldora de vacante y menú a la derecha. El sonido se maneja tocando el
+  /// video y la flecha de volver sólo aparece si se entró desde otra pantalla.
   Widget _topBar() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: MpTokens.space12,
-        vertical: MpTokens.space8,
-      ),
-      child: Row(
-        children: [
-          _squareButton(
-            CupertinoIcons.arrow_left,
-            () => Navigator.of(context).maybePop(),
+    final canPop = !widget.embedded && Navigator.of(context).canPop();
+    // Sin candidatos (vacío o cargando) la barra no se oculta nunca.
+    final show = _chromeVisible || _activeRows().isEmpty;
+
+    return IgnorePointer(
+      ignoring: !show,
+      child: AnimatedOpacity(
+        opacity: show ? 1 : 0.0,
+        duration: const Duration(milliseconds: 350),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            MpTokens.space16,
+            MpTokens.space8,
+            MpTokens.space8,
+            MpTokens.space8,
           ),
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _tabLabel('Para ti', 0),
-                const SizedBox(width: MpTokens.space24),
-                _tabLabel('Explorar', 1),
+          child: Row(
+            children: [
+              if (canPop) ...[
+                _plainIcon(
+                  CupertinoIcons.chevron_back,
+                  () => Navigator.of(context).maybePop(),
+                ),
+                const SizedBox(width: MpTokens.space8),
               ],
-            ),
+              _tabLabel('Para ti', 0),
+              const SizedBox(width: MpTokens.space20),
+              _tabLabel('Explorar', 1),
+              const Spacer(),
+              _jobPill(),
+              const SizedBox(width: MpTokens.space4),
+              _plainIcon(CupertinoIcons.ellipsis, _openMenu),
+            ],
           ),
-          // El PNG no dibuja control de sonido, pero un feed de video lo
-          // necesita: se agrega junto al menú, con el mismo estilo del mockup.
-          _squareButton(
-            _muted ? CupertinoIcons.volume_off : CupertinoIcons.volume_up,
-            () => setState(() => _muted = !_muted),
+        ),
+      ),
+    );
+  }
+
+  /// Píldora "Vacante: elegir ▾" — reemplaza a la tarjeta grande de vacante
+  /// que tapaba el video. Con vacante elegida muestra su título.
+  Widget _jobPill() {
+    final title = _selectedJobTitle();
+
+    return KeyedSubtree(
+      key: cmEmpresaFeedMatchKey,
+      child: GestureDetector(
+        onTap: _openJobSelector,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          decoration: BoxDecoration(
+            color: const Color(0x52000000),
+            borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+            border: Border.all(color: const Color(0x33FFFFFF)),
           ),
-          const SizedBox(width: MpTokens.space8),
-          _squareButton(CupertinoIcons.ellipsis, _openMenu),
-        ],
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                title == null
+                    ? CupertinoIcons.sparkles
+                    : CupertinoIcons.briefcase_fill,
+                size: 13,
+                color: MpTokens.sky,
+              ),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text(
+                  title ?? 'Vacante: elegir',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MpTokens.micro.copyWith(
+                    color: const Color(0xFFFFFFFF),
+                    fontSize: 12.5,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 3),
+              const Icon(
+                CupertinoIcons.chevron_down,
+                size: 11,
+                color: Color(0xFFFFFFFF),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _plainIcon(IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 38,
+        height: 38,
+        child: Icon(
+          icon,
+          size: 22,
+          color: const Color(0xFFFFFFFF),
+          shadows: const [
+            Shadow(color: Color(0x73000000), blurRadius: 8),
+          ],
+        ),
       ),
     );
   }
@@ -460,6 +553,7 @@ class _EmpresaTalentFeedScreenState
         setState(() {
           _tab = index;
           _currentPage = 0;
+          _chromeVisible = true;
         });
         if (_pageController.hasClients) _pageController.jumpToPage(0);
         _primeVideoPreload(_activeRows().take(4).toList());
@@ -473,6 +567,9 @@ class _EmpresaTalentFeedScreenState
             style: MpTokens.bodyStrong.copyWith(
               color: active ? const Color(0xFFFFFFFF) : const Color(0x99FFFFFF),
               fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+              shadows: const [
+                Shadow(color: Color(0x73000000), blurRadius: 8),
+              ],
             ),
           ),
           const SizedBox(height: 5),
@@ -487,24 +584,6 @@ class _EmpresaTalentFeedScreenState
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  /// Botón de la barra superior: cuadrado redondeado oscuro, como en el PNG
-  /// (no un círculo).
-  Widget _squareButton(IconData icon, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-          color: const Color(0xB31A1A22),
-          borderRadius: BorderRadius.circular(MpTokens.radiusMD),
-        ),
-        child: Icon(icon, size: 21, color: const Color(0xFFFFFFFF)),
       ),
     );
   }
