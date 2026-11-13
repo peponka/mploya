@@ -794,8 +794,8 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
       ),
       _NavItemData(
         index: 1,
-        label: 'Pipeline',
-        shortLabel: 'Pipeline',
+        label: 'Candidatos',
+        shortLabel: 'Candidatos',
         icon: CupertinoIcons.person_3_fill,
         inactiveIcon: CupertinoIcons.person_3,
       ),

@@ -147,7 +147,7 @@ class _EmpresaCandidatoPerfilScreenState
       _conectando = false;
       _aviso = res['error'] != null
           ? 'No pudimos conectar con este candidato.'
-          : 'Listo: el candidato entró a tu pipeline.';
+          : 'Listo: el candidato ya está en Mis candidatos.';
     });
   }
 

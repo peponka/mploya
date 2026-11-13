@@ -211,7 +211,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         // salen mal enteros. En producción `funnel` viene vacío y este bloque
         // no se dibuja.
         if (_data.hasFunnel) ...[
-          _sectionTitle('Pipeline general', 'Ver pipeline completo',
+          _sectionTitle('Mis candidatos', 'Ver todos',
               () => _push(const EmpresaPipelineScreen())),
           const SizedBox(height: MpTokens.space12),
           _pipelineCard(wide),
@@ -348,7 +348,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         color: MpTokens.primary,
         value: _data.candidatosEnProceso,
         label: 'Candidatos\nen proceso',
-        link: 'Ver pipeline',
+        link: 'Ver candidatos',
         onTap: () => _push(const EmpresaPipelineScreen()),
       ),
       _Kpi(
@@ -734,7 +734,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
           : _noData(
               wide,
               CupertinoIcons.time,
-              'Necesitamos más movimientos en el pipeline para calcularlo.',
+              'Necesitamos más movimientos de candidatos para calcularlo.',
             ),
     );
   }

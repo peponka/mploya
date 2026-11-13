@@ -176,7 +176,7 @@ class _EmpresaOfertasScreenState extends State<EmpresaOfertasScreen> {
             : 'Todavía no hay ofertas',
         message: _data.error
             ? 'Revisá tu conexión y volvé a intentar.'
-            : 'Las ofertas que le hagas a un candidato desde Pipeline '
+            : 'Las ofertas que le hagas a un candidato desde Candidatos '
                 'aparecen acá.',
         actionLabel: _data.error ? 'Reintentar' : null,
         onAction: _data.error ? _load : null,

@@ -307,7 +307,7 @@ class _EmpresaTalentFeedScreenState
                 ),
               );
             },
-            child: const Text('Abrir pipeline'),
+            child: const Text('Ver mis candidatos'),
           ),
           CupertinoActionSheetAction(
             onPressed: () {

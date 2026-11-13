@@ -273,7 +273,7 @@ class EmpresaHerramientasScreen extends StatelessWidget {
       _Acceso(
         icon: CupertinoIcons.person_2,
         color: MpTokens.primary,
-        titulo: 'Pipeline',
+        titulo: 'Mis candidatos',
         // Sin dato real no se inventa "12 en proceso".
         pie: enProceso == null ? null : '$enProceso en proceso',
         destino: const EmpresaPipelineScreen(),

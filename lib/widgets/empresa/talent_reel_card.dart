@@ -433,7 +433,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
               Navigator.pop(sheetContext);
               _markInterested();
             },
-            child: const Text('Agregar al pipeline'),
+            child: const Text('Agregar a mis candidatos'),
           ),
           // "Invitar" salió del riel (feed limpio, nov 2026) y vive acá.
           CupertinoActionSheetAction(

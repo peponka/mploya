@@ -20,7 +20,7 @@ import 'mp_surface.dart';
 ///
 ///   2. BARRA INFERIOR (siempre 4 pestañas + acción central)
 ///      Candidato  Inicio · Explorar · (+) · Mensajes · Perfil
-///      Empresa    Talento · Vacantes · (+) · Pipeline · Mensajes
+///      Empresa    Talento · Vacantes · (+) · Candidatos · Mensajes
 ///      Headhunter Dashboard · Clientes · (+) · Búsquedas · Talent Pool
 ///
 ///   3. COLOR DE CATEGORÍA del rol, usado en la selección de rol y en avatares
@@ -83,13 +83,13 @@ extension MpRolePattern on MpRole {
       ),
     ],
     // Navegación nueva (nov 2026), igual que mploya.ai:
-    // Talento · Vacantes · (+ Publicar) · Pipeline · Mensajes. El perfil de
+    // Talento · Vacantes · (+ Publicar) · Candidatos · Mensajes. El perfil de
     // empresa, el panel, Herramientas, Alertas y el Mapa viven en el logo
     // "Tu empresa" de los encabezados.
     MpRole.empresa => [
       const MpNavItem(icon: CupertinoIcons.play_rectangle, label: 'Talento'),
       const MpNavItem(icon: CupertinoIcons.briefcase, label: 'Vacantes'),
-      const MpNavItem(icon: CupertinoIcons.person_2, label: 'Pipeline'),
+      const MpNavItem(icon: CupertinoIcons.person_2, label: 'Candidatos'),
       MpNavItem(
         icon: CupertinoIcons.chat_bubble_2,
         label: 'Mensajes',

@@ -709,7 +709,7 @@ class _EmpresaVacanteDetalleScreenState
                 color: MpTokens.catOrange,
                 size: 42,
               ),
-              title: 'Pipeline',
+              title: 'Candidatos',
               subtitle: 'Seguimiento por etapa de todos tus candidatos.',
               onTap: () => Navigator.of(context).push(
                 CupertinoPageRoute(builder: (_) => const EmpresaPipelineScreen()),

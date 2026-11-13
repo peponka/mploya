@@ -11,8 +11,8 @@ import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_candidatura_historial_screen.dart';
 import 'empresa_crear_oferta_screen.dart';
 import 'empresa_oferta_detalle_screen.dart';
-import 'empresa_mensajes_screen.dart';
-import 'empresa_talent_feed_screen.dart';
+import '../../navigation/main_navigation.dart'
+    show requestEmpresaTabNotifier;
 import '../../widgets/empresa/empresa_header_actions.dart';
 
 /// Etapas del pipeline de Empresa.
@@ -56,8 +56,8 @@ extension EtapaInfo on EtapaPipeline {
   Color get color => switch (this) {
         EtapaPipeline.nuevos => MpTokens.primary,
         EtapaPipeline.vistos => MpTokens.catBlue,
-        EtapaPipeline.entrevista => MpTokens.catOrange,
-        EtapaPipeline.oferta => MpTokens.catPurple,
+        EtapaPipeline.entrevista => MpTokens.premium,
+        EtapaPipeline.oferta => MpTokens.accentDeep,
         EtapaPipeline.contratados => MpTokens.catGreen,
         EtapaPipeline.descartados => MpTokens.danger,
       };
@@ -284,6 +284,17 @@ Future<PipelineData> loadEmpresaPipeline() async {
 /// vacante; "enviar mensaje" desde acá no tiene destinatario). También llena
 /// el hueco visual que dejaba una columna de 316pt con 2-3 tarjetas cortas.
 ///
+/// REDISEÑO 13/11/2026 (pedido de Pedro: "medio desprolija, no se entiende").
+/// La pantalla pasa a llamarse "Mis candidatos" ("Pipeline" es jerga de
+/// reclutamiento) y deja el tablero de columnas horizontales, que en un
+/// teléfono mostraba menos de dos etapas y escondía al resto:
+///   · las seis etapas son ahora una fila de filtros con su contador
+///     (reemplaza a las columnas Y a la tarjeta de métricas);
+///   · los candidatos van en UNA lista vertical; cada tarjeta dice la vacante
+///     y la etapa, y tiene "Mover de etapa" a la vista;
+///   · ya no hay tope de 2 tarjetas por etapa ("+N más" no llevaba a nada);
+///   · se quitan "Buscar candidatos" y "Mensajes": ambos están en la barra.
+/// La capa de datos y las acciones (mover, historial, oferta) no cambian.
 class EmpresaPipelineScreen extends StatefulWidget {
   final PipelineData? previewData;
 
@@ -297,34 +308,11 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
   PipelineData _data = PipelineData.empty;
   bool _loading = true;
 
-  /// FIX (Pedro, 30/8/2026): con seis columnas en una pantalla de teléfono
-  /// entran menos de dos a la vez, así que después de mover a alguien la
-  /// tarjeta desaparecía de la vista y había que ir buscándola a mano
-  /// columna por columna. Ahora el tablero se desplaza solo hasta la etapa
-  /// donde quedó, y las métricas de abajo —que sí muestran las seis juntas—
-  /// funcionan como índice: tocar una lleva a su columna.
-  final ScrollController _columnasCtrl = ScrollController();
+  /// Etapa elegida en la fila de filtros; null = "Todos".
+  EtapaPipeline? _filtro;
 
-  /// Ancho de una columna (208) más la separación (space12).
-  static const double _anchoColumna = 208 + MpTokens.space12;
-
-  @override
-  void dispose() {
-    _columnasCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _irAEtapa(EtapaPipeline etapa) async {
-    if (!_columnasCtrl.hasClients) return;
-    final destino = (EtapaPipeline.values.indexOf(etapa) * _anchoColumna)
-        .clamp(0.0, _columnasCtrl.position.maxScrollExtent)
-        .toDouble();
-    await _columnasCtrl.animateTo(
-      destino,
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-    );
-  }
+  final TextEditingController _buscador = TextEditingController();
+  String _query = '';
 
   @override
   void initState() {
@@ -335,6 +323,12 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
       return;
     }
     _load();
+  }
+
+  @override
+  void dispose() {
+    _buscador.dispose();
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -349,8 +343,29 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     });
   }
 
+  bool _esConfidencial(CandidatoPipeline c) =>
+      c.usuario.accountType.toLowerCase().startsWith('confidenc');
+
+  String _nombre(CandidatoPipeline c) =>
+      _esConfidencial(c) ? 'Candidato confidencial' : c.usuario.name;
+
+  /// Lo que se ve en la lista: filtro de etapa + búsqueda por nombre, puesto
+  /// o vacante.
+  List<CandidatoPipeline> get _visibles {
+    final q = _query.trim().toLowerCase();
+    return _data.candidatos.where((c) {
+      if (_filtro != null && c.etapa != _filtro) return false;
+      if (q.isEmpty) return true;
+      return _nombre(c).toLowerCase().contains(q) ||
+          c.usuario.headline.toLowerCase().contains(q) ||
+          (c.vacante ?? '').toLowerCase().contains(q);
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final visibles = _loading ? const <CandidatoPipeline>[] : _visibles;
+
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: SafeArea(
@@ -358,6 +373,9 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
         child: _loading
             ? const Center(child: CupertinoActivityIndicator(radius: 15))
             : CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
                 slivers: [
                   CupertinoSliverRefreshControl(onRefresh: _load),
                   SliverToBoxAdapter(child: _encabezado()),
@@ -367,18 +385,33 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                       child: _vacio(),
                     )
                   else ...[
-                    SliverToBoxAdapter(child: _columnas()),
-                    SliverToBoxAdapter(child: _accionesRapidas()),
-                    SliverToBoxAdapter(child: _metricas()),
-                    const SliverToBoxAdapter(
-                      child: SizedBox(height: MpTokens.space32),
-                    ),
+                    SliverToBoxAdapter(child: _buscadorWidget()),
+                    SliverToBoxAdapter(child: _filtros()),
+                    if (visibles.isEmpty)
+                      SliverToBoxAdapter(child: _sinResultados())
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(
+                          MpTokens.screenPadding,
+                          MpTokens.space4,
+                          MpTokens.screenPadding,
+                          MpTokens.space32,
+                        ),
+                        sliver: SliverList.separated(
+                          itemCount: visibles.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: MpTokens.space12),
+                          itemBuilder: (context, i) => _tarjeta(visibles[i]),
+                        ),
+                      ),
                   ],
                 ],
               ),
       ),
     );
   }
+
+  // ── Encabezado ────────────────────────────────────────────────────────────
 
   Widget _encabezado() {
     final s = context.mp;
@@ -393,9 +426,8 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // El Pipeline vive en dos lugares: como pestaña del IndexedStack —donde
-          // volver no significa nada— y empujado desde Herramientas o desde el
-          // detalle de una vacante. El botón sólo existe en el segundo caso.
+          // Como pestaña no hay a dónde volver; la flecha sólo aparece si la
+          // pantalla se abrió encima de otra (Herramientas, una vacante).
           if (Navigator.of(context).canPop()) ...[
             MpIconButton(
               icon: CupertinoIcons.chevron_left,
@@ -407,12 +439,14 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Pipeline', style: MpTokens.h1.copyWith(color: s.text)),
+                Text(
+                  'Mis candidatos',
+                  style: MpTokens.h1.copyWith(color: s.text),
+                ),
                 const SizedBox(height: MpTokens.space4),
                 Text(
-                  _data.total == 0
-                      ? 'Seguí a tus candidatos por etapa'
-                      : '${_data.total} ${_data.total == 1 ? 'candidato' : 'candidatos'} en proceso',
+                  'Seguí a cada persona desde que se postula hasta que la '
+                  'contratás.',
                   style: MpTokens.body.copyWith(
                     color: s.textSecondary,
                     fontSize: 14,
@@ -421,10 +455,163 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
               ],
             ),
           ),
-          // Campanita + "Tu empresa" (navegación nueva, nov 2026). El
-          // refresco manual se hace deslizando hacia abajo o desde el panel.
           const SizedBox(width: MpTokens.space8),
           const EmpresaHeaderActions(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buscadorWidget() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: MpTokens.screenPadding),
+      child: MpTextField(
+        controller: _buscador,
+        placeholder: 'Buscar por nombre, puesto o vacante…',
+        icon: CupertinoIcons.search,
+        onChanged: (value) => setState(() => _query = value),
+      ),
+    );
+  }
+
+  // ── Filtros por etapa ─────────────────────────────────────────────────────
+
+  Widget _filtros() {
+    return SizedBox(
+      height: 62,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+          horizontal: MpTokens.screenPadding,
+          vertical: MpTokens.space12,
+        ),
+        children: [
+          _chip(label: 'Todos', cantidad: _data.total, etapa: null),
+          for (final etapa in EtapaPipeline.values) ...[
+            const SizedBox(width: MpTokens.space8),
+            _chip(
+              label: etapa.etiqueta,
+              cantidad: _data.de(etapa).length,
+              etapa: etapa,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _chip({
+    required String label,
+    required int cantidad,
+    required EtapaPipeline? etapa,
+  }) {
+    final s = context.mp;
+    final activo = _filtro == etapa;
+    final color = etapa?.color ?? MpTokens.primary;
+
+    return GestureDetector(
+      onTap: () => setState(() => _filtro = etapa),
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: activo ? color : const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+          border: Border.all(color: activo ? color : s.border),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (etapa != null && !activo) ...[
+              Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 7),
+            ],
+            Text(
+              label,
+              style: MpTokens.label.copyWith(
+                color: activo ? const Color(0xFFFFFFFF) : s.text,
+                fontSize: 13.5,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '$cantidad',
+              style: MpTokens.label.copyWith(
+                color: activo
+                    ? const Color(0xCCFFFFFF)
+                    : (cantidad == 0 ? s.textTertiary : s.textSecondary),
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Estados vacíos ────────────────────────────────────────────────────────
+
+  Widget _sinResultados() {
+    final s = context.mp;
+    final buscando = _query.trim().isNotEmpty;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        MpTokens.screenPadding,
+        MpTokens.space32,
+        MpTokens.screenPadding,
+        MpTokens.space32,
+      ),
+      child: Column(
+        children: [
+          Icon(
+            buscando ? CupertinoIcons.search : (_filtro?.icono ?? CupertinoIcons.person_2),
+            size: 34,
+            color: s.textTertiary,
+          ),
+          const SizedBox(height: MpTokens.space12),
+          Text(
+            buscando
+                ? 'Sin resultados'
+                : 'Nadie en "${_filtro?.etiqueta ?? 'Todos'}" por ahora',
+            textAlign: TextAlign.center,
+            style: MpTokens.title.copyWith(color: s.text),
+          ),
+          const SizedBox(height: MpTokens.space4),
+          Text(
+            buscando
+                ? 'Probá con otro nombre o cambiá de etapa.'
+                : 'Cuando muevas a alguien a esta etapa va a aparecer acá.',
+            textAlign: TextAlign.center,
+            style: MpTokens.body.copyWith(
+              color: s.textSecondary,
+              fontSize: 14,
+            ),
+          ),
+          if (_filtro != null || buscando) ...[
+            const SizedBox(height: MpTokens.space16),
+            MpButton(
+              label: 'Ver todos',
+              variant: MpButtonVariant.outline,
+              onPressed: () {
+                _buscador.clear();
+                setState(() {
+                  _filtro = null;
+                  _query = '';
+                });
+              },
+            ),
+          ],
         ],
       ),
     );
@@ -434,7 +621,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     if (_data.error) {
       return MpEmptyState(
         icon: CupertinoIcons.exclamationmark_triangle,
-        title: 'No pudimos cargar el pipeline',
+        title: 'No pudimos cargar tus candidatos',
         message: 'Revisá tu conexión y volvé a intentar.',
         actionLabel: 'Reintentar',
         onAction: _load,
@@ -442,24 +629,219 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     }
 
     // HAY GENTE, PERO NO HAY ETAPAS. La RPC devolvió filas con un estado que
-    // esta app no sabe interpretar. Antes se las metía a todas en "Nuevos";
-    // ahora se dice lo que pasa en vez de fabricar una etapa.
+    // esta app no sabe interpretar: se dice lo que pasa en vez de fabricar
+    // una etapa.
     if (_data.sinSoporte > 0) {
       return MpEmptyState(
         icon: CupertinoIcons.exclamationmark_circle,
         title: 'Hay postulaciones que la app no sabe ubicar',
         message: 'Tenés ${_data.sinSoporte} '
             '${_data.sinSoporte == 1 ? "postulación" : "postulaciones"} '
-            'con un estado que esta versión no reconoce. Actualizá la app; '
-            'mientras tanto podés gestionarlas desde Candidatos.',
+            'con un estado que esta versión no reconoce. Actualizá la app '
+            'para verlas.',
       );
     }
 
-    return const MpEmptyState(
+    return MpEmptyState(
       icon: CupertinoIcons.person_2,
-      title: 'Todavía no hay postulaciones',
+      title: 'Todavía no hay candidatos en proceso',
       message: 'Cuando alguien se postule a una de tus vacantes va a aparecer '
-          'acá, y desde este tablero lo movés de etapa.',
+          'acá, y desde esta pantalla lo movés de etapa.',
+      // Sólo como pestaña: lleva al feed de talento de la barra.
+      actionLabel: Navigator.of(context).canPop() ? null : 'Descubrir talento',
+      onAction: Navigator.of(context).canPop()
+          ? null
+          : () => requestEmpresaTabNotifier.value = 0,
+    );
+  }
+
+  // ── Tarjeta de candidato ──────────────────────────────────────────────────
+
+  Widget _tarjeta(CandidatoPipeline c) {
+    final s = context.mp;
+    final confidencial = _esConfidencial(c);
+    final nombre = _nombre(c);
+
+    return MpCard(
+      radius: MpTokens.radiusXL,
+      padding: EdgeInsets.zero,
+      onTap: () => _acciones(c),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              MpTokens.space16,
+              MpTokens.space16,
+              MpTokens.space16,
+              MpTokens.space12,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MpAvatar(
+                  name: c.usuario.name,
+                  size: 46,
+                  image: (c.usuario.avatarUrl?.isNotEmpty ?? false) &&
+                          !confidencial
+                      ? NetworkImage(c.usuario.avatarUrl!)
+                      : null,
+                ),
+                const SizedBox(width: MpTokens.space12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        nombre,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: MpTokens.bodyStrong.copyWith(
+                          color: s.text,
+                          fontSize: 16,
+                        ),
+                      ),
+                      if (c.usuario.headline.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          c.usuario.headline,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: MpTokens.body.copyWith(
+                            color: s.textSecondary,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ],
+                      if (c.vacante != null) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Icon(
+                              CupertinoIcons.briefcase,
+                              size: 13,
+                              color: s.textTertiary,
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                c.vacante!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: MpTokens.caption.copyWith(
+                                  color: s.textSecondary,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: MpTokens.space8),
+                _etiquetaEtapa(c.etapa),
+              ],
+            ),
+          ),
+          SizedBox(height: 1, child: ColoredBox(color: s.border)),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: MpTokens.space8,
+              vertical: MpTokens.space4,
+            ),
+            child: Row(
+              children: [
+                _accionTarjeta(
+                  icon: CupertinoIcons.arrow_right_arrow_left,
+                  label: 'Mover de etapa',
+                  destacada: true,
+                  onTap: () => _moverEtapa(c, nombre),
+                ),
+                const Spacer(),
+                _accionTarjeta(
+                  icon: CupertinoIcons.chat_bubble,
+                  label: 'Mensaje',
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                      builder: (_) => ChatInmailScreen(targetUser: c.usuario),
+                    ),
+                  ),
+                ),
+                _accionTarjeta(
+                  icon: CupertinoIcons.ellipsis,
+                  onTap: () => _acciones(c),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _etiquetaEtapa(EtapaPipeline etapa) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: etapa.color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(etapa.icono, size: 12, color: etapa.color),
+          const SizedBox(width: 4),
+          Text(
+            etapa.etiqueta,
+            style: MpTokens.micro.copyWith(
+              color: etapa.color,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _accionTarjeta({
+    required IconData icon,
+    required VoidCallback onTap,
+    String? label,
+    bool destacada = false,
+  }) {
+    final s = context.mp;
+    final color = destacada ? MpTokens.primary : s.textSecondary;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: MpTokens.space8,
+          vertical: 10,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 16, color: color),
+            if (label != null) ...[
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: MpTokens.label.copyWith(
+                  color: color,
+                  fontSize: 13.5,
+                  fontWeight: destacada ? FontWeight.w700 : FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -575,7 +957,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
 
   /// El estado nuevo lo decide el servidor: acá no se toca `_data` a mano.
   /// Si la RPC acepta el cambio se recarga el tablero completo, así el
-  /// contador de cada columna y la etapa quedan siempre como los ve la base.
+  /// contador de cada etapa y la etiqueta quedan siempre como los ve la base.
   Future<void> _moverEtapa(CandidatoPipeline c, String nombre) async {
     final eleccion = await mostrarCambioEtapa(
       context,
@@ -602,15 +984,11 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     await _load();
     if (!mounted) return;
 
-    // El tablero ya se recargó: llevar la vista a donde quedó la persona.
-    // Se espera al frame siguiente porque el ListView de columnas recién se
-    // vuelve a construir cuando termina la recarga, y antes de eso el
-    // controller todavía no tiene clientes.
+    // Si se estaba mirando una etapa puntual, la vista sigue a la persona a
+    // su etapa nueva; en "Todos" la tarjeta sólo cambia de etiqueta.
     final destino = etapaDeStatus(eleccion.status);
-    if (destino != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _irAEtapa(destino);
-      });
+    if (destino != null && _filtro != null) {
+      setState(() => _filtro = destino);
     }
   }
 
@@ -630,308 +1008,6 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
             child: const Text('Entendido'),
           ),
         ],
-      ),
-    );
-  }
-
-  // ── Columnas por etapa ────────────────────────────────────────────────────
-
-  Widget _columnas() {
-    return SizedBox(
-      height: 316,
-      child: ListView.separated(
-        controller: _columnasCtrl,
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: MpTokens.screenPadding,
-        ),
-        itemCount: EtapaPipeline.values.length,
-        separatorBuilder: (_, __) => const SizedBox(width: MpTokens.space12),
-        itemBuilder: (context, i) => _columna(EtapaPipeline.values[i]),
-      ),
-    );
-  }
-
-  Widget _columna(EtapaPipeline etapa) {
-    final s = context.mp;
-    final candidatos = _data.de(etapa);
-    const visibles = 2;
-
-    return SizedBox(
-      width: 208,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: MpTokens.space12,
-              vertical: MpTokens.space8,
-            ),
-            decoration: BoxDecoration(
-              color: etapa.color.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(MpTokens.radiusMD),
-            ),
-            child: Row(
-              children: [
-                Icon(etapa.icono, size: 15, color: etapa.color),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    etapa.etiqueta,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: MpTokens.label.copyWith(color: etapa.color),
-                  ),
-                ),
-                Text(
-                  '${candidatos.length}',
-                  style: MpTokens.label.copyWith(
-                    color: etapa.color,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: MpTokens.space8),
-          if (candidatos.isEmpty)
-            Expanded(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: s.fill,
-                  borderRadius: BorderRadius.circular(MpTokens.radiusLG),
-                ),
-                child: Center(
-                  child: Text(
-                    'Sin candidatos',
-                    style: MpTokens.micro.copyWith(color: s.textTertiary),
-                  ),
-                ),
-              ),
-            )
-          else
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final c in candidatos.take(visibles)) ...[
-                    _tarjeta(c),
-                    const SizedBox(height: MpTokens.space8),
-                  ],
-                  if (candidatos.length > visibles)
-                    Container(
-                      padding: const EdgeInsets.symmetric(vertical: 9),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: s.fill,
-                        borderRadius:
-                            BorderRadius.circular(MpTokens.radiusMD),
-                      ),
-                      child: Text(
-                        '+${candidatos.length - visibles} más',
-                        style: MpTokens.micro.copyWith(
-                          color: s.textSecondary,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _tarjeta(CandidatoPipeline c) {
-    final s = context.mp;
-    final confidencial =
-        c.usuario.accountType.toLowerCase().startsWith('confidenc');
-
-    return MpCard(
-      radius: MpTokens.radiusLG,
-      padding: const EdgeInsets.all(MpTokens.space12),
-      onTap: () => _acciones(c),
-      child: Row(
-        children: [
-          MpAvatar(
-            name: c.usuario.name,
-            size: 34,
-            image: (c.usuario.avatarUrl?.isNotEmpty ?? false) && !confidencial
-                ? NetworkImage(c.usuario.avatarUrl!)
-                : null,
-          ),
-          const SizedBox(width: MpTokens.space8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  confidencial ? 'Candidato confidencial' : c.usuario.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: MpTokens.label.copyWith(color: s.text, fontSize: 13),
-                ),
-                if (c.usuario.headline.isNotEmpty) ...[
-                  const SizedBox(height: 1),
-                  Text(
-                    c.usuario.headline,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: MpTokens.micro.copyWith(
-                      color: s.textSecondary,
-                      fontSize: 11,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          GestureDetector(
-            onTap: () => Navigator.of(context).push(
-              CupertinoPageRoute(
-                builder: (_) => ChatInmailScreen(targetUser: c.usuario),
-              ),
-            ),
-            behavior: HitTestBehavior.opaque,
-            child: Icon(
-              CupertinoIcons.chat_bubble,
-              size: 16,
-              color: s.textTertiary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Acciones rápidas ──────────────────────────────────────────────────────
-
-  Widget _accionesRapidas() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        MpTokens.screenPadding,
-        MpTokens.space20,
-        MpTokens.screenPadding,
-        0,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: MpButton(
-              label: 'Buscar candidatos',
-              icon: CupertinoIcons.search,
-              variant: MpButtonVariant.outline,
-              expand: true,
-              onPressed: () => Navigator.of(context).push(
-                CupertinoPageRoute(
-                  builder: (_) => const EmpresaTalentFeedScreen(),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: MpTokens.space8),
-          Expanded(
-            child: MpButton(
-              label: 'Mensajes',
-              icon: CupertinoIcons.chat_bubble_2,
-              variant: MpButtonVariant.outline,
-              expand: true,
-              onPressed: () => Navigator.of(context).push(
-                CupertinoPageRoute(
-                  builder: (_) => const EmpresaMensajesScreen(),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Métricas ──────────────────────────────────────────────────────────────
-
-  Widget _metricas() {
-    final s = context.mp;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        MpTokens.screenPadding,
-        MpTokens.space24,
-        MpTokens.screenPadding,
-        0,
-      ),
-      child: MpCard(
-        radius: MpTokens.radiusXL,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Métricas del pipeline',
-              style: MpTokens.title.copyWith(color: s.text),
-            ),
-            const SizedBox(height: MpTokens.space16),
-            // Antes: 6 circulos de un color distinto cada uno. Son 6 vistas
-            // del mismo embudo, no 6 categorias, asi que ahora es una sola
-            // fila de numeros con un divisor fino entre columnas.
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < EtapaPipeline.values.length; i++)
-                    Expanded(
-                      child: _metrica(
-                        EtapaPipeline.values[i],
-                        isLast: i == EtapaPipeline.values.length - 1,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _metrica(EtapaPipeline etapa, {required bool isLast}) {
-    final s = context.mp;
-    final cantidad = _data.de(etapa).length;
-
-    return GestureDetector(
-      onTap: () => _irAEtapa(etapa),
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.only(right: MpTokens.space8),
-        decoration: isLast
-            ? null
-            : BoxDecoration(
-                border: Border(right: BorderSide(color: s.border, width: 1)),
-              ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '$cantidad',
-                style: MpTokens.stat.copyWith(color: s.text, fontSize: 20),
-              ),
-            ),
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                etapa.etiqueta,
-                style: MpTokens.micro.copyWith(
-                  color: s.textTertiary,
-                  fontSize: 10.5,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

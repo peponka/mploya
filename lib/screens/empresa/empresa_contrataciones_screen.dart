@@ -169,7 +169,7 @@ class _EmpresaContratacionesScreenState
             : 'Todavía no hay contrataciones',
         message: _data.error
             ? 'Revisá tu conexión y volvé a intentar.'
-            : 'Cuando marques a un candidato como contratado en el pipeline, '
+            : 'Cuando marques a un candidato como contratado en Mis candidatos, '
                 'va a aparecer acá.',
         actionLabel: _data.error ? 'Reintentar' : null,
         onAction: _data.error ? _load : null,

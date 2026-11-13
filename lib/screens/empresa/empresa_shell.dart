@@ -73,7 +73,7 @@ class EmpresaShell extends StatelessWidget {
   static const _sidebarItems = <MpSidebarItem>[
     MpSidebarItem(icon: CupertinoIcons.play_rectangle, label: 'Talento'),
     MpSidebarItem(icon: CupertinoIcons.briefcase, label: 'Vacantes'),
-    MpSidebarItem(icon: CupertinoIcons.person_2, label: 'Pipeline'),
+    MpSidebarItem(icon: CupertinoIcons.person_2, label: 'Candidatos'),
     MpSidebarItem(icon: CupertinoIcons.chat_bubble_2, label: 'Mensajes'),
     MpSidebarItem(icon: CupertinoIcons.chart_bar, label: 'Panel'),
     MpSidebarItem(icon: CupertinoIcons.placemark, label: 'Mapa'),

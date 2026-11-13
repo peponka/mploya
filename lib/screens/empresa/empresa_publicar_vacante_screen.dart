@@ -953,7 +953,7 @@ class _PublicarVacanteIntro extends StatelessWidget {
     ),
     (
       CupertinoIcons.person_3_fill,
-      'Invitá a entrevista desde Pipeline',
+      'Invitá a entrevista desde Candidatos',
       'Cuando alguien te interesa, avanzá su postulación y coordiná la '
           'entrevista ahí mismo.',
     ),

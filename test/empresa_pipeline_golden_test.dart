@@ -166,15 +166,16 @@ void main() {
     }
   });
 
-  testWidgets('acciones rápidas: buscar candidatos y mensajes', (tester) async {
+  // Rediseño 13/11/2026: lista vertical con filtros por etapa.
+  testWidgets('filtros por etapa y acción de mover a la vista', (tester) async {
     await _pump(tester, const Size(393, 852), _conDatos);
-    expect(find.text('Buscar candidatos'), findsOneWidget);
-    // "Mensajes" también es la etiqueta de la pestaña inferior en este host.
-    expect(find.text('Mensajes'), findsWidgets);
-    // No se ofrecen las acciones del mockup que necesitan elegir antes un
-    // candidato o una vacante (acá no hay ninguno seleccionado).
-    expect(find.text('Agregar candidato'), findsNothing);
-    expect(find.text('Crear shortlist'), findsNothing);
+    expect(find.text('Mis candidatos'), findsOneWidget);
+    expect(find.text('Todos'), findsOneWidget);
+    expect(find.text('Mover de etapa'), findsWidgets);
+    // Los botones "Buscar candidatos" y "Mensajes" de la pantalla se
+    // quitaron: ambos destinos están en la barra inferior.
+    expect(find.text('Buscar candidatos'), findsNothing);
+    expect(find.text('Métricas del pipeline'), findsNothing);
   });
 
   testWidgets('no se muestra Match sin vacante', (tester) async {
@@ -221,7 +222,7 @@ void main() {
     expect(find.byIcon(CupertinoIcons.chevron_left), findsOneWidget);
     await tester.tap(find.byIcon(CupertinoIcons.chevron_left));
     await tester.pumpAndSettle();
-    expect(find.text('Pipeline'), findsNothing);
+    expect(find.text('Mis candidatos'), findsNothing);
   });
 
   testWidgets('el error de carga se distingue del vacío', (tester) async {
@@ -230,7 +231,7 @@ void main() {
       const Size(393, 852),
       const PipelineData(candidatos: [], error: true),
     );
-    expect(find.text('No pudimos cargar el pipeline'), findsOneWidget);
+    expect(find.text('No pudimos cargar tus candidatos'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
   });
 }

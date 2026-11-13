@@ -177,12 +177,12 @@ void main() {
   });
 
   // Navegación nueva (nov 2026), igual que mploya.ai.
-  testWidgets('la barra inferior de Empresa es Talento · Vacantes · Pipeline · Mensajes', (tester) async {
+  testWidgets('la barra inferior de Empresa es Talento · Vacantes · Candidatos · Mensajes', (tester) async {
     expect(MpRole.empresa.centerLabel, 'Publicar');
 
     final labels =
         MpRole.empresa.navItems().map((item) => item.label).toList();
-    expect(labels, ['Talento', 'Vacantes', 'Pipeline', 'Mensajes']);
+    expect(labels, ['Talento', 'Vacantes', 'Candidatos', 'Mensajes']);
   });
 
   testWidgets('la barra inferior de Empresa renderiza sin desbordar', (tester) async {
