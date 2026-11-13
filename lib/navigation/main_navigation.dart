@@ -56,6 +56,15 @@ final ValueNotifier<int> currentMainTabNotifier = ValueNotifier<int>(0);
 /// importa, sólo que cambie.
 final ValueNotifier<int> requestRoleSwitchNotifier = ValueNotifier<int>(0);
 
+/// Navegación nueva de Empresa (nov 2026): los encabezados de las pantallas
+/// (campanita y logo "Tu empresa") viven en otros archivos y no pueden llamar
+/// a `_onTabTap`. Piden un destino escribiendo acá su índice global; el shell
+/// lo atiende y vuelve el valor a -1.
+final ValueNotifier<int> requestEmpresaTabNotifier = ValueNotifier<int>(-1);
+
+/// Alertas sin leer, para el puntito de la campanita de los encabezados.
+final ValueNotifier<int> unreadNotificationsNotifier = ValueNotifier<int>(0);
+
 final RouteObserver<ModalRoute<dynamic>> feedRouteObserver =
     RouteObserver<ModalRoute<dynamic>>();
 
@@ -163,6 +172,7 @@ class _MainNavigationState extends State<MainNavigation> {
     _subscribeToCounters();
     _fetchAccountType();
     requestRoleSwitchNotifier.addListener(_onRoleSwitchRequested);
+    requestEmpresaTabNotifier.addListener(_onEmpresaTabRequested);
 
     final uid = Supabase.instance.client.auth.currentUser?.id;
     if (uid != null) {
@@ -181,6 +191,17 @@ class _MainNavigationState extends State<MainNavigation> {
   /// abre acá, con el `_accountType` real.
   void _onRoleSwitchRequested() {
     if (mounted) _chooseExperience();
+  }
+
+  void _onEmpresaTabRequested() {
+    final index = requestEmpresaTabNotifier.value;
+    if (index < 0) return;
+    requestEmpresaTabNotifier.value = -1;
+    if (!mounted) return;
+    // Si el pedido llega desde una pantalla empujada encima del shell (por
+    // ejemplo el Mapa), se vuelve al shell antes de cambiar de pestaña.
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _onTabTap(index);
   }
 
   int _defaultIndexForAccount(String accountType) {
@@ -325,6 +346,7 @@ class _MainNavigationState extends State<MainNavigation> {
                 .where((r) => r['is_read'] == false)
                 .length;
           });
+          unreadNotificationsNotifier.value = _unreadNotifications;
         }, onError: (e) => debugPrint('notifications stream error: $e'));
 
     _connSub = Supabase.instance.client
@@ -359,6 +381,7 @@ class _MainNavigationState extends State<MainNavigation> {
     _connSub?.cancel();
     _msgSub?.cancel();
     requestRoleSwitchNotifier.removeListener(_onRoleSwitchRequested);
+    requestEmpresaTabNotifier.removeListener(_onEmpresaTabRequested);
     super.dispose();
   }
 
@@ -448,7 +471,7 @@ class _MainNavigationState extends State<MainNavigation> {
               isDefaultAction: option.$1 == _accountType,
               onPressed: () {
                 Navigator.pop(sheetContext);
-                _activateExperience(option.$1);
+                _confirmExperience(option.$1, option.$2);
               },
               child: Text(option.$2),
             ),
@@ -461,89 +484,48 @@ class _MainNavigationState extends State<MainNavigation> {
     );
   }
 
+  /// "Cambiar experiencia" cambia el tipo de cuenta de verdad (no es sólo una
+  /// vista), así que pide confirmación antes (navegación nueva, nov 2026).
+  Future<void> _confirmExperience(String newType, String label) async {
+    if (newType == _accountType) return;
+    final ok = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (dialogContext) => CupertinoAlertDialog(
+        title: const Text('¿Cambiar de experiencia?'),
+        content: Text(
+          'Vas a pasar a "$label". Tu cuenta cambia de tipo y la app se '
+          'reorganiza para ese rol. Podés volver cuando quieras desde Ajustes.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Cambiar'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true && mounted) await _activateExperience(newType);
+  }
+
   Future<void> _openPrimaryAction() async {
     if (!mounted) return;
     final navigator = Navigator.of(context);
 
     if (_accountType == 'empresa') {
-      // ADENDA (11/9/2026, OK de Pedro): esta hoja tenía 4 accesos que
-      // duplicaban EXACTAMENTE la barra de abajo (`bottomSlots` en build():
-      // Dashboard=7/Inicio, Mapa=2, Mensajes=5, Vacantes=6, todas a un toque
-      // de distancia siempre en pantalla). Repetirlos acá solo alargaba la
-      // lista sin sumar ningún destino nuevo — se sacan. Lo que queda es la
-      // acción real (Publicar vacante) más lo que NO está en la barra de
-      // abajo: Feed talento, Pipeline, Alertas, Perfil empresa, Herramientas,
-      // Cambiar experiencia.
-      await showCupertinoModalPopup<void>(
-        context: context,
-        builder: (sheetContext) => CupertinoActionSheet(
-          title: const Text('Accesos Empresa'),
-          message: const Text(
-            'Publicá una vacante o saltá a cualquier módulo de la experiencia Empresa.',
-          ),
-          actions: [
-            // Única acción de creación real de esta hoja: va primera y en
-            // negrita (isDefaultAction) para separarla visualmente del resto,
-            // que es navegación pura.
-            CupertinoActionSheetAction(
-              isDefaultAction: true,
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                navigator.push(
-                  CupertinoPageRoute(
-                    builder: (_) => const EmpresaPublicarVacanteScreen(),
-                  ),
-                );
-              },
-              child: const Text('+ Publicar vacante'),
-            ),
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _onTabTap(0);
-              },
-              child: const Text('Ir a Feed talento'),
-            ),
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _onTabTap(1);
-              },
-              child: const Text('Ir a Pipeline'),
-            ),
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _onTabTap(3);
-              },
-              child: const Text('Ir a Alertas'),
-            ),
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _onTabTap(4);
-              },
-              child: const Text('Ir a Perfil empresa'),
-            ),
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _onTabTap(8);
-              },
-              child: const Text('Ir a Herramientas'),
-            ),
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _chooseExperience();
-              },
-              child: const Text('Cambiar experiencia'),
-            ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
-            onPressed: () => Navigator.pop(sheetContext),
-            child: const Text('Cancelar'),
-          ),
+      // Navegación nueva (nov 2026): el "+" de Empresa CREA, como en
+      // cualquier app — abre Publicar vacante directo. La hoja de "Accesos"
+      // con 7 opciones se eliminó: Talento, Vacantes, Pipeline y Mensajes
+      // están en la barra; Perfil, Panel, Herramientas, Alertas y Mapa viven
+      // en el logo "Tu empresa" de los encabezados; y "Cambiar experiencia"
+      // quedó en Ajustes, con confirmación.
+      await navigator.push(
+        CupertinoPageRoute(
+          builder: (_) => const EmpresaPublicarVacanteScreen(),
         ),
       );
       return;
@@ -702,7 +684,9 @@ class _MainNavigationState extends State<MainNavigation> {
         _ => MpRole.candidato,
       };
       final slots = switch (_accountType) {
-        'empresa' => const [7, 2, 5, 6],
+        // Empresa (nov 2026): Talento · Vacantes · (+) · Pipeline · Mensajes,
+        // igual que la barra de la web.
+        'empresa' => const [0, 6, 1, 5],
         'headhunter' => const [7, 1, 6, 8],
         _ => const [0, 1, 5, 8],
       };
@@ -1873,7 +1857,7 @@ IconData _roleIcon(String accountType) {
 String _primaryActionLabel(String accountType) {
   switch (accountType) {
     case 'empresa':
-      return 'Accesos Empresa';
+      return 'Publicar vacante';
     case 'headhunter':
       return 'Nueva búsqueda';
     default:
@@ -1884,7 +1868,7 @@ String _primaryActionLabel(String accountType) {
 String _mobilePrimaryActionShortLabel(String accountType) {
   switch (accountType) {
     case 'empresa':
-      return 'Accesos';
+      return 'Publicar';
     case 'headhunter':
       return 'Nuevo';
     default:

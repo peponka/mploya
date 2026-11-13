@@ -364,6 +364,15 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // El Mapa ahora se abre encima del feed o de "Tu empresa"
+          // (navegación nueva, nov 2026): necesita su flecha de volver.
+          if (Navigator.of(context).canPop()) ...[
+            MpIconButton(
+              icon: CupertinoIcons.chevron_left,
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+            const SizedBox(width: MpTokens.space12),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

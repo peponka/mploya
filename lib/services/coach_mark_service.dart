@@ -252,7 +252,7 @@ class CoachMarkService {
 
     final body = switch (accountType) {
       'empresa' =>
-        'Publicá una vacante o entrá a Vacantes, Pipeline, Mapa, Alertas y más — todo vive acá.',
+        'Tocá acá para publicar una vacante nueva. Tu perfil, el panel y las herramientas están en el logo de arriba a la derecha.',
       'headhunter' =>
         'Publicá una búsqueda o entrá a Talent Pool, Mensajes y tu perfil — todo vive acá.',
       _ =>

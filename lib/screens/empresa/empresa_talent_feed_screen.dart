@@ -12,6 +12,7 @@ import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/empresa/talent_reel_card.dart';
 import 'empresa_pipeline_screen.dart';
 import 'empresa_publicar_vacante_screen.dart';
+import 'empresa_mapa_screen.dart';
 
 /// Feed de Talento de Empresa — descubrimiento de CANDIDATOS por video pitch.
 ///
@@ -459,8 +460,35 @@ class _EmpresaTalentFeedScreenState
                 const SizedBox(width: MpTokens.space8),
               ],
               _tabLabel('Para ti', 0),
-              const SizedBox(width: MpTokens.space20),
+              const SizedBox(width: MpTokens.space16),
               _tabLabel('Explorar', 1),
+              const SizedBox(width: MpTokens.space16),
+              // El Mapa dejó la barra de abajo (navegación nueva, nov 2026):
+              // es otra forma de ver talento, así que vive junto a las
+              // pestañas del feed.
+              GestureDetector(
+                onTap: () => Navigator.of(context).push(
+                  CupertinoPageRoute(builder: (_) => const EmpresaMapaScreen()),
+                ),
+                behavior: HitTestBehavior.opaque,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Mapa',
+                      style: MpTokens.bodyStrong.copyWith(
+                        color: const Color(0x99FFFFFF),
+                        fontWeight: FontWeight.w600,
+                        shadows: const [
+                          Shadow(color: Color(0x73000000), blurRadius: 8),
+                        ],
+                      ),
+                    ),
+                    // Mismo alto que las pestañas (texto + raya de 2.5).
+                    const SizedBox(height: 7.5),
+                  ],
+                ),
+              ),
               const Spacer(),
               _jobPill(),
               const SizedBox(width: MpTokens.space4),
@@ -483,7 +511,7 @@ class _EmpresaTalentFeedScreenState
         onTap: _openJobSelector,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 150),
+          constraints: const BoxConstraints(maxWidth: 124),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
           decoration: BoxDecoration(
             color: const Color(0x52000000),

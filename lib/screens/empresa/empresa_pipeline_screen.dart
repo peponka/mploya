@@ -13,6 +13,7 @@ import 'empresa_crear_oferta_screen.dart';
 import 'empresa_oferta_detalle_screen.dart';
 import 'empresa_mensajes_screen.dart';
 import 'empresa_talent_feed_screen.dart';
+import '../../widgets/empresa/empresa_header_actions.dart';
 
 /// Etapas del pipeline de Empresa.
 ///
@@ -420,8 +421,10 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
               ],
             ),
           ),
+          // Campanita + "Tu empresa" (navegación nueva, nov 2026). El
+          // refresco manual se hace deslizando hacia abajo o desde el panel.
           const SizedBox(width: MpTokens.space8),
-          MpIconButton(icon: CupertinoIcons.refresh, onPressed: _load),
+          const EmpresaHeaderActions(),
         ],
       ),
     );

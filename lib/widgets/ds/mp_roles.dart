@@ -20,7 +20,7 @@ import 'mp_surface.dart';
 ///
 ///   2. BARRA INFERIOR (siempre 4 pestañas + acción central)
 ///      Candidato  Inicio · Explorar · (+) · Mensajes · Perfil
-///      Empresa    Inicio · Candidatos · (+) · Mensajes · Empresa
+///      Empresa    Talento · Vacantes · (+) · Pipeline · Mensajes
 ///      Headhunter Dashboard · Clientes · (+) · Búsquedas · Talent Pool
 ///
 ///   3. COLOR DE CATEGORÍA del rol, usado en la selección de rol y en avatares
@@ -82,26 +82,19 @@ extension MpRolePattern on MpRole {
         label: 'Herramientas',
       ),
     ],
-    // Medido en `dashboard empresa.png` y `video pantalla completa
-    // candidato.png`: la barra de Empresa es Inicio · Mapa · (+) ·
-    // Mensajes · Herramientas.
+    // Navegación nueva (nov 2026), igual que mploya.ai:
+    // Talento · Vacantes · (+ Publicar) · Pipeline · Mensajes. El perfil de
+    // empresa, el panel, Herramientas, Alertas y el Mapa viven en el logo
+    // "Tu empresa" de los encabezados.
     MpRole.empresa => [
-      const MpNavItem(icon: CupertinoIcons.house, label: 'Inicio'),
-      const MpNavItem(
-        // Pin de mapa, no la flecha de navegación.
-        icon: CupertinoIcons.placemark,
-        label: 'Mapa',
-      ),
+      const MpNavItem(icon: CupertinoIcons.play_rectangle, label: 'Talento'),
+      const MpNavItem(icon: CupertinoIcons.briefcase, label: 'Vacantes'),
+      const MpNavItem(icon: CupertinoIcons.person_2, label: 'Pipeline'),
       MpNavItem(
         icon: CupertinoIcons.chat_bubble_2,
         label: 'Mensajes',
         badge: unreadMessages,
       ),
-      // Antes "Herramientas" — la auditoría de navegabilidad (10/9/2026)
-      // mostró que Vacantes, el objeto central del flujo de Empresa, vivía
-      // sólo escondido dentro del menú "+". Herramientas sigue accesible
-      // desde ahí ("Ir a Herramientas").
-      const MpNavItem(icon: CupertinoIcons.briefcase, label: 'Vacantes'),
     ],
     MpRole.headhunter => [
       const MpNavItem(icon: CupertinoIcons.house_fill, label: 'Dashboard'),
@@ -120,7 +113,8 @@ extension MpRolePattern on MpRole {
   /// que lleva etiqueta para no leerse como un simple botón de publicar.
   String? get centerLabel => switch (this) {
     MpRole.candidato || MpRole.confidencial => 'Publicar',
-    MpRole.empresa => 'Accesos',
+    // Empresa: el "+" crea (Publicar vacante), ya no abre un menú.
+    MpRole.empresa => 'Publicar',
     MpRole.headhunter => 'Accesos',
   };
 }

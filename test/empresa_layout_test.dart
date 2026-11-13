@@ -176,12 +176,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('la barra inferior de Empresa no rotula el botón central', (tester) async {
-    expect(MpRole.empresa.centerLabel, isNull);
+  // Navegación nueva (nov 2026), igual que mploya.ai.
+  testWidgets('la barra inferior de Empresa es Talento · Vacantes · Pipeline · Mensajes', (tester) async {
+    expect(MpRole.empresa.centerLabel, 'Publicar');
 
     final labels =
         MpRole.empresa.navItems().map((item) => item.label).toList();
-    expect(labels, ['Inicio', 'Mapa', 'Mensajes', 'Herramientas']);
+    expect(labels, ['Talento', 'Vacantes', 'Pipeline', 'Mensajes']);
   });
 
   testWidgets('la barra inferior de Empresa renderiza sin desbordar', (tester) async {

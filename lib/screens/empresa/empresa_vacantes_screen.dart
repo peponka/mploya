@@ -1,10 +1,10 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
-import 'empresa_actividad_screen.dart';
 import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_vacante_detalle_screen.dart';
 import 'empresa_vacantes_data.dart';
+import '../../widgets/empresa/empresa_header_actions.dart';
 
 /// Vacantes de la Empresa.
 ///
@@ -201,19 +201,20 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
   // ── Encabezado ────────────────────────────────────────────────────────────
 
   Widget _topBar() {
+    // Como pestaña de la barra no hay a dónde volver: la flecha sólo aparece
+    // si Vacantes se abrió encima de otra pantalla (navegación nueva, nov 2026).
+    final canPop = Navigator.of(context).canPop();
     return Row(
       children: [
-        MpIconButton(
-          icon: CupertinoIcons.chevron_left,
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        const Expanded(child: Center(child: MpWordmark(fontSize: 24))),
-        MpIconButton(
-          icon: CupertinoIcons.bell,
-          onPressed: () => Navigator.of(context).push(
-            CupertinoPageRoute(builder: (_) => const EmpresaActividadScreen()),
+        if (canPop)
+          MpIconButton(
+            icon: CupertinoIcons.chevron_left,
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
-        ),
+        if (canPop) const SizedBox(width: MpTokens.space8),
+        const MpWordmark(fontSize: 24),
+        const Spacer(),
+        const EmpresaHeaderActions(),
       ],
     );
   }

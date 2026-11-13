@@ -6,7 +6,7 @@ import '../../widgets/ds/mploya_ds.dart';
 ///
 /// Móvil, medido en `dashboard empresa.png` y `video pantalla completa
 /// candidato.png`:
-///     Inicio · Mapa · (+) · Mensajes · Herramientas
+///     Talento · Vacantes · (+ Publicar) · Pipeline · Mensajes (nov 2026)
 ///
 /// Ancho, medido en `analytics de vacantes.png` y `busqueda global de
 /// talento.png`: barra lateral oscura fija con la marca arriba, los destinos en
@@ -59,22 +59,24 @@ class EmpresaShell extends StatelessWidget {
 
   /// Ranuras de la barra inferior → índice global.
   /// Vacantes (6) reemplaza a Herramientas (8) — ver mp_roles.dart.
-  static const _bottomSlots = <int>[7, 2, 5, 6];
+  static const _bottomSlots = <int>[0, 6, 1, 5];
 
   /// Destinos de la barra lateral → índice global.
   ///
   /// Deliberadamente corta: es la MISMA experiencia que en móvil más los dos
   /// destinos que el dashboard enlaza, no un menú de administración. Perfil de
   /// empresa vive en el pie y Notificaciones en la campana del encabezado.
-  static const _sidebarSlots = <int>[7, 0, 6, 1, 2, 5, 8];
+  /// Mismo orden que la barra móvil (nov 2026) y después lo que en móvil vive
+  /// en "Tu empresa".
+  static const _sidebarSlots = <int>[0, 6, 1, 5, 7, 2, 8];
 
   static const _sidebarItems = <MpSidebarItem>[
-    MpSidebarItem(icon: CupertinoIcons.house, label: 'Inicio'),
-    MpSidebarItem(icon: CupertinoIcons.play_rectangle, label: 'Feed talento'),
+    MpSidebarItem(icon: CupertinoIcons.play_rectangle, label: 'Talento'),
     MpSidebarItem(icon: CupertinoIcons.briefcase, label: 'Vacantes'),
     MpSidebarItem(icon: CupertinoIcons.person_2, label: 'Pipeline'),
-    MpSidebarItem(icon: CupertinoIcons.placemark, label: 'Mapa'),
     MpSidebarItem(icon: CupertinoIcons.chat_bubble_2, label: 'Mensajes'),
+    MpSidebarItem(icon: CupertinoIcons.chart_bar, label: 'Panel'),
+    MpSidebarItem(icon: CupertinoIcons.placemark, label: 'Mapa'),
     MpSidebarItem(icon: CupertinoIcons.square_grid_2x2, label: 'Herramientas'),
   ];
 
@@ -131,7 +133,7 @@ class EmpresaShell extends StatelessWidget {
             MpSidebar(
               items: [
                 for (var i = 0; i < _sidebarItems.length; i++)
-                  i == 5
+                  i == 3
                       ? MpSidebarItem(
                           icon: _sidebarItems[i].icon,
                           label: _sidebarItems[i].label,

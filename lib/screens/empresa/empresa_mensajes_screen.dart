@@ -4,6 +4,7 @@ import '../../models/models.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../chat_inmail_screen.dart';
 import 'empresa_mensajes_data.dart';
+import '../../widgets/empresa/empresa_header_actions.dart';
 
 /// Mensajes de Empresa — lista de conversaciones a pantalla completa.
 ///
@@ -154,8 +155,10 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
               ],
             ),
           ),
+          // Campanita + "Tu empresa" (navegación nueva, nov 2026). El
+          // refresco manual se hace deslizando hacia abajo o desde el panel.
           const SizedBox(width: MpTokens.space8),
-          MpIconButton(icon: CupertinoIcons.refresh, onPressed: _load),
+          const EmpresaHeaderActions(),
         ],
       ),
     );
@@ -213,16 +216,29 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
       );
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(
-        MpTokens.screenPadding,
-        0,
-        MpTokens.screenPadding,
-        MpTokens.space20,
+    // Deslizar hacia abajo actualiza (reemplaza al botón de refresco, que
+    // dejó su lugar a la campanita y "Tu empresa").
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(
+        parent: BouncingScrollPhysics(),
       ),
-      itemCount: visibles.length,
-      separatorBuilder: (_, __) => const SizedBox(height: MpTokens.space8),
-      itemBuilder: (context, i) => _fila(visibles[i]),
+      slivers: [
+        CupertinoSliverRefreshControl(onRefresh: _load),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            MpTokens.screenPadding,
+            0,
+            MpTokens.screenPadding,
+            MpTokens.space20,
+          ),
+          sliver: SliverList.separated(
+            itemCount: visibles.length,
+            separatorBuilder: (_, __) =>
+                const SizedBox(height: MpTokens.space8),
+            itemBuilder: (context, i) => _fila(visibles[i]),
+          ),
+        ),
+      ],
     );
   }
 
