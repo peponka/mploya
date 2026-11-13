@@ -188,8 +188,13 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
 
   // ── Feed limpio: mostrar / atenuar la información ────────────────────────
 
+  /// Pedro (13/11/2026): la información y los botones quedan SIEMPRE
+  /// visibles. El atenuado automático queda apagado detrás de esta bandera.
+  static const bool _autoHideChrome = false;
+
   void _scheduleChromeHide() {
     _chromeTimer?.cancel();
+    if (!_autoHideChrome) return;
     if (!widget.isActive) return;
     _chromeTimer = Timer(_chromeIdle, () {
       if (!mounted || !widget.isActive) return;
@@ -616,7 +621,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                       child: Stack(
                         children: [
                           Positioned(
-                            right: MpTokens.space12,
+                            right: MpTokens.space8,
                             bottom: MpTokens.space24,
                             top: railTop,
                             child: FittedBox(
@@ -628,7 +633,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                           Positioned(
                             left: MpTokens.screenPadding,
                             // Reserva para el riel (botón de 48 + margen).
-                            right: 76,
+                            right: 88,
                             bottom: MpTokens.space24,
                             child: _candidateInfo(),
                           ),
@@ -698,8 +703,9 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
         _scheduleChromeHide();
       },
       behavior: HitTestBehavior.opaque,
+      // 70 de ancho: "Interesado" entra entero (con 56 se cortaba).
       child: SizedBox(
-        width: 56,
+        width: 70,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

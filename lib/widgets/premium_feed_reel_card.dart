@@ -153,8 +153,13 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     Shadow(color: Color(0x73000000), blurRadius: 8, offset: Offset(0, 1)),
   ];
 
+  /// Pedro (13/11/2026): la información y los botones quedan SIEMPRE
+  /// visibles. El atenuado automático queda apagado detrás de esta bandera.
+  static const bool _autoHideChrome = false;
+
   void _scheduleChromeHide() {
     _chromeTimer?.cancel();
+    if (!_autoHideChrome) return;
     if (widget.esPreview) return;
     _chromeTimer = Timer(_chromeIdle, () {
       if (mounted) setState(() => _chromeVisible = false);

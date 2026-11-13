@@ -531,7 +531,7 @@ class _EmpresaTalentFeedScreenState
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
-                  title ?? 'Vacante: elegir',
+                  title ?? 'Vacante',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MpTokens.micro.copyWith(
