@@ -185,7 +185,7 @@ footer a:hover{color:var(--blue)}
       <a class="link" href="#como-funciona">Cómo funciona</a>
       <a class="link" href="#candidatos">Candidatos</a>
       <a class="link" href="#empresas">Empresas</a>
-      <a class="btn btn-ghost" data-app href="https://mploya-app.vercel.app/">Entrar</a>
+      <a class="btn btn-ghost" data-app href="https://app.mploya.ai/">Entrar</a>
     </nav>
   </div>
 </header>
@@ -197,8 +197,8 @@ footer a:hover{color:var(--blue)}
       <h1>Dale play<span class="mute">y mutea el papel.</span></h1>
       <p class="lead">En Mploya nadie manda un CV en PDF. Cada persona se presenta con un video de 60 segundos, y las empresas eligen por cómo es, no por cómo redacta.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" data-app="candidato" href="https://mploya-app.vercel.app/?rol=candidato">Busco trabajo</a>
-        <a class="btn btn-ghost" data-app="empresa" href="https://mploya-app.vercel.app/?rol=empresa">Busco talento</a>
+        <a class="btn btn-primary" data-app="candidato" href="https://app.mploya.ai/?rol=candidato">Busco trabajo</a>
+        <a class="btn btn-ghost" data-app="empresa" href="https://app.mploya.ai/?rol=empresa">Busco talento</a>
       </div>
       <p class="fine">Gratis para candidatos. Primera vacante gratis para empresas, sin tarjeta. <a href="#como-funciona">Mirá cómo funciona</a></p>
     </div>
@@ -250,7 +250,7 @@ footer a:hover{color:var(--blue)}
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Mirá las vacantes en video, deslizando, como en tus redes.</li>
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Seguí cada postulación y respondé las ofertas desde el celular.</li>
       </ul>
-      <a class="btn btn-primary" data-app="candidato" href="https://mploya-app.vercel.app/?rol=candidato">Grabar mi video gratis</a>
+      <a class="btn btn-primary" data-app="candidato" href="https://app.mploya.ai/?rol=candidato">Grabar mi video gratis</a>
       <p class="offer">Siempre gratis para candidatos.</p>
     </article>
 
@@ -262,7 +262,7 @@ footer a:hover{color:var(--blue)}
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Seguí a cada persona por etapas, desde que se postula hasta que la contratás.</li>
         <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Enviá la oferta y cerrala sin salir de Mploya.</li>
       </ul>
-      <a class="btn btn-ink" data-app="empresa" href="https://mploya-app.vercel.app/?rol=empresa">Publicar mi primera vacante gratis</a>
+      <a class="btn btn-ink" data-app="empresa" href="https://app.mploya.ai/?rol=empresa">Publicar mi primera vacante gratis</a>
       <p class="offer">Sin tarjeta, sin vueltas.</p>
     </article>
   </div>
@@ -278,7 +278,7 @@ footer a:hover{color:var(--blue)}
     <div>
       <h2>¿Tenés trabajo y querés mirar afuera?</h2>
       <p class="lead" style="margin-top:16px">Entrá como candidato confidencial. Es el mismo perfil de candidato, pero tu nombre y tu cara quedan ocultos hasta que vos decidas mostrarlos. Tu empleador actual no se entera.</p>
-      <div class="cta-row"><a class="btn btn-ghost" data-app="confidencial" href="https://mploya-app.vercel.app/?rol=confidencial">Buscar con privacidad</a></div>
+      <div class="cta-row"><a class="btn btn-ghost" data-app="confidencial" href="https://app.mploya.ai/?rol=confidencial">Buscar con privacidad</a></div>
     </div>
   </div>
 </section>
@@ -289,7 +289,7 @@ footer a:hover{color:var(--blue)}
       <h2>Empezá hoy. Es gratis.</h2>
       <p>Los candidatos no pagan nunca. Las empresas publican su primera vacante gratis.</p>
       <div class="cta-row">
-        <a class="btn btn-ink" data-app href="https://mploya-app.vercel.app/">Elegir mi perfil</a>
+        <a class="btn btn-ink" data-app href="https://app.mploya.ai/">Elegir mi perfil</a>
       </div>
     </div>
   </div>
@@ -301,15 +301,15 @@ footer a:hover{color:var(--blue)}
     <span>© <span id="yr">2026</span> Mploya. Empleo en video para Latinoamérica.</span>
     <nav aria-label="Pie">
       <a href="#como-funciona">Cómo funciona</a>
-      <a data-app="headhunter" href="https://mploya-app.vercel.app/?rol=headhunter">Soy headhunter</a>
-      <a data-app href="https://mploya-app.vercel.app/">Entrar</a>
+      <a data-app="headhunter" href="https://app.mploya.ai/?rol=headhunter">Soy headhunter</a>
+      <a data-app href="https://app.mploya.ai/">Entrar</a>
     </nav>
   </div>
 </footer>
 
 <script>
 // Un solo lugar para cambiar la dirección de la app (por ejemplo a app.mploya.ai).
-var APP_URL = 'https://mploya-app.vercel.app/';
+var APP_URL = 'https://app.mploya.ai/';
 document.querySelectorAll('a[data-app]').forEach(function (a) {
   var rol = a.getAttribute('data-app');
   a.href = APP_URL + (rol ? '?rol=' + rol : '');
