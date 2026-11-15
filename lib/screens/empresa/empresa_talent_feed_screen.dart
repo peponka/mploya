@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -378,12 +379,107 @@ class _EmpresaTalentFeedScreenState
 
     // En escritorio el video no se estira a todo el ancho: se centra en una
     // columna vertical, que es la proporción en la que está grabado el pitch.
-    return ColoredBox(
-      color: MpTokens.darkBg,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: feed,
+    // Como con mouse no hay swipe, al costado van las flechas de anterior /
+    // siguiente, y también responden las flechas del teclado (15/11/2026).
+    final hasPrev = !loading && rows.isNotEmpty && _currentPage > 0;
+    final hasNext =
+        !loading && rows.isNotEmpty && _currentPage < rows.length - 1;
+    const sideWidth = 76.0;
+
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.arrowDown): () => _goTo(1),
+        const SingleActivator(LogicalKeyboardKey.arrowUp): () => _goTo(-1),
+        const SingleActivator(LogicalKeyboardKey.pageDown): () => _goTo(1),
+        const SingleActivator(LogicalKeyboardKey.pageUp): () => _goTo(-1),
+      },
+      child: Focus(
+        autofocus: true,
+        child: ColoredBox(
+          color: MpTokens.darkBg,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Espejo de la columna de flechas: mantiene el video centrado.
+              const SizedBox(width: sideWidth),
+              Flexible(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: feed,
+                ),
+              ),
+              SizedBox(
+                width: sideWidth,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _stepButton(
+                      icon: CupertinoIcons.chevron_up,
+                      label: 'Candidato anterior',
+                      enabled: hasPrev,
+                      onTap: () => _goTo(-1),
+                    ),
+                    const SizedBox(height: MpTokens.space12),
+                    _stepButton(
+                      icon: CupertinoIcons.chevron_down,
+                      label: 'Candidato siguiente',
+                      enabled: hasNext,
+                      onTap: () => _goTo(1),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Avanza (+1) o retrocede (-1) un candidato. Lo usan las flechas de
+  /// escritorio y el teclado.
+  void _goTo(int delta) {
+    if (!_pageController.hasClients) return;
+    final total = _activeRows().length;
+    final target = _currentPage + delta;
+    if (target < 0 || target >= total) return;
+    _pageController.animateToPage(
+      target,
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  Widget _stepButton({
+    required IconData icon,
+    required String label,
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: label,
+      child: MouseRegion(
+        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: enabled ? onTap : null,
+          child: AnimatedOpacity(
+            opacity: enabled ? 1 : 0.3,
+            duration: const Duration(milliseconds: 150),
+            child: Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: const Color(0x1FFFFFFF),
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0x33FFFFFF)),
+              ),
+              child: Icon(icon, size: 22, color: const Color(0xFFFFFFFF)),
+            ),
+          ),
         ),
       ),
     );

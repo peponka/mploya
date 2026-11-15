@@ -138,9 +138,10 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
   bool _chromeVisible = true;
   Timer? _chromeTimer;
 
-  /// Ícono de sonido que aparece un instante en el centro al tocar el video.
-  bool _showMuteFeedback = false;
-  Timer? _muteFeedbackTimer;
+  /// Pedro (15/11/2026): un toque sobre el video lo pausa y otro lo reanuda.
+  /// Mientras está en pausa queda el ícono de play en el centro. El sonido
+  /// pasó a un botón propio, arriba a la izquierda.
+  bool _userPaused = false;
 
   @override
   void initState() {
@@ -169,6 +170,8 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
     } else if (oldWidget.isActive != widget.isActive ||
         oldWidget.screenVisible != widget.screenVisible ||
         oldWidget.muted != widget.muted) {
+      // Al cambiar de candidato la pausa manual no se arrastra.
+      if (oldWidget.isActive != widget.isActive) _userPaused = false;
       _syncPlayback();
     }
     // Al llegar a este candidato la información se muestra de nuevo y vuelve
@@ -212,107 +215,21 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
   }
 
   /// Tap sobre el video: si la información está atenuada, sólo la muestra;
-  /// si ya está visible, activa o silencia el sonido.
+  /// si ya está visible, pausa o reanuda.
   void _onVideoTap() {
     if (!_chromeVisible) {
       _showChrome();
       return;
     }
-    if (widget.onToggleMute == null) {
-      _togglePlayPause();
-    } else {
-      widget.onToggleMute!();
-      _muteFeedbackTimer?.cancel();
-      setState(() => _showMuteFeedback = true);
-      _muteFeedbackTimer = Timer(const Duration(milliseconds: 700), () {
-        if (mounted) setState(() => _showMuteFeedback = false);
-      });
-    }
+    _togglePlayPause();
     _scheduleChromeHide();
-  }
-
-  @override
-  void dispose() {
-    _chromeTimer?.cancel();
-    _muteFeedbackTimer?.cancel();
-    feedRouteObserver.unsubscribe(this);
-    if (_controller != null && !_usesPreloaded) {
-      _controller!.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
-  void didPushNext() {
-    if (_controller == null) return;
-    _wasPlayingBeforeRoute = _controller!.value.isPlaying;
-    if (_wasPlayingBeforeRoute) {
-      _controller!.pause();
-      _controller!.setVolume(0);
-    }
-  }
-
-  @override
-  void didPopNext() {
-    _syncPlayback();
-    _wasPlayingBeforeRoute = false;
-  }
-
-  // ── Video ─────────────────────────────────────────────────────────────────
-
-  Future<void> _initVideo() async {
-    final url = widget.candidate.videoUrl;
-    if (url == null || url.isEmpty) {
-      if (mounted) {
-        setState(() {
-          _hasError = true;
-          _isInitialized = false;
-        });
-      }
-      return;
-    }
-
-    if (mounted) {
-      setState(() {
-        _isInitialized = false;
-        _hasError = false;
-      });
-    }
-
-    final preloaded = VideoPreloadManager.instance.getController(url);
-    if (preloaded != null) {
-      if (_controller != null && !_usesPreloaded) {
-        await _controller!.dispose();
-      }
-      _controller = preloaded;
-      _usesPreloaded = true;
-      if (mounted) {
-        setState(() => _isInitialized = true);
-        _syncPlayback();
-      }
-      return;
-    }
-
-    VideoPreloadManager.instance.onReady(url, () {
-      if (!mounted) return;
-      if (VideoPreloadManager.instance.hasError(url)) {
-        setState(() => _hasError = true);
-        return;
-      }
-      final ready = VideoPreloadManager.instance.getController(url);
-      if (ready == null) return;
-      _controller = ready;
-      _usesPreloaded = true;
-      setState(() => _isInitialized = true);
-      _syncPlayback();
-    });
   }
 
   /// Sólo reproduce el candidato visible, y sólo si la pantalla está adelante.
   /// Todo lo demás se pausa y se silencia.
   void _syncPlayback() {
     if (!mounted || _controller == null || !_isInitialized) return;
-    if (widget.isActive && widget.screenVisible) {
+    if (widget.isActive && widget.screenVisible && !_userPaused) {
       _controller!.setVolume(widget.muted ? 0 : 1);
       _controller!.play();
     } else {
@@ -326,9 +243,11 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
     if (_controller!.value.isPlaying) {
       _controller!.pause();
       _controller!.setVolume(0);
+      _userPaused = true;
     } else {
       _controller!.setVolume(widget.muted ? 0 : 1);
       _controller!.play();
+      _userPaused = false;
     }
     setState(() {});
   }
@@ -586,25 +505,23 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                       color: Color(0xFFFFFFFF),
                     ),
                   ),
-                // Feedback de sonido al tocar el video.
+                // Ícono de play mientras el video está en pausa.
                 Center(
                   child: IgnorePointer(
                     child: AnimatedOpacity(
-                      opacity: _showMuteFeedback ? 1 : 0,
+                      opacity: _userPaused ? 1 : 0,
                       duration: const Duration(milliseconds: 150),
                       child: Container(
-                        width: 64,
-                        height: 64,
+                        width: 72,
+                        height: 72,
                         decoration: const BoxDecoration(
                           color: Color(0x66000000),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          widget.muted
-                              ? CupertinoIcons.volume_off
-                              : CupertinoIcons.volume_up,
-                          size: 28,
-                          color: const Color(0xFFFFFFFF),
+                        child: const Icon(
+                          CupertinoIcons.play_fill,
+                          size: 32,
+                          color: Color(0xFFFFFFFF),
                         ),
                       ),
                     ),
@@ -620,6 +537,36 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                       duration: const Duration(milliseconds: 350),
                       child: Stack(
                         children: [
+                          if (widget.onToggleMute != null)
+                            Positioned(
+                              left: MpTokens.screenPadding,
+                              top: railTop,
+                              child: Semantics(
+                                button: true,
+                                label: widget.muted
+                                    ? 'Activar sonido'
+                                    : 'Silenciar',
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: widget.onToggleMute,
+                                  child: Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: const BoxDecoration(
+                                      color: Color(0x59000000),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      widget.muted
+                                          ? CupertinoIcons.volume_off
+                                          : CupertinoIcons.volume_up,
+                                      size: 20,
+                                      color: const Color(0xFFFFFFFF),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
                           Positioned(
                             right: MpTokens.space8,
                             bottom: MpTokens.space24,
