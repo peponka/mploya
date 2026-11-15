@@ -225,6 +225,82 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
     _scheduleChromeHide();
   }
 
+  @override
+  void dispose() {
+    _chromeTimer?.cancel();
+    feedRouteObserver.unsubscribe(this);
+    if (_controller != null && !_usesPreloaded) {
+      _controller!.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  void didPushNext() {
+    if (_controller == null) return;
+    _wasPlayingBeforeRoute = _controller!.value.isPlaying;
+    if (_wasPlayingBeforeRoute) {
+      _controller!.pause();
+      _controller!.setVolume(0);
+    }
+  }
+
+  @override
+  void didPopNext() {
+    _syncPlayback();
+    _wasPlayingBeforeRoute = false;
+  }
+
+  // ── Video ─────────────────────────────────────────────────────────────────
+
+  Future<void> _initVideo() async {
+    final url = widget.candidate.videoUrl;
+    if (url == null || url.isEmpty) {
+      if (mounted) {
+        setState(() {
+          _hasError = true;
+          _isInitialized = false;
+        });
+      }
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        _isInitialized = false;
+        _hasError = false;
+      });
+    }
+
+    final preloaded = VideoPreloadManager.instance.getController(url);
+    if (preloaded != null) {
+      if (_controller != null && !_usesPreloaded) {
+        await _controller!.dispose();
+      }
+      _controller = preloaded;
+      _usesPreloaded = true;
+      if (mounted) {
+        setState(() => _isInitialized = true);
+        _syncPlayback();
+      }
+      return;
+    }
+
+    VideoPreloadManager.instance.onReady(url, () {
+      if (!mounted) return;
+      if (VideoPreloadManager.instance.hasError(url)) {
+        setState(() => _hasError = true);
+        return;
+      }
+      final ready = VideoPreloadManager.instance.getController(url);
+      if (ready == null) return;
+      _controller = ready;
+      _usesPreloaded = true;
+      setState(() => _isInitialized = true);
+      _syncPlayback();
+    });
+  }
+
   /// Sólo reproduce el candidato visible, y sólo si la pantalla está adelante.
   /// Todo lo demás se pausa y se silencia.
   void _syncPlayback() {
