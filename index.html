@@ -79,6 +79,9 @@ p{margin:0}
 .screen{position:relative;height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(165deg,#2B6FE6 0%,#1A4FB8 38%,#0D1A32 100%);color:#fff}
 .screen::before{content:"";position:absolute;left:50%;top:26%;width:132px;height:132px;margin-left:-66px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#9ADFF7 0 30%,transparent 31%),radial-gradient(circle at 50% 118%,#9ADFF7 0 52%,transparent 53%);opacity:.9}
 .screen::after{content:"";position:absolute;inset:auto 0 0 0;height:52%;background:linear-gradient(to top,rgba(5,10,24,.82),transparent)}
+.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.screen.has-photo::before{display:none}
+.demo{position:absolute;z-index:2;left:16px;top:30px;font-size:.72rem;font-weight:700;background:rgba(5,10,24,.4);padding:4px 9px;border-radius:99px}
 .bar{position:absolute;z-index:2;left:16px;right:16px;top:16px;height:4px;border-radius:9px;background:rgba(255,255,255,.28);overflow:hidden}
 .bar s{display:block;height:100%;width:0;background:#fff;border-radius:9px;animation:run 12s linear infinite}
 @keyframes run{to{width:100%}}
@@ -209,7 +212,9 @@ footer a:hover{color:var(--blue)}
       </div>
       <div class="phone">
         <div class="screen">
+          <img class="shot" alt="" width="640" height="1240" src="https://images.unsplash.com/photo-1758273706443-a47ffc6a578b?w=640&h=1240&fit=crop&crop=faces&q=75&fm=jpg" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
           <div class="bar"><s></s></div>
+          <div class="demo">Perfil de ejemplo</div>
           <div class="clock" id="clock">0:00</div>
           <p class="say" id="say">Hola, soy Rocío. Hace cuatro años que hago frontend.</p>
           <div class="rail">
@@ -298,7 +303,7 @@ footer a:hover{color:var(--blue)}
 
 <footer>
   <div class="wrap">
-    <span>© <span id="yr">2026</span> Mploya. Empleo en video para Latinoamérica.</span>
+    <span>© <span id="yr">2026</span> Mploya. Empleo en video para Latinoamérica. Foto de ejemplo: Vitaly Gariev en Unsplash.</span>
     <nav aria-label="Pie">
       <a href="#como-funciona">Cómo funciona</a>
       <a data-app="headhunter" href="https://app.mploya.ai/?rol=headhunter">Soy headhunter</a>
