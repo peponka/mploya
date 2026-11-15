@@ -742,17 +742,12 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
   final isHeadhunter = accountType == 'headhunter';
 
   if (isCompany) {
+    // Mismo orden que la barra del celular: Talento, Vacantes, Candidatos,
+    // Mensajes; después lo secundario.
     return const [
       _NavItemData(
-        index: 7,
-        label: 'Dashboard',
-        shortLabel: 'Inicio',
-        icon: CupertinoIcons.square_grid_2x2_fill,
-        inactiveIcon: CupertinoIcons.square_grid_2x2,
-      ),
-      _NavItemData(
         index: 0,
-        label: 'Feed talento',
+        label: 'Talento',
         shortLabel: 'Talento',
         icon: CupertinoIcons.play_rectangle_fill,
         inactiveIcon: CupertinoIcons.play_rectangle,
@@ -765,39 +760,25 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
         inactiveIcon: CupertinoIcons.briefcase,
       ),
       _NavItemData(
+        index: 1,
+        label: 'Mis candidatos',
+        shortLabel: 'Candidatos',
+        icon: CupertinoIcons.person_3_fill,
+        inactiveIcon: CupertinoIcons.person_3,
+      ),
+      _NavItemData(
         index: 5,
         label: 'Mensajes',
-        shortLabel: 'Inbox',
+        shortLabel: 'Mensajes',
         icon: CupertinoIcons.chat_bubble_2_fill,
         inactiveIcon: CupertinoIcons.chat_bubble_2,
       ),
       _NavItemData(
-        index: 8,
-        label: 'Herramientas',
-        shortLabel: 'Tools',
-        icon: CupertinoIcons.square_grid_2x2_fill,
-        inactiveIcon: CupertinoIcons.square_grid_2x2,
-      ),
-      _NavItemData(
-        index: 4,
-        label: 'Perfil empresa',
-        shortLabel: 'Perfil',
-        icon: CupertinoIcons.building_2_fill,
-        inactiveIcon: CupertinoIcons.building_2_fill,
-      ),
-      _NavItemData(
-        index: 6,
-        label: 'Vacantes',
-        shortLabel: 'Vacantes',
-        icon: CupertinoIcons.briefcase_fill,
-        inactiveIcon: CupertinoIcons.briefcase,
-      ),
-      _NavItemData(
-        index: 1,
-        label: 'Candidatos',
-        shortLabel: 'Candidatos',
-        icon: CupertinoIcons.person_3_fill,
-        inactiveIcon: CupertinoIcons.person_3,
+        index: 7,
+        label: 'Panel',
+        shortLabel: 'Panel',
+        icon: CupertinoIcons.chart_bar_alt_fill,
+        inactiveIcon: CupertinoIcons.chart_bar,
       ),
       _NavItemData(
         index: 2,
@@ -807,11 +788,25 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
         inactiveIcon: CupertinoIcons.map,
       ),
       _NavItemData(
+        index: 8,
+        label: 'Herramientas',
+        shortLabel: 'Herramientas',
+        icon: CupertinoIcons.square_grid_2x2_fill,
+        inactiveIcon: CupertinoIcons.square_grid_2x2,
+      ),
+      _NavItemData(
         index: 3,
         label: 'Alertas',
         shortLabel: 'Alertas',
         icon: CupertinoIcons.bell_fill,
         inactiveIcon: CupertinoIcons.bell,
+      ),
+      _NavItemData(
+        index: 4,
+        label: 'Perfil y cultura',
+        shortLabel: 'Perfil',
+        icon: CupertinoIcons.building_2_fill,
+        inactiveIcon: CupertinoIcons.building_2_fill,
       ),
     ];
   }
@@ -945,9 +940,9 @@ int _profileShortcutIndexForAccount(String accountType) {
 String _roleToggleLabel(String accountType) {
   switch (accountType) {
     case 'empresa':
-      return 'Cambiar a Talento';
+      return 'Cambiar experiencia';
     default:
-      return 'Cambiar a Empresa';
+      return 'Cambiar experiencia';
   }
 }
 
@@ -966,42 +961,42 @@ String _screenSubtitle(String accountType, int currentIndex) {
     case 0:
       return isCompany || isHeadhunter
           ? isCompany
-                ? 'Video pitch, match por vacante y descubrimiento recruiter.'
+                ? 'Mirá los videos de quienes encajan con tu vacante.'
                 : 'Contenido, video y señales en tiempo real.'
           : 'Tu experiencia video-first para descubrir oportunidades.';
     case 1:
       return isCompany
-          ? 'Pipeline, candidatos asociados y avance real por vacante.'
+          ? 'Seguí a cada persona desde que se postula hasta que la contratás.'
           : 'Exploracion y descubrimiento sobre datos reales.';
     case 2:
       return isCompany
-          ? 'Mapa y descubrimiento geolocalizado de talento disponible.'
+          ? 'Talento disponible cerca de tu empresa.'
           : isHeadhunter
           ? 'Pool y descubrimiento para tus busquedas activas.'
           : 'Compatibilidades, conexiones y recomendaciones.';
     case 3:
-      return 'Actividad, eventos y seguimiento de la plataforma.';
+      return 'Novedades de tus vacantes y candidatos.';
     case 4:
       return isCompany
-          ? 'Marca empleadora, cultura y video pitch de tu empresa.'
+          ? 'Cómo se presenta tu empresa ante los candidatos.'
           : 'Tu presencia profesional y configuracion visual.';
     case 9:
       return 'Tu presencia profesional y configuracion visual.';
     case 5:
-      return 'Conversaciones, matches e interacciones activas.';
+      return 'Tus conversaciones con candidatos.';
     case 6:
       return isCompany
-          ? 'Vacantes, candidatos asociados y gestion del proceso.'
+          ? 'Tus vacantes publicadas y quiénes se postularon.'
           : isHeadhunter
           ? 'Busquedas, oportunidades y posiciones activas.'
           : 'Vacantes y publicaciones de hiring.';
     case 7:
       return isHeadhunter
           ? 'Operacion, clientes y progreso comercial.'
-          : 'Dashboard de recruiting con KPIs, pipeline y match contextual.';
+          : 'Cómo vienen tus búsquedas, en números.';
     case 8:
       return isCompany
-          ? 'IA, productividad y accesos de soporte para reclutamiento.'
+          ? 'Ayudas con IA para publicar y evaluar más rápido.'
           : 'Plataforma conectada a datos reales.';
     default:
       return 'Plataforma conectada a datos reales.';
@@ -1148,7 +1143,7 @@ class _DesktopRail extends StatelessWidget {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    gradient: NexTheme.accentGradient,
+                    gradient: NexTheme.brandGradient,
                     borderRadius: BorderRadius.circular(18),
                     boxShadow: [
                       BoxShadow(
@@ -1182,36 +1177,11 @@ class _DesktopRail extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '$label · FINAL shell',
+                    label,
                     style: const TextStyle(
                       color: Color(0xFFB3BCD7),
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  MployaGlassPanel(
-                    radius: 22,
-                    padding: const EdgeInsets.all(14),
-                    color: Colors.white.withValues(alpha: 0.08),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        MployaPill(
-                          label: label,
-                          icon: _roleIcon(accountType),
-                          color: Colors.white,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Shell base listo para soportar el rediseño completo de FINAL_SCREENS.',
-                          style: TextStyle(
-                            color: Color(0xFFD6DCF0),
-                            fontSize: 12.5,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
                 ],
@@ -1264,7 +1234,7 @@ class _DesktopRail extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'Realtime',
+                                'Sin leer',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w700,
