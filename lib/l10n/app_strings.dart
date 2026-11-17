@@ -34,9 +34,9 @@ class AppStrings {
 
   // ── Account Deletion (Apple 5.1.1 + GDPR Art. 17) ───────────────────────
   static const deleteAccountFailed = 'No se pudo eliminar la cuenta. '
-      'Contactá a soporte@mploya.ai para completar el proceso.';
+      'Probá de nuevo o escribinos desde mploya.ai (sección Escribinos).';
   static const deleteServiceUnavailable = 'El servicio de eliminación no está disponible. '
-      'Contactá a soporte@mploya.ai para eliminar tu cuenta.';
+      'Escribinos desde mploya.ai (sección Escribinos) para eliminar tu cuenta.';
 
   // ── Profile ──────────────────────────────────────────────────────────────
   static const loginToViewProfile = 'Inicia sesión para ver tu perfil';

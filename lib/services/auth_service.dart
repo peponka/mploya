@@ -363,9 +363,65 @@ class AuthService {
   /// Cierre temporal no destructivo hasta tener una baja server-side.
   /// La futura función derivará el actor del JWT y manejará retención,
   /// cancelación y limpieza auditada sin aceptar IDs desde Flutter.
+  /// Elimina la cuenta propia (nov 2026, requisito de Google Play).
+  ///
+  /// 1. Borra los archivos propios del bucket "videos" (de mejor esfuerzo:
+  ///    Supabase no deja borrarlos desde SQL).
+  /// 2. Llama a `delete_my_account()`, que borra la cuenta o, si un registro
+  ///    histórico lo impide, la anonimiza y bloquea el acceso.
+  /// 3. Cierra la sesión local.
+  ///
+  /// Devuelve null si salió bien, o el mensaje a mostrar.
   Future<String?> deleteAccount() async {
-    if (_client.auth.currentUser == null) return AppStrings.noSession;
-    return AppStrings.deleteServiceUnavailable;
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) return AppStrings.noSession;
+
+    await _deleteOwnFiles(uid);
+
+    try {
+      await _client.rpc('delete_my_account');
+    } catch (e, stackTrace) {
+      debugPrint('🔴 deleteAccount error: $e');
+      FirebaseCrashlytics.instance.recordError(
+        e,
+        stackTrace,
+        reason: 'auth_service: delete_my_account',
+        fatal: false,
+      );
+      final raw = e.toString().toLowerCase();
+      if (raw.contains('delete_my_account') && raw.contains('does not exist')) {
+        return AppStrings.deleteServiceUnavailable;
+      }
+      return AppStrings.deleteAccountFailed;
+    }
+
+    // La cuenta ya no existe en el servidor: el cierre de sesión remoto puede
+    // fallar, pero lo importante es limpiar lo local.
+    await signOut();
+    return null;
+  }
+
+  Future<void> _deleteOwnFiles(String uid) async {
+    final bucket = _client.storage.from('videos');
+    final paths = <String>['avatars/$uid.jpg'];
+    for (final folder in const ['pitches', 'stories', 'culture']) {
+      try {
+        final files = await bucket.list(
+          path: folder,
+          searchOptions: SearchOptions(search: uid, limit: 100),
+        );
+        for (final f in files) {
+          if (f.name.startsWith('${uid}_')) paths.add('$folder/${f.name}');
+        }
+      } catch (e) {
+        debugPrint('No se pudieron listar archivos en $folder: $e');
+      }
+    }
+    try {
+      await bucket.remove(paths);
+    } catch (e) {
+      debugPrint('No se pudieron borrar todos los archivos propios: $e');
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────────

@@ -418,13 +418,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: CupertinoIcons.question_circle_fill,
                   iconBg: MpTokens.primary,
                   title: 'Centro de ayuda',
-                  onTap: () => _openUrl('https://mploya.ai/help'),
+                  onTap: () => _openUrl('https://mploya.ai/#como-funciona'),
                 ),
                 _SettingsTile(
                   icon: CupertinoIcons.chat_bubble_2_fill,
                   iconBg: const Color(0xFF057642),
                   title: 'Contactar soporte',
-                  onTap: () => _openUrl('mailto:soporte@mploya.ai'),
+                  onTap: () => _openUrl('https://mploya.ai/#contacto'),
                 ),
                 _SettingsTile(
                   icon: CupertinoIcons.info_circle_fill,
@@ -670,9 +670,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _executeDeleteAccount() async {
+    showCupertinoDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const CupertinoAlertDialog(
+        title: Text('Eliminando tu cuenta…'),
+        content: Padding(
+          padding: EdgeInsets.only(top: 14),
+          child: CupertinoActivityIndicator(),
+        ),
+      ),
+    );
     final error = await AuthService.instance.deleteAccount();
     if (!mounted) return;
-    _showAlert(error ?? 'La solicitud de eliminación estará disponible próximamente.');
+    Navigator.of(context, rootNavigator: true).pop();
+    if (error != null) {
+      _showAlert(error);
+      return;
+    }
+    Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+      CupertinoPageRoute(builder: (_) => const SplashScreen()),
+      (_) => false,
+    );
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

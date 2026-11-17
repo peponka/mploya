@@ -105,7 +105,10 @@ void main() {
     expect(submit, contains('disponibles próximamente'));
   });
 
-  test('account deletion performs no cleanup, function call or client id', () {
+  // Nov 2026: el borrado ya está habilitado, pero sólo por la RPC
+  // delete_my_account() (que usa auth.uid()). Sigue prohibido borrar filas
+  // desde el cliente o mandar un id elegido por el cliente.
+  test('account deletion only goes through delete_my_account RPC', () {
     final deletion = between(
       auth,
       'Future<String?> deleteAccount()',
@@ -116,7 +119,7 @@ void main() {
     expect(deletion, isNot(contains('delete-user')));
     expect(deletion, isNot(contains('user_id')));
     expect(auth, isNot(contains('_cleanupUserData')));
-    expect(deletion, contains('deleteServiceUnavailable'));
+    expect(deletion, contains("rpc('delete_my_account')"));
 
     final candidateAction = between(
       settings,

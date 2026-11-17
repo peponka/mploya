@@ -260,11 +260,16 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
             isDestructiveAction: true,
             onPressed: () async {
               Navigator.pop(dialogContext);
+              setState(() => _message = 'Eliminando tu cuenta…');
               final error = await AuthService.instance.deleteAccount();
               if (!mounted) return;
-              setState(
-                () => _message = error ??
-                    'La solicitud de eliminación estará disponible próximamente.',
+              if (error != null) {
+                setState(() => _message = error);
+                return;
+              }
+              Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+                CupertinoPageRoute(builder: (_) => const SplashScreen()),
+                (_) => false,
               );
             },
             child: const Text('Eliminar'),
