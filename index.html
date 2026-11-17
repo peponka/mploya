@@ -148,7 +148,32 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}
 footer a{text-decoration:none;font-weight:600}
 footer a:hover{color:var(--blue)}
 
+
+/* Contacto */
+.contact{padding:0 0 96px}
+.contact .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+.contact .intro p{margin-top:14px;color:var(--soft);max-width:26em}
+.contact .intro ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px;color:var(--soft)}
+.contact .intro li{display:flex;gap:10px;align-items:flex-start}
+.contact .intro li::before{content:"";flex:0 0 8px;height:8px;margin-top:.55em;border-radius:50%;background:var(--teal)}
+.form{display:grid;gap:16px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px}
+.form .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:grid;gap:6px}
+.field label{font-weight:600;font-size:.93rem;color:var(--ink)}
+.field input,.field select,.field textarea{width:100%;font:500 1rem/1.4 "DM Sans",sans-serif;color:var(--text);background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;transition:border-color .15s ease}
+.field textarea{min-height:132px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue)}
+.field .hint{font-size:.85rem;color:var(--soft)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form .actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
+.form .legal{font-size:.85rem;color:var(--soft)}
+.form .legal a{color:var(--blue);font-weight:600}
+.status{border-radius:14px;padding:13px 16px;font-weight:600;display:none}
+.status.ok{display:block;background:#E6F8F3;color:#05664F}
+.status.err{display:block;background:#FDECEC;color:#9B1C1C}
+.btn[disabled]{opacity:.6;cursor:default;transform:none}
 @media (max-width:900px){
+  .contact .grid{grid-template-columns:1fr;gap:28px}
   .hero{padding:32px 0 64px}
   .hero .wrap{grid-template-columns:1fr;gap:44px}
   .stage{order:2}
@@ -162,6 +187,8 @@ footer a:hover{color:var(--blue)}
   .top nav a.link{display:none}
 }
 @media (max-width:520px){
+  .form{padding:20px;border-radius:20px}
+  .form .row2{grid-template-columns:1fr}
   .steps{grid-template-columns:1fr}
   .steps li::after{display:none}
   .steps li{padding-top:0}
@@ -299,6 +326,51 @@ footer a:hover{color:var(--blue)}
     </div>
   </div>
 </section>
+
+<section class="contact" id="contacto">
+  <div class="wrap grid">
+    <div class="intro">
+      <h2>Escribinos</h2>
+      <p>Si tenés una duda, querés sumar a tu empresa o encontraste algo que no anda, contanos. Respondemos al correo que dejes.</p>
+      <ul>
+        <li>Empresas que quieren publicar más de una vacante.</li>
+        <li>Candidatos con problemas para grabar o subir su video.</li>
+        <li>Pedidos para ver, corregir o borrar tus datos.</li>
+      </ul>
+    </div>
+    <form class="form" id="contact-form" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="c-name">Nombre</label>
+          <input id="c-name" name="name" autocomplete="name" required minlength="2" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="c-email">Correo</label>
+          <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="200">
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-kind">Te escribo como</label>
+        <select id="c-kind" name="kind">
+          <option value="candidato">Candidato</option>
+          <option value="empresa">Empresa</option>
+          <option value="otro" selected>Otro</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="c-msg">Mensaje</label>
+        <textarea id="c-msg" name="message" required minlength="10" maxlength="2000"></textarea>
+        <span class="hint">Entre 10 y 2000 caracteres.</span>
+      </div>
+      <div class="hp" aria-hidden="true"><label for="c-web">No completar</label><input id="c-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="status" id="c-status" role="status" aria-live="polite"></div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit" id="c-send">Enviar mensaje</button>
+        <span class="legal">Usamos tus datos solo para responderte. <a href="/privacy">Privacidad</a>.</span>
+      </div>
+    </form>
+  </div>
+</section>
 </main>
 
 <footer>
@@ -307,6 +379,9 @@ footer a:hover{color:var(--blue)}
     <nav aria-label="Pie">
       <a href="#como-funciona">Cómo funciona</a>
       <a data-app="headhunter" href="https://app.mploya.ai/?rol=headhunter">Soy headhunter</a>
+      <a href="#contacto">Contacto</a>
+      <a href="/terms">Términos</a>
+      <a href="/privacy">Privacidad</a>
       <a data-app href="https://app.mploya.ai/">Entrar</a>
     </nav>
   </div>
@@ -341,6 +416,37 @@ addEventListener('scroll', function () { top_.classList.toggle('scrolled', scrol
     if (i !== last) { say.textContent = lines[i]; last = i; }
     requestAnimationFrame(tick);
   })(start);
+})();
+
+// Formulario de contacto: guarda el mensaje en Supabase (tabla
+// contact_messages, solo inserción pública). La clave es la pública "anon".
+(function () {
+  var SB_URL = 'https://qclipzefqndcefwwixdy.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjbGlwemVmcW5kY2Vmd3dpeGR5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2MzQ1MjYsImV4cCI6MjA5MDIxMDUyNn0.Pl6xdBAHP0yuSq91Dpv1SamSFkn4lTVsLOcu2EKdwkM';
+  var form = document.getElementById('contact-form');
+  var status = document.getElementById('c-status');
+  var send = document.getElementById('c-send');
+  function show(kind, text) { status.className = 'status ' + kind; status.textContent = text; }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (form.website.value) { show('ok', 'Mensaje enviado. Te respondemos por correo.'); form.reset(); return; }
+    var name = form.name.value.trim(), email = form.email.value.trim(), message = form.message.value.trim();
+    if (name.length < 2) { show('err', 'Escribí tu nombre.'); form.name.focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { show('err', 'Revisá el correo: no parece válido.'); form.email.focus(); return; }
+    if (message.length < 10) { show('err', 'El mensaje necesita al menos 10 caracteres.'); form.message.focus(); return; }
+    send.disabled = true; send.textContent = 'Enviando…'; status.className = 'status';
+    fetch(SB_URL + '/rest/v1/contact_messages', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ name: name, email: email, kind: form.kind.value, message: message, source: 'landing' })
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      show('ok', 'Mensaje enviado. Te respondemos a ' + email + '.');
+      form.reset();
+    }).catch(function () {
+      show('err', 'No se pudo enviar. Probá de nuevo en unos minutos.');
+    }).then(function () { send.disabled = false; send.textContent = 'Enviar mensaje'; });
+  });
 })();
 </script>
 </body>
