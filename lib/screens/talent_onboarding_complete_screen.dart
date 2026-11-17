@@ -273,7 +273,7 @@ class _TopBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(gradient: s.accentGradient, borderRadius: BorderRadius.circular(14)),
           child: const Text(
-            'Asistente A10',
+            'Registro completo',
             style: TextStyle(color: CupertinoColors.white, fontSize: 15, fontWeight: FontWeight.w700),
           ),
         ),

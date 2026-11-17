@@ -915,28 +915,6 @@ String _roleLabel(String accountType) {
 bool _supportsRoleToggle(String accountType) =>
     accountType == 'empresa' || accountType == 'candidato';
 
-String _profileShortcutLabelForAccount(String accountType) {
-  switch (accountType) {
-    case 'empresa':
-      return 'Perfil';
-    case 'headhunter':
-      return 'Perfil';
-    default:
-      return 'Perfil';
-  }
-}
-
-int _profileShortcutIndexForAccount(String accountType) {
-  switch (accountType) {
-    case 'empresa':
-      return 4;
-    case 'headhunter':
-      return 9;
-    default:
-      return 9;
-  }
-}
-
 String _roleToggleLabel(String accountType) {
   switch (accountType) {
     case 'empresa':
@@ -1220,51 +1198,14 @@ class _DesktopRail extends StatelessWidget {
           if (expanded)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+              // Pie de la barra (nov 2026): se sacaron la tarjeta "Sin leer"
+              // (los contadores ya están en Mensajes y Alertas) y el botón
+              // "Perfil" (ya está en la lista). Así la lista entra completa
+              // en pantallas de notebook.
               child: Column(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: MployaShellCard(
-                          color: Colors.white.withValues(alpha: 0.06),
-                          borderColor: Colors.white.withValues(alpha: 0.10),
-                          radius: 22,
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Sin leer',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12.5,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                '$unreadMessages mensajes · $unreadNotifications alertas',
-                                style: const TextStyle(
-                                  color: Color(0xFFB5BEDA),
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: 12),
-                  MployaSecondaryButton(
-                    label: _profileShortcutLabelForAccount(accountType),
-                    icon: CupertinoIcons.person_crop_circle,
-                    onPressed: () =>
-                        onTap(_profileShortcutIndexForAccount(accountType)),
-                  ),
                   if (onToggleRole != null &&
                       _supportsRoleToggle(accountType)) ...[
-                    const SizedBox(height: 12),
                     MployaPrimaryButton(
                       label: _roleToggleLabel(accountType),
                       icon: CupertinoIcons.arrow_2_circlepath,
@@ -1446,10 +1387,10 @@ class _DesktopRailItemState extends State<_DesktopRailItem> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           padding: EdgeInsets.symmetric(
             horizontal: widget.expanded ? 14 : 0,
-            vertical: 12,
+            vertical: 11,
           ),
           decoration: BoxDecoration(
             color: widget.isActive

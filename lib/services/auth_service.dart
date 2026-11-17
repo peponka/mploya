@@ -234,16 +234,52 @@ class AuthService {
   /// Usa UPDATE (no UPSERT) porque la fila siempre existe en este punto del flujo.
   Future<String?> updatePitchUrl(String videoUrl, [List<String>? tags]) async {
     try {
+      // Se lee el video actual ANTES de reemplazarlo, para poder borrar el
+      // archivo viejo después (nov 2026: cada regrabación dejaba el anterior
+      // ocupando espacio del plan gratis).
+      String? previousUrl;
+      try {
+        previousUrl =
+            (await loadMyProfile(client: _client))?['video_url']?.toString();
+      } catch (_) {}
+
       await setMyProfileVideo(
         videoUrl: videoUrl,
         tags: tags != null && tags.isNotEmpty ? tags : null,
         completeOnboarding: true,
         client: _client,
       );
+
+      await _deleteReplacedPitch(previousUrl, videoUrl);
       return null;
     } catch (e) {
       debugPrint('🔴 updatePitchUrl error: $e');
       return _classifyNetworkError(e, context: 'updatePitchUrl');
+    }
+  }
+
+  /// Borra del bucket "videos" el pitch que acaba de ser reemplazado.
+  ///
+  /// Sólo toca archivos propios (`pitches/<uid>_…`) y nunca el que quedó
+  /// activo. Es de mejor esfuerzo: si falla (red, permisos) el perfil ya está
+  /// guardado con el video nuevo y no se le muestra error a la persona.
+  Future<void> _deleteReplacedPitch(String? previousUrl, String newUrl) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null || previousUrl == null || previousUrl.isEmpty) return;
+    if (previousUrl == newUrl) return;
+
+    const marker = '/storage/v1/object/public/videos/';
+    final i = previousUrl.indexOf(marker);
+    if (i < 0) return;
+    final path = Uri.decodeComponent(
+      previousUrl.substring(i + marker.length).split('?').first,
+    );
+    if (!path.startsWith('pitches/${uid}_')) return;
+
+    try {
+      await _client.storage.from('videos').remove([path]);
+    } catch (e) {
+      debugPrint('No se pudo borrar el pitch anterior ($path): $e');
     }
   }
 

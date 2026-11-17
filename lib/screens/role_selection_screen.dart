@@ -3,6 +3,7 @@ import 'package:mploya/screens/candidate_profile_form_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../navigation/main_navigation.dart';
 import '../screens/company_profile_form_screen.dart';
 import '../screens/headhunter_profile_form_screen.dart';
 import '../services/my_profile_service.dart';
@@ -47,7 +48,20 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
         } catch (e) {
           debugPrint('Rol activo guardado localmente; sync pendiente: $e');
         }
+        // Una cuenta que ya terminó el registro (perfil + video) no vuelve a
+        // pasar por el asistente al elegir experiencia: entra directo a la
+        // app con el rol nuevo, igual que "Cambiar experiencia" (nov 2026).
+        int step = 0;
+        try {
+          step = ((await loadMyProfile())?['onboarding_step'] as int?) ?? 0;
+        } catch (_) {}
         if (!mounted) return;
+        if (step >= 3) {
+          Navigator.of(context).pushReplacement(
+            CupertinoPageRoute(builder: (_) => const MainNavigation()),
+          );
+          return;
+        }
         if (role == 'confidencial') {
           Navigator.of(context).pushReplacement(
             CupertinoPageRoute(

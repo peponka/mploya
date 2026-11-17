@@ -181,7 +181,7 @@ class _AssistantTopBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Assistant de Talento',
+                'Armá tu perfil',
                 style: TextStyle(
                   color: _assistantText,
                   fontSize: 16,

@@ -178,6 +178,23 @@ class _SplashScreenState extends State<SplashScreen>
       },
     );
 
+    // ── Llegada desde la portada (mploya.ai) con ?rol= ──
+    // "Busco trabajo" / "Busco talento" mandan el perfil elegido en la URL.
+    // Si no hay sesión, se abre directo el acceso con ese perfil en vez de
+    // volver a preguntar "¿Cómo querés usar Mploya?".
+    if (kIsWeb && !_processingOAuth) {
+      final rol = Uri.base.queryParameters['rol'];
+      if (rol != null &&
+          const {'candidato', 'confidencial', 'empresa', 'headhunter'}
+              .contains(rol)) {
+        Future.delayed(const Duration(milliseconds: 1100), () {
+          if (!mounted || _hasNavigated) return;
+          if (AuthService.instance.currentSession != null) return;
+          _startAsRole(rol);
+        });
+      }
+    }
+
     // ── Sesión ya activa al abrir la app ──
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (AuthService.instance.currentSession != null &&
