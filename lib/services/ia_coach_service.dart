@@ -88,7 +88,7 @@ class IACoachService {
         body: {
           'video_url': videoUrl,
           'duration_seconds': durationSeconds,
-          'language': 'es',
+          'language': appLanguage.value,
         },
       );
 

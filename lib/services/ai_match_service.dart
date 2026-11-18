@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // AIMatchService — Motor de matching inteligente candidato-empresa
@@ -250,6 +251,7 @@ class AIMatchService {
         body: {
           'title': title,
           if (notes != null && notes.isNotEmpty) 'notes': notes,
+          'lang': appLanguage.value,
         },
       );
       final data = response.data;

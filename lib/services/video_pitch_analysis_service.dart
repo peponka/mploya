@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../l10n/tr.dart';
 
 /// Lectura de `public.video_pitch_analyses` + disparo de la Edge Function
 /// `analyze-video-pitch` (migración 040).
@@ -51,7 +52,10 @@ Future<PitchAnalysisResult> requestPitchAnalysis({SupabaseClient? client}) async
   final db = client ?? Supabase.instance.client;
 
   try {
-    final res = await db.functions.invoke('analyze-video-pitch');
+    final res = await db.functions.invoke(
+      'analyze-video-pitch',
+      body: {'lang': appLanguage.value},
+    );
     final body = res.data;
 
     // Mismo patrón que el resto del proyecto (ver ai_interview_service.dart):

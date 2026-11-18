@@ -1,6 +1,12 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { jwtDeRequest } from '../_shared/autorizacion.ts';
 import {
+
+// Idioma de la respuesta: lo manda la app ('es' | 'pt' | 'en'). Sin dato, español.
+function idiomaLinea(lang: unknown): string {
+  const nombre = lang === 'pt' ? 'portugués de Brasil' : lang === 'en' ? 'inglés' : 'español';
+  return `\n\nEscribí toda tu respuesta en ${nombre}. Este pedido de idioma tiene prioridad sobre cualquier otro idioma mencionado antes.`;
+}
   esTranscripcionReal,
   MARCA_SIN_AUDIO,
   descargarVideo,
@@ -117,6 +123,7 @@ Deno.serve(async (req) => {
     }
 
     // ── Evaluación con Gemini ────────────────────────────────────────────────
+    const lang = await req.clone().json().then((b) => b?.lang).catch(() => undefined);
     const prompt =
       `Sos un evaluador de video pitches de perfil profesional. La IA ASISTE, ` +
       `no decide: sé objetivo y no inventes datos que no estén en la transcripción.\n\n` +
@@ -129,7 +136,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        contents: [{ parts: [{ text: prompt + idiomaLinea(lang) }] }],
         generationConfig: {
           temperature: 0.4,
           responseMimeType: 'application/json',

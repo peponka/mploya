@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/models.dart';
 import 'storage_service.dart';
+import '../l10n/tr.dart';
 
 class AIInterviewService {
   AIInterviewService._();
@@ -139,7 +140,7 @@ class AIInterviewService {
       debugPrint('🧠 Generando preguntas de entrevista...');
       final response = await _supabase.functions.invoke(
         'generate-interview-questions',
-        body: {'interview_id': interviewId, 'job_id': vacanteId},
+        body: {'interview_id': interviewId, 'job_id': vacanteId, 'lang': appLanguage.value},
       );
 
       if (response.status == 200) {
@@ -238,7 +239,7 @@ class AIInterviewService {
       debugPrint('🧠 Generando reporte de entrevista con IA...');
       final response = await _supabase.functions.invoke(
         'generate-interview-report',
-        body: {'interview_id': interviewId},
+        body: {'interview_id': interviewId, 'lang': appLanguage.value},
       );
 
       if (response.status == 200) {

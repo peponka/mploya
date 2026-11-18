@@ -1,3 +1,9 @@
+
+// Idioma de la respuesta: lo manda la app ('es' | 'pt' | 'en'). Sin dato, español.
+function idiomaLinea(lang: unknown): string {
+  const nombre = lang === 'pt' ? 'portugués de Brasil' : lang === 'en' ? 'inglés' : 'español';
+  return `\n\nEscribí toda tu respuesta en ${nombre}. Este pedido de idioma tiene prioridad sobre cualquier otro idioma mencionado antes.`;
+}
 // ─────────────────────────────────────────────────────────────────────────────
 // generate-job-posting — Genera con IA los campos de una vacante a partir del
 // título (y notas opcionales de la empresa): descripción, requisitos, rango
@@ -22,7 +28,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const { title, notes } = await req.json();
+    const { title, notes, lang } = await req.json();
 
     if (!title || !`${title}`.trim()) {
       return new Response(JSON.stringify({ error: 'title requerido' }), {
@@ -56,7 +62,7 @@ Deno.serve(async (req) => {
         'x-goog-api-key': geminiKey,
       },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        contents: [{ parts: [{ text: prompt + idiomaLinea(lang) }] }],
         generationConfig: {
           temperature: 0.7,
           responseMimeType: 'application/json',

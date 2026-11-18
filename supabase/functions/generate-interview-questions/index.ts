@@ -1,5 +1,11 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+// Idioma de la respuesta: lo manda la app ('es' | 'pt' | 'en'). Sin dato, español.
+function idiomaLinea(lang: unknown): string {
+  const nombre = lang === 'pt' ? 'portugués de Brasil' : lang === 'en' ? 'inglés' : 'español';
+  return `\n\nEscribí toda tu respuesta en ${nombre}. Este pedido de idioma tiene prioridad sobre cualquier otro idioma mencionado antes.`;
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // generate-interview-questions — Genera preguntas de entrevista para una vacante
 // con Gemini. Si se pasa interview_id, las persiste en interview_questions.
@@ -22,7 +28,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   try {
-    const { job_id, interview_id, count, previous_qa } = await req.json();
+    const { job_id, interview_id, count, previous_qa, lang } = await req.json();
 
     if (!job_id) {
       return new Response(JSON.stringify({ error: 'job_id requerido' }), {
@@ -88,7 +94,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': geminiKey },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        contents: [{ parts: [{ text: prompt + idiomaLinea(lang) }] }],
         generationConfig: {
           temperature: 0.7,
           responseMimeType: 'application/json',
