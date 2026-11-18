@@ -755,8 +755,8 @@ class CandPerfilExperiencia extends StatelessWidget {
                 GestureDetector(
                   onTap: onVerTodo,
                   behavior: HitTestBehavior.opaque,
-                  child: const Text(
-                    'Ver todo',
+                  child: Text(
+                    tr('Ver todo'),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -887,9 +887,9 @@ class CandPerfilConfidencial extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 11),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Modo confidencial',
+                    tr('Modo confidencial'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

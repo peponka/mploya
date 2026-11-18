@@ -34,7 +34,7 @@ class _SkillAssessmentScreenState extends State<SkillAssessmentScreen> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(middle: Text(tr('Evaluación de habilidades')), previousPageTitle: 'Perfil'),
+      navigationBar: CupertinoNavigationBar(middle: Text(tr('Evaluación de habilidades')), previousPageTitle: tr('Perfil')),
       child: _isLoading
           ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : SafeArea(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.all(16), children: [

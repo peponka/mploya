@@ -155,7 +155,7 @@ class JobApplicationFlow {
       if (context.mounted) {
         await _notice(
           context,
-          title: 'Postulación enviada',
+          title: tr('Postulación enviada'),
           message: tr('Tu perfil fue enviado para “{1}”.', {'1': jobTitle}),
         );
       }

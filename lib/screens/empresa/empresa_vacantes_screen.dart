@@ -563,7 +563,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                         _data.conteoNoDisponible
                             ? tr('Candidatos no disponibles')
                             : '${vacante.candidatos} '
-                                  '${vacante.candidatos == 1 ? 'candidato' : 'candidatos'}',
+                                  '${tr(vacante.candidatos == 1 ? 'candidato' : 'candidatos')}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: MpTokens.label.copyWith(

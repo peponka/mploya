@@ -202,7 +202,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
               const SizedBox(height: 16),
               _buildField(
                 controller: _idiomasController,
-                label: 'Idiomas',
+                label: tr('Idiomas'),
                 placeholder: tr('Ej: Español nativo, inglés avanzado, portugués'),
                 icon: CupertinoIcons.globe,
               ),
@@ -230,15 +230,15 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
                   children: {
                     0: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text('🏠 Remoto', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 0 ? Colors.white : MployaTheme.lightText)),
+                      child: Text(tr('🏠 Remoto'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 0 ? Colors.white : MployaTheme.lightText)),
                     ),
                     1: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text('🔄 Híbrido', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 1 ? Colors.white : MployaTheme.lightText)),
+                      child: Text(tr('🔄 Híbrido'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 1 ? Colors.white : MployaTheme.lightText)),
                     ),
                     2: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text('🏢 Oficina', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 2 ? Colors.white : MployaTheme.lightText)),
+                      child: Text(tr('🏢 Oficina'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 2 ? Colors.white : MployaTheme.lightText)),
                     ),
                     3: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),

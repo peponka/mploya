@@ -449,6 +449,6 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
 
   String _fecha(DateTime? d) {
     if (d == null) return '';
-    return '${d.day} ${_meses[d.month - 1]}';
+    return '${d.day} ${tr(_meses[d.month - 1])}';
   }
 }

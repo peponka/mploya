@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../l10n/tr.dart';
 
 /// Un candidato confidencial del catálogo.
 ///
@@ -119,7 +120,7 @@ Future<ConfidencialesData> loadConfidenciales() async {
           id: id,
           candidateId: candidateId?.isNotEmpty == true ? candidateId : null,
           nombre: desbloqueado
-              ? m['real_name']?.toString() ?? 'Confidencial'
+              ? m['real_name']?.toString() ?? tr('Confidencial')
               : 'Confidencial',
           desbloqueado: desbloqueado && candidateId?.isNotEmpty == true,
           headline: desbloqueado &&

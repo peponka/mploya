@@ -359,7 +359,7 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
         _seccion(
           context,
           icono: CupertinoIcons.globe,
-          titulo: 'Idiomas',
+          titulo: tr('Idiomas'),
           subtitulo: tr('Idioma y nivel, separados por coma.'),
           child: MpTextField(
             controller: _idiomasController,

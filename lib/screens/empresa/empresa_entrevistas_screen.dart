@@ -322,7 +322,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    '${_meses[_dia.month - 1]} ${_dia.year}',
+                    '${tr(_meses[_dia.month - 1])} ${_dia.year}',
                     style: MpTokens.label.copyWith(color: s.text),
                   ),
                 ),
@@ -381,7 +381,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              _diasCortos[dia.weekday - 1],
+              tr(_diasCortos[dia.weekday - 1]),
               style: MpTokens.micro.copyWith(
                 color: activo ? s.accent : s.textTertiary,
                 fontSize: 10,
@@ -449,8 +449,8 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
       MpSectionHeader(
         title: tr('Agenda del día'),
         subtitle: '${delDia.length} '
-            '${delDia.length == 1 ? 'entrevista' : 'entrevistas'} · '
-            '${_dia.day} de ${_meses[_dia.month - 1]}',
+            '${tr(delDia.length == 1 ? 'entrevista' : 'entrevistas')} · '
+            '${trDayMonth(_dia.day, _meses[_dia.month - 1])}',
       ),
       const SizedBox(height: MpTokens.space12),
       for (final e in delDia) ...[
@@ -625,7 +625,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
                       style: MpTokens.label.copyWith(color: s.text),
                     ),
                     Text(
-                      '${e.cuando!.day} de ${_meses[e.cuando!.month - 1]}'
+                      '${trDayMonth(e.cuando!.day, _meses[e.cuando!.month - 1])}'
                       ' · ${_hora(e.cuando)}',
                       style: MpTokens.micro.copyWith(color: s.textSecondary),
                     ),

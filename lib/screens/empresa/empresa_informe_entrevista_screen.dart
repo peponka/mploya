@@ -92,7 +92,7 @@ class _EmpresaInformeEntrevistaScreenState
     });
   }
 
-  String _fecha(DateTime f) => '${f.day} ${_meses[f.month - 1]} ${f.year}';
+  String _fecha(DateTime f) => '${f.day} ${tr(_meses[f.month - 1])} ${f.year}';
 
   /// Color por tramo de puntaje. Los cortes son de presentación, no un juicio
   /// nuevo: el número que se muestra es el que devolvió la IA.

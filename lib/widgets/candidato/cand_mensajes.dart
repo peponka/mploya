@@ -233,8 +233,8 @@ class CandPanelContexto extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
-            const Text(
-              'Sobre esta conversación',
+            Text(
+              tr('Sobre esta conversación'),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w800,
@@ -280,7 +280,7 @@ class CandPanelContexto extends StatelessWidget {
             if (enLinea) ...[
               const SizedBox(height: 12),
               Row(
-                children: const [
+                children: [
                   Icon(
                     CupertinoIcons.circle_fill,
                     size: 7,
@@ -288,7 +288,7 @@ class CandPanelContexto extends StatelessWidget {
                   ),
                   SizedBox(width: 5),
                   Text(
-                    'En línea',
+                    tr('En línea'),
                     style: TextStyle(
                       fontSize: 11.5,
                       color: MpTokens.lightTextTertiary,

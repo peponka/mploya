@@ -302,10 +302,10 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
         Text(
           [
             '${v.postulaciones} '
-                '${v.postulaciones == 1 ? 'postulación' : 'postulaciones'}',
+                '${tr(v.postulaciones == 1 ? 'postulación' : 'postulaciones')}',
             if (!_data.entrevistasNoDisponibles)
               '${v.entrevistas} '
-                  '${v.entrevistas == 1 ? 'entrevista' : 'entrevistas'}',
+                  '${tr(v.entrevistas == 1 ? 'entrevista' : 'entrevistas')}',
           ].join('  ·  '),
           style: MpTokens.micro.copyWith(color: s.textTertiary),
         ),

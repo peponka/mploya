@@ -326,7 +326,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
       icon: CupertinoIcons.pencil_outline,
       title: tr('Tu perfil está incompleto'),
       message: tr('Los candidatos ven esta ficha antes de postularse. Sumá una descripción y un titular para que sepan quién sos.'),
-      actionLabel: 'Completar perfil',
+      actionLabel: tr('Completar perfil'),
       onAction: () => _push(const EmpresaPerfilScreen()),
     );
   }

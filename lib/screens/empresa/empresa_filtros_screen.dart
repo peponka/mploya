@@ -231,7 +231,7 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '${_f.cantidad} ${_f.cantidad == 1 ? "filtro activo" : "filtros activos"}',
+                  '${_f.cantidad} ${tr(_f.cantidad == 1 ? 'filtro activo' : 'filtros activos')}',
                   style: MpTokens.title.copyWith(color: s.text, fontSize: 14),
                 ),
               ),
@@ -454,7 +454,7 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
       ..add(
         Text(
           '${_res.talentos.length} '
-          '${_res.talentos.length == 1 ? "candidato" : "candidatos"}',
+          '${tr(_res.talentos.length == 1 ? 'candidato' : 'candidatos')}',
           style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
         ),
       )

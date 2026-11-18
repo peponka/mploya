@@ -1005,7 +1005,7 @@ class _HeadhunterClientFormScreenState
   }
 
   String _canalLabel(String? key) => switch (key) {
-        'email' => 'Email',
+        'email' => tr('Email'),
         'whatsapp' => 'WhatsApp',
         'llamada' => tr('Llamada'),
         'reuniones' => tr('Reuniones'),
@@ -1021,17 +1021,17 @@ class _HeadhunterClientFormScreenState
       };
 
   String _tiempoRespuestaLabel(String? key) => switch (key) {
-        '24_48h' => '24-48 hs',
-        '2_3_dias' => '2-3 días',
-        '1_semana' => '1 semana',
-        'mas_1_semana' => 'Más de 1 semana',
+        '24_48h' => tr('24-48 h'),
+        '2_3_dias' => tr('2-3 días'),
+        '1_semana' => tr('1 semana'),
+        'mas_1_semana' => tr('Más de 1 semana'),
         _ => '—',
       };
 
   String _confidencialidadLabel(String key) => switch (key) {
-        'basico' => 'Básica',
-        'muy_alto' => 'Muy alta',
-        _ => 'Alta',
+        'basico' => tr('Básica'),
+        'muy_alto' => tr('Muy alta'),
+        _ => tr('Alta'),
       };
 
   Widget _resumenSeccion({

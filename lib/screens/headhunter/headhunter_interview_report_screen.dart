@@ -211,7 +211,7 @@ class _HeadhunterInterviewReportScreenState
         ],
         if (!interview.isConfidential && data.summary?.isNotEmpty == true) ...[
           const SizedBox(height: MpTokens.space16),
-          MpAiCard(title: 'Resumen', child: Text(data.summary!, style: TextStyle(color: s.textSecondary, height: 1.5))),
+          MpAiCard(title: tr('Resumen'), child: Text(data.summary!, style: TextStyle(color: s.textSecondary, height: 1.5))),
         ],
         if (!interview.isConfidential && data.rationale?.isNotEmpty == true) ...[
           const SizedBox(height: MpTokens.space16),

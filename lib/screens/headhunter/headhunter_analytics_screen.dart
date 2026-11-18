@@ -537,7 +537,7 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
   }
 
   Widget _filaColocacion(Map<String, dynamic> p) {
-    final candidato = _data.candidateNameById[p['candidate_id']?.toString()] ?? 'Candidato';
+    final candidato = _data.candidateNameById[p['candidate_id']?.toString()] ?? tr('Candidato');
     final cliente = _data.clientNameById[p['client_id']?.toString()];
     final job = _data.jobTitleById[p['job_id']?.toString()];
     final fee = p['fee_amount'];

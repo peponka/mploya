@@ -117,7 +117,7 @@ class _EmpresaOfertasScreenState extends State<EmpresaOfertasScreen> {
         const SizedBox(height: MpTokens.space4),
         Text(
           '${entrada.value.length} '
-          '${entrada.value.length == 1 ? 'oferta' : 'ofertas'}',
+          '${tr(entrada.value.length == 1 ? 'oferta' : 'ofertas')}',
           style: MpTokens.micro.copyWith(color: context.mp.textTertiary),
         ),
         const SizedBox(height: MpTokens.space12),

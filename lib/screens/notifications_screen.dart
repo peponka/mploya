@@ -963,7 +963,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     switch (type) {
       case 'connection':
       case 'connection_request':
-        return 'Nueva solicitud de conexión';
+        return tr('Nueva solicitud de conexión');
       case 'connection_accepted':
         return tr('Conexión aceptada');
       case 'message':
@@ -977,7 +977,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       case 'profileView':
         return tr('Vieron tu perfil');
       case 'jobAlert':
-        return 'Vacante que te puede interesar';
+        return tr('Vacante que te puede interesar');
       case 'job_application':
         return tr('Nueva postulación');
       case 'interview':
@@ -1059,9 +1059,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     if (dt == null) return '';
     final diff = DateTime.now().difference(dt.toLocal());
     if (diff.inMinutes < 1) return tr('Ahora');
-    if (diff.inMinutes < 60) return 'Hace ${diff.inMinutes} min';
-    if (diff.inHours < 24) return 'Hace ${diff.inHours} h';
-    if (diff.inDays < 7) return 'Hace ${diff.inDays} d';
+    if (diff.inMinutes < 60) return tr('Hace {1} min', {'1': diff.inMinutes});
+    if (diff.inHours < 24) return tr('Hace {1} h', {'1': diff.inHours});
+    if (diff.inDays < 7) return tr('Hace {1} d', {'1': diff.inDays});
     return '${dt.day}/${dt.month}/${dt.year}';
   }
 
@@ -1672,9 +1672,9 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
   }
 
   Widget _candidateAlertCard(Map<String, dynamic> r) {
-    final name = r['candidate_name']?.toString() ?? 'Candidato';
+    final name = r['candidate_name']?.toString() ?? tr('Candidato');
     final headline = r['candidate_headline']?.toString() ?? '';
-    final jobTitle = r['job_title']?.toString() ?? 'tu vacante';
+    final jobTitle = r['job_title']?.toString() ?? tr('tu vacante');
     final avatarUrl = r['candidate_avatar_url']?.toString();
     final tags =
         (r['candidate_tags'] as List?)?.map((t) => t.toString()).toList() ?? [];

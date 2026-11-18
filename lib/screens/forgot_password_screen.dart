@@ -94,7 +94,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Error'),
+        title: Text(tr('Error')),
         content: Text(message),
         actions: [
           CupertinoDialogAction(

@@ -116,7 +116,7 @@ class CandBarraInferior extends StatelessWidget {
                     _icono(d),
                     const SizedBox(height: 4),
                     Text(
-                      d.etiqueta,
+                      tr(d.etiqueta),
                       style: TextStyle(
                         fontSize: 10,
                         height: 1.1,
@@ -238,7 +238,7 @@ class CandSidebar extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              d.etiqueta,
+              tr(d.etiqueta),
               style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: act ? FontWeight.w700 : FontWeight.w500,
@@ -460,7 +460,7 @@ class CandChip extends StatelessWidget {
         border: Border.all(color: activo ? c : MpTokens.lightBorderStrong),
       ),
       child: Text(
-        texto,
+        tr(texto),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
@@ -532,7 +532,7 @@ class CandMatch extends StatelessWidget {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              etiqueta,
+              tr(etiqueta),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -853,7 +853,7 @@ class CandBuscador extends StatelessWidget {
               onChanged: onChanged,
               onTap: onTap,
               readOnly: soloLectura,
-              placeholder: placeholder,
+              placeholder: tr(placeholder),
               padding: EdgeInsets.zero,
               decoration: const BoxDecoration(),
               maxLines: 1,

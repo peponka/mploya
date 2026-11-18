@@ -93,7 +93,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
 
   // Construye un NexUser desde los datos del pin del mapa (para abrir el perfil).
   NexUser _userFromPin(Map<String, dynamic> item) {
-    final name = item['name']?.toString() ?? 'Candidato';
+    final name = item['name']?.toString() ?? tr('Candidato');
     return NexUser(
       id: name,
       name: name,

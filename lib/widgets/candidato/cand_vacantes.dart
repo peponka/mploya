@@ -266,8 +266,8 @@ class CandBannerCerca extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Empresas cerca tuyo',
+                    Text(
+                      tr('Empresas cerca tuyo'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

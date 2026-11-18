@@ -305,10 +305,10 @@ class _NetworkScreenState extends State<NetworkScreen> {
 
   String _subtitulo(int pendientes) {
     final n = _connections?.length ?? 0;
-    final conexiones = '$n ${n == 1 ? 'conexión' : 'conexiones'}';
+    final conexiones = '$n ${tr(n == 1 ? 'conexión' : 'conexiones')}';
     if (pendientes == 0) return conexiones;
     return '$conexiones · $pendientes '
-        '${pendientes == 1 ? 'solicitud' : 'solicitudes'}';
+        '${tr(pendientes == 1 ? 'solicitud' : 'solicitudes')}';
   }
 
   List<Widget> _chipsSeccion(int pendientes) {
@@ -336,7 +336,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
       children: [
         SizedBox(height: candTopInset(context)),
         CandEncabezado(
-          titulo: 'Red',
+          titulo: tr('Red'),
           subtitulo: _subtitulo(pendientes.length),
           padding: EdgeInsets.fromLTRB(padding, 12, padding, 12),
           acciones: [
@@ -350,7 +350,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
           padding: EdgeInsets.fromLTRB(padding, 0, padding, 12),
           child: CandBuscador(
             controller: _buscador,
-            placeholder: 'Buscar en tu red',
+            placeholder: tr('Buscar en tu red'),
             onChanged: (v) => setState(() => _busqueda = v),
           ),
         ),
@@ -392,7 +392,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
               const SizedBox(height: 18),
               CandBuscador(
                 controller: _buscador,
-                placeholder: 'Buscar en tu red',
+                placeholder: tr('Buscar en tu red'),
                 onChanged: (v) => setState(() => _busqueda = v),
               ),
               const SizedBox(height: 14),

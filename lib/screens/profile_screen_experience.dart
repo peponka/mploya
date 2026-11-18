@@ -20,7 +20,7 @@ class _ExperienceColumn extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Experiencia',
+                tr('Experiencia'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -606,14 +606,14 @@ class _TimelineSidebar extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               _SignalRow(
-                label: 'Experiencia',
+                label: tr('Experiencia'),
                 value: facts.experienceYearsLabel,
                 foreground: context.textPrimary,
                 subtitle: context.textSecondary,
               ),
               const SizedBox(height: 10),
               _SignalRow(
-                label: 'Empresas',
+                label: tr('Empresas'),
                 value: '${facts.experience.length}',
                 foreground: context.textPrimary,
                 subtitle: context.textSecondary,
@@ -627,7 +627,7 @@ class _TimelineSidebar extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               _SignalRow(
-                label: 'Skills',
+                label: tr('Habilidades'),
                 value: '${facts.primarySkills.length}+ ',
                 foreground: context.textPrimary,
                 subtitle: context.textSecondary,
@@ -779,7 +779,7 @@ class _ReferenceSidebar extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               _SignalRow(
-                label: 'Pendientes',
+                label: tr('Pendientes'),
                 value: '0',
                 foreground: context.textPrimary,
                 subtitle: context.textSecondary,

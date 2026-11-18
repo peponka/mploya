@@ -100,7 +100,7 @@ class ChallengeEntry {
       id: json['id']?.toString() ?? '',
       challengeId: json['challenge_id']?.toString() ?? '',
       userId: json['user_id']?.toString() ?? '',
-      userName: user?['name']?.toString() ?? json['user_name']?.toString() ?? 'Participante',
+      userName: user?['name']?.toString() ?? json['user_name']?.toString() ?? tr('Participante'),
       userAvatar: user?['avatar_url']?.toString(),
       videoUrl: json['video_url']?.toString() ?? '',
       likes: (json['likes'] as num?)?.toInt() ?? 0,
@@ -218,7 +218,7 @@ class PitchChallengeService {
     required String videoUrl,
   }) async {
     final uid = _supabase.auth.currentUser?.id;
-    if (uid == null) return 'No autenticado';
+    if (uid == null) return tr('Tenés que iniciar sesión.');
 
     try {
       // Ensure the challenge exists in DB (upsert if local fallback)

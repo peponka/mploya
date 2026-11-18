@@ -72,12 +72,12 @@ class EmpresaShell extends StatelessWidget {
   static const _sidebarSlots = <int>[0, 6, 1, 5, 7, 2, 8];
 
   static List<MpSidebarItem> get _sidebarItems => <MpSidebarItem>[
-    MpSidebarItem(icon: CupertinoIcons.play_rectangle, label: 'Talento'),
-    MpSidebarItem(icon: CupertinoIcons.briefcase, label: 'Vacantes'),
+    MpSidebarItem(icon: CupertinoIcons.play_rectangle, label: tr('Talento')),
+    MpSidebarItem(icon: CupertinoIcons.briefcase, label: tr('Vacantes')),
     MpSidebarItem(icon: CupertinoIcons.person_2, label: tr('Candidatos')),
-    MpSidebarItem(icon: CupertinoIcons.chat_bubble_2, label: 'Mensajes'),
+    MpSidebarItem(icon: CupertinoIcons.chat_bubble_2, label: tr('Mensajes')),
     MpSidebarItem(icon: CupertinoIcons.chart_bar, label: tr('Panel')),
-    MpSidebarItem(icon: CupertinoIcons.placemark, label: 'Mapa'),
+    MpSidebarItem(icon: CupertinoIcons.placemark, label: tr('Mapa')),
     MpSidebarItem(icon: CupertinoIcons.square_grid_2x2, label: tr('Herramientas')),
   ];
 
@@ -220,7 +220,7 @@ class _SidebarFooter extends StatelessWidget {
                     style: MpTokens.label.copyWith(color: MpTokens.darkText),
                   ),
                   Text(
-                    'Empresa',
+                    tr('Empresa'),
                     style: MpTokens.micro.copyWith(
                       color: MpTokens.darkTextSecondary,
                       fontSize: 10.5,

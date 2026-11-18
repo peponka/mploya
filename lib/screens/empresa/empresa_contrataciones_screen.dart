@@ -346,7 +346,7 @@ class _EmpresaContratacionesScreenState
     return MpBanner(
       icon: CupertinoIcons.info,
       title: tr('Sin vacante asociada'),
-      message: '$cuantos ${cuantos == 1 ? 'contratación viene' : 'contrataciones vienen'} '
+      message: '$cuantos ${tr(cuantos == 1 ? 'contratación viene' : 'contrataciones vienen')} '
           'del pipeline, que no guarda a qué vacante corresponde. Para que '
           'quede registrada, la contratación tiene que salir de una postulación.',
       color: MpTokens.premium,

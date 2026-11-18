@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../theme/mploya_tokens.dart';
 import 'mp_surface.dart';
+import '../../l10n/tr.dart';
 
 /// Un destino de la barra inferior.
 class MpNavItem {
@@ -163,7 +164,7 @@ class MpBottomNav extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           Text(
-            item.label,
+            tr(item.label),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: MpTokens.micro.copyWith(
@@ -443,7 +444,7 @@ class MpSidebar extends StatelessWidget {
             const SizedBox(width: MpTokens.space12),
             Expanded(
               child: Text(
-                item.label,
+                tr(item.label),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: MpTokens.bodyStrong.copyWith(color: color, fontSize: 14),

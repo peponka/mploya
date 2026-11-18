@@ -87,7 +87,7 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
 
   String _fecha(DateTime? f) {
     if (f == null) return '';
-    return '${f.day} ${_meses[f.month - 1]}';
+    return '${f.day} ${tr(_meses[f.month - 1])}';
   }
 
   Future<void> _reclamarBienvenida() async {

@@ -258,7 +258,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: CupertinoIcons.doc_text_fill,
                   iconBg: const Color(0xFF666666),
                   title: tr('Datos y privacidad'),
-                  subtitle: 'Política de privacidad',
+                  subtitle: tr('Política de privacidad'),
                   onTap: () => _openUrl('https://mploya.ai/privacy'),
                 ),
                 _SettingsTile(
@@ -347,7 +347,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           children: {
                             'auto': Padding(
                               padding: EdgeInsets.symmetric(vertical: 6),
-                              child: Text('Automático', style: TextStyle(fontSize: 13)),
+                              child: Text(tr('Automático'), style: TextStyle(fontSize: 13)),
                             ),
                             'light': Padding(
                               padding: EdgeInsets.symmetric(vertical: 6),
@@ -501,7 +501,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               _InfoRow(label: tr('Email'), value: email),
               const SizedBox(height: 6),
-              _InfoRow(label: 'Proveedor', value: provider == 'email' ? 'Email/Contraseña' : provider.toUpperCase()),
+              _InfoRow(label: tr('Proveedor'), value: provider == 'email' ? 'Email/Contraseña' : provider.toUpperCase()),
               const SizedBox(height: 6),
               _InfoRow(label: tr('Miembro desde'), value: createdAt.isNotEmpty ? createdAt.substring(0, 10) : '—'),
             ],
@@ -548,7 +548,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 8),
               CupertinoTextField(
                 controller: confirmPwCtrl,
-                placeholder: 'Confirmar contraseña',
+                placeholder: tr('Confirmar contraseña'),
                 obscureText: true,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               ),
@@ -1080,7 +1080,7 @@ class _BlockedUsersSheet extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final item = blockedUsers[index];
                   final user = item['users'] as Map<String, dynamic>? ?? {};
-                  final name = user['name']?.toString() ?? 'Usuario';
+                  final name = user['name']?.toString() ?? tr('Usuario');
                   final headline = user['headline']?.toString() ?? '';
                   final blockedId = item['blocked_id']?.toString() ?? '';
 

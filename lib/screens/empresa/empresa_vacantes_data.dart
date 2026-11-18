@@ -61,14 +61,14 @@ class Vacante {
     final diff = DateTime.now().difference(creada!);
     if (diff.inDays >= 30) {
       final meses = (diff.inDays / 30).floor();
-      return 'Hace $meses ${meses == 1 ? 'mes' : 'meses'}';
+      return trAgo(meses, 'mes', 'meses');
     }
     if (diff.inDays >= 7) {
       final semanas = (diff.inDays / 7).floor();
-      return 'Hace $semanas ${semanas == 1 ? 'semana' : 'semanas'}';
+      return trAgo(semanas, 'semana', 'semanas');
     }
     if (diff.inDays >= 1) {
-      return 'Hace ${diff.inDays} ${diff.inDays == 1 ? 'día' : 'días'}';
+      return trAgo(diff.inDays, 'día', 'días');
     }
     if (diff.inHours >= 1) return tr('Hace {1} h', {'1': diff.inHours});
     return tr('Recién publicada');
@@ -185,7 +185,7 @@ Vacante vacanteDesdeFila(
 
   return Vacante(
     id: fila['id'].toString(),
-    titulo: fila['title']?.toString() ?? 'Vacante sin título',
+    titulo: fila['title']?.toString() ?? tr('Vacante sin título'),
     ubicacion: (fila['location']?.toString().isNotEmpty ?? false)
         ? fila['location'].toString()
         : null,

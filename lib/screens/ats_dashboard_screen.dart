@@ -304,7 +304,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(color: const Color(0xFF10B981).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-              child: const Center(child: Text('Aceptar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF10B981)))),
+              child: Center(child: Text(tr('Aceptar'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF10B981)))),
             ),
           )),
           const SizedBox(width: 8),

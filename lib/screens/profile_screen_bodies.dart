@@ -67,7 +67,7 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
     CandAcceso(
       icono: CupertinoIcons.wrench_fill,
       titulo: tr('Mis herramientas'),
-      detalle: 'CV, referidos, impulsar perfil',
+      detalle: tr('CV, referidos, impulsar perfil'),
       onTap: onOpenTools,
     ),
     CandAcceso(
@@ -78,11 +78,11 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
     ),
     CandAcceso(
       icono: CupertinoIcons.collections,
-      titulo: 'Portfolio',
+      titulo: tr('Portfolio'),
       detalle: facts.portfolio.isEmpty
           ? tr('Todavía sin piezas')
           : '${facts.portfolio.length} '
-                '${facts.portfolio.length == 1 ? 'pieza' : 'piezas'}',
+                '${tr(facts.portfolio.length == 1 ? 'pieza' : 'piezas')}',
       onTap: onOpenPortfolio,
     ),
     CandAcceso(
@@ -91,7 +91,7 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
       detalle: profile.experience.isEmpty
           ? tr('Todavía sin experiencia cargada')
           : '${profile.experience.length} '
-                '${profile.experience.length == 1 ? 'experiencia' : 'experiencias'}',
+                '${tr(profile.experience.length == 1 ? 'experiencia' : 'experiencias')}',
       onTap: onOpenTimeline,
     ),
     CandAcceso(
@@ -99,7 +99,7 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
       titulo: tr('Referencias'),
       detalle: profile.ratingCount > 0
           ? '${profile.ratingCount} '
-                '${profile.ratingCount == 1 ? 'valoración' : 'valoraciones'}'
+                '${tr(profile.ratingCount == 1 ? 'valoración' : 'valoraciones')}'
           : tr('Todavía sin valoraciones'),
       onTap: onOpenReferences,
     ),
@@ -107,7 +107,7 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
       CandAcceso(
         icono: CupertinoIcons.checkmark_shield_fill,
         titulo: tr('Verificación'),
-        detalle: 'Perfil verificado',
+        detalle: tr('Perfil verificado'),
         verde: true,
       ),
   ];
@@ -924,7 +924,7 @@ class _CompanyPublicMetrics extends StatelessWidget {
         children: [
           _MiniMetric(
             icon: CupertinoIcons.building_2_fill,
-            title: 'Empresa',
+            title: tr('Empresa'),
             subtitle: profile.isVerified
                 ? 'Perfil verificado'
                 : tr('Perfil de empresa'),
@@ -1048,7 +1048,7 @@ class _CompanyVacancyRow extends StatelessWidget {
             onApply: () => JobApplicationFlow.apply(
               context: context,
               jobId: job['id']?.toString() ?? '',
-              jobTitle: job['title']?.toString() ?? 'Vacante',
+              jobTitle: job['title']?.toString() ?? tr('Vacante'),
             ),
           ),
         ),
@@ -1338,7 +1338,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
                     children: [
                       _ScreenHeader(
-                        title: 'Portfolio',
+                        title: tr('Portfolio'),
                         subtitle: tr('Proyectos y trabajos destacados'),
                         onShare: () => ShareService.instance.shareProfile(
                           name: widget.profile.name,
@@ -1518,7 +1518,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                           children: [
                             Expanded(
                               child: _LargeMetric(
-                                label: 'Proyectos',
+                                label: tr('Proyectos'),
                                 value: '${videos.length}',
                               ),
                             ),

@@ -61,9 +61,9 @@ enum _Estado {
 
 extension on _Estado {
   String get etiqueta => switch (this) {
-    _Estado.pending => 'Enviada',
-    _Estado.viewed => 'Vista',
-    _Estado.accepted => 'Aceptada',
+    _Estado.pending => tr('Enviada'),
+    _Estado.viewed => tr('Vista'),
+    _Estado.accepted => tr('Aceptada'),
     _Estado.rejected => tr('No seleccionada'),
   };
 
@@ -142,10 +142,10 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
       id: row['id'].toString(),
       estado: _Estado.fromStatus(row['status']?.toString()),
       creada: DateTime.tryParse(row['created_at']?.toString() ?? ''),
-      jobTitle: job?['title']?.toString() ?? 'Vacante',
+      jobTitle: job?['title']?.toString() ?? tr('Vacante'),
       location: job?['location']?.toString(),
       isRemote: job?['is_remote'] == true,
-      companyName: empresa?['name']?.toString() ?? 'Empresa',
+      companyName: empresa?['name']?.toString() ?? tr('Empresa'),
       companyAvatarUrl: empresa?['avatar_url']?.toString(),
     );
   }

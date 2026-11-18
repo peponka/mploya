@@ -119,7 +119,7 @@ class _HeadhunterTalentPoolScreenState
     if (widget.previewRows != null) {
       candidate = NexUser.fromJson({
         'id': id,
-        'name': row['pin_name'] ?? row['name'] ?? 'Talento',
+        'name': row['pin_name'] ?? row['name'] ?? tr('Talento'),
         'headline': row['pin_headline'] ?? row['headline'] ?? '',
         'avatar_url': row['avatar_url'],
         'account_type': row['pin_type'] ?? row['account_type'] ?? 'candidato',
@@ -229,7 +229,7 @@ class _HeadhunterTalentPoolScreenState
   }
 
   Widget _talentRow(Map<String, dynamic> row) {
-    final name = (row['pin_name'] ?? row['name'] ?? 'Talento').toString();
+    final name = (row['pin_name'] ?? row['name'] ?? tr('Talento')).toString();
     final headline = (row['pin_headline'] ?? row['headline'] ?? '').toString();
     final avatar = row['avatar_url']?.toString() ?? '';
     final distance = row['distance_km'] as num?;

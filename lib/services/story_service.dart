@@ -167,7 +167,7 @@ class StoryService {
         if (story != null) {
           final storyOwnerId = story['user_id'].toString();
           final myData = await loadMyProfile(client: _db);
-          final myName = myData?['name']?.toString() ?? 'Alguien';
+          final myName = myData?['name']?.toString() ?? tr('Alguien');
 
           await _db.from('notifications').insert({
             'user_id': storyOwnerId,

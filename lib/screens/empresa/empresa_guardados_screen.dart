@@ -441,7 +441,7 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
     return [
       Text(
         '${visibles.length} '
-        '${visibles.length == 1 ? 'candidato' : 'candidatos'}'
+        '${tr(visibles.length == 1 ? 'candidato' : 'candidatos')}'
         '${_tag == null ? '' : ' con $_tag'}',
         style: MpTokens.label.copyWith(color: s.textSecondary),
       ),

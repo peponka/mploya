@@ -82,13 +82,13 @@ class _CandidateTimelineScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: _LargeMetric(
-                    label: 'Proyectos',
+                    label: tr('Proyectos'),
                     value: '${math.max(3, facts.portfolio.length)}',
                   ),
                 ),
                 Expanded(
                   child: _LargeMetric(
-                    label: 'Empresas',
+                    label: tr('Empresas'),
                     value: '${math.max(1, profile.experience.length)}',
                   ),
                 ),
@@ -596,7 +596,7 @@ class _OwnedHero extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _GlassActionMetric(
-                    title: 'Portfolio',
+                    title: tr('Portfolio'),
                     value: '${facts.portfolio.length} piezas',
                   ),
                 ),
@@ -821,7 +821,7 @@ class _PublicHero extends StatelessWidget {
                 runSpacing: 12,
                 children: [
                   MployaPrimaryButton(
-                    label: 'Contactar',
+                    label: tr('Contactar'),
                     icon: CupertinoIcons.paperplane_fill,
                     onPressed: onContact,
                   ),
@@ -869,7 +869,7 @@ class _PublicMetricsStrip extends StatelessWidget {
             _MiniMetric(
               icon: CupertinoIcons.briefcase_fill,
               title: facts.experienceYearsLabel,
-              subtitle: 'Experiencia',
+              subtitle: tr('Experiencia'),
             ),
           if (profile.headline.isNotEmpty)
             _MiniMetric(
@@ -893,7 +893,7 @@ class _PublicMetricsStrip extends StatelessWidget {
             _MiniMetric(
               icon: CupertinoIcons.globe,
               title: facts.languagesSummary,
-              subtitle: 'Idiomas',
+              subtitle: tr('Idiomas'),
             ),
         ],
       ),

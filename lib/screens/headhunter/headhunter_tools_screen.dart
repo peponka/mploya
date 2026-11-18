@@ -111,7 +111,7 @@ class HeadhunterToolsScreen extends StatelessWidget {
                     rows: [
                       MpListRow(
                         leading: const MpIconTile(icon: CupertinoIcons.chat_bubble_2_fill, color: MpTokens.catGreen),
-                        title: 'Mensajes',
+                        title: tr('Mensajes'),
                         subtitle: tr('Conversaciones activas'),
                         onTap: () => _push(context, const MessagingScreen()),
                       ),

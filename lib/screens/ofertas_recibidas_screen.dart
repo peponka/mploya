@@ -98,10 +98,10 @@ class _OfertasRecibidasScreenState extends State<OfertasRecibidasScreen> {
     final empresa = job?['users'] as Map<String, dynamic>?;
     return _OfertaConContexto(
       oferta: JobOffer.fromRow(row),
-      jobTitle: job?['title']?.toString() ?? 'Vacante',
+      jobTitle: job?['title']?.toString() ?? tr('Vacante'),
       location: job?['location']?.toString(),
       isRemote: job?['is_remote'] == true,
-      companyName: empresa?['name']?.toString() ?? 'Empresa',
+      companyName: empresa?['name']?.toString() ?? tr('Empresa'),
       companyAvatarUrl: empresa?['avatar_url']?.toString(),
     );
   }

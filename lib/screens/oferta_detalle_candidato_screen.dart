@@ -78,9 +78,9 @@ class _OfertaDetalleCandidatoScreenState
       if (!mounted) return;
       setState(() {
         _oferta = oferta;
-        _jobTitle = job?['title']?.toString() ?? 'Vacante';
+        _jobTitle = job?['title']?.toString() ?? tr('Vacante');
         _companyId = empresa?['id']?.toString() ?? oferta.companyId;
-        _companyName = empresa?['name']?.toString() ?? 'Empresa';
+        _companyName = empresa?['name']?.toString() ?? tr('Empresa');
         _companyAvatarUrl = empresa?['avatar_url']?.toString();
         _cargando = false;
       });

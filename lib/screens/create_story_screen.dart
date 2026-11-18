@@ -245,7 +245,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Error'),
+        title: Text(tr('Error')),
         content: Text(message),
         actions: [
           CupertinoDialogAction(child: const Text('OK'), onPressed: () => Navigator.of(ctx).pop()),

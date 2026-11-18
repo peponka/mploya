@@ -433,8 +433,8 @@ class CandDetallePersona extends StatelessWidget {
                   ],
                   if (p.etiquetas.isNotEmpty) ...[
                     const SizedBox(height: 18),
-                    const Text(
-                      'Skills',
+                    Text(
+                      tr('Habilidades'),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,

@@ -216,9 +216,9 @@ class _HeadhunterInterviewFlowScreenState
   Widget _statusCard(HeadhunterInterviewData data) {
     final s = context.mp;
     final label = switch (data.status) {
-      'completed' => 'Completada',
-      'in_progress' => 'En curso',
-      _ => 'Pendiente',
+      'completed' => tr('Completada'),
+      'in_progress' => tr('En curso'),
+      _ => tr('Pendiente'),
     };
     final color = switch (data.status) {
       'completed' => MpTokens.success,

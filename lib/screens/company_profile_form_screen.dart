@@ -110,7 +110,7 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
         showCupertinoDialog(
           context: context,
           builder: (ctx) => CupertinoAlertDialog(
-            title: const Text('Error'),
+            title: Text(tr('Error')),
             content: Text(tr('No se pudo guardar el perfil: {1}', {'1': e})),
             actions: [
               CupertinoDialogAction(child: const Text('OK'), onPressed: () => Navigator.pop(ctx))
@@ -314,15 +314,15 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
                   children: {
                     0: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text('🏠 Remoto', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 0 ? Colors.white : MployaTheme.lightText)),
+                      child: Text(tr('🏠 Remoto'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 0 ? Colors.white : MployaTheme.lightText)),
                     ),
                     1: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text('🔄 Híbrido', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 1 ? Colors.white : MployaTheme.lightText)),
+                      child: Text(tr('🔄 Híbrido'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 1 ? Colors.white : MployaTheme.lightText)),
                     ),
                     2: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text('🏢 Oficina', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 2 ? Colors.white : MployaTheme.lightText)),
+                      child: Text(tr('🏢 Oficina'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 2 ? Colors.white : MployaTheme.lightText)),
                     ),
                     3: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),

@@ -424,7 +424,7 @@ class _ExperiencePreview extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Experiencia',
+                tr('Experiencia'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -479,7 +479,7 @@ class _EducationPreview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Educación',
+            tr('Educación'),
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -624,7 +624,7 @@ class _SignalSummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _SignalRow(
-            label: 'Portfolio',
+            label: tr('Portfolio'),
             value: '${facts.portfolio.length} piezas',
             foreground: foreground,
             subtitle: sub,
@@ -638,7 +638,7 @@ class _SignalSummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _SignalRow(
-            label: 'Vistas',
+            label: tr('Vistas'),
             value: '${facts.viewCount}',
             foreground: foreground,
             subtitle: sub,
@@ -799,8 +799,8 @@ class _VideoPitchCard extends StatelessWidget {
                               color: Colors.black.withValues(alpha: 0.28),
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: const Text(
-                              'Video',
+                            child: Text(
+                              tr('Video'),
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w700,
@@ -1054,7 +1054,7 @@ class _PublicTabContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Idiomas',
+                tr('Idiomas'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,

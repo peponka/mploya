@@ -597,7 +597,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(height: candTopInset(context)),
-          CandEncabezado(titulo: 'Mensajes', subtitulo: tr('Cargando…')),
+          CandEncabezado(titulo: tr('Mensajes'), subtitulo: tr('Cargando…')),
           const Expanded(child: CandCargandoLista(cantidad: 4)),
         ],
       );
@@ -609,7 +609,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
       children: [
         SizedBox(height: candTopInset(context)),
         CandEncabezado(
-          titulo: 'Mensajes',
+          titulo: tr('Mensajes'),
           subtitulo: _subtitulo(),
           acciones: [
             CandAccion(
@@ -621,7 +621,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
           child: CandBuscador(
-            placeholder: 'Buscar conversaciones',
+            placeholder: tr('Buscar conversaciones'),
             onChanged: (v) => setState(() => _searchQuery = v),
           ),
         ),
@@ -731,7 +731,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: CandBuscador(
-            placeholder: 'Buscar conversaciones',
+            placeholder: tr('Buscar conversaciones'),
             onChanged: (v) => setState(() => _searchQuery = v),
           ),
         ),
@@ -761,7 +761,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
     final sinLeer = _contactos.fold<int>(0, (t, u) => t + _sinLeerDe(u));
     if (sinLeer > 0) return tr('{1} sin leer', {'1': sinLeer});
     final n = _contactos.length;
-    return n == 0 ? tr('Sin conversaciones') : '$n ${n == 1 ? 'contacto' : 'contactos'}';
+    return n == 0 ? tr('Sin conversaciones') : '$n ${tr(n == 1 ? 'contacto' : 'contactos')}';
   }
 
   /// Bandeja sin conversaciones.
@@ -1390,7 +1390,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
             if (!_protectOtherIdentity) ...[
               _headerAction(
                 icon: CupertinoIcons.video_camera_solid,
-                label: 'Video',
+                label: tr('Video'),
                 onTap: () => _startJitsiCall(),
               ),
               const SizedBox(width: 8),

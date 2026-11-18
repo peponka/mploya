@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'empresa_vacantes_data.dart';
+import '../../l10n/tr.dart';
 
 /// Una postulación real a la vacante (`public.job_applications` + perfil).
 @immutable
@@ -109,7 +110,7 @@ Future<VacanteDetalle?> loadVacanteDetalle(String jobId) async {
         PostulanteVacante(
           applicationId: p['application_id']?.toString() ?? '',
           candidatoId: p['candidate_id']?.toString() ?? '',
-          nombre: p['candidate_name']?.toString() ?? 'Candidato',
+          nombre: p['candidate_name']?.toString() ?? tr('Candidato'),
           headline: (p['candidate_headline']?.toString().isNotEmpty ?? false)
               ? p['candidate_headline'].toString()
               : null,

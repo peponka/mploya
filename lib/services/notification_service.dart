@@ -135,9 +135,9 @@ class NotificationService {
 
   /// Formatea un timestamp a string relativo (2h, 3d, Ahora).
   String timeAgo(dynamic raw) {
-    if (raw == null) return 'Reciente';
+    if (raw == null) return tr('Reciente');
     final dt = DateTime.tryParse(raw.toString());
-    if (dt == null) return 'Reciente';
+    if (dt == null) return tr('Reciente');
     final diff = DateTime.now().difference(dt);
     if (diff.inDays > 0) return '${diff.inDays}d';
     if (diff.inHours > 0) return '${diff.inHours}h';
@@ -227,7 +227,7 @@ class NotificationService {
 
     final firstNames = companies
         .take(2)
-        .map((c) => c['name']?.toString() ?? 'Empresa')
+        .map((c) => c['name']?.toString() ?? tr('Empresa'))
         .join(', ');
 
     final description = count == 1

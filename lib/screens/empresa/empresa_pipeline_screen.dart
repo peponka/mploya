@@ -636,7 +636,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
         icon: CupertinoIcons.exclamationmark_circle,
         title: tr('Hay postulaciones que la app no sabe ubicar'),
         message: 'Tenés ${_data.sinSoporte} '
-            '${_data.sinSoporte == 1 ? "postulación" : "postulaciones"} '
+            '${tr(_data.sinSoporte == 1 ? 'postulación' : 'postulaciones')} '
             'con un estado que esta versión no reconoce. Actualizá la app '
             'para verlas.',
       );

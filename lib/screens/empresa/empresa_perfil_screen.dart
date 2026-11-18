@@ -556,7 +556,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
       title: tr('Tu perfil está incompleto'),
       message:
           tr('Los candidatos ven esta ficha antes de postularse. Sumá una descripción y un titular para que sepan quién sos.'),
-      actionLabel: 'Completar perfil',
+      actionLabel: tr('Completar perfil'),
       onAction: _editar,
     );
   }
@@ -689,7 +689,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
       subtitle: [
         if (v.modalidad != null) v.modalidad!,
         if (v.ubicacion != null) v.ubicacion!,
-        '${v.candidatos} ${v.candidatos == 1 ? 'candidato' : 'candidatos'}',
+        '${v.candidatos} ${tr(v.candidatos == 1 ? 'candidato' : 'candidatos')}',
       ].join('  ·  '),
       badge: v.estado == VacanteEstado.pausada
           ? MpStatusBadge(label: tr('Pausada'), status: MpStatus.paused)

@@ -149,7 +149,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
       return;
     }
 
-    final puesto = _jobTitle ?? 'la búsqueda';
+    final puesto = _jobTitle ?? tr('la búsqueda');
     final contacto = (cliente['contact_first_name'] as String?)?.trim() ?? '';
     final mensaje = 'Hola $contacto, te escribo para saber si tuviste chance '
         'de revisar la shortlist de $puesto (${_shortlistCandidates.length} '
@@ -224,7 +224,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text('Seleccionados ', style: MpTokens.caption.copyWith(color: s.textSecondary)),
+              Text(tr('Seleccionados '), style: MpTokens.caption.copyWith(color: s.textSecondary)),
               Text('${_selected.length}',
                   style: MpTokens.bodyStrong.copyWith(color: s.accent)),
               Text(' / ${candidates.length}',

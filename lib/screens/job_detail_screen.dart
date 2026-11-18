@@ -535,7 +535,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     final companyName =
         (job['users'] as Map<String, dynamic>?)?['name']?.toString() ??
         job['company_name']?.toString() ??
-        'Empresa';
+        tr('Empresa');
     final salary =
         (job['salary_range']?.toString() ?? job['salary']?.toString() ?? '')
             .trim();
@@ -579,8 +579,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
               ),
               Expanded(
                 child: Center(
-                  child: const Text(
-                    'Vacante',
+                  child: Text(
+                    tr('Vacante'),
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
@@ -756,7 +756,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
       if (seniority.isNotEmpty)
         (
           icon: CupertinoIcons.chart_bar_fill,
-          title: 'Experiencia',
+          title: tr('Experiencia'),
           value: seniority,
         ),
     ];
@@ -827,7 +827,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     final companyName =
         (job['users'] as Map<String, dynamic>?)?['name']?.toString() ??
         job['company_name']?.toString() ??
-        'Empresa';
+        tr('Empresa');
     final salary =
         (job['salary_range']?.toString() ?? job['salary']?.toString() ?? '')
             .trim();
@@ -880,8 +880,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                             ),
                           ),
                         ),
-                        const Text(
-                          'Vacante',
+                        Text(
+                          tr('Vacante'),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,

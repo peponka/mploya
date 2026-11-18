@@ -394,7 +394,7 @@ class EmpresaCompararScreen extends StatelessWidget {
                       'Es quien tiene el ajuste más alto de los comparados: '
                       '${mejor.matchPct}%'
                       '${coincidentes.isEmpty ? '' : ', con ${coincidentes.length} '
-                          '${coincidentes.length == 1 ? 'habilidad' : 'habilidades'} '
+                          '${tr(coincidentes.length == 1 ? 'habilidad' : 'habilidades')} '
                           tr('que coinciden con la vacante')}.',
                       style: MpTokens.body.copyWith(
                         color: s.textSecondary,

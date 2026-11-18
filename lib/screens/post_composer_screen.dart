@@ -312,9 +312,9 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
                       );
                     },
                   ),
-                  const _MediaButton(
+                  _MediaButton(
                     icon: CupertinoIcons.doc,
-                    label: 'Portfolio',
+                    label: tr('Portfolio'),
                     color: MployaTheme.brandAccent,
                   ),
                   _MediaButton(

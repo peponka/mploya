@@ -266,8 +266,8 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
 
   String _statusLabel(String status) => switch (status) {
         'paused' => tr('En pausa'),
-        'finished' => 'Finalizado',
-        _ => 'Activo',
+        'finished' => tr('Finalizado'),
+        _ => tr('Activo'),
       };
 
   MpStatus _statusToMpStatus(String status) => switch (status) {

@@ -156,7 +156,7 @@ class AssistantChoiceChips extends StatelessWidget {
                   : null,
             ),
             child: Text(
-              option,
+              tr(option),
               style: TextStyle(
                 color: active ? Colors.white : _assistantText,
                 fontSize: 13.5,

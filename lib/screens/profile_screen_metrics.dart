@@ -924,7 +924,7 @@ class _ProfileFacts {
           : tr('Especialidad'),
       experienceYearsLabel: profile.experience.isEmpty
           ? 'Sin datos'
-          : '${profile.experience.length} ${profile.experience.length == 1 ? 'registro' : 'registros'}',
+          : '${profile.experience.length} ${tr(profile.experience.length == 1 ? 'registro' : 'registros')}',
       pitchStatus: profile.videoUrl != null && profile.videoUrl!.isNotEmpty
           ? 'Activo'
           : 'Pendiente',
@@ -946,7 +946,7 @@ class _ProfileFacts {
   }
 
   String get languagesSummary {
-    if (languages.isEmpty) return 'Sin datos';
+    if (languages.isEmpty) return tr('Sin datos');
     if (languages.length == 1) return languages.first;
     return '${languages.first} +${languages.length - 1}';
   }

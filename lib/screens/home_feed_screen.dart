@@ -414,7 +414,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       return _FeedEmptyState(
         title: tr('Sin resultados en {1}', {'1': _categoryLabels[_selectedCategory]}),
         body: tr('Probá otra categoría o volvé a Para vos para ver todo el feed.'),
-        primaryLabel: 'Ver todo',
+        primaryLabel: tr('Ver todo'),
         onPrimaryTap: () => setState(() => _selectedCategory = 'todos'),
       );
     }
@@ -455,7 +455,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
             .trim();
     return CandVacanteVista(
       id: job['id']?.toString() ?? '',
-      puesto: job['title']?.toString().trim() ?? 'Vacante',
+      puesto: job['title']?.toString().trim() ?? tr('Vacante'),
       empresa: empresa.isEmpty ? 'Empresa' : empresa,
       logoEmpresa: (job['users'] as Map?)?['avatar_url']?.toString(),
       modalidad: switch (job['modality']?.toString()) {
@@ -701,7 +701,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
-              '$cantidad ${cantidad == 1 ? 'oportunidad' : 'oportunidades'}',
+              '$cantidad ${tr(cantidad == 1 ? 'oportunidad' : 'oportunidades')}',
               style: TextStyle(
                 color: claro ? MpTokens.lightTextSecondary : Colors.white,
                 fontSize: 12.5,

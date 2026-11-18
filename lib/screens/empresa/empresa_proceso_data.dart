@@ -81,10 +81,10 @@ class PersonaEnProceso {
     final d = DateTime.now().difference(f);
     if (d.inDays >= 30) {
       final m = (d.inDays / 30).floor();
-      return 'Hace $m ${m == 1 ? 'mes' : 'meses'}';
+      return trAgo(m, 'mes', 'meses');
     }
     if (d.inDays >= 1) {
-      return 'Hace ${d.inDays} ${d.inDays == 1 ? 'día' : 'días'}';
+      return trAgo(d.inDays, 'día', 'días');
     }
     return tr('Hoy');
   }
@@ -392,7 +392,7 @@ Future<RendimientoData> loadRendimiento() async {
     vacantes.add(
       RendimientoVacante(
         id: id,
-        titulo: fila['title']?.toString() ?? 'Vacante sin título',
+        titulo: fila['title']?.toString() ?? tr('Vacante sin título'),
         postulaciones: postulaciones[id] ?? 0,
         entrevistas: entrevistas[id] ?? 0,
         activa: fila['is_active'] != false,

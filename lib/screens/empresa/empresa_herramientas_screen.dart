@@ -294,7 +294,7 @@ class EmpresaHerramientasScreen extends StatelessWidget {
         titulo: tr('Guardados'),
         pie: candidatosGuardados == null
             ? null
-            : '$candidatosGuardados ${candidatosGuardados == 1 ? 'candidato' : 'candidatos'}',
+            : '$candidatosGuardados ${tr(candidatosGuardados == 1 ? 'candidato' : 'candidatos')}',
         destino: const EmpresaGuardadosScreen(),
       ),
       _Acceso(

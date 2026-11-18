@@ -186,7 +186,7 @@ Future<HeadhunterAnalytics> loadHeadhunterAnalytics({
           );
     final candidateNameById = {
       for (final c in candidates)
-        c['id'].toString(): protectCandidateRowForHeadhunter(c, 'headhunter')['name']?.toString() ?? 'Candidato',
+        c['id'].toString(): protectCandidateRowForHeadhunter(c, 'headhunter')['name']?.toString() ?? tr('Candidato'),
     };
 
     // Tiempo promedio real por etapa, vía la historia de transiciones.

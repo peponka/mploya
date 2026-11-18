@@ -98,7 +98,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
         builder: (_) => AgoraCallScreen(
           channelName: channelName,
           displayName: myName,
-          otherName: widget.targetUser?.name ?? 'Talento',
+          otherName: widget.targetUser?.name ?? tr('Talento'),
         ),
       ),
     );

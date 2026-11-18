@@ -100,3 +100,12 @@ String tr(String es, [Map<String, Object?>? args]) {
   }
   return out;
 }
+
+/// "Hace 3 días" → "3 days ago" / "Há 3 dias". `one` y `other` son la unidad
+/// en español, en singular y plural.
+String trAgo(num n, String one, String other) =>
+    tr('Hace {1} {2}', {'1': n, '2': tr(n == 1 ? one : other)});
+
+/// "18 de noviembre" → "November 18" / "18 de novembro". `mes` va en español.
+String trDayMonth(int day, String mes) =>
+    tr('{1} de {2}', {'1': day, '2': tr(mes)});

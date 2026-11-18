@@ -71,11 +71,11 @@ extension MpRolePattern on MpRole {
   /// Las 4 pestañas de la barra inferior. La acción central va aparte.
   List<MpNavItem> navItems({int unreadMessages = 0}) => switch (this) {
     MpRole.candidato || MpRole.confidencial => [
-      const MpNavItem(icon: CupertinoIcons.house_fill, label: 'Inicio'),
-      const MpNavItem(icon: CupertinoIcons.briefcase_fill, label: 'Vacantes'),
+      MpNavItem(icon: CupertinoIcons.house_fill, label: tr('Inicio')),
+      MpNavItem(icon: CupertinoIcons.briefcase_fill, label: tr('Vacantes')),
       MpNavItem(
         icon: CupertinoIcons.chat_bubble_2_fill,
-        label: 'Mensajes',
+        label: tr('Mensajes'),
         badge: unreadMessages,
       ),
       MpNavItem(
@@ -88,12 +88,12 @@ extension MpRolePattern on MpRole {
     // empresa, el panel, Herramientas, Alertas y el Mapa viven en el logo
     // "Tu empresa" de los encabezados.
     MpRole.empresa => [
-      const MpNavItem(icon: CupertinoIcons.play_rectangle, label: 'Talento'),
-      const MpNavItem(icon: CupertinoIcons.briefcase, label: 'Vacantes'),
+      MpNavItem(icon: CupertinoIcons.play_rectangle, label: tr('Talento')),
+      MpNavItem(icon: CupertinoIcons.briefcase, label: tr('Vacantes')),
       MpNavItem(icon: CupertinoIcons.person_2, label: tr('Candidatos')),
       MpNavItem(
         icon: CupertinoIcons.chat_bubble_2,
-        label: 'Mensajes',
+        label: tr('Mensajes'),
         badge: unreadMessages,
       ),
     ],

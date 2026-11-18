@@ -102,7 +102,7 @@ class _HeadhunterInterviewsScreenState
       final titles = <String, String>{
         for (final raw in jobs)
           (raw as Map)['id'].toString():
-              raw['title']?.toString() ?? 'Vacante sin titulo',
+              raw['title']?.toString() ?? tr('Vacante sin título'),
       };
       if (titles.isEmpty) {
         if (mounted) setState(() => _loading = false);
@@ -151,7 +151,7 @@ class _HeadhunterInterviewsScreenState
           HeadhunterInterviewItem(
             id: row['id']?.toString() ?? '',
             candidate: candidate,
-            jobTitle: titles[row['job_id']?.toString()] ?? 'Vacante sin titulo',
+            jobTitle: titles[row['job_id']?.toString()] ?? tr('Vacante sin título'),
             status: row['status']?.toString() ?? 'pending',
             createdAt: createdAt,
             completedAt: DateTime.tryParse(
@@ -253,7 +253,7 @@ class _HeadhunterInterviewsScreenState
               icon: CupertinoIcons.calendar,
               color: MpTokens.primary,
               value: '$pending',
-              label: 'Pendientes',
+              label: tr('Pendientes'),
               compact: true,
             ),
           ),
@@ -263,7 +263,7 @@ class _HeadhunterInterviewsScreenState
               icon: CupertinoIcons.calendar,
               color: MpTokens.primary,
               value: '$inProgress',
-              label: 'En curso',
+              label: tr('En curso'),
               compact: true,
             ),
           ),
@@ -384,9 +384,9 @@ class _HeadhunterInterviewsScreenState
   }
 
   String _statusLabel(String status) => switch (status) {
-    'in_progress' => 'En curso',
-    'completed' => 'Completada',
-    _ => 'Pendiente',
+    'in_progress' => tr('En curso'),
+    'completed' => tr('Completada'),
+    _ => tr('Pendiente'),
   };
 
   Color _statusColor(String status) => switch (status) {

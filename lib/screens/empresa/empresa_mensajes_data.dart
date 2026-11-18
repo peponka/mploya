@@ -63,7 +63,7 @@ class Conversacion {
       'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
       'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic',
     ];
-    return '${f.day} ${meses[f.month - 1]}';
+    return '${f.day} ${tr(meses[f.month - 1])}';
   }
 }
 

@@ -454,7 +454,7 @@ class ProfileViewersCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               ...viewers.map((v) {
-                final desc = v['description']?.toString() ?? 'Alguien vio tu perfil';
+                final desc = v['description']?.toString() ?? tr('Alguien vio tu perfil');
                 final timeRaw = v['created_at'];
                 String timeAgo = 'Reciente';
                 if (timeRaw != null) {

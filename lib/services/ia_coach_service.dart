@@ -135,7 +135,7 @@ class IACoachService {
           'Impacto',
           '⚡',
         ),
-        summary: data['summary']?.toString() ?? 'Análisis completado.',
+        summary: data['summary']?.toString() ?? tr('Análisis completado.'),
         topTips: List<String>.from(data['top_tips'] ?? []),
         wordCount: (data['word_count'] as num?)?.toInt() ?? 0,
         estimatedWPM: (data['wpm'] as num?)?.toInt() ?? 0,
@@ -157,7 +157,7 @@ class IACoachService {
         name: name,
         emoji: emoji,
         score: 70,
-        label: 'Bueno',
+        label: tr('Bueno'),
         tips: [tr('Análisis no disponible para esta categoría.')],
       );
     }
@@ -389,9 +389,9 @@ class IACoachService {
   }
 
   String _scoreLabel(int score) {
-    if (score >= 85) return 'Excelente';
-    if (score >= 70) return 'Bueno';
-    if (score >= 50) return 'Mejorable';
-    return 'Necesita trabajo';
+    if (score >= 85) return tr('Excelente');
+    if (score >= 70) return tr('Bueno');
+    if (score >= 50) return tr('Mejorable');
+    return tr('Necesita trabajo');
   }
 }

@@ -389,7 +389,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                 Text(
                   total == 0
                       ? tr('Sin candidatos con ubicación')
-                      : '$total ${total == 1 ? 'candidato' : 'candidatos'} con ubicación',
+                      : tr(total == 1 ? '{1} candidato con ubicación' : '{1} candidatos con ubicación', {'1': total}),
                   style: MpTokens.body.copyWith(
                     color: s.textSecondary,
                     fontSize: 14,

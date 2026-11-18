@@ -516,7 +516,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
             message: tr('Necesita el perfil de tu empresa cargado para saber qué buscás. Completá tu descripción y volvé a intentar.'),
             // El vacío nombra la causa y ofrece la salida exacta, en vez de
             // dejar al usuario adivinando qué le falta.
-            actionLabel: 'Completar perfil',
+            actionLabel: tr('Completar perfil'),
             // Va al Perfil de Empresa, no al formulario legacy. La edición
             // (`EmpresaEditarPerfilScreen`) necesita la empresa ya cargada, y
             // el Perfil es justamente quien la carga y ofrece "Completar
@@ -550,7 +550,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
           Expanded(
             child: Text(
               '${data.total} '
-              '${data.total == 1 ? 'candidato' : 'candidatos'}',
+              '${tr(data.total == 1 ? 'candidato' : 'candidatos')}',
               style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
             ),
           ),

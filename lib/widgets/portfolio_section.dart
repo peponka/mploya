@@ -107,7 +107,7 @@ class _PortfolioSectionState extends State<PortfolioSection> {
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  'Portfolio',
+                  tr('Portfolio'),
                   style: MpTokens.title.copyWith(fontSize: 17, color: s.text),
                 ),
                 const SizedBox(width: 6),
@@ -457,7 +457,7 @@ class _PortfolioSectionState extends State<PortfolioSection> {
       } else {
         if (mounted) {
           showCupertinoDialog(context: context, builder: (c) => CupertinoAlertDialog(
-            title: const Text('Error'),
+            title: Text(tr('Error')),
             content: Text(tr('No se pudo subir el video. Revisá tu conexión y probá de nuevo.')),
             actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
           ));
@@ -467,7 +467,7 @@ class _PortfolioSectionState extends State<PortfolioSection> {
       debugPrint('Portfolio pick video error: $e');
       if (mounted) {
         showCupertinoDialog(context: context, builder: (c) => CupertinoAlertDialog(
-          title: const Text('Error'),
+          title: Text(tr('Error')),
           content: Text(tr('No se pudo acceder a la cámara o la galería: {1}', {'1': e})),
           actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
         ));

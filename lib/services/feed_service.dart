@@ -298,9 +298,9 @@ class FeedService {
   }
 
   String _timeAgo(dynamic raw) {
-    if (raw == null) return 'Reciente';
+    if (raw == null) return tr('Reciente');
     final dt = DateTime.tryParse(raw.toString());
-    if (dt == null) return 'Reciente';
+    if (dt == null) return tr('Reciente');
     final diff = DateTime.now().difference(dt);
     if (diff.inDays > 365) return '${diff.inDays ~/ 365}a';
     if (diff.inDays > 30) return '${diff.inDays ~/ 30}mes';

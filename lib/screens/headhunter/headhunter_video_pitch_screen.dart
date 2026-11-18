@@ -159,7 +159,7 @@ class _HeadhunterVideoPitchScreenState
             backgroundColor: s.bg,
             navigationBar: CupertinoNavigationBar(
               middle: Text(tr('Tu video de presentación')),
-              previousPageTitle: 'Perfil',
+              previousPageTitle: tr('Perfil'),
               backgroundColor: s.card,
               border: null,
               trailing: _data.hasVideo && !_loading

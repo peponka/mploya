@@ -107,7 +107,7 @@ class CompanyVerificationService {
     String notes = '',
   }) async {
     final uid = _supabase.auth.currentUser?.id;
-    if (uid == null) return 'No autenticado';
+    if (uid == null) return tr('Tenés que iniciar sesión.');
 
     // El esquema/RLS no está versionado. La futura RPC deberá derivar
     // company_id de auth.uid() y forzar status = pending.
@@ -123,9 +123,9 @@ class CompanyVerificationService {
   static String levelLabel(VerificationLevel level) {
     switch (level) {
       case VerificationLevel.none: return '';
-      case VerificationLevel.basic: return 'Email Verificado';
-      case VerificationLevel.verified: return 'Empresa Verificada';
-      case VerificationLevel.trusted: return 'Empresa de Confianza';
+      case VerificationLevel.basic: return tr('Email verificado');
+      case VerificationLevel.verified: return tr('Empresa verificada');
+      case VerificationLevel.trusted: return tr('Empresa de confianza');
     }
   }
 

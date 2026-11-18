@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'empresa_informe_entrevista_data.dart';
+import '../../l10n/tr.dart';
 
 /// De dónde sale la entrevista.
 ///
@@ -222,7 +223,7 @@ Future<EntrevistasData> loadEmpresaEntrevistas() async {
   });
 
   String nombre(String? id) =>
-      perfiles[id]?['name']?.toString() ?? 'Candidato';
+      perfiles[id]?['name']?.toString() ?? tr('Candidato');
 
   String? avatar(String? id) {
     final v = perfiles[id]?['avatar_url']?.toString() ?? '';

@@ -80,7 +80,7 @@ class GhostApplyService {
     required String jobTitle,
   }) async {
     final uid = _supabase.auth.currentUser?.id;
-    if (uid == null) return 'No autenticado';
+    if (uid == null) return tr('Tenés que iniciar sesión.');
 
     try {
       // 1. Obtener datos del candidato
@@ -196,7 +196,7 @@ class GhostApplyService {
   /// Desbloquea la identidad de un candidato Ghost (consume 1 token / Premium).
   Future<String?> unlockGhostCandidate(String applicationId) async {
     final uid = _supabase.auth.currentUser?.id;
-    if (uid == null) return 'No autenticado';
+    if (uid == null) return tr('Tenés que iniciar sesión.');
 
     try {
       // Verificar si es Premium

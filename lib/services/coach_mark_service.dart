@@ -399,8 +399,8 @@ class _CoachCard extends StatelessWidget {
                 color: MpTokens.primary,
                 borderRadius: BorderRadius.circular(12),
                 onPressed: onNext,
-                child: const Text(
-                  'Siguiente →',
+                child: Text(
+                  tr('Siguiente →'),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 14,

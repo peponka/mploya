@@ -1125,12 +1125,12 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     final fecha = DateTime.tryParse(iso);
     if (fecha == null) return '';
     final d = DateTime.now().toUtc().difference(fecha.toUtc());
-    if (d.inMinutes < 60) return 'Hace ${d.inMinutes.clamp(1, 59)} min';
-    if (d.inHours < 24) return 'Hace ${d.inHours} h';
+    if (d.inMinutes < 60) return tr('Hace {1} min', {'1': d.inMinutes.clamp(1, 59)});
+    if (d.inHours < 24) return tr('Hace {1} h', {'1': d.inHours});
     if (d.inDays == 1) return tr('Ayer');
-    if (d.inDays < 30) return 'Hace ${d.inDays} días';
+    if (d.inDays < 30) return tr('Hace {1} días', {'1': d.inDays});
     final meses = (d.inDays / 30).floor();
-    return 'Hace $meses ${meses == 1 ? 'mes' : 'meses'}';
+    return trAgo(meses, 'mes', 'meses');
   }
 
   bool _esNueva(String? iso) {
@@ -1156,7 +1156,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 
     return CandVacanteVista(
       id: id,
-      puesto: job['title']?.toString().trim() ?? 'Sin título',
+      puesto: job['title']?.toString().trim() ?? tr('Sin título'),
       empresa: empresa.isEmpty ? 'Empresa' : empresa,
       logoEmpresa: (logo != null && logo.isNotEmpty) ? logo : null,
       ubicacion: job['location']?.toString().trim() ?? '',
@@ -1192,7 +1192,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           isSaved: !isHeadhunter && _savedJobIds.contains(jobId),
           onApply: isHeadhunter
               ? null
-              : () => _applyToJob(jobId, job['title']?.toString() ?? 'Vacante'),
+              : () => _applyToJob(jobId, job['title']?.toString() ?? tr('Vacante')),
           onToggleSaved: isHeadhunter ? null : () => _toggleSaved(jobId),
           viewerAccountType: isHeadhunter ? 'headhunter' : null,
           previewMode: widget.previewData != null,
@@ -1289,8 +1289,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 
     return [
       CandGrupoFiltro(titulo: tr('Modalidad'), opciones: modalidades),
-      CandGrupoFiltro(titulo: 'Experiencia', opciones: seniorities),
-      CandGrupoFiltro(titulo: 'Skills', opciones: skills),
+      CandGrupoFiltro(titulo: tr('Experiencia'), opciones: seniorities),
+      CandGrupoFiltro(titulo: tr('Habilidades'), opciones: skills),
     ];
   }
 
@@ -1385,7 +1385,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!formato.esDesktop) SizedBox(height: candTopInset(context)),
-        CandEncabezado(titulo: 'Vacantes', subtitulo: tr('Buscando…')),
+        CandEncabezado(titulo: tr('Vacantes'), subtitulo: tr('Buscando…')),
         const Expanded(child: CandCargandoLista(cantidad: 3)),
       ],
     );
@@ -1400,7 +1400,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       return Column(
         children: [
           SizedBox(height: candTopInset(context)),
-          const CandEncabezado(titulo: 'Vacantes'),
+          CandEncabezado(titulo: tr('Vacantes')),
           Expanded(child: _vacioCandidato()),
         ],
       );
@@ -1446,7 +1446,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Vacantes para vos',
+                              tr('Vacantes para vos'),
                               style: TextStyle(
                                 color: Color(0xFF22211F),
                                 fontSize: 23,
@@ -1473,7 +1473,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                       const SizedBox(width: 8),
                       _FeedTopAction(
                         icon: CupertinoIcons.map_pin_ellipse,
-                        label: 'Mapa',
+                        label: tr('Mapa'),
                         onTap: _abrirCerca,
                       ),
                     ],
@@ -1498,7 +1498,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       children: [
         SizedBox(height: candTopInset(context)),
         CandEncabezado(
-          titulo: 'Vacantes',
+          titulo: tr('Vacantes'),
           subtitulo: _subtitulo(visible.length),
           padding: EdgeInsets.fromLTRB(padding, 12, padding, 12),
           acciones: [
@@ -1519,7 +1519,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             key: cmCandVacantesBuscarKey,
             child: CandBuscador(
               controller: _searchController,
-              placeholder: 'Buscar puesto, empresa o skill',
+              placeholder: tr('Buscar puesto, empresa o habilidad'),
               onChanged: (v) => setState(() => _titleSearch = v),
             ),
           ),
@@ -1613,7 +1613,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               const SizedBox(height: 18),
               CandBuscador(
                 controller: _searchController,
-                placeholder: 'Buscar puesto, empresa o skill',
+                placeholder: tr('Buscar puesto, empresa o habilidad'),
                 onChanged: (v) => setState(() => _titleSearch = v),
               ),
               const SizedBox(height: 16),
@@ -1639,7 +1639,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           onPostularme: hayDetalle
               ? () => _applyToJob(
                   seleccionada['id']?.toString() ?? '',
-                  seleccionada['title']?.toString() ?? 'Vacante',
+                  seleccionada['title']?.toString() ?? tr('Vacante'),
                 )
               : null,
           onGuardar: hayDetalle
@@ -1653,7 +1653,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 
   String _subtitulo(int cantidad) {
     if (cantidad == 0) return tr('Sin resultados con estos filtros');
-    return '$cantidad ${cantidad == 1 ? 'oportunidad' : 'oportunidades'} '
+    return '$cantidad ${tr(cantidad == 1 ? 'oportunidad' : 'oportunidades')} '
         tr('para vos');
   }
 
@@ -1682,7 +1682,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         backgroundColor: context.bgColor.withValues(alpha: 0.8),
-        middle: const Text('Vacantes'),
+        middle: Text(tr('Vacantes')),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1755,7 +1755,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Vacantes',
+                          tr('Vacantes'),
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
@@ -2118,7 +2118,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                           : null;
                       Future<bool> apply() => _applyToJob(
                         jobId,
-                        job['title']?.toString() ?? 'Vacante',
+                        job['title']?.toString() ?? tr('Vacante'),
                       );
                       return GestureDetector(
                         behavior: HitTestBehavior.opaque,
@@ -2170,7 +2170,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           ),
           _dropdownChip(
             context,
-            label: 'Tipo',
+            label: tr('Tipo'),
             value: _modalityFilter != null
                 ? _modalityLabels[_modalityFilter]
                 : null,
@@ -2241,7 +2241,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             actions: [
               CupertinoActionSheetAction(
                 onPressed: () => Navigator.pop(ctx, ''),
-                child: const Text('Todos'),
+                child: Text(tr('Todos')),
               ),
               ...options.map(
                 (o) => CupertinoActionSheetAction(
@@ -2367,7 +2367,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             ],
             const SizedBox(height: 18),
             Text(
-              'Skills',
+              tr('Habilidades'),
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
@@ -2685,11 +2685,11 @@ class _JobListCardState extends State<_JobListCard> {
 
   @override
   Widget build(BuildContext context) {
-    final title = job['title']?.toString() ?? 'Sin título';
+    final title = job['title']?.toString() ?? tr('Sin título');
     final salary = job['salary_range']?.toString() ?? job['salary']?.toString();
     final isStealth = job['type'] == 'Stealth' || job['is_stealth'] == true;
     final companyData = job['users'] as Map<String, dynamic>?;
-    final companyName = companyData?['name']?.toString() ?? 'Empresa';
+    final companyName = companyData?['name']?.toString() ?? tr('Empresa');
     final companyAvatar = companyData?['avatar_url']?.toString();
     final tagsRaw = job['tags'];
     final tags = tagsRaw is List

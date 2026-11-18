@@ -102,7 +102,7 @@ class _HeadhunterProfileFormScreenState extends State<HeadhunterProfileFormScree
         showCupertinoDialog(
           context: context,
           builder: (ctx) => CupertinoAlertDialog(
-            title: const Text('Error'),
+            title: Text(tr('Error')),
             content: Text(e.toString()),
             actions: [
               CupertinoDialogAction(

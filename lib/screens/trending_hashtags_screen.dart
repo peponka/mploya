@@ -88,7 +88,7 @@ class _TrendingHashtagsScreenState extends State<TrendingHashtagsScreen> {
                   _tagUsers = [];
                   _relatedTags = [];
                 }),
-                child: const Text('Todos', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                child: Text(tr('Todos'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               )
             : null,
       ),

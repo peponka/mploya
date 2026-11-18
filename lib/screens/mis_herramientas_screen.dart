@@ -227,13 +227,13 @@ class MisHerramientasScreen extends StatelessWidget {
             _ToolTile(
               icon: CupertinoIcons.calendar,
               color: const Color(0xFFD97706),
-              title: 'Agenda de entrevistas',
+              title: tr('Agenda de entrevistas'),
               onTap: () => _push(context, const SchedulingScreen(isCompany: true)),
             ),
           ],
         ),
         _PillarSection(
-          title: 'Datos',
+          title: tr('Datos'),
           subtitle: tr('Medí tus resultados'),
           tiles: [
             _ToolTile(

@@ -653,11 +653,11 @@ class _SavedJobCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = job['title']?.toString() ?? 'Sin título';
+    final title = job['title']?.toString() ?? tr('Sin título');
     final salary = job['salary_range']?.toString();
     final modality = job['modality']?.toString() ?? '';
     final companyData = job['users'] as Map<String, dynamic>?;
-    final companyName = companyData?['name']?.toString() ?? 'Empresa';
+    final companyName = companyData?['name']?.toString() ?? tr('Empresa');
     final tagsRaw = job['tags'];
     final tags = tagsRaw is List
         ? tagsRaw.map((t) => t.toString()).toList()
@@ -684,7 +684,7 @@ class _SavedJobCard extends StatelessWidget {
               onApply: () => JobApplicationFlow.apply(
                 context: context,
                 jobId: job['id']?.toString() ?? '',
-                jobTitle: job['title']?.toString() ?? 'Vacante',
+                jobTitle: job['title']?.toString() ?? tr('Vacante'),
               ),
             ),
           ),

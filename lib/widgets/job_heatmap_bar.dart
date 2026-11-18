@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import '../theme/app_theme.dart';
+import '../l10n/tr.dart';
 
 /// Barra térmica (Heatmap) que crea urgencia visual (FOMO).
 /// Calcula la "frescura" de la publicación según [createdAt].
@@ -131,7 +132,7 @@ class JobHeatmapBar extends StatelessWidget {
     if (diff.inHours < 1) return 'Hace instantes';
     if (diff.inHours < 24) return 'Hace ${diff.inHours}h';
     if (diff.inDays == 1) return 'Hace 1 día';
-    if (diff.inDays < 7) return 'Hace ${diff.inDays} días';
+    if (diff.inDays < 7) return tr('Hace {1} días', {'1': diff.inDays});
     final weeks = (diff.inDays / 7).floor();
     if (weeks == 1) return 'Hace 1 sem';
     return 'Hace $weeks sem';

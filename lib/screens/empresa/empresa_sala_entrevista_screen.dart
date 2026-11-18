@@ -108,7 +108,7 @@ class _EmpresaSalaEntrevistaScreenState
     if (c == null) return tr('Sin fecha agendada');
     final h = c.hour.toString().padLeft(2, '0');
     final m = c.minute.toString().padLeft(2, '0');
-    return '${c.day} de ${_meses[c.month - 1]} · $h:$m';
+    return '${trDayMonth(c.day, _meses[c.month - 1])} · $h:$m';
   }
 
   /// Minutos hasta el inicio. Negativo si ya empezó. Null sin fecha.

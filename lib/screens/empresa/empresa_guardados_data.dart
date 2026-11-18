@@ -29,10 +29,10 @@ class CandidatoGuardado {
     final diff = DateTime.now().difference(f);
     if (diff.inDays >= 30) {
       final meses = (diff.inDays / 30).floor();
-      return 'Hace $meses ${meses == 1 ? 'mes' : 'meses'}';
+      return trAgo(meses, 'mes', 'meses');
     }
     if (diff.inDays >= 1) {
-      return 'Hace ${diff.inDays} ${diff.inDays == 1 ? 'día' : 'días'}';
+      return trAgo(diff.inDays, 'día', 'días');
     }
     if (diff.inHours >= 1) return tr('Hace {1} h', {'1': diff.inHours});
     return tr('Recién');

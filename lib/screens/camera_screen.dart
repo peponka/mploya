@@ -392,7 +392,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                     setState(() => _seconds = 0);
                   },
                   child: Text(
-                    'Descartar',
+                    tr('Descartar'),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.4),
                       fontSize: 15,
@@ -536,7 +536,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
     try {
       final result = await ClaudeAIService.instance.videoCoach(
         transcripcion: transcripcion,
-        nombreCandidato: session.user.userMetadata?['name'] as String? ?? 'Candidato',
+        nombreCandidato: session.user.userMetadata?['name'] as String? ?? tr('Candidato'),
       );
 
       if (!mounted) return;

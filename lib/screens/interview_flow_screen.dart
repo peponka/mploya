@@ -208,9 +208,9 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
   }
 
   String _getCategoryName(String? category) {
-    if (category == 'technical') return 'Técnica';
-    if (category == 'behavioral') return 'Conductual';
-    return 'Motivación';
+    if (category == 'technical') return tr('Técnica');
+    if (category == 'behavioral') return tr('Conductual');
+    return tr('Motivación');
   }
 
   @override
@@ -355,7 +355,7 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
                       Navigator.pop(context);
                       Navigator.pop(context);
                     },
-                    child: const Text('Salir'),
+                    child: Text(tr('Salir')),
                   ),
                 ],
               ),

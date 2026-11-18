@@ -28,7 +28,7 @@ class _ProfileAnalyticsDashboardScreenState extends State<ProfileAnalyticsDashbo
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(middle: Text(tr('Métricas')), previousPageTitle: 'Perfil'),
+      navigationBar: CupertinoNavigationBar(middle: Text(tr('Métricas')), previousPageTitle: tr('Perfil')),
       child: _loading ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : SafeArea(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.all(16), children: [
               // Header

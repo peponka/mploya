@@ -318,7 +318,7 @@ class _EmpresaCulturaEditorScreenState
         actions: [
           CupertinoActionSheetAction(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Grabar video'),
+            child: Text(tr('Grabar video')),
           ),
           CupertinoActionSheetAction(
             onPressed: () => Navigator.pop(ctx, false),

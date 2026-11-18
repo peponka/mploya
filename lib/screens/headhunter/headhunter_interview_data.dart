@@ -115,7 +115,7 @@ Future<HeadhunterInterviewData> loadHeadhunterInterview(String id) async {
       jobTitle: job?['title']?.toString() ?? tr('Vacante sin título'),
       candidateName: confidential
           ? headhunterProtectedCandidateName
-          : candidate?['name']?.toString() ?? 'Candidato',
+          : candidate?['name']?.toString() ?? tr('Candidato'),
       candidateHeadline: confidential
           ? null
           : candidate?['headline']?.toString(),
