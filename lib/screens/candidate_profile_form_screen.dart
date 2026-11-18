@@ -306,27 +306,29 @@ class _CandidateProfileFormScreenState
       .where((e) => e.isNotEmpty)
       .toList();
 
+  /// Empresa actual: la de la experiencia marcada como actual o, si no hay,
+  /// la primera que escribió. Sólo si la persona la escribió (no los textos
+  /// de relleno de `_buildExperience`).
+  String? _currentCompany(List<Experience> experience) {
+    if (experience.isEmpty) return null;
+    final actual = experience.firstWhere(
+      (e) => e.isCurrent,
+      orElse: () => experience.first,
+    );
+    final company = actual.company.trim();
+    if (company.isEmpty || company == 'Proyecto / Empresa') return null;
+    return company;
+  }
+
   List<Experience> _buildExperience() {
     final lines = _experienceController.text
         .split('\n')
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
-    if (lines.isEmpty) {
-      return [
-        Experience(
-          role: _headlineController.text.trim().isEmpty
-              ? 'Talento en crecimiento'
-              : _headlineController.text.trim(),
-          company: 'Experiencia destacada',
-          duration: 'Actualmente',
-          description: _aboutController.text.trim().isEmpty
-              ? 'Perfil creado desde el assistant de talento.'
-              : _aboutController.text.trim(),
-          isCurrent: true,
-        ),
-      ];
-    }
+    // Nov 2026: si no cargó experiencia, no se inventa una (antes se
+    // guardaba "Experiencia destacada" como si fuera real).
+    if (lines.isEmpty) return const [];
     return lines.map((line) {
       final parts = line.split('·').map((e) => e.trim()).toList();
       return Experience(
@@ -465,6 +467,8 @@ class _CandidateProfileFormScreenState
         latitude: coords?[0],
         longitude: coords?[1],
         completeOnboarding: !widget.isEditing,
+        company: _currentCompany(experience),
+        updateCompany: _currentCompany(experience) != null,
       );
 
       if (!mounted) return;
@@ -659,31 +663,13 @@ class _CandidateProfileFormScreenState
     }
   }
 
+  // Nov 2026: la foto se pide acá, en el primer paso y opcional. Antes no se
+  // pedía en todo el registro y la pantalla final decía "Tu perfil está
+  // listo" y a la vez "Sumá una foto de perfil".
   Widget _buildIdentityStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const AssistantSectionCard(
-        child: Row(
-          children: [
-            Icon(
-              CupertinoIcons.person_crop_circle_fill,
-              color: Color(0xFF1F5ED9),
-              size: 26,
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Tu perfil va a vivir en una experiencia visual y rapida. Priorizamos claridad, energia y posicionamiento.',
-                style: TextStyle(
-                  color: Color(0xFF4B5563),
-                  fontSize: 14,
-                  height: 1.45,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      AssistantSectionCard(child: _buildAvatarHeader(context)),
       const SizedBox(height: 18),
       const AssistantFieldLabel(
         title: 'Nombre o apodo profesional',
@@ -1096,7 +1082,9 @@ class _CandidateProfileFormScreenState
               ),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Tu foto es lo primero que verán.',
+                widget.isEditing
+                    ? 'Tu foto es lo primero que verán.'
+                    : 'Opcional. Los perfiles con foto generan más confianza.',
                 style: MpTokens.caption.copyWith(color: s.textTertiary),
               ),
               const SizedBox(height: MpTokens.space8),
@@ -1105,7 +1093,9 @@ class _CandidateProfileFormScreenState
                 runSpacing: MpTokens.space8,
                 children: [
                   MpButton(
-                    label: 'Cambiar foto',
+                    label: (_avatarUrl ?? '').trim().isEmpty
+                        ? 'Subir foto'
+                        : 'Cambiar foto',
                     size: MpButtonSize.small,
                     variant: MpButtonVariant.outline,
                     loading: _avatarBusy,

@@ -5,6 +5,7 @@ import '../services/my_profile_service.dart';
 
 import '../models/models.dart';
 import '../navigation/main_navigation.dart';
+import 'onboarding_pitch_screen.dart';
 import '../widgets/ds/mploya_ds.dart';
 
 /// "Tu perfil está listo" — Asistente A10, cierre del onboarding de candidato.
@@ -132,7 +133,16 @@ class _TalentOnboardingCompleteScreenState
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                   child: Column(
                     children: [
-                      _TopBar(onClose: () => Navigator.of(context).maybePop()),
+                      _TopBar(
+                        // Nov 2026: esta pantalla reemplaza a la del video,
+                        // así que "volver" no tenía adónde ir y la X no hacía
+                        // nada. Cerrar = entrar a la app.
+                        onClose: () => Navigator.of(context).pushReplacement(
+                          CupertinoPageRoute(
+                            builder: (_) => const MainNavigation(),
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 18),
                       Expanded(child: _buildCuerpo(context)),
                       const SizedBox(height: 16),
@@ -144,7 +154,16 @@ class _TalentOnboardingCompleteScreenState
                               variant: MpButtonVariant.outline,
                               size: MpButtonSize.large,
                               expand: true,
-                              onPressed: () => Navigator.of(context).maybePop(),
+                              // Antes hacía maybePop sobre una ruta que había
+                              // reemplazado al video: no pasaba nada.
+                              onPressed: () =>
+                                  Navigator.of(context).pushReplacement(
+                                CupertinoPageRoute(
+                                  builder: (_) => const OnboardingPitchScreen(
+                                    isCompany: false,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 14),
