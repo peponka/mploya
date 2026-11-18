@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../web_centered.dart';
+import '../../l10n/tr.dart';
 
 const _assistantPrimary = Color(0xFF1F5ED9);
 const _assistantPrimarySoft = Color(0xFFE5F5FD);
@@ -180,8 +181,8 @@ class _AssistantTopBar extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Armá tu perfil',
+              Text(
+                tr('Armá tu perfil'),
                 style: TextStyle(
                   color: _assistantText,
                   fontSize: 16,
@@ -189,7 +190,7 @@ class _AssistantTopBar extends StatelessWidget {
                 ),
               ),
               Text(
-                'Paso $currentStep de $totalSteps',
+                tr('Paso {n} de {total}', {'n': currentStep, 'total': totalSteps}),
                 style: const TextStyle(color: _assistantMuted, fontSize: 13),
               ),
             ],
@@ -303,8 +304,8 @@ class AssistantFooterBar extends StatelessWidget {
                   border: Border.all(color: _assistantBorder),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
-                  'Atras',
+                child: Text(
+                  tr('Atrás'),
                   style: TextStyle(
                     color: _assistantPrimary,
                     fontWeight: FontWeight.w700,
@@ -354,8 +355,8 @@ class AssistantFooterBar extends StatelessWidget {
           CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: isBusy ? null : onSecondary,
-            child: const Text(
-              'Saltar por ahora',
+            child: Text(
+              tr('Saltar por ahora'),
               style: TextStyle(
                 color: _assistantMuted,
                 fontWeight: FontWeight.w600,

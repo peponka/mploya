@@ -11,6 +11,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_localizations.dart';
+import 'l10n/tr.dart';
 import 'theme/app_theme.dart';
 import 'preview/preview_flags.dart';
 import 'preview/preview_app.dart';
@@ -159,6 +160,7 @@ Future<void> _initCore() async {
   final results = await Future.wait([prefsFuture, supabaseFuture]);
   final prefs = results[0] as SharedPreferences;
   applyThemeMode(readThemeMode(prefs));
+  initLanguage(prefs);
 
   // En modo 'auto', reaccionar si el sistema cambia entre claro y oscuro
   PlatformDispatcher.instance.onPlatformBrightnessChanged = () {
@@ -258,7 +260,19 @@ class MployaApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<bool>(
       valueListenable: darkModeNotifier,
-      builder: (context, isDark, _) {
+      builder: (context, isDark, _) => ValueListenableBuilder<String>(
+        valueListenable: appLanguage,
+        builder: (context, lang, _) => _buildApp(context, isDark, lang),
+      ),
+    );
+  }
+
+  /// La clave con el idioma hace que, al cambiarlo, toda la app se vuelva a
+  /// construir con los textos nuevos (vuelve a pasar por el splash, que
+  /// reenvía a la pantalla de inicio si hay sesión).
+  Widget _buildApp(BuildContext context, bool isDark, String lang) {
+    {
+      {
         // Update system UI based on theme
         if (!kIsWeb) {
           SystemChrome.setSystemUIOverlayStyle(
@@ -271,6 +285,8 @@ class MployaApp extends StatelessWidget {
         }
 
         return CupertinoApp(
+          key: ValueKey('app-$lang'),
+          locale: Locale(lang),
           navigatorKey: DeepLinkService.navigatorKey,
           navigatorObservers: [feedRouteObserver],
           title: 'Mploya',
@@ -355,7 +371,7 @@ class MployaApp extends StatelessWidget {
               ? const EmpresaSalaPreviewScreen()
               : _resolveInitialScreen(),
         );
-      },
-    );
+      }
+    }
   }
 }

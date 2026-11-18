@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 import '../services/auth_service.dart';
+import '../l10n/tr.dart';
+import '../widgets/language_picker.dart';
 import '../services/my_profile_service.dart';
 import '../navigation/main_navigation.dart';
 import '../services/deep_link_service.dart';
@@ -269,9 +271,9 @@ class _SplashScreenState extends State<SplashScreen>
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Verifica tu Email'),
-          content: const Text(
-            'Si acabas de crear tu cuenta, revisa tu bandeja de entrada y confirma tu email para poder entrar.',
+          title: Text(tr('Verificá tu email')),
+          content: Text(
+            tr('Si acabás de crear tu cuenta, revisá tu bandeja de entrada y confirmá tu email para poder entrar.'),
           ),
           actions: [
             CupertinoDialogAction(
@@ -437,7 +439,7 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     // Mientras se procesa el callback OAuth mostrar spinner — no el formulario
     if (_processingOAuth) {
-      return const CupertinoPageScaffold(
+      return CupertinoPageScaffold(
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -445,7 +447,7 @@ class _SplashScreenState extends State<SplashScreen>
               CupertinoActivityIndicator(radius: 18),
               SizedBox(height: 16),
               Text(
-                'Verificando sesión...',
+                tr('Verificando sesión…'),
                 style: TextStyle(
                   fontSize: 15,
                   color: Color(0xFF8E8E93),
@@ -473,6 +475,11 @@ class _SplashScreenState extends State<SplashScreen>
           padding: const EdgeInsets.symmetric(horizontal: 32),
           child: Column(
             children: [
+              const SizedBox(height: 12),
+              const Align(
+                alignment: Alignment.centerRight,
+                child: LanguagePill(),
+              ),
               const Spacer(flex: 3),
               _buildLogo(),
               const Spacer(flex: 3),
@@ -518,8 +525,8 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                   const SizedBox(height: 40),
-                  const Text(
-                    'Mutea el papel.\nDale Play a tu carrera.',
+                  Text(
+                    tr('Mutea el papel.\nDale play a tu carrera.'),
                     style: TextStyle(
                       fontSize: 44,
                       fontWeight: FontWeight.w900,
@@ -531,10 +538,8 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'La primera red profesional 100% en video. '
-                    'Grabá tu pitch en 60 segundos, conectá con empresas '
-                    'al instante y olvidate de los CVs.',
+                  Text(
+                    tr('La primera red profesional 100% en video. Grabá tu presentación en 60 segundos, conectá con empresas al instante y olvidate de los CVs.'),
                     style: TextStyle(
                       fontSize: 17,
                       color: Color(0xFFE6F1FB),
@@ -546,12 +551,12 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                   const SizedBox(height: 40),
                   Row(
-                    children: const [
-                      _WebBrandStat(value: '60s', label: 'Video-pitch'),
+                    children: [
+                      _WebBrandStat(value: '60s', label: tr('Video de presentación')),
                       SizedBox(width: 40),
                       _WebBrandStat(value: '0', label: 'CVs'),
                       SizedBox(width: 40),
-                      _WebBrandStat(value: '100%', label: 'Gratis'),
+                      _WebBrandStat(value: '100%', label: tr('Gratis')),
                     ],
                   ),
                 ],
@@ -561,7 +566,14 @@ class _SplashScreenState extends State<SplashScreen>
           // Card de acceso
           Expanded(
             flex: 4,
-            child: Center(
+            child: Stack(
+              children: [
+                const Positioned(
+                  top: 24,
+                  right: 24,
+                  child: LanguagePill(),
+                ),
+                Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 56,
@@ -579,6 +591,8 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                 ),
               ),
+            ),
+              ],
             ),
           ),
         ],
@@ -647,8 +661,8 @@ class _SplashScreenState extends State<SplashScreen>
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Mutea el papel. Dale Play a tu carrera.',
+          Text(
+            tr('Mutea el papel. Dale play a tu carrera.'),
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w500,
@@ -672,8 +686,8 @@ class _SplashScreenState extends State<SplashScreen>
         child: Column(
           children: [
             // ── Tipo de cuenta ──
-            const Text(
-              '¿Cómo querés usar Mploya?',
+            Text(
+              tr('¿Cómo querés usar Mploya?'),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
@@ -686,8 +700,8 @@ class _SplashScreenState extends State<SplashScreen>
 
             // Candidato — principal
             _SignInButton(
-              label: 'Soy Candidato',
-              subtitle: 'Descubrí empresas y vacantes para vos',
+              label: tr('Busco trabajo'),
+              subtitle: tr('Descubrí empresas y vacantes para vos'),
               icon: CupertinoIcons.person_fill,
               backgroundColor: const Color(0xFF1C1C1E),
               textColor: Colors.white,
@@ -697,8 +711,8 @@ class _SplashScreenState extends State<SplashScreen>
 
             // Candidato Confidencial
             _SignInButton(
-              label: 'Candidato Confidencial',
-              subtitle: 'Explorá oportunidades en privado',
+              label: tr('Busco trabajo en privado'),
+              subtitle: tr('Tu empleador actual no te ve'),
               icon: CupertinoIcons.eye_slash_fill,
               backgroundColor: Colors.white,
               textColor: const Color(0xFF3A3A3C),
@@ -709,8 +723,8 @@ class _SplashScreenState extends State<SplashScreen>
 
             // Empresa
             _SignInButton(
-              label: 'Soy Empresa',
-              subtitle: 'Encontrá talento para tu equipo',
+              label: tr('Busco talento'),
+              subtitle: tr('Encontrá talento para tu equipo'),
               icon: CupertinoIcons.building_2_fill,
               backgroundColor: Colors.white,
               textColor: const Color(0xFF3A3A3C),
@@ -721,8 +735,8 @@ class _SplashScreenState extends State<SplashScreen>
 
             // Headhunter — recluta y ve candidatos Y empresas
             _SignInButton(
-              label: 'Soy Headhunter',
-              subtitle: 'Gestioná clientes, búsquedas y talento',
+              label: tr('Soy headhunter'),
+              subtitle: tr('Gestioná clientes, búsquedas y talento'),
               icon: CupertinoIcons.person_2_square_stack_fill,
               backgroundColor: Colors.white,
               textColor: const Color(0xFF3A3A3C),
@@ -741,10 +755,10 @@ class _SplashScreenState extends State<SplashScreen>
                       color: const Color(0xFFD1D1D6),
                     ),
                   ),
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
-                      'o entrá con',
+                      tr('o entrá con'),
                       style: TextStyle(
                         fontSize: 12,
                         color: Color(0xFF8E8E93),
@@ -774,7 +788,7 @@ class _SplashScreenState extends State<SplashScreen>
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
                     onPressed: _showEmailAuth,
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
@@ -784,7 +798,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                         SizedBox(width: 6),
                         Text(
-                          'Email',
+                          tr('Email'),
                           style: TextStyle(
                             fontSize: 14,
                             color: Color(0xFF3A3A3C),
@@ -883,8 +897,8 @@ class _SplashScreenState extends State<SplashScreen>
             Wrap(
               alignment: WrapAlignment.center,
               children: [
-                const Text(
-                  'Al continuar, aceptas los ',
+                Text(
+                  tr('Al continuar, aceptás los '),
                   style: TextStyle(
                     fontSize: 12,
                     color: Color(0xFFC7C7CC),
@@ -896,8 +910,8 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
                 GestureDetector(
                   onTap: () => _launchUrl(_termsUrl),
-                  child: const Text(
-                    'Términos de Uso',
+                  child: Text(
+                    tr('Términos de uso'),
                     style: TextStyle(
                       fontSize: 12,
                       color: NexTheme.brandAccent,
@@ -909,8 +923,8 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                 ),
-                const Text(
-                  ' y ',
+                Text(
+                  tr(' y '),
                   style: TextStyle(
                     fontSize: 12,
                     color: Color(0xFFC7C7CC),
@@ -922,8 +936,8 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
                 GestureDetector(
                   onTap: () => _launchUrl(_privacyUrl),
-                  child: const Text(
-                    'Política de Privacidad',
+                  child: Text(
+                    tr('Política de privacidad'),
                     style: TextStyle(
                       fontSize: 12,
                       color: NexTheme.brandAccent,
@@ -1024,13 +1038,13 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: Text(_tabIndex == 0 ? 'Error de Ingreso' : 'Error de Registro'),
+        title: Text(_tabIndex == 0 ? tr('No pudimos iniciar sesión') : tr('No pudimos crear la cuenta')),
         content: Text(message),
         actions: [
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),
@@ -1180,14 +1194,14 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                   width: double.infinity,
                   child: CupertinoSlidingSegmentedControl<int>(
                     groupValue: _tabIndex,
-                    children: const {
+                    children: {
                       0: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 20),
-                        child: Text('Iniciar Sesión'),
+                        child: Text(tr('Iniciar sesión')),
                       ),
                       1: Padding(
                         padding: EdgeInsets.symmetric(horizontal: 20),
-                        child: Text('Crear Cuenta'),
+                        child: Text(tr('Crear cuenta')),
                       ),
                     },
                     onValueChanged: (val) {
@@ -1208,7 +1222,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   autocorrect: false,
-                  placeholder: 'tu@email.com',
+                  placeholder: tr('tu@email.com'),
                   autofocus: true,
                   style: const TextStyle(
                     color: MployaTheme.lightText,
@@ -1235,7 +1249,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                 CupertinoTextField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
-                  placeholder: 'Contraseña',
+                  placeholder: tr('Contraseña'),
                   style: const TextStyle(
                     color: MployaTheme.lightText,
                     fontSize: 17,
@@ -1275,7 +1289,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                   CupertinoTextField(
                     controller: _confirmPasswordController,
                     obscureText: _obscureConfirm,
-                    placeholder: 'Confirmar Contraseña',
+                    placeholder: tr('Confirmar contraseña'),
                     style: const TextStyle(
                       color: MployaTheme.lightText,
                       fontSize: 17,
@@ -1317,8 +1331,8 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     minimumSize: Size.zero,
                     onPressed: _loading ? null : _forgotPassword,
-                    child: const Text(
-                      '¿Olvidaste tu contraseña?',
+                    child: Text(
+                      tr('¿Olvidaste tu contraseña?'),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -1362,8 +1376,8 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                             )
                           : Text(
                               _tabIndex == 0
-                                  ? 'Iniciar Sesión  →'
-                                  : 'Crear Cuenta  →',
+                                  ? tr('Iniciar sesión  →')
+                                  : tr('Crear cuenta  →'),
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -1386,10 +1400,10 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                         color: MployaTheme.lightDivider,
                       ),
                     ),
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
-                        'o continúa con',
+                        tr('o continuá con'),
                         style: TextStyle(
                           fontSize: 12,
                           color: MployaTheme.lightTertiary,
@@ -1420,7 +1434,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                       ),
                       border: Border.all(color: MployaTheme.lightDivider),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
@@ -1430,7 +1444,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                         ),
                         SizedBox(width: 10),
                         Text(
-                          'Continuar con Google',
+                          tr('Continuar con Google'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -1456,7 +1470,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                         MployaTheme.radiusPill,
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
@@ -1466,7 +1480,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                         ),
                         SizedBox(width: 10),
                         Text(
-                          'Continuar con Apple',
+                          tr('Continuar con Apple'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,

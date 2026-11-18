@@ -11,6 +11,7 @@ import 'package:mploya/widgets/onboarding/assistant_shell.dart';
 import 'package:mploya/widgets/portfolio_section.dart';
 import 'package:mploya/widgets/unsaved_changes_guard.dart';
 import 'package:mploya/screens/onboarding_pitch_screen.dart';
+import '../l10n/tr.dart';
 
 enum _TalentStep {
   identity,
@@ -195,8 +196,8 @@ class _CandidateProfileFormScreenState
     if (url == null) {
       setState(() => _avatarBusy = false);
       _showAlert(
-        'No se pudo actualizar',
-        StorageService.instance.lastError ?? 'Intenta nuevamente en unos segundos.',
+        tr('No se pudo actualizar'),
+        StorageService.instance.lastError ?? tr('Probá de nuevo en unos segundos.'),
       );
       return;
     }
@@ -414,8 +415,8 @@ class _CandidateProfileFormScreenState
     final ciudad = _ciudadController.text.trim();
     if (nombre.isEmpty || headline.isEmpty || pais.isEmpty || ciudad.isEmpty) {
       _showAlert(
-        'Faltan datos',
-        'Por favor, completa tu nombre, tu titular profesional, pais y ciudad.',
+        tr('Faltan datos'),
+        tr('Completá tu nombre, tu titular profesional, país y ciudad.'),
       );
       return;
     }
@@ -483,7 +484,7 @@ class _CandidateProfileFormScreenState
       }
     } catch (e) {
       debugPrint('Error guardando perfil de candidato: $e');
-      if (mounted) _showAlert('Error', e.toString());
+      if (mounted) _showAlert(tr('Error'), e.toString());
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -499,7 +500,7 @@ class _CandidateProfileFormScreenState
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),
@@ -514,8 +515,8 @@ class _CandidateProfileFormScreenState
             _paisController.text.trim().isEmpty ||
             _ciudadController.text.trim().isEmpty) {
           _showAlert(
-            'Completa tu perfil base',
-            'Necesitamos tu nombre, titular profesional, pais y ciudad para continuar.',
+            tr('Completá tu perfil base'),
+            tr('Necesitamos tu nombre, titular profesional, país y ciudad para continuar.'),
           );
           return false;
         }
@@ -523,8 +524,8 @@ class _CandidateProfileFormScreenState
       case _TalentStep.skills:
         if (_mergedSkills().isEmpty) {
           _showAlert(
-            'Agrega al menos una habilidad',
-            'Tu perfil necesita al menos un skill o hashtag para mejorar el matching.',
+            tr('Agregá al menos una habilidad'),
+            tr('Tu perfil necesita al menos una habilidad o hashtag para encontrarte mejores oportunidades.'),
           );
           return false;
         }
@@ -597,69 +598,69 @@ class _CandidateProfileFormScreenState
   String get _eyebrow {
     switch (_steps[_stepIndex]) {
       case _TalentStep.identity:
-        return 'Crear perfil';
+        return tr('Crear perfil');
       case _TalentStep.experience:
-        return 'Experiencia laboral';
+        return tr('Experiencia laboral');
       case _TalentStep.education:
-        return 'Educacion';
+        return tr('Educación');
       case _TalentStep.skills:
-        return 'Habilidades';
+        return tr('Habilidades');
       case _TalentStep.languages:
-        return 'Idiomas';
+        return tr('Idiomas');
       case _TalentStep.portfolio:
-        return 'Portfolio';
+        return tr('Portfolio');
       case _TalentStep.certifications:
-        return 'Certificaciones';
+        return tr('Certificaciones');
       case _TalentStep.preferences:
-        return 'Preferencias laborales';
+        return tr('Preferencias laborales');
       case _TalentStep.review:
-        return 'Tu perfil esta casi listo';
+        return tr('Tu perfil está casi listo');
     }
   }
 
   String get _title {
     switch (_steps[_stepIndex]) {
       case _TalentStep.identity:
-        return 'Vamos a presentar tu talento como si ya fueras memorable.';
+        return tr('Contanos quién sos y a qué te dedicás.');
       case _TalentStep.experience:
-        return 'Contame tu experiencia reciente.';
+        return tr('Contanos tu experiencia reciente.');
       case _TalentStep.education:
-        return 'Mostremos la base que respalda tu carrera.';
+        return tr('Contanos qué estudiaste.');
       case _TalentStep.skills:
-        return 'En que queres destacar dentro de Mploya?';
+        return tr('¿En qué querés destacarte?');
       case _TalentStep.languages:
-        return 'Tus idiomas tambien son una ventaja competitiva.';
+        return tr('Tus idiomas también suman.');
       case _TalentStep.portfolio:
-        return 'Dale contexto visual a tu trabajo.';
+        return tr('Mostrá tu trabajo.');
       case _TalentStep.certifications:
-        return 'Todo respaldo suma confianza.';
+        return tr('Sumá tus certificaciones.');
       case _TalentStep.preferences:
-        return 'Alineemos tu perfil con el tipo de oportunidad ideal.';
+        return tr('¿Qué tipo de trabajo buscás?');
       case _TalentStep.review:
-        return 'Revisa tu assistant antes de pasar al video pitch.';
+        return tr('Revisá tus datos antes de grabar tu video.');
     }
   }
 
   String get _subtitle {
     switch (_steps[_stepIndex]) {
       case _TalentStep.identity:
-        return 'Este primer bloque define como te van a descubrir empresas y recruiters en el feed.';
+        return tr('Con esto te van a encontrar las empresas y los reclutadores.');
       case _TalentStep.experience:
-        return 'Podes escribir una linea por experiencia. Ejemplo: Product Manager · Uala · 2023-Actual.';
+        return tr('Escribí una línea por experiencia. Ejemplo: Product Manager · Ualá · 2023-Actual.');
       case _TalentStep.education:
-        return 'Una linea por formacion funciona perfecto. Ejemplo: Lic. en Marketing · UCA · 2018-2022.';
+        return tr('Una línea por estudio. Ejemplo: Lic. en Marketing · UCA · 2018-2022.');
       case _TalentStep.skills:
-        return 'Elegi tus fortalezas principales y suma hashtags propios para que la IA te encuentre mejor.';
+        return tr('Elegí tus fortalezas y sumá hashtags propios para que te encuentren mejor.');
       case _TalentStep.languages:
-        return 'Indica idiomas y nivel si queres. Esto ayuda mucho en busquedas globales.';
+        return tr('Indicá idiomas y nivel. Ayuda mucho en búsquedas internacionales.');
       case _TalentStep.portfolio:
-        return 'Podes compartir un link, una coleccion de trabajos o una breve descripcion de tus proyectos.';
+        return tr('Podés compartir un link, trabajos o una breve descripción de tus proyectos.');
       case _TalentStep.certifications:
-        return 'Cursos, badges y certificaciones aumentan credibilidad aunque todavia no esten verificados.';
+        return tr('Cursos, insignias y certificaciones suman credibilidad.');
       case _TalentStep.preferences:
-        return 'Defini modalidad, tipo de trabajo y rango salarial para mejorar el matching.';
+        return tr('Elegí modalidad, tipo de trabajo y salario esperado para recibir mejores oportunidades.');
       case _TalentStep.review:
-        return 'En el siguiente paso te pediremos tu video presentacion, asi que aca dejamos todo listo.';
+        return tr('En el próximo paso grabás tu video de presentación.');
     }
   }
 
@@ -671,29 +672,29 @@ class _CandidateProfileFormScreenState
     children: [
       AssistantSectionCard(child: _buildAvatarHeader(context)),
       const SizedBox(height: 18),
-      const AssistantFieldLabel(
-        title: 'Nombre o apodo profesional',
-        hint: 'Como queres que aparezca tu perfil dentro de la plataforma.',
+      AssistantFieldLabel(
+        title: tr('Nombre o apodo profesional'),
+        hint: tr('Cómo querés aparecer en Mploya.'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
         controller: _nombreController,
-        placeholder: 'Ej: Camila Ruiz',
+        placeholder: tr('Ej: Camila Ruiz'),
       ),
       const SizedBox(height: 18),
-      const AssistantFieldLabel(
-        title: 'Titular profesional',
-        hint: 'Tu mejor resumen en una sola linea.',
+      AssistantFieldLabel(
+        title: tr('Titular profesional'),
+        hint: tr('Tu mejor resumen en una sola línea.'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
         controller: _headlineController,
-        placeholder: 'Ej: Product Designer enfocada en fintech y growth',
+        placeholder: tr('Ej: Product Designer enfocada en fintech y growth'),
       ),
       const SizedBox(height: 18),
-      const AssistantFieldLabel(
-        title: 'Pais y ciudad',
-        hint: 'Usamos esto para discovery, mapa y matching local.',
+      AssistantFieldLabel(
+        title: tr('País y ciudad'),
+        hint: tr('Lo usamos para mostrarte oportunidades cerca tuyo y en el mapa.'),
       ),
       const SizedBox(height: 10),
       Row(
@@ -701,28 +702,28 @@ class _CandidateProfileFormScreenState
           Expanded(
             child: AssistantTextField(
               controller: _paisController,
-              placeholder: 'Paraguay',
+              placeholder: tr('Paraguay'),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: AssistantTextField(
               controller: _ciudadController,
-              placeholder: 'Asuncion',
+              placeholder: tr('Asunción'),
             ),
           ),
         ],
       ),
       const SizedBox(height: 18),
-      const AssistantFieldLabel(
-        title: 'Resumen breve',
-        hint: 'Tu tono, tu foco y el tipo de impacto que soles generar.',
+      AssistantFieldLabel(
+        title: tr('Resumen breve'),
+        hint: tr('Tu foco y el tipo de impacto que solés generar.'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
         controller: _aboutController,
         placeholder:
-            'Ej: Diseno experiencias claras para productos digitales con foco en conversion, research y velocidad de ejecucion.',
+            tr('Ej: Diseño experiencias claras para productos digitales, con foco en conversión y research.'),
         maxLines: 4,
       ),
     ],
@@ -731,9 +732,9 @@ class _CandidateProfileFormScreenState
   Widget _buildExperienceStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const AssistantSectionCard(
+      AssistantSectionCard(
         child: Text(
-          'Podes escribir una experiencia por linea. Si queres, usa este formato: Rol · Empresa · Periodo.',
+          tr('Escribí una experiencia por línea con este formato: Rol · Empresa · Período.'),
           style: TextStyle(
             color: Color(0xFF4B5563),
             fontSize: 14,
@@ -742,15 +743,15 @@ class _CandidateProfileFormScreenState
         ),
       ),
       const SizedBox(height: 18),
-      const AssistantFieldLabel(
-        title: 'Experiencia laboral',
-        hint: 'Prioriza las 2 o 3 experiencias que mejor te posicionan.',
+      AssistantFieldLabel(
+        title: tr('Experiencia laboral'),
+        hint: tr('Priorizá las 2 o 3 experiencias más importantes.'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
         controller: _experienceController,
         placeholder:
-            'Ej:\nSenior Product Designer · Uala · 2022-Actual\nUX Designer · Globant · 2020-2022',
+            tr('Ej:\nSenior Product Designer · Ualá · 2022-Actual\nUX Designer · Globant · 2020-2022'),
         maxLines: 7,
       ),
     ],
@@ -759,15 +760,15 @@ class _CandidateProfileFormScreenState
   Widget _buildEducationStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const AssistantFieldLabel(
-        title: 'Educacion',
-        hint: 'Una linea por formacion es suficiente en esta primera version.',
+      AssistantFieldLabel(
+        title: tr('Educación'),
+        hint: tr('Una línea por estudio alcanza.'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
         controller: _educationController,
         placeholder:
-            'Ej:\nLic. en Marketing · UCA · 2018-2022\nCurso UX Research · Coderhouse · 2024',
+            tr('Ej:\nLic. en Marketing · UCA · 2018-2022\nCurso UX Research · Coderhouse · 2024'),
         maxLines: 6,
       ),
     ],
@@ -776,9 +777,9 @@ class _CandidateProfileFormScreenState
   Widget _buildSkillsStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const AssistantFieldLabel(
-        title: 'Elegi tus skills mas fuertes',
-        hint: 'Despues podes sumar tus propios hashtags mas abajo.',
+      AssistantFieldLabel(
+        title: tr('Elegí tus habilidades más fuertes'),
+        hint: tr('Más abajo podés sumar tus propios hashtags.'),
       ),
       const SizedBox(height: 12),
       AssistantChoiceChips(
@@ -787,9 +788,9 @@ class _CandidateProfileFormScreenState
         onToggle: _toggleSkill,
       ),
       const SizedBox(height: 20),
-      const AssistantFieldLabel(
-        title: 'Hashtags personalizados',
-        hint: 'Separados por coma. Ej: #flutter, #growth, #peopleops',
+      AssistantFieldLabel(
+        title: tr('Hashtags personalizados'),
+        hint: tr('Separados por coma. Ej: #flutter, #growth, #peopleops'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
@@ -802,15 +803,15 @@ class _CandidateProfileFormScreenState
   Widget _buildLanguagesStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const AssistantFieldLabel(
-        title: 'Idiomas',
+      AssistantFieldLabel(
+        title: tr('Idiomas'),
         hint:
-            'Podes escribir idioma y nivel. Ej: Ingles C1, Portugues intermedio.',
+            tr('Escribí idioma y nivel. Ej: Inglés C1, portugués intermedio.'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
         controller: _languagesController,
-        placeholder: 'Espanol nativo, Ingles C1, Portugues intermedio',
+        placeholder: tr('Español nativo, inglés C1, portugués intermedio'),
         maxLines: 4,
       ),
     ],
@@ -819,10 +820,10 @@ class _CandidateProfileFormScreenState
   Widget _buildPortfolioStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const AssistantFieldLabel(
-        title: 'Portfolio o proyectos',
+      AssistantFieldLabel(
+        title: tr('Portfolio o proyectos'),
         hint:
-            'Comparte un link o describi el tipo de trabajo que te representa mejor.',
+            tr('Compartí un link o describí el trabajo que mejor te representa.'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
@@ -837,16 +838,16 @@ class _CandidateProfileFormScreenState
   Widget _buildCertificationsStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const AssistantFieldLabel(
-        title: 'Certificaciones',
+      AssistantFieldLabel(
+        title: tr('Certificaciones'),
         hint:
-            'Cursos, badges, licencias o formaciones que valga la pena mencionar.',
+            tr('Cursos, insignias, licencias o formaciones que valga la pena mencionar.'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
         controller: _certificationsController,
         placeholder:
-            'Ej: Scrum Fundamentals, Google Analytics, AWS Cloud Practitioner',
+            tr('Ej: Scrum Fundamentals, Google Analytics, AWS Cloud Practitioner'),
         maxLines: 5,
       ),
     ],
@@ -855,9 +856,9 @@ class _CandidateProfileFormScreenState
   Widget _buildPreferencesStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const AssistantFieldLabel(
-        title: 'Preferencias laborales',
-        hint: 'Elegi lo que mas te representa hoy.',
+      AssistantFieldLabel(
+        title: tr('Preferencias laborales'),
+        hint: tr('Elegí lo que más te representa hoy.'),
       ),
       const SizedBox(height: 12),
       AssistantChoiceChips(
@@ -866,27 +867,27 @@ class _CandidateProfileFormScreenState
         onToggle: _togglePreference,
       ),
       const SizedBox(height: 20),
-      const AssistantFieldLabel(
-        title: 'Detalle adicional',
-        hint: 'Podes especificar jornada, industria, viajes o disponibilidad.',
+      AssistantFieldLabel(
+        title: tr('Detalle adicional'),
+        hint: tr('Podés aclarar horario, industria, viajes o disponibilidad.'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
         controller: _preferencesController,
         placeholder:
-            'Ej: Disponible para roles regionales en producto o growth.',
+            tr('Ej: Disponible para puestos regionales en producto o growth.'),
         maxLines: 4,
       ),
       const SizedBox(height: 18),
-      const AssistantFieldLabel(
-        title: 'Expectativa salarial',
+      AssistantFieldLabel(
+        title: tr('Expectativa salarial'),
         hint:
-            'Opcional. Si lo completas, mejora el matching con oportunidades reales.',
+            tr('Opcional. Si lo completás, te mostramos oportunidades más acordes.'),
       ),
       const SizedBox(height: 10),
       AssistantTextField(
         controller: _salaryController,
-        placeholder: 'Ej: USD 2.500 - 3.500 / mes',
+        placeholder: tr('Ej: USD 2.500 - 3.500 / mes'),
       ),
     ],
   );
@@ -897,13 +898,13 @@ class _CandidateProfileFormScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AssistantReviewCard(
-          title: 'Perfil base',
+          title: tr('Perfil base'),
           lines: [
             _nombreController.text.trim().isEmpty
-                ? 'Sin nombre'
+                ? tr('Sin nombre')
                 : _nombreController.text.trim(),
             _headlineController.text.trim().isEmpty
-                ? 'Sin titular'
+                ? tr('Sin titular')
                 : _headlineController.text.trim(),
             '${_ciudadController.text.trim()}, ${_paisController.text.trim()}',
           ],
@@ -911,7 +912,7 @@ class _CandidateProfileFormScreenState
         ),
         const SizedBox(height: 14),
         AssistantReviewCard(
-          title: 'Experiencia y educacion',
+          title: tr('Experiencia y educación'),
           lines: [
             if (_experienceController.text.trim().isNotEmpty)
               _experienceController.text.trim(),
@@ -919,19 +920,19 @@ class _CandidateProfileFormScreenState
               _educationController.text.trim(),
             if (_experienceController.text.trim().isEmpty &&
                 _educationController.text.trim().isEmpty)
-              'Todavia no agregaste experiencia ni educacion.',
+              tr('Todavía no agregaste experiencia ni estudios.'),
           ],
           onEdit: () => setState(() => _stepIndex = 1),
         ),
         const SizedBox(height: 14),
         AssistantReviewCard(
-          title: 'Skills y preferencias',
+          title: tr('Habilidades y preferencias'),
           lines: [
             mergedSkills.isEmpty
-                ? 'Sin skills'
+                ? tr('Sin habilidades')
                 : 'Skills: ${mergedSkills.join(', ')}',
             _mergedPreferences().isEmpty
-                ? 'Sin preferencias explicitas'
+                ? tr('Sin preferencias')
                 : 'Preferencias: ${_mergedPreferences().join(', ')}',
             if (_salaryController.text.trim().isNotEmpty)
               'Expectativa: ${_salaryController.text.trim()}',
@@ -940,7 +941,7 @@ class _CandidateProfileFormScreenState
         ),
         const SizedBox(height: 14),
         AssistantReviewCard(
-          title: 'Refuerzos del perfil',
+          title: tr('Extras del perfil'),
           lines: [
             if (_languagesController.text.trim().isNotEmpty)
               'Idiomas: ${_languagesController.text.trim()}',
@@ -951,14 +952,14 @@ class _CandidateProfileFormScreenState
             if (_languagesController.text.trim().isEmpty &&
                 _portfolioController.text.trim().isEmpty &&
                 _certificationsController.text.trim().isEmpty)
-              'Podes completar esto mas adelante desde tu perfil.',
+              tr('Podés completarlo más adelante desde tu perfil.'),
           ],
           onEdit: () => setState(() => _stepIndex = 4),
         ),
         const SizedBox(height: 18),
-        const AssistantSectionCard(
+        AssistantSectionCard(
           child: Text(
-            'Al guardar, pasas directo al paso de video presentacion. Conservamos la logica actual de subida y vinculacion del pitch a tu perfil.',
+            tr('Al guardar, pasás a grabar tu video de presentación.'),
             style: TextStyle(
               color: Color(0xFF4B5563),
               fontSize: 14,
@@ -999,12 +1000,12 @@ class _CandidateProfileFormScreenState
   // El onboarding (isEditing == false, wizard de arriba) no toca nada de esto.
   // ───────────────────────────────────────────────────────────────────────
 
-  static const List<String> _editTabLabels = [
-    'Información',
-    'Experiencia',
-    'Habilidades',
-    'Video pitch',
-    'Portafolio',
+  static List<String> get _editTabLabels => [
+    tr('Información'),
+    tr('Experiencia'),
+    tr('Habilidades'),
+    tr('Video de presentación'),
+    tr('Portafolio'),
   ];
 
   static const List<IconData> _editTabIcons = [
@@ -1045,7 +1046,7 @@ class _CandidateProfileFormScreenState
           child: SafeArea(
             top: false,
             child: MpButton(
-              label: 'Guardar cambios',
+              label: tr('Guardar cambios'),
               expand: true,
               loading: _isLoading,
               onPressed: _guardarPerfilYContinuar,
@@ -1063,7 +1064,7 @@ class _CandidateProfileFormScreenState
       children: [
         CandAvatar(
           nombre: _nombreController.text.trim().isEmpty
-              ? 'Talento'
+              ? tr('Talento')
               : _nombreController.text.trim(),
           imagenUrl: _avatarUrl,
           tamano: 72,
@@ -1074,7 +1075,7 @@ class _CandidateProfileFormScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Foto de perfil',
+                tr('Foto de perfil'),
                 style: MpTokens.label.copyWith(
                   color: s.text,
                   fontWeight: FontWeight.w700,
@@ -1083,8 +1084,8 @@ class _CandidateProfileFormScreenState
               const SizedBox(height: MpTokens.space4),
               Text(
                 widget.isEditing
-                    ? 'Tu foto es lo primero que verán.'
-                    : 'Opcional. Los perfiles con foto generan más confianza.',
+                    ? tr('Tu foto es lo primero que verán.')
+                    : tr('Opcional. Los perfiles con foto generan más confianza.'),
                 style: MpTokens.caption.copyWith(color: s.textTertiary),
               ),
               const SizedBox(height: MpTokens.space8),
@@ -1094,8 +1095,8 @@ class _CandidateProfileFormScreenState
                 children: [
                   MpButton(
                     label: (_avatarUrl ?? '').trim().isEmpty
-                        ? 'Subir foto'
-                        : 'Cambiar foto',
+                        ? tr('Subir foto')
+                        : tr('Cambiar foto'),
                     size: MpButtonSize.small,
                     variant: MpButtonVariant.outline,
                     loading: _avatarBusy,
@@ -1103,7 +1104,7 @@ class _CandidateProfileFormScreenState
                   ),
                   if (_avatarUrl != null && _avatarUrl!.trim().isNotEmpty)
                     MpButton(
-                      label: 'Eliminar',
+                      label: tr('Eliminar'),
                       size: MpButtonSize.small,
                       variant: MpButtonVariant.ghost,
                       color: MpTokens.danger,
@@ -1174,29 +1175,29 @@ class _CandidateProfileFormScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const MpFieldLabel('Nombre completo'),
-        MpTextField(controller: _nombreController, placeholder: 'Ej: Camila Ruiz'),
+        MpFieldLabel(tr('Nombre completo')),
+        MpTextField(controller: _nombreController, placeholder: tr('Ej: Camila Ruiz')),
         const SizedBox(height: MpTokens.space16),
-        const MpFieldLabel('Título profesional'),
+        MpFieldLabel(tr('Título profesional')),
         MpTextField(
           controller: _headlineController,
-          placeholder: 'Ej: Product Designer enfocada en fintech',
+          placeholder: tr('Ej: Product Designer enfocada en fintech'),
         ),
         const SizedBox(height: MpTokens.space16),
-        const MpFieldLabel('Ubicación'),
+        MpFieldLabel(tr('Ubicación')),
         Row(
           children: [
             Expanded(
-              child: MpTextField(controller: _ciudadController, placeholder: 'Ciudad'),
+              child: MpTextField(controller: _ciudadController, placeholder: tr('Ciudad')),
             ),
             const SizedBox(width: MpTokens.space12),
             Expanded(
-              child: MpTextField(controller: _paisController, placeholder: 'País'),
+              child: MpTextField(controller: _paisController, placeholder: tr('País')),
             ),
           ],
         ),
         const SizedBox(height: MpTokens.space16),
-        const MpFieldLabel('Modalidad preferida'),
+        MpFieldLabel(tr('Modalidad preferida')),
         Wrap(
           spacing: MpTokens.space8,
           runSpacing: MpTokens.space8,
@@ -1210,18 +1211,18 @@ class _CandidateProfileFormScreenState
           ],
         ),
         const SizedBox(height: MpTokens.space16),
-        const MpFieldLabel('Sobre mí'),
+        MpFieldLabel(tr('Sobre mí')),
         MpTextField(
           controller: _aboutController,
           maxLines: 4,
-          placeholder: 'Tu tono, tu foco y el tipo de impacto que generás.',
+          placeholder: tr('Tu tono, tu foco y el tipo de impacto que generás.'),
         ),
         const SizedBox(height: MpTokens.space16),
-        const MpFieldLabel(
-          'Expectativa salarial',
-          helper: 'Opcional. Mejora el matching con oportunidades reales.',
+        MpFieldLabel(
+          tr('Expectativa salarial'),
+          helper: tr('Opcional. Te mostramos oportunidades más acordes.'),
         ),
-        MpTextField(controller: _salaryController, placeholder: 'Ej: USD 2.500 - 3.500 / mes'),
+        MpTextField(controller: _salaryController, placeholder: tr('Ej: USD 2.500 - 3.500 / mes')),
       ],
     );
   }
@@ -1230,22 +1231,22 @@ class _CandidateProfileFormScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const MpFieldLabel(
-          'Experiencia laboral',
-          helper: 'Una línea por experiencia. Ej: Rol · Empresa · Período.',
+        MpFieldLabel(
+          tr('Experiencia laboral'),
+          helper: tr('Una línea por experiencia. Ej: Rol · Empresa · Período.'),
         ),
         MpTextField(
           controller: _experienceController,
           maxLines: 6,
           placeholder:
-              'Ej:\nSenior Product Designer · Uala · 2022-Actual\nUX Designer · Globant · 2020-2022',
+              tr('Ej:\nSenior Product Designer · Ualá · 2022-Actual\nUX Designer · Globant · 2020-2022'),
         ),
         const SizedBox(height: MpTokens.space20),
-        const MpFieldLabel('Educación', helper: 'Una línea por formación.'),
+        MpFieldLabel(tr('Educación'), helper: tr('Una línea por formación.')),
         MpTextField(
           controller: _educationController,
           maxLines: 5,
-          placeholder: 'Ej:\nLic. en Marketing · UCA · 2018-2022',
+          placeholder: tr('Ej:\nLic. en Marketing · UCA · 2018-2022'),
         ),
       ],
     );
@@ -1255,7 +1256,7 @@ class _CandidateProfileFormScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const MpFieldLabel('Habilidades principales'),
+        MpFieldLabel(tr('Habilidades principales')),
         Wrap(
           spacing: MpTokens.space8,
           runSpacing: MpTokens.space8,
@@ -1269,18 +1270,18 @@ class _CandidateProfileFormScreenState
           ],
         ),
         const SizedBox(height: MpTokens.space20),
-        const MpFieldLabel('Hashtags personalizados', helper: 'Separados por coma.'),
+        MpFieldLabel(tr('Hashtags personalizados'), helper: tr('Separados por coma.')),
         MpTextField(
           controller: _hashtagsController,
           maxLines: 3,
           placeholder: '#producto, #liderazgo, #uxresearch',
         ),
         const SizedBox(height: MpTokens.space20),
-        const MpFieldLabel('Idiomas'),
+        MpFieldLabel(tr('Idiomas')),
         MpTextField(
           controller: _languagesController,
           maxLines: 3,
-          placeholder: 'Español nativo, Inglés C1, Portugués intermedio',
+          placeholder: tr('Español nativo, inglés C1, portugués intermedio'),
         ),
       ],
     );
@@ -1291,10 +1292,10 @@ class _CandidateProfileFormScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const MpFieldLabel(
-          'Video pitch',
+        MpFieldLabel(
+          tr('Video de presentación'),
           helper:
-              'Se graba desde el flujo real de cámara — no es un campo de texto, así que no hay nada que "escribir" acá.',
+              tr('El video se graba con la cámara.'),
         ),
         Container(
           padding: const EdgeInsets.all(MpTokens.space16),
@@ -1309,7 +1310,7 @@ class _CandidateProfileFormScreenState
               const SizedBox(width: MpTokens.space12),
               Expanded(
                 child: Text(
-                  'Grabá o actualizá tu video de presentación (máx. 60 segundos).',
+                  tr('Grabá o actualizá tu video de presentación (máx. 60 segundos).'),
                   style: MpTokens.body.copyWith(color: s.textSecondary),
                 ),
               ),
@@ -1318,7 +1319,7 @@ class _CandidateProfileFormScreenState
         ),
         const SizedBox(height: MpTokens.space16),
         MpButton(
-          label: 'Ir a grabar video pitch',
+          label: tr('Grabar video'),
           icon: CupertinoIcons.videocam_fill,
           expand: true,
           onPressed: () => Navigator.of(context).push(
@@ -1337,7 +1338,7 @@ class _CandidateProfileFormScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const MpFieldLabel('Portafolio', helper: 'Hasta 3 proyectos con video, imagen o link.'),
+        MpFieldLabel(tr('Portafolio'), helper: tr('Hasta 3 proyectos con video, imagen o link.')),
         // Widget real ya existente (`portfolio_service.dart`) que hasta esta
         // tanda no estaba montado en ninguna pantalla productiva.
         PortfolioSection(userId: uid, isOwnProfile: true),
@@ -1361,7 +1362,7 @@ class _CandidateProfileFormScreenState
             ? CupertinoNavigationBar(
                 backgroundColor: MpSurfaceStyle.light.bg,
                 border: null,
-                middle: const Text('Editar perfil'),
+                middle: Text(tr('Editar perfil')),
                 leading: CupertinoButton(
                   padding: EdgeInsets.zero,
                   onPressed: () => Navigator.of(context).maybePop(),
@@ -1390,15 +1391,15 @@ class _CandidateProfileFormScreenState
                   onNext: _nextStep,
                   nextLabel: _steps[_stepIndex] == _TalentStep.review
                       ? (widget.isEditing
-                            ? 'Guardar cambios'
-                            : 'Guardar y seguir al video')
-                      : 'Continuar',
+                            ? tr('Guardar cambios')
+                            : tr('Guardar y seguir al video'))
+                      : tr('Continuar'),
                   secondaryLabel:
                       _steps[_stepIndex] == _TalentStep.identity ||
                           _steps[_stepIndex] == _TalentStep.skills ||
                           _steps[_stepIndex] == _TalentStep.review
                       ? null
-                      : 'Saltar',
+                      : tr('Saltar'),
                   onSecondary: _skipCurrentStep,
                   isBusy: _isLoading,
                 ),

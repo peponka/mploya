@@ -15,6 +15,7 @@ import 'micro_pitch_web_stub.dart'
     if (dart.library.html) 'micro_pitch_web_recorder.dart';
 import '../navigation/main_navigation.dart';
 import 'talent_onboarding_complete_screen.dart';
+import '../l10n/tr.dart';
 
 class OnboardingPitchScreen extends StatefulWidget {
   final bool isCompany;
@@ -70,11 +71,11 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
             await showCupertinoDialog(
               context: context,
               builder: (ctx) => CupertinoAlertDialog(
-                title: const Text('Error al crear vacante'),
+                title: Text(tr('No pudimos crear la vacante')),
                 content: Text(e.toString()),
                 actions: [
                   CupertinoDialogAction(
-                    child: const Text('Entendido'),
+                    child: Text(tr('Entendido')),
                     onPressed: () => Navigator.pop(ctx),
                   ),
                 ],
@@ -121,9 +122,9 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Pitch excelente'),
-        content: const Text(
-          'Tu pitch ya quedo listo. Ahora te mostramos el cierre de onboarding antes de entrar a Mploya.',
+        title: Text(tr('¡Video listo!')),
+        content: Text(
+          tr('Tu video ya quedó guardado. Ahora te mostramos cómo quedó tu perfil.'),
         ),
         actions: [
           CupertinoDialogAction(
@@ -132,7 +133,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
               Navigator.pop(ctx);
               setState(() => _seconds = 0);
             },
-            child: const Text('Grabar de nuevo'),
+            child: Text(tr('Grabar de nuevo')),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
@@ -140,7 +141,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
               Navigator.pop(ctx);
               _finishAndEnterMploya();
             },
-            child: const Text('Continuar'),
+            child: Text(tr('Continuar')),
           ),
         ],
       ),
@@ -151,13 +152,13 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Error al subir el video'),
+        title: Text(tr('No pudimos subir el video')),
         content: Text(message),
         actions: [
           CupertinoDialogAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
@@ -165,7 +166,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
               Navigator.pop(ctx);
               onRetry();
             },
-            child: const Text('Reintentar'),
+            child: Text(tr('Reintentar')),
           ),
         ],
       ),
@@ -176,13 +177,13 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Completar Perfil'),
+        title: Text(tr('Completar perfil')),
         content: Text(message),
         actions: [
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),
@@ -206,7 +207,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
         setState(() => _isUploading = false);
         _showErrorDialog(
           StorageService.instance.lastError ??
-              'Error desconocido al subir el video.',
+              tr('No pudimos subir el video. Probá de nuevo.'),
           onRetry: () => _handleVideoReady(file),
         );
         return;
@@ -268,8 +269,8 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
     showCupertinoModalPopup(
       context: context,
       builder: (BuildContext context) => CupertinoActionSheet(
-        title: const Text('Anadir Video Pitch'),
-        message: const Text('De donde quieres obtener el video?'),
+        title: Text(tr('Agregar video')),
+        message: Text(tr('¿De dónde querés sacar el video?')),
         actions: <CupertinoActionSheetAction>[
           CupertinoActionSheetAction(
             isDefaultAction: true,
@@ -288,11 +289,11 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                 }
               } else {
                 _showValidationAlert(
-                  'Se requieren permisos de camara y microfono.',
+                  tr('Hace falta permiso para usar la cámara y el micrófono.'),
                 );
               }
             },
-            child: const Text('Grabar con la Camara'),
+            child: Text(tr('Grabar con la cámara')),
           ),
           CupertinoActionSheetAction(
             onPressed: () async {
@@ -303,7 +304,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                 await _handleVideoReady(file);
               }
             },
-            child: const Text('Subir desde Galeria'),
+            child: Text(tr('Subir desde la galería')),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
@@ -311,7 +312,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
           onPressed: () {
             Navigator.pop(context);
           },
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -375,8 +376,8 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                           ),
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Text(
-                          'Asistente A4',
+                        child: Text(
+                          tr('Tu video'),
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 16,
@@ -413,8 +414,8 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Video de presentacion',
+                          Text(
+                            tr('Video de presentación'),
                             style: TextStyle(
                               color: Color(0xFF15163D),
                               fontSize: 38,
@@ -426,8 +427,8 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                           const SizedBox(height: 12),
                           Text(
                             widget.isCompany
-                                ? 'Mostra en un minuto que hace especial a tu empresa y a quien estas buscando.'
-                                : 'Mostra en un minuto tu energia, tu foco y el tipo de oportunidad que estas buscando.',
+                                ? tr('Mostrá en un minuto qué hace especial a tu empresa y a quién estás buscando.')
+                                : tr('Mostrá en un minuto tu energía, tu foco y el tipo de oportunidad que buscás.'),
                             style: const TextStyle(
                               color: Color(0xFF69708F),
                               fontSize: 16,
@@ -450,7 +451,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Row(
+                                Row(
                                   children: [
                                     Icon(
                                       CupertinoIcons.lightbulb_fill,
@@ -458,7 +459,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                     ),
                                     SizedBox(width: 10),
                                     Text(
-                                      'Guia rapida',
+                                      tr('Guía rápida'),
                                       style: TextStyle(
                                         fontSize: 18,
                                         fontWeight: FontWeight.w700,
@@ -470,19 +471,19 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                 const SizedBox(height: 16),
                                 _GuideBullet(
                                   text: widget.isCompany
-                                      ? 'Conta que ofrece tu empresa y el tipo de talento que queres sumar.'
-                                      : 'Conta que sabes hacer y donde generas mas valor.',
+                                      ? tr('Contá qué ofrece tu empresa y qué talento querés sumar.')
+                                      : tr('Contá qué sabés hacer y dónde generás más valor.'),
                                 ),
                                 const SizedBox(height: 10),
                                 _GuideBullet(
                                   text: widget.isCompany
-                                      ? 'Habla con claridad, buena luz y una propuesta concreta.'
-                                      : 'Menciona el tipo de rol, industria o modalidad que estas buscando.',
+                                      ? tr('Hablá claro, con buena luz y una propuesta concreta.')
+                                      : tr('Mencioná el tipo de puesto, industria o modalidad que buscás.'),
                                 ),
                                 const SizedBox(height: 10),
-                                const _GuideBullet(
+                                _GuideBullet(
                                   text:
-                                      'El video pitch es obligatorio para activar la experiencia completa en Mploya.',
+                                      tr('El video es obligatorio para usar Mploya completo.'),
                                 ),
                               ],
                             ),
@@ -527,10 +528,10 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                       ),
                                       child: Text(
                                         _isUploading
-                                            ? 'Subiendo...'
+                                            ? tr('Subiendo…')
                                             : _isRecording
                                             ? _formatTime(_seconds)
-                                            : 'Max 60 segundos',
+                                            : tr('Máx. 60 segundos'),
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w700,
@@ -553,8 +554,8 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                       ),
                                       child: Text(
                                         kIsWeb
-                                            ? 'Web recorder'
-                                            : 'Camara nativa',
+                                            ? tr('Grabación en el navegador')
+                                            : tr('Cámara del teléfono'),
                                         style: TextStyle(
                                           color: Colors.white.withValues(
                                             alpha: 0.82,
@@ -666,10 +667,10 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                             const SizedBox(height: 18),
                                             Text(
                                               _isUploading
-                                                  ? 'Estamos subiendo tu video pitch'
+                                                  ? tr('Estamos subiendo tu video')
                                                   : kIsWeb
-                                                  ? 'Graba desde la webcam o sube un video existente'
-                                                  : 'Graba ahora o usa un video desde tu galeria',
+                                                  ? tr('Grabá con la cámara o subí un video que ya tengas')
+                                                  : tr('Grabá ahora o usá un video de tu galería'),
                                               textAlign: TextAlign.center,
                                               style: const TextStyle(
                                                 color: Colors.white,
@@ -680,8 +681,8 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                             const SizedBox(height: 8),
                                             Text(
                                               widget.isCompany
-                                                  ? 'Queremos entender tu cultura, tu propuesta y el perfil que necesitas.'
-                                                  : 'Queremos verte como te presentarias ante una empresa real.',
+                                                  ? tr('Queremos entender tu cultura, tu propuesta y el perfil que necesitás.')
+                                                  : tr('Queremos verte como te presentarías ante una empresa.'),
                                               textAlign: TextAlign.center,
                                               style: TextStyle(
                                                 color: Colors.white.withValues(
@@ -714,7 +715,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Row(
+                                Row(
                                   children: [
                                     Icon(
                                       CupertinoIcons.sparkles,
@@ -722,7 +723,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                     ),
                                     SizedBox(width: 10),
                                     Text(
-                                      'Idea sugerida por IA',
+                                      tr('Idea sugerida'),
                                       style: TextStyle(
                                         fontSize: 18,
                                         fontWeight: FontWeight.w700,
@@ -734,8 +735,8 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                 const SizedBox(height: 14),
                                 Text(
                                   widget.isCompany
-                                      ? '"Somos una empresa en crecimiento que valora accion, claridad y ganas de construir. Hoy buscamos sumar a alguien que pueda generar impacto desde el primer mes."'
-                                      : '"Soy una persona proactiva, con foco en resultados y ganas de crecer en un entorno donde pueda aportar criterio, ejecucion y buena energia."',
+                                      ? tr('"Somos una empresa en crecimiento que valora la acción, la claridad y las ganas de construir. Hoy buscamos sumar a alguien que genere impacto desde el primer mes."')
+                                      : tr('"Soy una persona proactiva, con foco en resultados y ganas de crecer en un lugar donde pueda aportar criterio, ejecución y buena energía."'),
                                   style: const TextStyle(
                                     color: Color(0xFF4A5073),
                                     fontSize: 15,
@@ -768,8 +769,8 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                               ),
                             ),
                             alignment: Alignment.center,
-                            child: const Text(
-                              'Atras',
+                            child: Text(
+                              tr('Atrás'),
                               style: TextStyle(
                                 color: Color(0xFF1F5ED9),
                                 fontSize: 15,
@@ -810,7 +811,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                     color: Colors.white,
                                   )
                                 : Text(
-                                    kIsWeb ? 'Grabar ahora' : 'Subir ahora',
+                                    kIsWeb ? tr('Grabar ahora') : tr('Subir video'),
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 16,

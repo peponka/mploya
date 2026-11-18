@@ -7,6 +7,7 @@ import '../models/models.dart';
 import '../navigation/main_navigation.dart';
 import 'onboarding_pitch_screen.dart';
 import '../widgets/ds/mploya_ds.dart';
+import '../l10n/tr.dart';
 
 /// "Tu perfil está listo" — Asistente A10, cierre del onboarding de candidato.
 /// Referencia: design-reference/FINAL_SCREENS_CODEX/.../perfil listo.png.
@@ -87,36 +88,37 @@ class _TalentOnboardingCompleteScreenState
     return (filled: filled, total: campos.length, faltantes: faltantes);
   }
 
-  static const _tips = {
+  static Map<String, ({IconData icon, String titulo, String subtitulo})>
+      get _tips => {
     'video': (
       icon: CupertinoIcons.video_camera,
-      titulo: 'Grabá tu video pitch',
-      subtitulo: 'Los perfiles con video reciben muchas más visitas.',
+      titulo: tr('Grabá tu video'),
+      subtitulo: tr('Los perfiles con video reciben muchas más visitas.'),
     ),
     'habilidades': (
       icon: CupertinoIcons.tag,
-      titulo: 'Agregá tus habilidades',
-      subtitulo: 'Ayuda a que el matching te encuentre mejor.',
+      titulo: tr('Agregá tus habilidades'),
+      subtitulo: tr('Ayuda a que las empresas te encuentren.'),
     ),
     'titular': (
       icon: CupertinoIcons.person_crop_circle,
-      titulo: 'Completá tu titular profesional',
-      subtitulo: 'Es lo primero que ven de vos en el feed.',
+      titulo: tr('Completá tu titular profesional'),
+      subtitulo: tr('Es lo primero que ven de vos en el feed.'),
     ),
     'foto': (
       icon: CupertinoIcons.photo,
-      titulo: 'Sumá una foto de perfil',
-      subtitulo: 'Los perfiles con foto generan más confianza.',
+      titulo: tr('Sumá una foto de perfil'),
+      subtitulo: tr('Los perfiles con foto generan más confianza.'),
     ),
     'sobre_mi': (
       icon: CupertinoIcons.doc_text,
-      titulo: 'Contanos sobre vos',
-      subtitulo: 'Un resumen breve mejora tu presentación.',
+      titulo: tr('Contanos sobre vos'),
+      subtitulo: tr('Un resumen breve mejora tu presentación.'),
     ),
     'empresa_actual': (
       icon: CupertinoIcons.briefcase,
-      titulo: 'Agregá tu experiencia actual',
-      subtitulo: 'Le da contexto real a tu perfil.',
+      titulo: tr('Agregá tu experiencia actual'),
+      subtitulo: tr('Le da contexto real a tu perfil.'),
     ),
   };
 
@@ -150,7 +152,7 @@ class _TalentOnboardingCompleteScreenState
                         children: [
                           Expanded(
                             child: MpButton(
-                              label: 'Regrabar',
+                              label: tr('Regrabar'),
                               variant: MpButtonVariant.outline,
                               size: MpButtonSize.large,
                               expand: true,
@@ -169,7 +171,7 @@ class _TalentOnboardingCompleteScreenState
                           const SizedBox(width: 14),
                           Expanded(
                             child: MpButton(
-                              label: 'Ir al Feed',
+                              label: tr('Ir al feed'),
                               size: MpButtonSize.large,
                               expand: true,
                               onPressed: () {
@@ -239,10 +241,10 @@ class _TalentOnboardingCompleteScreenState
     );
   }
 
-  Widget _titulo() => const Column(
+  Widget _titulo() => Column(
         children: [
           Text(
-            'Tu perfil está listo',
+            tr('Tu perfil está listo'),
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 34,
@@ -254,7 +256,7 @@ class _TalentOnboardingCompleteScreenState
           ),
           SizedBox(height: 12),
           Text(
-            'Completaste tu perfil y ya estás listo para recibir oportunidades.',
+            tr('Completaste tu perfil y ya estás listo para recibir oportunidades.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 15, color: MpTokens.lightTextSecondary, height: 1.5),
           ),
@@ -291,8 +293,8 @@ class _TopBar extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(gradient: s.accentGradient, borderRadius: BorderRadius.circular(14)),
-          child: const Text(
-            'Registro completo',
+          child: Text(
+            tr('Registro completo'),
             style: TextStyle(color: CupertinoColors.white, fontSize: 15, fontWeight: FontWeight.w700),
           ),
         ),
@@ -354,7 +356,7 @@ class _CompletionRing extends StatelessWidget {
                     children: [
                       Text('$pct%', style: MpTokens.stat.copyWith(color: s.text)),
                       const SizedBox(height: 2),
-                      Text('Perfil completado', style: MpTokens.caption.copyWith(color: s.textTertiary)),
+                      Text(tr('Perfil completado'), style: MpTokens.caption.copyWith(color: s.textTertiary)),
                     ],
                   ),
                 ),
@@ -362,7 +364,7 @@ class _CompletionRing extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text('$filled de $total secciones completas', style: MpTokens.caption.copyWith(color: s.textTertiary)),
+          Text(tr('{n} de {total} secciones completas', {'n': filled, 'total': total}), style: MpTokens.caption.copyWith(color: s.textTertiary)),
         ],
       ),
     );
@@ -390,7 +392,7 @@ class _TipsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Para completar tu perfil', style: MpTokens.title.copyWith(color: s.text)),
+          Text(tr('Para completar tu perfil'), style: MpTokens.title.copyWith(color: s.text)),
           const SizedBox(height: 14),
           for (int i = 0; i < faltantes.length; i++) ...[
             if (i > 0) Padding(
@@ -457,10 +459,10 @@ class _ConfidentialCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Tu perfil es confidencial', style: MpTokens.bodyStrong.copyWith(color: s.text)),
+                Text(tr('Tu perfil es confidencial'), style: MpTokens.bodyStrong.copyWith(color: s.text)),
                 const SizedBox(height: 4),
                 Text(
-                  'Solo empresas que vos apruebes podrán ver tu información completa.',
+                  tr('Solo las empresas que vos apruebes podrán ver tu información completa.'),
                   style: MpTokens.caption.copyWith(color: s.textTertiary),
                 ),
               ],

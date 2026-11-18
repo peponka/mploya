@@ -10,6 +10,7 @@ import '../services/my_profile_service.dart';
 import '../screens/splash_screen.dart';
 import '../screens/stealth_profile_form_screen.dart';
 import '../widgets/web_centered.dart';
+import '../l10n/tr.dart';
 
 class RoleSelectionScreen extends StatefulWidget {
   const RoleSelectionScreen({super.key});
@@ -100,7 +101,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
         showCupertinoDialog(
           context: context,
           builder: (context) => CupertinoAlertDialog(
-            title: const Text('Error'),
+            title: Text(tr('Error')),
             content: Text(e.toString()),
             actions: [
               CupertinoDialogAction(
@@ -117,18 +118,18 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 700;
-    const cards = [
+    final cards = [
       _RoleCardData(
-        title: 'Talento',
-        subtitle: 'Mostrá tu video, skills y activá matches con IA.',
+        title: tr('Talento'),
+        subtitle: tr('Mostrá tu video y tus habilidades, y recibí oportunidades a tu medida.'),
         role: 'candidato',
         icon: CupertinoIcons.person_crop_circle_fill,
         tint: Color(0xFF1F5ED9),
         background: Color(0xFFE5F5FD),
       ),
       _RoleCardData(
-        title: 'Confidencial',
-        subtitle: 'Explorá oportunidades con perfil stealth.',
+        title: tr('Confidencial'),
+        subtitle: tr('Explorá oportunidades sin mostrar tu identidad.'),
         role: 'confidencial',
         icon: CupertinoIcons.eye_slash_fill,
         tint: Color(0xFF4F46E5),
@@ -136,8 +137,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
         badge: 'Premium',
       ),
       _RoleCardData(
-        title: 'Empresa',
-        subtitle: 'Publicá vacantes y descubrí talento en video.',
+        title: tr('Empresa'),
+        subtitle: tr('Publicá vacantes y descubrí talento en video.'),
         role: 'empresa',
         icon: CupertinoIcons.building_2_fill,
         tint: Color(0xFF0F766E),
@@ -145,7 +146,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
       ),
       _RoleCardData(
         title: 'Headhunter',
-        subtitle: 'Gestioná búsquedas y conectá empresas con candidatos.',
+        subtitle: tr('Gestioná búsquedas y conectá empresas con candidatos.'),
         role: 'headhunter',
         icon: CupertinoIcons.person_2_square_stack_fill,
         tint: Color(0xFF1F5ED9),
@@ -201,8 +202,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                             const SizedBox(height: 6),
                             const _BrandLockup(),
                             const SizedBox(height: 22),
-                            const Text(
-                              '¿Cómo querés usar\nMploya hoy?',
+                            Text(
+                              tr('¿Cómo querés usar\nMploya hoy?'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 38,
@@ -217,8 +218,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               shaderCallback: (bounds) => const LinearGradient(
                                 colors: [Color(0xFF1F5ED9), Color(0xFF65CDF3)],
                               ).createShader(bounds),
-                              child: const Text(
-                                'Elegí tu punto de partida',
+                              child: Text(
+                                tr('Elegí tu punto de partida'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 23,
@@ -232,7 +233,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                             ConstrainedBox(
                               constraints: BoxConstraints(maxWidth: 560),
                               child: Text(
-                                'Te llevamos al flujo correcto desde el primer paso. Si entrás como talento, abrimos el assistant de onboarding con video, perfil y match IA.',
+                                tr('Te llevamos al lugar correcto desde el primer paso. Si entrás como talento, te guiamos para armar tu perfil y grabar tu video.'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 15,
@@ -264,8 +265,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               ),
                             ),
                             const SizedBox(height: 16),
-                            const Text(
-                              'Continuar con',
+                            Text(
+                              tr('Continuar con'),
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -277,9 +278,9 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               spacing: 10,
                               runSpacing: 10,
                               alignment: WrapAlignment.center,
-                              children: const [
+                              children: [
                                 _AuthCta(
-                                  label: 'Email',
+                                  label: tr('Email'),
                                   icon: CupertinoIcons.mail_solid,
                                 ),
                                 _AuthCta(
@@ -293,8 +294,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               ],
                             ),
                             const SizedBox(height: 16),
-                            const Text(
-                              'Al continuar aceptás nuestros Términos y Política de privacidad.',
+                            Text(
+                              tr('Al continuar aceptás nuestros Términos y la Política de privacidad.'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 12,
@@ -457,7 +458,7 @@ class _RoleCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  isSelected ? 'Entrar ahora' : 'Seleccionar',
+                  isSelected ? tr('Entrar ahora') : tr('Seleccionar'),
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,

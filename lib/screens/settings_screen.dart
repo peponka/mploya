@@ -17,6 +17,8 @@ import '../services/connectivity_service.dart';
 import 'premium_paywall_screen.dart';
 import 'admin_dashboard_screen.dart';
 import 'splash_screen.dart';
+import '../l10n/tr.dart';
+import '../widgets/language_picker.dart';
 import '../main.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
@@ -211,6 +213,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ? 'Volvé a modo Talento o probá Headhunter'
                       : '¿Buscás talento? Probá Mploya como Empresa',
                   onTap: () => requestRoleSwitchNotifier.value++,
+                ),
+                _SettingsTile(
+                  icon: CupertinoIcons.globe,
+                  iconBg: MpTokens.accentDeep,
+                  title: tr('Idioma'),
+                  subtitle: languagePreference.value == 'auto'
+                      ? tr('Automático ({lang})',
+                          {'lang': kLanguageNames[deviceLanguage()]})
+                      : kLanguageNames[languagePreference.value] ?? 'Español',
+                  onTap: () => showLanguageSheet(context),
                 ),
               ],
             ),

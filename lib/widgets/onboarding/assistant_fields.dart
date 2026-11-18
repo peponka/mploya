@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/tr.dart';
 
 const _assistantPrimary = Color(0xFF1F5ED9);
 const _assistantBorder = Color(0xFFE5F5FD);
@@ -210,8 +211,8 @@ class AssistantReviewCard extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 minimumSize: const Size(44, 30),
                 onPressed: onEdit,
-                child: const Text(
-                  'Editar',
+                child: Text(
+                  tr('Editar'),
                   style: TextStyle(
                     color: _assistantPrimary,
                     fontSize: 13,
