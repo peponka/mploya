@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../services/job_offer_service.dart';
+import '../../l10n/tr.dart';
 
 /// Datos compartidos por Ofertas, Contrataciones y Rendimiento de vacantes.
 ///
@@ -72,7 +73,7 @@ class PersonaEnProceso {
   });
 
   String get nombreVisible =>
-      confidencial ? 'Candidato confidencial' : nombre;
+      confidencial ? tr('Candidato confidencial') : nombre;
 
   String? get antiguedad {
     final f = postuladoEl;
@@ -85,7 +86,7 @@ class PersonaEnProceso {
     if (d.inDays >= 1) {
       return 'Hace ${d.inDays} ${d.inDays == 1 ? 'día' : 'días'}';
     }
-    return 'Hoy';
+    return tr('Hoy');
   }
 }
 
@@ -104,7 +105,7 @@ class ProcesoData {
   Map<String, List<PersonaEnProceso>> get porVacante {
     final mapa = <String, List<PersonaEnProceso>>{};
     for (final p in personas) {
-      final clave = p.vacante ?? 'Sin vacante';
+      final clave = p.vacante ?? tr('Sin vacante');
       mapa.putIfAbsent(clave, () => []).add(p);
     }
     return mapa;
@@ -133,7 +134,7 @@ Future<ProcesoData> _loadPostulacionesPorEstado(Set<String> estados) async {
       personas.add(
         PersonaEnProceso(
           candidatoId: candidatoId,
-          nombre: p['candidate_name']?.toString() ?? 'Candidato',
+          nombre: p['candidate_name']?.toString() ?? tr('Candidato'),
           headline: (p['candidate_headline']?.toString().isNotEmpty ?? false)
               ? p['candidate_headline'].toString()
               : null,
@@ -193,7 +194,7 @@ class OfertaEmpresa {
   final bool confidencial;
   final String vacante;
 
-  String get nombreVisible => confidencial ? 'Candidato confidencial' : nombre;
+  String get nombreVisible => confidencial ? tr('Candidato confidencial') : nombre;
 }
 
 @immutable
@@ -248,7 +249,7 @@ Future<OfertasEmpresaData> loadOfertasEmpresa() async {
         OfertaEmpresa(
           oferta: oferta,
           candidatoId: p['candidate_id']?.toString() ?? '',
-          nombre: p['candidate_name']?.toString() ?? 'Candidato',
+          nombre: p['candidate_name']?.toString() ?? tr('Candidato'),
           headline: (p['candidate_headline']?.toString().isNotEmpty ?? false)
               ? p['candidate_headline'].toString()
               : null,
@@ -256,7 +257,7 @@ Future<OfertasEmpresaData> loadOfertasEmpresa() async {
               ? p['candidate_avatar_url'].toString()
               : null,
           confidencial: p['is_confidential'] == true && p['is_unlocked'] != true,
-          vacante: p['job_title']?.toString() ?? 'Sin vacante',
+          vacante: p['job_title']?.toString() ?? tr('Sin vacante'),
         ),
       );
     }

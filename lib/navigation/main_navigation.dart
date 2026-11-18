@@ -46,6 +46,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ds/mp_roles.dart';
 import '../widgets/mploya_shell.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../l10n/tr.dart';
 
 final ValueNotifier<int> currentMainTabNotifier = ValueNotifier<int>(0);
 
@@ -456,16 +457,16 @@ class _MainNavigationState extends State<MainNavigation> {
     await showCupertinoModalPopup<void>(
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
-        title: const Text('Cambiar experiencia'),
-        message: const Text(
-          'Elegí cómo querés usar Mploya ahora. El feed cambia al instante.',
+        title: Text(tr('Cambiar experiencia')),
+        message: Text(
+          tr('Elegí cómo querés usar Mploya ahora. La app cambia al instante.'),
         ),
         actions: [
-          for (final option in const [
-            ('candidato', 'Talento · ver empresas y vacantes'),
-            ('empresa', 'Empresa · descubrir candidatos'),
-            ('headhunter', 'Headhunter · gestionar búsquedas'),
-            ('confidencial', 'Candidato confidencial'),
+          for (final option in [
+            ('candidato', tr('Talento · ver empresas y vacantes')),
+            ('empresa', tr('Empresa · descubrir candidatos')),
+            ('headhunter', tr('Headhunter · gestionar búsquedas')),
+            ('confidencial', tr('Candidato confidencial')),
           ])
             CupertinoActionSheetAction(
               isDefaultAction: option.$1 == _accountType,
@@ -478,7 +479,7 @@ class _MainNavigationState extends State<MainNavigation> {
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -491,20 +492,19 @@ class _MainNavigationState extends State<MainNavigation> {
     final ok = await showCupertinoDialog<bool>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('¿Cambiar de experiencia?'),
+        title: Text(tr('¿Cambiar de experiencia?')),
         content: Text(
-          'Vas a pasar a "$label". Tu cuenta cambia de tipo y la app se '
-          'reorganiza para ese rol. Podés volver cuando quieras desde Ajustes.',
+          tr('Vas a pasar a "{1}". Tu cuenta cambia de tipo y la app se reorganiza para ese rol. Podés volver cuando quieras desde Ajustes.', {'1': label}),
         ),
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Cambiar'),
+            child: Text(tr('Cambiar')),
           ),
         ],
       ),
@@ -535,9 +535,9 @@ class _MainNavigationState extends State<MainNavigation> {
       await showCupertinoModalPopup<void>(
         context: context,
         builder: (sheetContext) => CupertinoActionSheet(
-          title: const Text('Acción rápida'),
-          message: const Text(
-            'Publicá una búsqueda o saltá a tus herramientas y perfil profesional.',
+          title: Text(tr('Acción rápida')),
+          message: Text(
+            tr('Publicá una búsqueda o saltá a tus herramientas y perfil profesional.'),
           ),
           actions: [
             // Única acción de creación real de esta hoja: va primera y en
@@ -553,47 +553,47 @@ class _MainNavigationState extends State<MainNavigation> {
                   ),
                 );
               },
-              child: const Text('+ Publicar vacante'),
+              child: Text(tr('+ Publicar vacante')),
             ),
             CupertinoActionSheetAction(
               onPressed: () {
                 Navigator.pop(sheetContext);
                 _onTabTap(5);
               },
-              child: const Text('Ir a Mensajes'),
+              child: Text(tr('Ir a Mensajes')),
             ),
             CupertinoActionSheetAction(
               onPressed: () {
                 Navigator.pop(sheetContext);
                 _onTabTap(8);
               },
-              child: const Text('Ir a Herramientas'),
+              child: Text(tr('Ir a Herramientas')),
             ),
             CupertinoActionSheetAction(
               onPressed: () {
                 Navigator.pop(sheetContext);
                 _onTabTap(2);
               },
-              child: const Text('Ir a Talent Pool'),
+              child: Text(tr('Ir a Talent Pool')),
             ),
             CupertinoActionSheetAction(
               onPressed: () {
                 Navigator.pop(sheetContext);
                 _onTabTap(9);
               },
-              child: const Text('Ir a mi perfil'),
+              child: Text(tr('Ir a mi perfil')),
             ),
             CupertinoActionSheetAction(
               onPressed: () {
                 Navigator.pop(sheetContext);
                 _chooseExperience();
               },
-              child: const Text('Cambiar experiencia'),
+              child: Text(tr('Cambiar experiencia')),
             ),
           ],
           cancelButton: CupertinoActionSheetAction(
             onPressed: () => Navigator.pop(sheetContext),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
         ),
       );
@@ -603,9 +603,9 @@ class _MainNavigationState extends State<MainNavigation> {
     await showCupertinoModalPopup<void>(
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
-        title: const Text('Crear y explorar'),
-        message: const Text(
-          'Primero creá contenido. Tus accesos personales están abajo.',
+        title: Text(tr('Crear y explorar')),
+        message: Text(
+          tr('Primero creá contenido. Tus accesos personales están abajo.'),
         ),
         actions: [
           CupertinoActionSheetAction(
@@ -615,7 +615,7 @@ class _MainNavigationState extends State<MainNavigation> {
                 CupertinoPageRoute(builder: (_) => const PostComposerScreen()),
               );
             },
-            child: const Text('Crear publicación'),
+            child: Text(tr('Crear publicación')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
@@ -624,7 +624,7 @@ class _MainNavigationState extends State<MainNavigation> {
                 CupertinoPageRoute(builder: (_) => const CreateStoryScreen()),
               );
             },
-            child: const Text('Subir historia'),
+            child: Text(tr('Subir historia')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
@@ -635,33 +635,33 @@ class _MainNavigationState extends State<MainNavigation> {
                 ),
               );
             },
-            child: const Text('Actualizar video pitch'),
+            child: Text(tr('Actualizar video')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(sheetContext);
               _onTabTap(2);
             },
-            child: const Text('Abrir mi red'),
+            child: Text(tr('Abrir mi red')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(sheetContext);
               _onTabTap(9);
             },
-            child: const Text('Abrir mi perfil'),
+            child: Text(tr('Abrir mi perfil')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(sheetContext);
               _chooseExperience();
             },
-            child: const Text('Cambiar experiencia'),
+            child: Text(tr('Cambiar experiencia')),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -700,7 +700,7 @@ class _MainNavigationState extends State<MainNavigation> {
         centerButtonKey: cmPlusButtonKey,
         centerLabel:
             _accountType == 'candidato' || _accountType == 'confidencial'
-            ? 'Crear / Más'
+            ? tr('Crear / Más')
             : null,
         overlayNavigation:
             (_accountType == 'candidato' || _accountType == 'confidencial') &&
@@ -744,67 +744,67 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
   if (isCompany) {
     // Mismo orden que la barra del celular: Talento, Vacantes, Candidatos,
     // Mensajes; después lo secundario.
-    return const [
+    return [
       _NavItemData(
         index: 0,
-        label: 'Talento',
-        shortLabel: 'Talento',
+        label: tr('Talento'),
+        shortLabel: tr('Talento'),
         icon: CupertinoIcons.play_rectangle_fill,
         inactiveIcon: CupertinoIcons.play_rectangle,
       ),
       _NavItemData(
         index: 6,
-        label: 'Vacantes',
-        shortLabel: 'Vacantes',
+        label: tr('Vacantes'),
+        shortLabel: tr('Vacantes'),
         icon: CupertinoIcons.briefcase_fill,
         inactiveIcon: CupertinoIcons.briefcase,
       ),
       _NavItemData(
         index: 1,
-        label: 'Mis candidatos',
-        shortLabel: 'Candidatos',
+        label: tr('Mis candidatos'),
+        shortLabel: tr('Candidatos'),
         icon: CupertinoIcons.person_3_fill,
         inactiveIcon: CupertinoIcons.person_3,
       ),
       _NavItemData(
         index: 5,
-        label: 'Mensajes',
-        shortLabel: 'Mensajes',
+        label: tr('Mensajes'),
+        shortLabel: tr('Mensajes'),
         icon: CupertinoIcons.chat_bubble_2_fill,
         inactiveIcon: CupertinoIcons.chat_bubble_2,
       ),
       _NavItemData(
         index: 7,
-        label: 'Panel',
-        shortLabel: 'Panel',
+        label: tr('Panel'),
+        shortLabel: tr('Panel'),
         icon: CupertinoIcons.chart_bar_alt_fill,
         inactiveIcon: CupertinoIcons.chart_bar,
       ),
       _NavItemData(
         index: 2,
-        label: 'Mapa',
-        shortLabel: 'Mapa',
+        label: tr('Mapa'),
+        shortLabel: tr('Mapa'),
         icon: CupertinoIcons.map_fill,
         inactiveIcon: CupertinoIcons.map,
       ),
       _NavItemData(
         index: 8,
-        label: 'Herramientas',
-        shortLabel: 'Herramientas',
+        label: tr('Herramientas'),
+        shortLabel: tr('Herramientas'),
         icon: CupertinoIcons.square_grid_2x2_fill,
         inactiveIcon: CupertinoIcons.square_grid_2x2,
       ),
       _NavItemData(
         index: 3,
-        label: 'Alertas',
-        shortLabel: 'Alertas',
+        label: tr('Alertas'),
+        shortLabel: tr('Alertas'),
         icon: CupertinoIcons.bell_fill,
         inactiveIcon: CupertinoIcons.bell,
       ),
       _NavItemData(
         index: 4,
-        label: 'Perfil y cultura',
-        shortLabel: 'Perfil',
+        label: tr('Perfil y cultura'),
+        shortLabel: tr('Perfil'),
         icon: CupertinoIcons.building_2_fill,
         inactiveIcon: CupertinoIcons.building_2_fill,
       ),
@@ -812,46 +812,46 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
   }
 
   if (isHeadhunter) {
-    return const [
+    return [
       _NavItemData(
         index: 7,
-        label: 'Dashboard',
-        shortLabel: 'Dashboard',
+        label: tr('Panel'),
+        shortLabel: tr('Panel'),
         icon: CupertinoIcons.square_grid_2x2_fill,
         inactiveIcon: CupertinoIcons.square_grid_2x2,
       ),
       _NavItemData(
         index: 1,
-        label: 'Clientes',
-        shortLabel: 'Clientes',
+        label: tr('Clientes'),
+        shortLabel: tr('Clientes'),
         icon: CupertinoIcons.building_2_fill,
         inactiveIcon: CupertinoIcons.building_2_fill,
       ),
       _NavItemData(
         index: 6,
-        label: 'Busquedas',
-        shortLabel: 'Busquedas',
+        label: tr('Búsquedas'),
+        shortLabel: tr('Búsquedas'),
         icon: CupertinoIcons.briefcase_fill,
         inactiveIcon: CupertinoIcons.briefcase,
       ),
       _NavItemData(
         index: 2,
-        label: 'Talent Pool',
-        shortLabel: 'Talent Pool',
+        label: tr('Talent Pool'),
+        shortLabel: tr('Talent Pool'),
         icon: CupertinoIcons.person_3_fill,
         inactiveIcon: CupertinoIcons.person_3,
       ),
       _NavItemData(
         index: 8,
-        label: 'Herramientas',
-        shortLabel: 'Tools',
+        label: tr('Herramientas'),
+        shortLabel: tr('Herramientas'),
         icon: CupertinoIcons.square_grid_2x2_fill,
         inactiveIcon: CupertinoIcons.square_grid_2x2,
       ),
       _NavItemData(
         index: 9,
-        label: 'Mi perfil',
-        shortLabel: 'Perfil',
+        label: tr('Mi perfil'),
+        shortLabel: tr('Perfil'),
         icon: CupertinoIcons.person_crop_circle_fill,
         inactiveIcon: CupertinoIcons.person_crop_circle,
       ),
@@ -860,39 +860,39 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
 
   // CANDIDATO — navegación canónica de cinco destinos. Los índices son los del
   // array `_screens` compartido y no deben renumerarse.
-  return const [
+  return [
     _NavItemData(
       index: 0,
-      label: 'Inicio',
-      shortLabel: 'Inicio',
+      label: tr('Inicio'),
+      shortLabel: tr('Inicio'),
       icon: CupertinoIcons.house_fill,
       inactiveIcon: CupertinoIcons.house,
     ),
     _NavItemData(
       index: 1,
-      label: 'Vacantes',
-      shortLabel: 'Vacantes',
+      label: tr('Vacantes'),
+      shortLabel: tr('Vacantes'),
       icon: CupertinoIcons.briefcase_fill,
       inactiveIcon: CupertinoIcons.briefcase,
     ),
     _NavItemData(
       index: 2,
-      label: 'Red',
-      shortLabel: 'Red',
+      label: tr('Red'),
+      shortLabel: tr('Red'),
       icon: CupertinoIcons.person_2_fill,
       inactiveIcon: CupertinoIcons.person_2,
     ),
     _NavItemData(
       index: 5,
-      label: 'Mensajes',
-      shortLabel: 'Inbox',
+      label: tr('Mensajes'),
+      shortLabel: tr('Mensajes'),
       icon: CupertinoIcons.chat_bubble_2_fill,
       inactiveIcon: CupertinoIcons.chat_bubble_2,
     ),
     _NavItemData(
       index: 9,
-      label: 'Perfil',
-      shortLabel: 'Perfil',
+      label: tr('Perfil'),
+      shortLabel: tr('Perfil'),
       icon: CupertinoIcons.person_fill,
       inactiveIcon: CupertinoIcons.person,
     ),
@@ -902,13 +902,13 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
 String _roleLabel(String accountType) {
   switch (accountType) {
     case 'empresa':
-      return 'Empresa';
+      return tr('Empresa');
     case 'headhunter':
       return 'Headhunter';
     case 'confidencial':
-      return 'Confidencial';
+      return tr('Confidencial');
     default:
-      return 'Talento';
+      return tr('Talento');
   }
 }
 
@@ -918,9 +918,9 @@ bool _supportsRoleToggle(String accountType) =>
 String _roleToggleLabel(String accountType) {
   switch (accountType) {
     case 'empresa':
-      return 'Cambiar experiencia';
+      return tr('Cambiar experiencia');
     default:
-      return 'Cambiar experiencia';
+      return tr('Cambiar experiencia');
   }
 }
 
@@ -939,45 +939,45 @@ String _screenSubtitle(String accountType, int currentIndex) {
     case 0:
       return isCompany || isHeadhunter
           ? isCompany
-                ? 'Mirá los videos de quienes encajan con tu vacante.'
-                : 'Contenido, video y señales en tiempo real.'
-          : 'Tu experiencia video-first para descubrir oportunidades.';
+                ? tr('Mirá los videos de quienes encajan con tu vacante.')
+                : tr('Contenido, video y señales en tiempo real.')
+          : tr('Descubrí oportunidades en video.');
     case 1:
       return isCompany
-          ? 'Seguí a cada persona desde que se postula hasta que la contratás.'
-          : 'Exploracion y descubrimiento sobre datos reales.';
+          ? tr('Seguí a cada persona desde que se postula hasta que la contratás.')
+          : tr('Explorá y descubrí talento.');
     case 2:
       return isCompany
-          ? 'Talento disponible cerca de tu empresa.'
+          ? tr('Talento disponible cerca de tu empresa.')
           : isHeadhunter
-          ? 'Pool y descubrimiento para tus busquedas activas.'
-          : 'Compatibilidades, conexiones y recomendaciones.';
+          ? tr('Talento para tus búsquedas activas.')
+          : tr('Compatibilidades, conexiones y recomendaciones.');
     case 3:
-      return 'Novedades de tus vacantes y candidatos.';
+      return tr('Novedades de tus vacantes y candidatos.');
     case 4:
       return isCompany
-          ? 'Cómo se presenta tu empresa ante los candidatos.'
-          : 'Tu presencia profesional y configuracion visual.';
+          ? tr('Cómo se presenta tu empresa ante los candidatos.')
+          : tr('Tu presencia profesional.');
     case 9:
-      return 'Tu presencia profesional y configuracion visual.';
+      return tr('Tu presencia profesional.');
     case 5:
-      return 'Tus conversaciones con candidatos.';
+      return tr('Tus conversaciones con candidatos.');
     case 6:
       return isCompany
-          ? 'Tus vacantes publicadas y quiénes se postularon.'
+          ? tr('Tus vacantes publicadas y quiénes se postularon.')
           : isHeadhunter
-          ? 'Busquedas, oportunidades y posiciones activas.'
-          : 'Vacantes y publicaciones de hiring.';
+          ? tr('Búsquedas, oportunidades y puestos activos.')
+          : tr('Vacantes y publicaciones.');
     case 7:
       return isHeadhunter
-          ? 'Operacion, clientes y progreso comercial.'
-          : 'Cómo vienen tus búsquedas, en números.';
+          ? tr('Operación, clientes y avance comercial.')
+          : tr('Cómo vienen tus búsquedas, en números.');
     case 8:
       return isCompany
-          ? 'Ayudas con IA para publicar y evaluar más rápido.'
-          : 'Plataforma conectada a datos reales.';
+          ? tr('Ayudas con IA para publicar y evaluar más rápido.')
+          : tr('Tus herramientas, en un solo lugar.');
     default:
-      return 'Plataforma conectada a datos reales.';
+      return tr('Tus herramientas, en un solo lugar.');
   }
 }
 
@@ -1290,7 +1290,7 @@ class _DesktopTopBar extends StatelessWidget {
                         active: true,
                       ),
                       MployaPill(
-                        label: '$pendingConnections Match IA',
+                        label: tr('{1} Match IA', {'1': pendingConnections}),
                         icon: CupertinoIcons.sparkles,
                         color: NexTheme.aiAccent,
                       ),
@@ -1768,21 +1768,21 @@ IconData _roleIcon(String accountType) {
 String _primaryActionLabel(String accountType) {
   switch (accountType) {
     case 'empresa':
-      return 'Publicar vacante';
+      return tr('Publicar vacante');
     case 'headhunter':
-      return 'Nueva búsqueda';
+      return tr('Nueva búsqueda');
     default:
-      return 'Crear';
+      return tr('Crear');
   }
 }
 
 String _mobilePrimaryActionShortLabel(String accountType) {
   switch (accountType) {
     case 'empresa':
-      return 'Publicar';
+      return tr('Publicar');
     case 'headhunter':
-      return 'Nuevo';
+      return tr('Nuevo');
     default:
-      return 'Crear';
+      return tr('Crear');
   }
 }

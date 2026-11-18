@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'empresa_match_ia_data.dart' show normalizarTag;
+import '../../l10n/tr.dart';
 
 /// Filtros de búsqueda de talento.
 ///
@@ -98,16 +99,16 @@ class FiltrosTalento {
       r.add((clave: 'ciudad', etiqueta: ciudad.trim()));
     }
     if (radioKm != null) {
-      r.add((clave: 'radio', etiqueta: 'Hasta $radioKm km'));
+      r.add((clave: 'radio', etiqueta: tr('Hasta {1} km', {'1': radioKm})));
     }
     if (soloDisponibles) {
-      r.add((clave: 'disponibles', etiqueta: 'Disponibles'));
+      r.add((clave: 'disponibles', etiqueta: tr('Disponibles')));
     }
     if (soloVerificados) {
-      r.add((clave: 'verificados', etiqueta: 'Verificados'));
+      r.add((clave: 'verificados', etiqueta: tr('Verificados')));
     }
     if (soloConExpectativa) {
-      r.add((clave: 'expectativa', etiqueta: 'Con expectativa'));
+      r.add((clave: 'expectativa', etiqueta: tr('Con expectativa')));
     }
     return r;
   }
@@ -212,7 +213,7 @@ Future<ResultadoBusqueda> buscarTalento(
       talentos.add(
         TalentoEncontrado(
           id: m['id'].toString(),
-          nombre: nombre.isEmpty ? 'Candidato' : nombre,
+          nombre: nombre.isEmpty ? tr('Candidato') : nombre,
           headline: _texto(m['headline']),
           avatarUrl: _texto(m['avatar_url']),
           ciudad: _texto(m['city']),

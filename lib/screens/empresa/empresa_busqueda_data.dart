@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
 import '../../utils/user_columns.dart';
+import '../../l10n/tr.dart';
 
 /// Un resultado de la búsqueda de talento.
 @immutable
@@ -21,7 +22,7 @@ class ResultadoTalento {
   }
 
   String get nombreVisible =>
-      confidencial ? 'Candidato confidencial' : usuario.name;
+      confidencial ? tr('Candidato confidencial') : usuario.name;
 }
 
 /// Cómo se buscó. Cambia lo que la UI puede afirmar sobre los resultados.

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../services/job_offer_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// Crear o revisar una oferta laboral (migración 051, bloque E2).
 ///
@@ -171,7 +172,7 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
     } on JobOfferException catch (e) {
       setState(() => _error = e.mensaje);
     } catch (e) {
-      setState(() => _error = 'No pudimos enviar la oferta. Probá de nuevo.');
+      setState(() => _error = tr('No pudimos enviar la oferta. Probá de nuevo.'));
     } finally {
       if (mounted) setState(() => _enviando = false);
     }
@@ -188,7 +189,7 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
         navigationBar: CupertinoNavigationBar(
           backgroundColor: MpTokens.lightBg,
           border: null,
-          middle: Text(esRevision ? 'Revisar oferta' : 'Nueva oferta'),
+          middle: Text(esRevision ? tr('Revisar oferta') : tr('Nueva oferta')),
         ),
         child: SafeArea(
           child: ListView(
@@ -210,17 +211,17 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
               ),
               const SizedBox(height: MpTokens.space24),
 
-              const MpFieldLabel('Monto'),
+              MpFieldLabel(tr('Monto')),
               MpTextField(
                 controller: _monto,
-                placeholder: 'Ej: 850000',
+                placeholder: tr('Ej: 850000'),
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: MpTokens.space12),
 
-              const MpFieldLabel('Moneda'),
+              MpFieldLabel(tr('Moneda')),
               MpSegmentedFilter(
                 options: const [MpFilterOption('ARS'), MpFilterOption('USD')],
                 selectedIndex: _monedaIdx,
@@ -228,24 +229,24 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
               ),
               const SizedBox(height: MpTokens.space12),
 
-              const MpFieldLabel('Periodicidad'),
+              MpFieldLabel(tr('Periodicidad')),
               MpSegmentedFilter(
-                options: const [
-                  MpFilterOption('Mensual'),
-                  MpFilterOption('Anual'),
-                  MpFilterOption('Por hora'),
+                options: [
+                  MpFilterOption(tr('Mensual')),
+                  MpFilterOption(tr('Anual')),
+                  MpFilterOption(tr('Por hora')),
                 ],
                 selectedIndex: _periodoIdx,
                 onChanged: (i) => setState(() => _periodoIdx = i),
               ),
               const SizedBox(height: MpTokens.space16),
 
-              const MpFieldLabel('Modalidad', helper: 'Opcional'),
+              MpFieldLabel(tr('Modalidad'), helper: tr('Opcional')),
               MpSegmentedFilter(
-                options: const [
-                  MpFilterOption('Presencial'),
-                  MpFilterOption('Híbrido'),
-                  MpFilterOption('Remoto'),
+                options: [
+                  MpFilterOption(tr('Presencial')),
+                  MpFilterOption(tr('Híbrido')),
+                  MpFilterOption(tr('Remoto')),
                 ],
                 selectedIndex: _modalidadIdx ?? -1,
                 onChanged: (i) => setState(() => _modalidadIdx = i),
@@ -253,12 +254,12 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
               const SizedBox(height: MpTokens.space16),
 
               MpFieldLabel(
-                'Fecha de inicio',
+                tr('Fecha de inicio'),
                 helper: _inicio == null ? null : _fechaLarga(_inicio!),
               ),
               MpButton(
                 label:
-                    _inicio == null ? 'Elegir fecha' : _fechaLarga(_inicio!),
+                    _inicio == null ? tr('Elegir fecha') : _fechaLarga(_inicio!),
                 variant: MpButtonVariant.neutral,
                 expand: true,
                 icon: CupertinoIcons.calendar,
@@ -266,10 +267,10 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
               ),
               const SizedBox(height: MpTokens.space12),
 
-              const MpFieldLabel('Vencimiento'),
+              MpFieldLabel(tr('Vencimiento')),
               MpButton(
                 label: _vencimiento == null
-                    ? 'Elegir fecha'
+                    ? tr('Elegir fecha')
                     : _fechaLarga(_vencimiento!),
                 variant: MpButtonVariant.neutral,
                 expand: true,
@@ -280,13 +281,13 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
                   !_vencimiento!.isAfter(DateTime.now())) ...[
                 const SizedBox(height: MpTokens.space4),
                 Text(
-                  'Tiene que ser una fecha posterior a hoy.',
+                  tr('Tiene que ser una fecha posterior a hoy.'),
                   style: MpTokens.micro.copyWith(color: MpTokens.danger),
                 ),
               ],
               const SizedBox(height: MpTokens.space16),
 
-              const MpFieldLabel('Beneficios', helper: 'Opcional, hasta 20'),
+              MpFieldLabel(tr('Beneficios'), helper: tr('Opcional, hasta 20')),
               if (_beneficios.isNotEmpty)
                 Wrap(
                   spacing: MpTokens.space8,
@@ -306,13 +307,13 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
                   Expanded(
                     child: MpTextField(
                       controller: _beneficioNuevo,
-                      placeholder: 'Ej: Obra social',
+                      placeholder: tr('Ej: Obra social'),
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
                   const SizedBox(width: MpTokens.space8),
                   MpButton(
-                    label: 'Agregar',
+                    label: tr('Agregar'),
                     variant: MpButtonVariant.outline,
                     onPressed: _beneficioNuevo.text.trim().isEmpty
                         ? null
@@ -322,11 +323,11 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
               ),
               const SizedBox(height: MpTokens.space16),
 
-              const MpFieldLabel('Mensaje para el candidato',
-                  helper: 'Opcional'),
+              MpFieldLabel(tr('Mensaje para el candidato'),
+                  helper: tr('Opcional')),
               MpTextField(
                 controller: _mensaje,
-                placeholder: 'Un mensaje corto que acompañe la oferta',
+                placeholder: tr('Un mensaje corto que acompañe la oferta'),
                 maxLines: 3,
               ),
 
@@ -334,7 +335,7 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
                 const SizedBox(height: MpTokens.space16),
                 MpBanner(
                   icon: CupertinoIcons.exclamationmark_triangle,
-                  title: 'No pudimos enviarla',
+                  title: tr('No pudimos enviarla'),
                   message: _error!,
                   color: MpTokens.danger,
                 ),
@@ -342,7 +343,7 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
 
               const SizedBox(height: MpTokens.space24),
               MpButton(
-                label: esRevision ? 'Guardar cambios' : 'Enviar oferta',
+                label: esRevision ? tr('Guardar cambios') : tr('Enviar oferta'),
                 expand: true,
                 loading: _enviando,
                 onPressed: _puedeEnviar ? _enviar : null,
@@ -387,7 +388,7 @@ Future<DateTime?> _mostrarSelectorFecha(
                   children: [
                     CupertinoButton(
                       onPressed: () => Navigator.of(context).pop(elegido),
-                      child: const Text('Listo'),
+                      child: Text(tr('Listo')),
                     ),
                   ],
                 ),

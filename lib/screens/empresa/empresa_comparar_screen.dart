@@ -6,6 +6,7 @@ import '../chat_inmail_screen.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_shortlist_data.dart';
 import 'empresa_vacantes_data.dart';
+import '../../l10n/tr.dart';
 
 /// Una fila de la tabla comparativa.
 ///
@@ -91,34 +92,34 @@ class EmpresaCompararScreen extends StatelessWidget {
   List<_Fila> get _filas => [
         _Fila(
           icon: CupertinoIcons.sparkles,
-          etiqueta: 'Ajuste total',
-          detalle: 'Match con esta vacante',
+          etiqueta: tr('Ajuste total'),
+          detalle: tr('Match con esta vacante'),
           valor: (c) => c.match,
           texto: (c) =>
               c.match == null ? '—' : '${(c.match! * 100).round()}%',
         ),
         _Fila(
           icon: CupertinoIcons.doc_text,
-          etiqueta: 'Afinidad de perfil',
-          detalle: 'Perfil vs. texto de la vacante',
+          etiqueta: tr('Afinidad de perfil'),
+          detalle: tr('Perfil vs. texto de la vacante'),
           valor: (c) => c.semantico,
           texto: (c) =>
               c.semantico == null ? '—' : '${(c.semantico! * 100).round()}%',
         ),
         _Fila(
           icon: CupertinoIcons.checkmark_seal,
-          etiqueta: 'Coincidencia de skills',
-          detalle: 'Habilidades pedidas vs. declaradas',
+          etiqueta: tr('Coincidencia de habilidades'),
+          detalle: tr('Habilidades pedidas vs. declaradas'),
           valor: (c) => c.skills,
           texto: (c) =>
               c.skills == null ? '—' : '${(c.skills! * 100).round()}%',
         ),
         _Fila(
           icon: CupertinoIcons.tag,
-          etiqueta: 'Skills en común',
+          etiqueta: tr('Habilidades en común'),
           detalle: _requeridas.isEmpty
-              ? 'La vacante no declara habilidades'
-              : 'De ${_requeridas.length} pedidas',
+              ? tr('La vacante no declara habilidades')
+              : tr('De {1} pedidas', {'1': _requeridas.length}),
           valor: (c) => _requeridas.isEmpty
               ? null
               : _coincidentes(c).length / _requeridas.length,
@@ -128,12 +129,12 @@ class EmpresaCompararScreen extends StatelessWidget {
         ),
         _Fila(
           icon: CupertinoIcons.paperplane,
-          etiqueta: 'Postulación',
-          detalle: 'Se postuló a esta vacante',
+          etiqueta: tr('Postulación'),
+          detalle: tr('Se postuló a esta vacante'),
           valor: (_) => null,
           texto: (c) => !c.postulado
-              ? 'No'
-              : (c.estadoPostulacion == null ? 'Sí' : c.estadoPostulacion!),
+              ? tr('No')
+              : (c.estadoPostulacion == null ? tr('Sí') : c.estadoPostulacion!),
         ),
       ];
 
@@ -158,7 +159,7 @@ class EmpresaCompararScreen extends StatelessWidget {
                     0,
                   ),
                   child: MpHeader(
-                    title: 'Comparar Candidatos',
+                    title: tr('Comparar candidatos'),
                     subtitle: [
                       vacante.titulo,
                       if (vacante.modalidad != null) vacante.modalidad!,
@@ -196,10 +197,10 @@ class EmpresaCompararScreen extends StatelessWidget {
   }
 
   Widget _vacio() {
-    return const MpEmptyState(
+    return MpEmptyState(
       icon: CupertinoIcons.square_split_2x1,
-      title: 'Elegí al menos dos candidatos',
-      message: 'La comparación necesita dos perfiles o más.',
+      title: tr('Elegí al menos dos candidatos'),
+      message: tr('La comparación necesita dos perfiles o más.'),
     );
   }
 
@@ -321,7 +322,7 @@ class EmpresaCompararScreen extends StatelessWidget {
           const SizedBox(height: MpTokens.space8),
           if (c.match == null)
             Text(
-              'Sin match calculado',
+              tr('Sin match calculado'),
               style: MpTokens.micro.copyWith(
                 color: s.textTertiary,
                 fontSize: 10,
@@ -361,11 +362,9 @@ class EmpresaCompararScreen extends StatelessWidget {
 
     if (mejor == null) {
       return MpAiCard(
-        title: 'Sin ajuste calculado',
+        title: tr('Sin ajuste calculado'),
         child: Text(
-          'Ninguno de los candidatos comparados tiene match calculado para '
-          'esta vacante, así que no hay un puntaje que los ordene. Podés '
-          'compararlos igual por habilidades y postulación.',
+          tr('Ninguno de los candidatos comparados tiene match calculado para esta vacante, así que no hay un puntaje que los ordene. Podés compararlos igual por habilidades y postulación.'),
           style: MpTokens.body.copyWith(color: s.textSecondary, fontSize: 13.5),
         ),
       );
@@ -374,8 +373,8 @@ class EmpresaCompararScreen extends StatelessWidget {
     final coincidentes = _coincidentes(mejor);
 
     return MpAiCard(
-      title: 'Mejor ajuste',
-      tag: 'MATCH IA',
+      title: tr('Mejor ajuste'),
+      tag: tr('Match IA'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -396,7 +395,7 @@ class EmpresaCompararScreen extends StatelessWidget {
                       '${mejor.matchPct}%'
                       '${coincidentes.isEmpty ? '' : ', con ${coincidentes.length} '
                           '${coincidentes.length == 1 ? 'habilidad' : 'habilidades'} '
-                          'que coinciden con la vacante'}.',
+                          tr('que coinciden con la vacante')}.',
                       style: MpTokens.body.copyWith(
                         color: s.textSecondary,
                         fontSize: 13.5,
@@ -439,7 +438,7 @@ class EmpresaCompararScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: MpTokens.space16),
             child: Text(
-              'Comparación',
+              tr('Comparación'),
               style: MpTokens.title.copyWith(color: s.text),
             ),
           ),
@@ -576,15 +575,14 @@ class EmpresaCompararScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Habilidades declaradas',
+            tr('Habilidades declaradas'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
           const SizedBox(height: MpTokens.space4),
           Text(
             _requeridas.isEmpty
-                ? 'Esta vacante no declara habilidades, así que no hay con qué '
-                    'contrastarlas.'
-                : 'En violeta, las que coinciden con las que pide la vacante.',
+                ? tr('Esta vacante no declara habilidades, así que no hay con qué contrastarlas.')
+                : tr('En violeta, las que coinciden con las que pide la vacante.'),
             style: MpTokens.caption.copyWith(color: s.textSecondary),
           ),
           const SizedBox(height: MpTokens.space16),
@@ -612,7 +610,7 @@ class EmpresaCompararScreen extends StatelessWidget {
             const SizedBox(height: MpTokens.space8),
             if (c.tags.isEmpty)
               Text(
-                'No declaró habilidades.',
+                tr('No declaró habilidades.'),
                 style: MpTokens.micro.copyWith(color: s.textTertiary),
               )
             else
@@ -675,7 +673,7 @@ class EmpresaCompararScreen extends StatelessWidget {
         children: [
           Expanded(
             child: MpButton(
-              label: 'Mensaje',
+              label: tr('Mensaje'),
               icon: CupertinoIcons.chat_bubble,
               variant: MpButtonVariant.neutral,
               expand: true,

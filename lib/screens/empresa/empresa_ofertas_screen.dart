@@ -4,6 +4,7 @@ import '../../services/job_offer_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_oferta_detalle_screen.dart';
 import 'empresa_proceso_data.dart';
+import '../../l10n/tr.dart';
 
 /// Ofertas: candidatos con una oferta laboral real hecha (migración 051).
 ///
@@ -146,10 +147,10 @@ class _EmpresaOfertasScreenState extends State<EmpresaOfertasScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Ofertas', style: MpTokens.h1.copyWith(color: s.text)),
+              Text(tr('Ofertas'), style: MpTokens.h1.copyWith(color: s.text)),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Ofertas hechas, por vacante.',
+                tr('Ofertas hechas, por vacante.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -172,13 +173,12 @@ class _EmpresaOfertasScreenState extends State<EmpresaOfertasScreen> {
             ? CupertinoIcons.exclamationmark_triangle
             : CupertinoIcons.paperplane,
         title: _data.error
-            ? 'No pudimos cargar las ofertas'
-            : 'Todavía no hay ofertas',
+            ? tr('No pudimos cargar las ofertas')
+            : tr('Todavía no hay ofertas'),
         message: _data.error
-            ? 'Revisá tu conexión y volvé a intentar.'
-            : 'Las ofertas que le hagas a un candidato desde Candidatos '
-                'aparecen acá.',
-        actionLabel: _data.error ? 'Reintentar' : null,
+            ? tr('Revisá tu conexión y volvé a intentar.')
+            : tr('Las ofertas que le hagas a un candidato desde Candidatos aparecen acá.'),
+        actionLabel: _data.error ? tr('Reintentar') : null,
         onAction: _data.error ? _load : null,
       ),
     );
@@ -190,9 +190,9 @@ class _EmpresaOfertasScreenState extends State<EmpresaOfertasScreen> {
     final abiertas = _data.ofertas.where((o) => o.oferta.abierta).length;
 
     final items = <({String valor, String etiqueta})>[
-      (valor: '${_data.total}', etiqueta: 'Ofertas'),
-      (valor: '$abiertas', etiqueta: abiertas == 1 ? 'Abierta' : 'Abiertas'),
-      (valor: '$vacantes', etiqueta: vacantes == 1 ? 'Vacante' : 'Vacantes'),
+      (valor: '${_data.total}', etiqueta: tr('Ofertas')),
+      (valor: '$abiertas', etiqueta: abiertas == 1 ? tr('Abierta') : tr('Abiertas')),
+      (valor: '$vacantes', etiqueta: vacantes == 1 ? tr('Vacante') : tr('Vacantes')),
     ];
 
     return MpCard(

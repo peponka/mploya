@@ -8,6 +8,7 @@ import '../../navigation/main_navigation.dart'
 import '../../screens/empresa/empresa_mapa_screen.dart';
 import '../../screens/settings_screen.dart';
 import '../ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ENCABEZADO DE EMPRESA · campanita + "Tu empresa"  (navegación nueva, nov 2026)
@@ -148,12 +149,12 @@ class _EmpresaHubSheet extends StatelessWidget {
               ),
               const SizedBox(height: MpTokens.space16),
               Text(
-                'Tu empresa',
+                tr('Tu empresa'),
                 style: MpTokens.h2.copyWith(color: MpTokens.lightText),
               ),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Tu perfil, tus números y las herramientas, en un solo lugar.',
+                tr('Tu perfil, tus números y las herramientas, en un solo lugar.'),
                 style: MpTokens.body.copyWith(
                   color: MpTokens.lightTextSecondary,
                   fontSize: 14,
@@ -163,26 +164,26 @@ class _EmpresaHubSheet extends StatelessWidget {
               _grupo([
                 _HubRow(
                   icon: CupertinoIcons.building_2_fill,
-                  title: 'Perfil y cultura',
-                  subtitle: 'Cómo te ven los candidatos',
+                  title: tr('Perfil y cultura'),
+                  subtitle: tr('Cómo te ven los candidatos'),
                   onTap: () => _goTab(context, _kPerfil),
                 ),
                 _HubRow(
                   icon: CupertinoIcons.chart_bar_alt_fill,
-                  title: 'Panel',
-                  subtitle: 'Vistas, postulaciones y contrataciones',
+                  title: tr('Panel'),
+                  subtitle: tr('Vistas, postulaciones y contrataciones'),
                   onTap: () => _goTab(context, _kPanel),
                 ),
                 _HubRow(
                   icon: CupertinoIcons.square_grid_2x2_fill,
-                  title: 'Herramientas',
-                  subtitle: 'Match IA, plantillas y más',
+                  title: tr('Herramientas'),
+                  subtitle: tr('Match IA, plantillas y más'),
                   onTap: () => _goTab(context, _kHerramientas),
                 ),
                 _HubRow(
                   icon: CupertinoIcons.placemark_fill,
-                  title: 'Mapa de candidatos',
-                  subtitle: 'Talento cerca de tu oficina',
+                  title: tr('Mapa de candidatos'),
+                  subtitle: tr('Talento cerca de tu oficina'),
                   onTap: () => _push(context, const EmpresaMapaScreen()),
                 ),
               ]),
@@ -190,14 +191,14 @@ class _EmpresaHubSheet extends StatelessWidget {
               _grupo([
                 _HubRow(
                   icon: CupertinoIcons.gear_alt_fill,
-                  title: 'Ajustes',
-                  subtitle: 'Cuenta, notificaciones y privacidad',
+                  title: tr('Ajustes'),
+                  subtitle: tr('Cuenta, notificaciones y privacidad'),
                   onTap: () => _push(context, const SettingsScreen()),
                 ),
                 _HubRow(
                   icon: CupertinoIcons.arrow_2_squarepath,
-                  title: 'Cambiar experiencia',
-                  subtitle: 'Usar Mploya como candidato o headhunter',
+                  title: tr('Cambiar experiencia'),
+                  subtitle: tr('Usar Mploya como candidato o headhunter'),
                   muted: true,
                   onTap: () {
                     Navigator.of(context).pop();

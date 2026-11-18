@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_confidenciales_data.dart';
+import '../../l10n/tr.dart';
 
 /// Candidatos confidenciales y desbloqueo por créditos.
 ///
@@ -94,19 +95,18 @@ class _EmpresaConfidencialesScreenState
         await _load();
       case ResultadoDesbloqueo.sinCreditos:
         await _alerta(
-          'No te alcanzan los créditos',
-          'Tenés ${res.saldo ?? 0} créditos y hace falta 1 para desbloquear '
-              'este perfil.',
+          tr('No te alcanzan los créditos'),
+          tr('Tenés {1} créditos y hace falta 1 para desbloquear este perfil.', {'1': res.saldo ?? 0}),
         );
       case ResultadoDesbloqueo.noPermitido:
         await _alerta(
-          'No se puede desbloquear',
-          'Este perfil no se puede desbloquear desde tu cuenta.',
+          tr('No se puede desbloquear'),
+          tr('Este perfil no se puede desbloquear desde tu cuenta.'),
         );
       case ResultadoDesbloqueo.error:
         await _alerta(
-          'No pudimos desbloquear',
-          'No se descontó ningún crédito. Probá de nuevo en un momento.',
+          tr('No pudimos desbloquear'),
+          tr('No se descontó ningún crédito. Probá de nuevo en un momento.'),
         );
     }
   }
@@ -120,7 +120,7 @@ class _EmpresaConfidencialesScreenState
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),
@@ -173,9 +173,9 @@ class _EmpresaConfidencialesScreenState
         const SizedBox(height: MpTokens.space24),
         MpSegmentedFilter(
           options: [
-            MpFilterOption('Todos', count: _data.total),
-            MpFilterOption('Bloqueados', count: _data.bloqueados),
-            MpFilterOption('Desbloqueados', count: _data.desbloqueados),
+            MpFilterOption(tr('Todos'), count: _data.total),
+            MpFilterOption(tr('Bloqueados'), count: _data.bloqueados),
+            MpFilterOption(tr('Desbloqueados'), count: _data.desbloqueados),
           ],
           selectedIndex: _filtro,
           onChanged: (i) => setState(() => _filtro = i),
@@ -207,12 +207,12 @@ class _EmpresaConfidencialesScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Confidenciales',
+                tr('Confidenciales'),
                 style: MpTokens.h1.copyWith(color: s.text),
               ),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Profesionales que eligieron mantener su identidad reservada.',
+                tr('Profesionales que eligieron mantener su identidad reservada.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -235,13 +235,12 @@ class _EmpresaConfidencialesScreenState
             ? CupertinoIcons.exclamationmark_triangle
             : CupertinoIcons.lock,
         title: _data.error
-            ? 'No pudimos cargar el catálogo'
-            : 'Todavía no hay candidatos confidenciales',
+            ? tr('No pudimos cargar el catálogo')
+            : tr('Todavía no hay candidatos confidenciales'),
         message: _data.error
-            ? 'Revisá tu conexión y volvé a intentar.'
-            : 'Cuando haya profesionales con perfil reservado, aparecen acá y '
-                'podés desbloquear los que te interesen.',
-        actionLabel: _data.error ? 'Reintentar' : null,
+            ? tr('Revisá tu conexión y volvé a intentar.')
+            : tr('Cuando haya profesionales con perfil reservado, aparecen acá y podés desbloquear los que te interesen.'),
+        actionLabel: _data.error ? tr('Reintentar') : null,
         onAction: _data.error ? _load : null,
       ),
     );
@@ -256,11 +255,10 @@ class _EmpresaConfidencialesScreenState
     if (b.noDisponible) {
       return MpBanner(
         icon: CupertinoIcons.exclamationmark_triangle,
-        title: 'No pudimos leer tu saldo',
-        message: 'Podés ver el catálogo, pero no sabemos cuántos créditos '
-            'tenés disponibles.',
+        title: tr('No pudimos leer tu saldo'),
+        message: tr('Podés ver el catálogo, pero no sabemos cuántos créditos tenés disponibles.'),
         color: MpTokens.premium,
-        actionLabel: 'Reintentar',
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       );
     }
@@ -281,7 +279,7 @@ class _EmpresaConfidencialesScreenState
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Tus créditos',
+                  tr('Tus créditos'),
                   style: MpTokens.caption.copyWith(color: s.textSecondary),
                 ),
                 Text(
@@ -290,8 +288,8 @@ class _EmpresaConfidencialesScreenState
                 ),
                 Text(
                   b.creditos == 0
-                      ? 'Sin créditos disponibles'
-                      : 'Cada desbloqueo usa 1 crédito',
+                      ? tr('Sin créditos disponibles')
+                      : tr('Cada desbloqueo usa 1 crédito'),
                   style: MpTokens.micro.copyWith(color: s.textTertiary),
                 ),
               ],
@@ -317,10 +315,10 @@ class _EmpresaConfidencialesScreenState
       return [
         MpCard(
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
-          child: const MpEmptyState(
+          child: MpEmptyState(
             icon: CupertinoIcons.lock,
-            title: 'Sin candidatos en este filtro',
-            message: 'Probá con otro estado.',
+            title: tr('Sin candidatos en este filtro'),
+            message: tr('Probá con otro estado.'),
           ),
         ),
       ];
@@ -365,14 +363,14 @@ class _EmpresaConfidencialesScreenState
                     Text(
                       c.headline?.isNotEmpty == true
                           ? c.headline!
-                          : 'Perfil confidencial',
+                          : tr('Perfil confidencial'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: MpTokens.title.copyWith(color: s.text),
                     ),
                     const SizedBox(height: MpTokens.space4),
                     MpTypeChip(
-                      label: c.desbloqueado ? c.nombre : 'Identidad reservada',
+                      label: c.desbloqueado ? c.nombre : tr('Identidad reservada'),
                       color: c.desbloqueado
                           ? MpTokens.success
                           : MpTokens.catIndigo,
@@ -410,7 +408,7 @@ class _EmpresaConfidencialesScreenState
           const SizedBox(height: MpTokens.space16),
           if (c.desbloqueado && candidateId != null)
             MpButton(
-              label: 'Ver perfil completo',
+              label: tr('Ver perfil completo'),
               icon: CupertinoIcons.person,
               variant: MpButtonVariant.outline,
               expand: true,
@@ -431,12 +429,12 @@ class _EmpresaConfidencialesScreenState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '1 crédito',
+                        tr('1 crédito'),
                         style: MpTokens.label.copyWith(color: s.text),
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        'Revela nombre y contacto',
+                        tr('Revela nombre y contacto'),
                         maxLines: 2,
                         style: MpTokens.micro.copyWith(
                           color: s.textTertiary,
@@ -448,7 +446,7 @@ class _EmpresaConfidencialesScreenState
                 ),
                 const SizedBox(width: MpTokens.space12),
                 MpButton(
-                  label: 'Desbloquear',
+                  label: tr('Desbloquear'),
                   icon: CupertinoIcons.lock_open,
                   loading: ocupado,
                   onPressed: () => _desbloquear(c),
@@ -488,11 +486,11 @@ class _EmpresaConfidencialesScreenState
   Widget _comoFunciona() {
     final s = context.mp;
 
-    const pasos = [
-      (CupertinoIcons.search, 'Descubrí', 'Explorá perfiles reservados.'),
-      (CupertinoIcons.lock_open, 'Desbloqueá', 'Usás 1 crédito por perfil.'),
-      (CupertinoIcons.eye, 'Accedé', 'Ves su información completa.'),
-      (CupertinoIcons.chat_bubble, 'Conectá', 'Le escribís directamente.'),
+    final pasos = [
+      (CupertinoIcons.search, tr('Descubrí'), tr('Explorá perfiles reservados.')),
+      (CupertinoIcons.lock_open, tr('Desbloqueá'), tr('Usás 1 crédito por perfil.')),
+      (CupertinoIcons.eye, tr('Accedé'), tr('Ves su información completa.')),
+      (CupertinoIcons.chat_bubble, tr('Conectá'), tr('Le escribís directamente.')),
     ];
 
     return MpCard(
@@ -500,7 +498,7 @@ class _EmpresaConfidencialesScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('¿Cómo funciona?', style: MpTokens.title.copyWith(color: s.text)),
+          Text(tr('¿Cómo funciona?'), style: MpTokens.title.copyWith(color: s.text)),
           const SizedBox(height: MpTokens.space16),
           for (var i = 0; i < pasos.length; i++) ...[
             if (i > 0) const SizedBox(height: MpTokens.space16),

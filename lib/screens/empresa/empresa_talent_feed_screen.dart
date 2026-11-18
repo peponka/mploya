@@ -14,6 +14,7 @@ import '../../widgets/empresa/talent_reel_card.dart';
 import 'empresa_pipeline_screen.dart';
 import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_mapa_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Feed de Talento de Empresa — descubrimiento de CANDIDATOS por video pitch.
 ///
@@ -187,9 +188,9 @@ class _EmpresaTalentFeedScreenState
     await showCupertinoModalPopup<void>(
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
-        title: const Text('Seleccionar vacante'),
-        message: const Text(
-          'El Match IA se calcula siempre contra una vacante concreta.',
+        title: Text(tr('Seleccionar vacante')),
+        message: Text(
+          tr('El Match IA se calcula siempre contra una vacante concreta.'),
         ),
         actions: [
           CupertinoActionSheetAction(
@@ -197,7 +198,7 @@ class _EmpresaTalentFeedScreenState
               Navigator.pop(sheetContext);
               _selectJob(null);
             },
-            child: const Text('Ver talento sin comparar vacante'),
+            child: Text(tr('Ver talento sin comparar vacante')),
           ),
           for (final job in _jobs.take(8))
             CupertinoActionSheetAction(
@@ -205,12 +206,12 @@ class _EmpresaTalentFeedScreenState
                 Navigator.pop(sheetContext);
                 _selectJob(job['id']?.toString());
               },
-              child: Text(job['title']?.toString() ?? 'Vacante'),
+              child: Text(job['title']?.toString() ?? tr('Vacante')),
             ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -284,7 +285,7 @@ class _EmpresaTalentFeedScreenState
     await showCupertinoModalPopup<void>(
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
-        title: const Text('Feed de talento'),
+        title: Text(tr('Feed de talento')),
         actions: [
           CupertinoActionSheetAction(
             onPressed: () {
@@ -293,8 +294,8 @@ class _EmpresaTalentFeedScreenState
             },
             child: Text(
               _selectedJobId == null
-                  ? 'Elegir vacante para el Match'
-                  : 'Cambiar vacante del Match',
+                  ? tr('Elegir vacante para el Match')
+                  : tr('Cambiar vacante del Match'),
             ),
           ),
           CupertinoActionSheetAction(
@@ -308,19 +309,19 @@ class _EmpresaTalentFeedScreenState
                 ),
               );
             },
-            child: const Text('Ver mis candidatos'),
+            child: Text(tr('Ver mis candidatos')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(sheetContext);
               ref.read(feedProvider.notifier).refreshFeed();
             },
-            child: const Text('Actualizar feed'),
+            child: Text(tr('Actualizar feed')),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -416,14 +417,14 @@ class _EmpresaTalentFeedScreenState
                   children: [
                     _stepButton(
                       icon: CupertinoIcons.chevron_up,
-                      label: 'Candidato anterior',
+                      label: tr('Candidato anterior'),
                       enabled: hasPrev,
                       onTap: () => _goTo(-1),
                     ),
                     const SizedBox(height: MpTokens.space12),
                     _stepButton(
                       icon: CupertinoIcons.chevron_down,
-                      label: 'Candidato siguiente',
+                      label: tr('Candidato siguiente'),
                       enabled: hasNext,
                       onTap: () => _goTo(1),
                     ),
@@ -555,9 +556,9 @@ class _EmpresaTalentFeedScreenState
                 ),
                 const SizedBox(width: MpTokens.space8),
               ],
-              _tabLabel('Para ti', 0),
+              _tabLabel(tr('Para vos'), 0),
               const SizedBox(width: MpTokens.space16),
-              _tabLabel('Explorar', 1),
+              _tabLabel(tr('Explorar'), 1),
               const SizedBox(width: MpTokens.space16),
               // El Mapa dejó la barra de abajo (navegación nueva, nov 2026):
               // es otra forma de ver talento, así que vive junto a las
@@ -571,7 +572,7 @@ class _EmpresaTalentFeedScreenState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Mapa',
+                      tr('Mapa'),
                       style: MpTokens.bodyStrong.copyWith(
                         color: const Color(0x99FFFFFF),
                         fontWeight: FontWeight.w600,
@@ -627,7 +628,7 @@ class _EmpresaTalentFeedScreenState
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
-                  title ?? 'Vacante',
+                  title ?? tr('Vacante'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MpTokens.micro.copyWith(
@@ -716,12 +717,12 @@ class _EmpresaTalentFeedScreenState
     return MpEmptyState(
       icon: CupertinoIcons.videocam,
       title: _selectedJobId != null
-          ? 'Sin candidatos para esta vacante'
-          : 'Todavía no hay talento con video pitch',
+          ? tr('Sin candidatos para esta vacante')
+          : tr('Todavía no hay talento con video'),
       message: _selectedJobId != null
-          ? 'Todavía no hay candidatos con video que coincidan con la vacante elegida.'
-          : 'Cuando los candidatos suban su video pitch los vas a descubrir acá.',
-      actionLabel: _jobs.isEmpty ? 'Publicar vacante' : 'Elegir otra vacante',
+          ? tr('Todavía no hay candidatos con video que coincidan con la vacante elegida.')
+          : tr('Cuando los candidatos suban su video los vas a descubrir acá.'),
+      actionLabel: _jobs.isEmpty ? tr('Publicar vacante') : tr('Elegir otra vacante'),
       onAction: _jobs.isEmpty
           ? () => Navigator.of(context).push(
                 CupertinoPageRoute(builder: (_) => const EmpresaPublicarVacanteScreen()),

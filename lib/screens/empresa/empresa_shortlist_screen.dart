@@ -8,6 +8,7 @@ import 'empresa_comparar_screen.dart';
 import 'empresa_match_ia_screen.dart';
 import 'empresa_shortlist_data.dart';
 import 'empresa_vacantes_data.dart';
+import '../../l10n/tr.dart';
 
 /// Shortlist Inteligente de una vacante.
 ///
@@ -82,20 +83,20 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
   }
 
   List<MpFilterOption> get _filtros => [
-    MpFilterOption('Todos', count: _data.total),
+    MpFilterOption(tr('Todos'), count: _data.total),
         MpFilterOption(
-          'Alta',
+          tr('Alta'),
           count: _data.enBanda(BandaAjuste.alta),
         ),
         MpFilterOption(
-          'Media',
+          tr('Media'),
           count: _data.enBanda(BandaAjuste.media),
         ),
         MpFilterOption(
-          'Baja',
+          tr('Baja'),
           count: _data.enBanda(BandaAjuste.baja),
         ),
-    MpFilterOption('Postulados', count: _data.postulados),
+    MpFilterOption(tr('Postulados'), count: _data.postulados),
   ];
 
   List<CandidatoShortlist> get _visibles => switch (_filtro) {
@@ -167,8 +168,8 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
                     0,
                   ),
                   child: MpHeader(
-                    title: 'Shortlist Inteligente',
-                    subtitle: 'Mejores candidatos para esta vacante',
+                    title: tr('Shortlist inteligente'),
+                    subtitle: tr('Mejores candidatos para esta vacante'),
                     onBack: () => Navigator.of(context).maybePop(),
                     actions: [
                       MpIconButton(
@@ -236,14 +237,12 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
             ? CupertinoIcons.exclamationmark_triangle
             : CupertinoIcons.person_2,
         title: _data.matchError
-            ? 'No pudimos calcular la shortlist'
-            : 'Todavía no hay candidatos para esta vacante',
+            ? tr('No pudimos calcular la shortlist')
+            : tr('Todavía no hay candidatos para esta vacante'),
         message: _data.matchError
-            ? 'Revisá tu conexión y volvé a intentar.'
-            : 'El match necesita que la vacante tenga descripción y '
-                  'habilidades cargadas, y que haya perfiles con esas '
-                  'habilidades. Cuando los haya, aparecen acá ordenados.',
-        actionLabel: 'Reintentar',
+            ? tr('Revisá tu conexión y volvé a intentar.')
+            : tr('El match necesita que la vacante tenga descripción y habilidades cargadas, y que haya perfiles con esas habilidades. Cuando los haya, aparecen acá ordenados.'),
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       ),
     );
@@ -296,7 +295,7 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
           if (v.estado != VacanteEstado.desconocido) ...[
             const SizedBox(width: MpTokens.space8),
             MpStatusBadge(
-              label: v.estado == VacanteEstado.activa ? 'Activa' : 'Pausada',
+              label: v.estado == VacanteEstado.activa ? tr('Activa') : tr('Pausada'),
               status: v.estado == VacanteEstado.activa
                   ? MpStatus.active
                   : MpStatus.paused,
@@ -315,16 +314,16 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
     final mejor = _data.mejorAjuste;
 
     final items = <({String valor, String etiqueta})>[
-      (valor: '${_data.total}', etiqueta: 'En shortlist'),
+      (valor: '${_data.total}', etiqueta: tr('En shortlist')),
       (
         valor: promedio == null ? '—' : '${(promedio * 100).round()}%',
-        etiqueta: 'Ajuste promedio',
+        etiqueta: tr('Ajuste promedio'),
       ),
       (
         valor: mejor == null ? '—' : '${(mejor * 100).round()}%',
-        etiqueta: 'Mejor ajuste',
+        etiqueta: tr('Mejor ajuste'),
       ),
-      (valor: '${_data.postulados}', etiqueta: 'Postulados'),
+      (valor: '${_data.postulados}', etiqueta: tr('Postulados')),
     ];
 
     return MpCard(
@@ -383,10 +382,10 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
       return [
         MpCard(
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
-          child: const MpEmptyState(
+          child: MpEmptyState(
             icon: CupertinoIcons.search,
-            title: 'Sin candidatos en este filtro',
-            message: 'Probá con otro filtro de compatibilidad.',
+            title: tr('Sin candidatos en este filtro'),
+            message: tr('Probá con otro filtro de compatibilidad.'),
           ),
         ),
       ];
@@ -471,8 +470,8 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
                       const SizedBox(height: MpTokens.space8),
                       MpTypeChip(
                         label: c.estadoPostulacion == null
-                            ? 'Se postuló'
-                            : 'Se postuló · ${c.estadoPostulacion}',
+                            ? tr('Se postuló')
+                            : tr('Se postuló · {1}', {'1': c.estadoPostulacion}),
                         color: MpTokens.catBlue,
                         icon: CupertinoIcons.paperplane,
                       ),
@@ -503,7 +502,7 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
             children: [
               Expanded(
                 child: MpButton(
-                  label: 'Ver perfil',
+                  label: tr('Ver perfil'),
                   icon: CupertinoIcons.person,
                   size: MpButtonSize.small,
                   variant: MpButtonVariant.neutral,
@@ -524,7 +523,7 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
               const SizedBox(width: MpTokens.space8),
               Expanded(
                 child: MpButton(
-                  label: 'Mensaje',
+                  label: tr('Mensaje'),
                   icon: CupertinoIcons.chat_bubble,
                   size: MpButtonSize.small,
                   variant: MpButtonVariant.neutral,
@@ -542,7 +541,7 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
           ),
           const SizedBox(height: MpTokens.space8),
           MpButton(
-            label: 'Ver Match IA',
+            label: tr('Ver Match IA'),
             icon: CupertinoIcons.sparkles,
             size: MpButtonSize.small,
             expand: true,
@@ -595,7 +594,7 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
             Icon(CupertinoIcons.minus_circle, size: 22, color: s.textTertiary),
             const SizedBox(height: MpTokens.space4),
             Text(
-              'Sin match\ncalculado',
+              tr('Sin match\ncalculado'),
               textAlign: TextAlign.center,
               style: MpTokens.micro.copyWith(
                 color: s.textTertiary,
@@ -624,7 +623,7 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
           ),
           const SizedBox(height: MpTokens.space4),
           Text(
-            'Ajuste',
+            tr('Ajuste'),
             style: MpTokens.micro.copyWith(color: s.textTertiary, fontSize: 10),
           ),
         ],
@@ -667,12 +666,12 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
       children: [
         if (c.semantico != null)
           Expanded(
-            child: barra('Perfil', c.semantico!, MpTokens.primaryLight),
+            child: barra(tr('Perfil'), c.semantico!, MpTokens.primaryLight),
           ),
         if (c.semantico != null && c.skills != null)
           const SizedBox(width: MpTokens.space12),
         if (c.skills != null)
-          Expanded(child: barra('Skills', c.skills!, MpTokens.catBlue)),
+          Expanded(child: barra(tr('Habilidades'), c.skills!, MpTokens.catBlue)),
       ],
     );
   }
@@ -716,15 +715,13 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
     final promedio = _data.ajustePromedio;
 
     return MpAiCard(
-      title: 'Cómo se calcula el ajuste',
-      tag: 'MATCH IA',
+      title: tr('Cómo se calcula el ajuste'),
+      tag: tr('Match IA'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'El ajuste combina dos señales: 70% la afinidad entre el texto del '
-            'perfil y el de la vacante, y 30% las habilidades que coinciden '
-            'con las que pediste.',
+            tr('El ajuste combina dos señales: 70% la afinidad entre el texto del perfil y el de la vacante, y 30% las habilidades que coinciden con las que pediste.'),
             style: MpTokens.body.copyWith(color: s.textSecondary, fontSize: 13.5),
           ),
           if (_data.conMatch.isNotEmpty) ...[
@@ -750,7 +747,7 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
                     style: MpTokens.stat.copyWith(color: s.text, fontSize: 20),
                   ),
                   Text(
-                    'con match',
+                    tr('con match'),
                     style: MpTokens.micro.copyWith(
                       color: s.textTertiary,
                       fontSize: 9.5,
@@ -763,16 +760,14 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
           if (promedio != null) ...[
             const SizedBox(height: MpTokens.space12),
             Text(
-              'Promedio de ajuste de esta shortlist: '
-              '${(promedio * 100).round()}%.',
+              tr('Promedio de ajuste de esta shortlist: {1}%.', {'1': (promedio * 100).round()}),
               style: MpTokens.micro.copyWith(color: s.textTertiary),
             ),
           ],
           if (_data.candidatos.any((c) => c.match == null)) ...[
             const SizedBox(height: MpTokens.space8),
             Text(
-              'Los candidatos sin porcentaje se postularon pero todavía no '
-              'tienen match calculado.',
+              tr('Los candidatos sin porcentaje se postularon pero todavía no tienen match calculado.'),
               style: MpTokens.micro.copyWith(color: s.textTertiary),
             ),
           ],
@@ -803,14 +798,14 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
           Expanded(
             child: Text(
               n == 0
-                  ? 'Elegí hasta $_maxComparar candidatos para comparar'
-                  : '$n de $_maxComparar seleccionados',
+                  ? tr('Elegí hasta {1} candidatos para comparar', {'1': _maxComparar})
+                  : tr('{1} de {2} seleccionados', {'1': n, '2': _maxComparar}),
               style: MpTokens.micro.copyWith(color: s.textSecondary),
             ),
           ),
           const SizedBox(width: MpTokens.space12),
           MpButton(
-            label: 'Comparar',
+            label: tr('Comparar'),
             icon: CupertinoIcons.square_split_2x1,
             onPressed: n >= 2 ? _comparar : null,
           ),

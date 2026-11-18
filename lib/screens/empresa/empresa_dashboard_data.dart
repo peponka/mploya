@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/my_profile_service.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../../l10n/tr.dart';
 
 /// Una etapa del embudo de `dashboard empresa.png`.
 @immutable
@@ -106,11 +107,11 @@ class EmpresaDashboardData {
   /// mientras carga y cuando no hay datos, para que la composición no cambie
   /// de forma. El mockup pide una quinta ("Contratados"): queda fuera porque
   /// ningún dato real la respalda — ver `loadEmpresaDashboard`.
-  static const _emptyFunnel = [
-    EmpresaStage(label: 'Postulados', value: 0),
-    EmpresaStage(label: 'Screening', value: 0),
-    EmpresaStage(label: 'Entrevistas', value: 0),
-    EmpresaStage(label: 'Oferta', value: 0),
+  static List<EmpresaStage> get _emptyFunnel => [
+    EmpresaStage(label: tr('Postulados'), value: 0),
+    EmpresaStage(label: tr('Screening'), value: 0),
+    EmpresaStage(label: tr('Entrevistas'), value: 0),
+    EmpresaStage(label: tr('Oferta'), value: 0),
   ];
 }
 
@@ -256,10 +257,10 @@ Future<EmpresaDashboardData> loadEmpresaDashboard() async {
     // nadie escribe todavía. Mostrar 4 de 5 etapas reales es más honesto que
     // ocultar el bloque entero por una que no se puede calcular.
     funnel: [
-      EmpresaStage(label: 'Postulados', value: applications.length),
-      EmpresaStage(label: 'Screening', value: countStatus('viewed')),
-      EmpresaStage(label: 'Entrevistas', value: interviews.length),
-      EmpresaStage(label: 'Oferta', value: ofertasAceptadas),
+      EmpresaStage(label: tr('Postulados'), value: applications.length),
+      EmpresaStage(label: tr('Screening'), value: countStatus('viewed')),
+      EmpresaStage(label: tr('Entrevistas'), value: interviews.length),
+      EmpresaStage(label: tr('Oferta'), value: ofertasAceptadas),
     ],
     hiringTrend: const [],
     // El backend todavía no registra origen ni tiempos por etapa.

@@ -8,6 +8,7 @@ import 'empresa_crear_entrevista_screen.dart';
 import 'empresa_entrevistas_data.dart';
 import 'empresa_informe_entrevista_screen.dart';
 import 'empresa_sala_entrevista_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Entrevistas y agenda de la Empresa.
 ///
@@ -107,11 +108,11 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
   }
 
   String _estadoLegible(String estado) => switch (estado.toLowerCase()) {
-        'confirmed' => 'Confirmada',
-        'pending' => 'Pendiente',
-        'cancelled' => 'Cancelada',
-        'completed' => 'Completada',
-        'in_progress' => 'En curso',
+        'confirmed' => tr('Confirmada'),
+        'pending' => tr('Pendiente'),
+        'cancelled' => tr('Cancelada'),
+        'completed' => tr('Completada'),
+        'in_progress' => tr('En curso'),
         _ => estado,
       };
 
@@ -164,10 +165,10 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
       if (_data.agendaNoDisponible)
         MpBanner(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No pudimos leer la agenda',
-          message: 'Las entrevistas con fecha no están disponibles ahora.',
+          title: tr('No pudimos leer la agenda'),
+          message: tr('Las entrevistas con fecha no están disponibles ahora.'),
           color: MpTokens.danger,
-          actionLabel: 'Reintentar',
+          actionLabel: tr('Reintentar'),
           onAction: _load,
         )
       else ...[
@@ -193,10 +194,9 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
       padding: const EdgeInsets.only(top: MpTokens.space32),
       child: MpEmptyState(
         icon: CupertinoIcons.exclamationmark_triangle,
-        title: 'No pudimos cargar las entrevistas',
-        message: 'Ni la agenda ni las entrevistas con IA respondieron. '
-            'Revisá tu conexión y volvé a intentar.',
-        actionLabel: 'Reintentar',
+        title: tr('No pudimos cargar las entrevistas'),
+        message: tr('Ni la agenda ni las entrevistas con IA respondieron. Revisá tu conexión y volvé a intentar.'),
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       ),
     );
@@ -221,12 +221,12 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Entrevistas', style: MpTokens.h1.copyWith(color: s.text)),
+              Text(tr('Entrevistas'), style: MpTokens.h1.copyWith(color: s.text)),
               // El acceso al alta va en el encabezado: sin él, el circuito de
               // entrevista con IA no se puede originar desde Empresa.
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Tu agenda de entrevistas, en un solo lugar.',
+                tr('Tu agenda de entrevistas, en un solo lugar.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -262,21 +262,21 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
         icon: CupertinoIcons.calendar_today,
         color: MpTokens.primary,
         value: agendaOk ? '${_data.hoy}' : '—',
-        label: 'Hoy',
+        label: tr('Hoy'),
         compact: true,
       ),
       MpStatTile(
         icon: CupertinoIcons.calendar,
         color: MpTokens.catBlue,
         value: agendaOk ? '${_data.estaSemana}' : '—',
-        label: 'Esta semana',
+        label: tr('Esta semana'),
         compact: true,
       ),
       MpStatTile(
         icon: CupertinoIcons.clock,
         color: MpTokens.catOrange,
         value: agendaOk ? '${_data.proximas}' : '—',
-        label: 'Próximas',
+        label: tr('Próximas'),
         compact: true,
       ),
       if (!_data.iaNoDisponible)
@@ -284,7 +284,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
           icon: CupertinoIcons.sparkles,
           color: MpTokens.catPurple,
           value: '${_data.conIa.length}',
-          label: 'Con IA',
+          label: tr('Con IA'),
           compact: true,
         ),
     ];
@@ -435,12 +435,11 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
           child: MpEmptyState(
             icon: CupertinoIcons.calendar,
             title: _data.agenda.isEmpty
-                ? 'Todavía no tenés entrevistas agendadas'
-                : 'Sin entrevistas este día',
+                ? tr('Todavía no tenés entrevistas agendadas')
+                : tr('Sin entrevistas este día'),
             message: _data.agenda.isEmpty
-                ? 'Cuando agendes una entrevista con un candidato, aparece acá '
-                    'con su fecha, su hora y el acceso a la videollamada.'
-                : 'Elegí otro día de la semana para ver su agenda.',
+                ? tr('Cuando agendes una entrevista con un candidato, aparece acá con su fecha, su hora y el acceso a la videollamada.')
+                : tr('Elegí otro día de la semana para ver su agenda.'),
           ),
         ),
       ];
@@ -448,7 +447,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
 
     return [
       MpSectionHeader(
-        title: 'Agenda del día',
+        title: tr('Agenda del día'),
         subtitle: '${delDia.length} '
             '${delDia.length == 1 ? 'entrevista' : 'entrevistas'} · '
             '${_dia.day} de ${_meses[_dia.month - 1]}',
@@ -459,7 +458,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
         const SizedBox(height: MpTokens.space8),
       ],
       Text(
-        'Sólo se listan entrevistas realmente agendadas.',
+        tr('Sólo se listan entrevistas realmente agendadas.'),
         style: MpTokens.micro.copyWith(color: s.textTertiary),
       ),
     ];
@@ -489,7 +488,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
                 ),
                 if (e.duracionMinutos != null)
                   Text(
-                    '${e.duracionMinutos} min',
+                    tr('{1} min', {'1': e.duracionMinutos}),
                     style: MpTokens.micro.copyWith(
                       color: s.textTertiary,
                       fontSize: 10,
@@ -548,7 +547,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
             SizedBox(
               width: 92,
               child: MpButton(
-                label: 'Unirse',
+                label: tr('Unirse'),
                 icon: CupertinoIcons.videocam,
                 size: MpButtonSize.small,
                 expand: true,
@@ -600,7 +599,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Próxima entrevista',
+            tr('Próxima entrevista'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
           const SizedBox(height: MpTokens.space12),
@@ -638,14 +637,14 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
           const SizedBox(height: MpTokens.space12),
           if (e.meetingUrl != null)
             MpButton(
-              label: 'Unirse a la entrevista',
+              label: tr('Unirse a la entrevista'),
               icon: CupertinoIcons.videocam_fill,
               expand: true,
               onPressed: () => _unirse(e.meetingUrl!),
             )
           else
             Text(
-              'Esta entrevista todavía no tiene link de videollamada.',
+              tr('Esta entrevista todavía no tiene link de videollamada.'),
               style: MpTokens.micro.copyWith(color: s.textTertiary),
             ),
         ],
@@ -659,9 +658,9 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
     final s = context.mp;
 
     return [
-      const MpSectionHeader(
-        title: 'Entrevistas con IA',
-        subtitle: 'Asíncronas: el candidato responde cuando puede.',
+      MpSectionHeader(
+        title: tr('Entrevistas con IA'),
+        subtitle: tr('Asíncronas: el candidato responde cuando puede.'),
       ),
       const SizedBox(height: MpTokens.space12),
       MpRowGroup(
@@ -681,11 +680,11 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
               ),
               title: e.candidato,
               subtitle: _data.conInforme.contains(e.id)
-                  ? 'Informe de IA listo'
+                  ? tr('Informe de IA listo')
                   : e.vacante,
               trailing: _data.conInforme.contains(e.id)
-                  ? const MpTypeChip(
-                      label: 'Ver informe',
+                  ? MpTypeChip(
+                      label: tr('Ver informe'),
                       color: MpTokens.primary,
                       icon: CupertinoIcons.sparkles,
                     )
@@ -702,8 +701,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
       ),
       const SizedBox(height: MpTokens.space8),
       Text(
-        'El informe de cada entrevista se genera cuando el candidato la '
-        'completa.',
+        tr('El informe de cada entrevista se genera cuando el candidato la completa.'),
         style: MpTokens.micro.copyWith(color: s.textTertiary),
       ),
     ];
@@ -716,10 +714,9 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
   Widget _gestionarDisponibilidad() {
     return MpBanner(
       icon: CupertinoIcons.clock_fill,
-      title: 'Tus horarios disponibles',
-      message: 'Definí en qué franjas podés entrevistar y los candidatos '
-          'reservan sobre esa disponibilidad.',
-      actionLabel: 'Gestionar horarios',
+      title: tr('Tus horarios disponibles'),
+      message: tr('Definí en qué franjas podés entrevistar y los candidatos reservan sobre esa disponibilidad.'),
+      actionLabel: tr('Gestionar horarios'),
       onAction: () => Navigator.of(context).push(
         CupertinoPageRoute(
           builder: (_) => const SchedulingScreen(isCompany: true),

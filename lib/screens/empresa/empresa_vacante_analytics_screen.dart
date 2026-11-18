@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_vacante_analytics_data.dart';
 import 'empresa_vacantes_data.dart';
+import '../../l10n/tr.dart';
 
 /// Analytics de UNA vacante (Empresa móvil).
 ///
@@ -50,14 +51,14 @@ class _EmpresaVacanteAnalyticsScreenState
 
   /// Traducción de los estados crudos de `job_applications`. Si aparece uno que
   /// no está mapeado se muestra tal cual: inventarle nombre sería peor.
-  static const _estados = {
-    'pending': 'Pendientes',
-    'reviewed': 'Revisadas',
-    'shortlisted': 'En shortlist',
-    'rejected': 'Descartadas',
-    'unlocked': 'Desbloqueadas',
-    'hired': 'Contratadas',
-    'sin estado': 'Sin estado',
+  static Map<String, String> get _estados => {
+    'pending': tr('Pendientes'),
+    'reviewed': tr('Revisadas'),
+    'shortlisted': tr('En shortlist'),
+    'rejected': tr('Descartadas'),
+    'unlocked': tr('Desbloqueadas'),
+    'hired': tr('Contratadas'),
+    'sin estado': tr('Sin estado'),
   };
 
   static const _colores = [
@@ -112,7 +113,7 @@ class _EmpresaVacanteAnalyticsScreenState
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Analytics',
+                  title: tr('Métricas'),
                   subtitle: widget.vacante.titulo,
                   onBack: () => Navigator.of(context).maybePop(),
                   actions: [
@@ -172,9 +173,9 @@ class _EmpresaVacanteAnalyticsScreenState
       padding: const EdgeInsets.only(top: MpTokens.space32),
       child: MpEmptyState(
         icon: CupertinoIcons.exclamationmark_triangle,
-        title: 'No pudimos cargar las métricas',
-        message: 'Revisá tu conexión y volvé a intentar.',
-        actionLabel: 'Reintentar',
+        title: tr('No pudimos cargar las métricas'),
+        message: tr('Revisá tu conexión y volvé a intentar.'),
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       ),
     );
@@ -183,11 +184,10 @@ class _EmpresaVacanteAnalyticsScreenState
   Widget _vacio() {
     return Padding(
       padding: const EdgeInsets.only(top: MpTokens.space32),
-      child: const MpEmptyState(
+      child: MpEmptyState(
         icon: CupertinoIcons.chart_bar,
-        title: 'Todavía no hay nada que medir',
-        message: 'Cuando esta vacante reciba postulaciones vas a ver acá su '
-            'evolución, su reparto por estado y cuántas llegaron a entrevista.',
+        title: tr('Todavía no hay nada que medir'),
+        message: tr('Cuando esta vacante reciba postulaciones vas a ver acá su evolución, su reparto por estado y cuántas llegaron a entrevista.'),
       ),
     );
   }
@@ -202,20 +202,20 @@ class _EmpresaVacanteAnalyticsScreenState
     final items = <({String valor, String etiqueta, String? pie})>[
       (
         valor: '${_data.postulaciones}',
-        etiqueta: 'Postulaciones',
+        etiqueta: tr('Postulaciones'),
         pie: variacion == null
             ? null
             : '${variacion >= 0 ? '+' : ''}$variacion% vs. semana previa',
       ),
       (
         valor: _data.entrevistasNoDisponibles ? '—' : '${_data.entrevistas}',
-        etiqueta: 'Entrevistas',
-        pie: tasa == null ? null : '$tasa% de las postulaciones',
+        etiqueta: tr('Entrevistas'),
+        pie: tasa == null ? null : tr('{1}% de las postulaciones', {'1': tasa}),
       ),
       (
         valor: '${_data.pico}',
-        etiqueta: 'Pico diario',
-        pie: 'En ${_data.dias} días',
+        etiqueta: tr('Pico diario'),
+        pie: tr('En {1} días', {'1': _data.dias}),
       ),
     ];
 
@@ -290,12 +290,12 @@ class _EmpresaVacanteAnalyticsScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Postulaciones por día',
+            tr('Postulaciones por día'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
           const SizedBox(height: MpTokens.space4),
           Text(
-            'Últimos ${_data.dias} días.',
+            tr('Últimos {1} días.', {'1': _data.dias}),
             style: MpTokens.micro.copyWith(color: s.textTertiary),
           ),
           const SizedBox(height: MpTokens.space16),
@@ -336,21 +336,21 @@ class _EmpresaVacanteAnalyticsScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'De postulación a entrevista',
+            tr('De postulación a entrevista'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
           const SizedBox(height: MpTokens.space16),
-          _pasoEmbudo('Postulaciones', postulaciones, postulaciones,
+          _pasoEmbudo(tr('Postulaciones'), postulaciones, postulaciones,
               MpTokens.primary),
           const SizedBox(height: MpTokens.space12),
           if (_data.entrevistasNoDisponibles)
             Text(
-              'No pudimos leer las entrevistas de esta vacante.',
+              tr('No pudimos leer las entrevistas de esta vacante.'),
               style: MpTokens.caption.copyWith(color: s.textTertiary),
             )
           else
             _pasoEmbudo(
-              'Entrevistas',
+              tr('Entrevistas'),
               entrevistas,
               postulaciones,
               MpTokens.catGreen,
@@ -407,7 +407,7 @@ class _EmpresaVacanteAnalyticsScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Postulaciones por estado',
+            tr('Postulaciones por estado'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
           const SizedBox(height: MpTokens.space16),
@@ -452,11 +452,8 @@ class _EmpresaVacanteAnalyticsScreenState
 
     return MpBanner(
       icon: CupertinoIcons.info,
-      title: 'Qué no se mide todavía',
-      message: 'Mploya no registra cuántas veces se vio esta vacante, así que '
-          'no hay visualizaciones, fuentes de tráfico ni tasa de conversión '
-          'sobre visitas. Las métricas de arriba salen de postulaciones y '
-          'entrevistas reales.',
+      title: tr('Qué no se mide todavía'),
+      message: tr('Mploya no registra cuántas veces se vio esta vacante, así que no hay visualizaciones, fuentes de tráfico ni tasa de conversión sobre visitas. Las métricas de arriba salen de postulaciones y entrevistas reales.'),
       color: s.textTertiary,
     );
   }

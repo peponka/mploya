@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../services/company_verification_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_verificacion_data.dart';
+import '../../l10n/tr.dart';
 
 /// Verificación de la Empresa.
 ///
@@ -86,23 +87,20 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
 
     final (titulo, mensaje) = switch (r) {
       ResultadoAutoVerificacion.verificada => (
-          'Email verificado',
-          'Tu dominio corporativo quedó verificado.',
+          tr('Email verificado'),
+          tr('Tu dominio corporativo quedó verificado.'),
         ),
       ResultadoAutoVerificacion.dominioPublico => (
-          'No pudimos verificarlo',
-          'Tu cuenta usa un dominio de correo público '
-              '(${_data.dominioEmail ?? "gmail, hotmail y similares"}). '
-              'La verificación automática necesita el dominio propio de la '
-              'empresa.',
+          tr('No pudimos verificarlo'),
+          tr('Tu cuenta usa un dominio de correo público ({1}). La verificación automática necesita el dominio propio de la empresa.', {'1': _data.dominioEmail ?? "gmail, hotmail y similares"}),
         ),
       ResultadoAutoVerificacion.noDisponible => (
-          'Verificación pendiente',
-          'La solicitud de verificación estará disponible próximamente.',
+          tr('Verificación pendiente'),
+          tr('La solicitud de verificación estará disponible próximamente.'),
         ),
       ResultadoAutoVerificacion.error => (
-          'No pudimos verificarlo',
-          'Probá de nuevo en un momento.',
+          tr('No pudimos verificarlo'),
+          tr('Probá de nuevo en un momento.'),
         ),
     };
 
@@ -114,7 +112,7 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),
@@ -143,8 +141,8 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Verificación',
-                  subtitle: 'Genera confianza con los candidatos.',
+                  title: tr('Verificación'),
+                  subtitle: tr('Genera confianza con los candidatos.'),
                   onBack: () => Navigator.of(context).maybePop(),
                   actions: [
                     MpIconButton(
@@ -186,9 +184,9 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
       return [
         MpEmptyState(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No pudimos leer tu verificación',
-          message: 'Revisá tu conexión y volvé a intentar.',
-          actionLabel: 'Reintentar',
+          title: tr('No pudimos leer tu verificación'),
+          message: tr('Revisá tu conexión y volvé a intentar.'),
+          actionLabel: tr('Reintentar'),
           onAction: _load,
         ),
       ];
@@ -197,9 +195,9 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
     return [
       _estadoActual(),
       const SizedBox(height: MpTokens.space24),
-      const MpSectionHeader(
-        title: 'Niveles',
-        subtitle: 'Cada uno se otorga por su propio criterio.',
+      MpSectionHeader(
+        title: tr('Niveles'),
+        subtitle: tr('Cada uno se otorga por su propio criterio.'),
       ),
       const SizedBox(height: MpTokens.space12),
       _niveles(),
@@ -239,7 +237,7 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
           Text(
             verificada
                 ? CompanyVerificationService.levelLabel(nivel)
-                : 'Sin verificar',
+                : tr('Sin verificar'),
             textAlign: TextAlign.center,
             style: MpTokens.h2.copyWith(
               color: verificada
@@ -251,8 +249,8 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
           const SizedBox(height: MpTokens.space4),
           Text(
             verificada
-                ? 'Los candidatos ven este estado en tu perfil.'
-                : 'Todavía no completaste ningún nivel de verificación.',
+                ? tr('Los candidatos ven este estado en tu perfil.')
+                : tr('Todavía no completaste ningún nivel de verificación.'),
             textAlign: TextAlign.center,
             style: MpTokens.caption.copyWith(
               color: verificada
@@ -272,13 +270,12 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
         _fichaNivel(
           nivel: VerificationLevel.basic,
           icono: CupertinoIcons.mail,
-          titulo: 'Email corporativo',
-          criterio: 'Tu cuenta usa el dominio propio de la empresa, no un '
-              'correo público.',
+          titulo: tr('Email corporativo'),
+          criterio: tr('Tu cuenta usa el dominio propio de la empresa, no un correo público.'),
           accion: _data.tieneAprobado(VerificationLevel.basic)
               ? null
               : MpButton(
-                  label: 'Verificar mi email',
+                  label: tr('Verificar mi email'),
                   icon: CupertinoIcons.checkmark_shield,
                   size: MpButtonSize.small,
                   loading: _verificando,
@@ -289,20 +286,17 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
         _fichaNivel(
           nivel: VerificationLevel.verified,
           icono: CupertinoIcons.doc_text,
-          titulo: 'Documentación legal',
-          criterio: 'Un moderador revisa la documentación de la empresa.',
-          nota: 'Todavía no se puede enviar desde la app: falta el espacio de '
-              'almacenamiento para documentos.',
+          titulo: tr('Documentación legal'),
+          criterio: tr('Un moderador revisa la documentación de la empresa.'),
+          nota: tr('Todavía no se puede enviar desde la app.'),
         ),
         const SizedBox(height: MpTokens.space8),
         _fichaNivel(
           nivel: VerificationLevel.trusted,
           icono: CupertinoIcons.rosette,
-          titulo: 'Empresa de confianza',
-          criterio: 'Se otorga por historial de contrataciones en la '
-              'plataforma.',
-          nota: 'Informativo: el criterio automático todavía no puede '
-              'evaluarse, así que hoy sólo se asigna manualmente.',
+          titulo: tr('Empresa de confianza'),
+          criterio: tr('Se otorga por historial de contrataciones en la plataforma.'),
+          nota: tr('Informativo: por ahora se asigna manualmente.'),
         ),
       ],
     );
@@ -322,12 +316,12 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
     final rechazo = _data.rechazoDe(nivel);
 
     final badge = aprobado
-        ? const MpStatusBadge(label: 'Obtenido', status: MpStatus.active)
+        ? MpStatusBadge(label: tr('Obtenido'), status: MpStatus.active)
         : pendiente != null
-            ? const MpStatusBadge(label: 'En revisión', status: MpStatus.paused)
+            ? MpStatusBadge(label: tr('En revisión'), status: MpStatus.paused)
             : rechazo != null
-                ? const MpStatusBadge(
-                    label: 'Rechazado', status: MpStatus.danger)
+                ? MpStatusBadge(
+                    label: tr('Rechazado'), status: MpStatus.danger)
                 : null;
 
     return MpCard(
@@ -403,18 +397,17 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
       return [
         MpCard(
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
-          child: const MpEmptyState(
+          child: MpEmptyState(
             icon: CupertinoIcons.time,
-            title: 'Sin movimientos',
-            message: 'Cuando se registre una verificación vas a ver acá su '
-                'fecha y el comentario de quien la revisó.',
+            title: tr('Sin movimientos'),
+            message: tr('Cuando se registre una verificación vas a ver acá su fecha y el comentario de quien la revisó.'),
           ),
         ),
       ];
     }
 
     return [
-      const MpSectionHeader(title: 'Historial'),
+      MpSectionHeader(title: tr('Historial')),
       const SizedBox(height: MpTokens.space12),
       MpRowGroup(
         rows: [
@@ -443,7 +436,7 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
       ),
       const SizedBox(height: MpTokens.space8),
       Text(
-        'Cada fila es un registro real de la revisión.',
+        tr('Cada fila es un registro real de la revisión.'),
         style: MpTokens.micro.copyWith(color: s.textTertiary),
       ),
     ];

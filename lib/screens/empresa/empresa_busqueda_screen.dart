@@ -5,6 +5,7 @@ import 'empresa_busqueda_data.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_confidenciales_screen.dart';
 import 'empresa_perfil_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Búsqueda de talento (Empresa móvil).
 ///
@@ -215,7 +216,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
               Row(
                 children: [
                   Text(
-                    'Buscar talento',
+                    tr('Buscar talento'),
                     style: MpTokens.h1.copyWith(color: s.text),
                   ),
                   const SizedBox(width: MpTokens.space8),
@@ -228,7 +229,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
               ),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Encontrá el talento ideal más rápido.',
+                tr('Encontrá el talento ideal más rápido.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -244,7 +245,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
   Widget _buscadorWidget() {
     return MpTextField(
       controller: _buscador,
-      placeholder: 'Ej: UX Designer con experiencia en Fintech',
+      placeholder: tr('Ej: UX Designer con experiencia en Fintech'),
       icon: CupertinoIcons.search,
       onChanged: (_) => setState(() {}),
     );
@@ -261,12 +262,12 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Búsquedas de esta sesión',
+                  tr('Búsquedas de esta sesión'),
                   style: MpTokens.title.copyWith(color: s.text, fontSize: 15),
                 ),
               ),
               MpButton(
-                label: 'Limpiar',
+                label: tr('Limpiar'),
                 variant: MpButtonVariant.ghost,
                 size: MpButtonSize.small,
                 onPressed: () => setState(_recientes.clear),
@@ -277,7 +278,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
           // El mockup las muestra persistidas; no hay tabla donde guardarlas,
           // así que se dice con todas las letras que duran lo que la sesión.
           Text(
-            'No se guardan al cerrar la app.',
+            tr('No se guardan al cerrar la app.'),
             style: MpTokens.micro.copyWith(color: s.textTertiary),
           ),
           const SizedBox(height: MpTokens.space8),
@@ -335,13 +336,13 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
           children: [
             Expanded(
               child: Text(
-                'Filtrar por habilidad',
+                tr('Filtrar por habilidad'),
                 style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
               ),
             ),
             if (_elegidas.isNotEmpty)
               MpButton(
-                label: 'Limpiar todo',
+                label: tr('Limpiar todo'),
                 variant: MpButtonVariant.ghost,
                 size: MpButtonSize.small,
                 onPressed: _limpiar,
@@ -353,7 +354,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
           const Center(child: CupertinoActivityIndicator())
         else if (_etiquetas.isEmpty)
           Text(
-            'Todavía no hay habilidades cargadas en los perfiles.',
+            tr('Todavía no hay habilidades cargadas en los perfiles.'),
             style: MpTokens.caption.copyWith(color: s.textTertiary),
           )
         else
@@ -439,12 +440,12 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Talento confidencial',
+                    tr('Talento confidencial'),
                     style: MpTokens.title.copyWith(color: s.text, fontSize: 15),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Perfiles reservados que se desbloquean con créditos.',
+                    tr('Perfiles reservados que se desbloquean con créditos.'),
                     style: MpTokens.caption.copyWith(color: s.textSecondary),
                   ),
                 ],
@@ -481,11 +482,10 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
       return [
         MpCard(
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
-          child: const MpEmptyState(
+          child: MpEmptyState(
             icon: CupertinoIcons.search,
-            title: 'Buscá tu próximo candidato',
-            message: 'Escribí un puesto o elegí habilidades, y buscá. O dejá '
-                'que la IA te recomiende perfiles afines a tu empresa.',
+            title: tr('Buscá tu próximo candidato'),
+            message: tr('Escribí un puesto o elegí habilidades, y buscá. O dejá que la IA te recomiende perfiles afines a tu empresa.'),
           ),
         ),
       ];
@@ -497,9 +497,9 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
           child: MpEmptyState(
             icon: CupertinoIcons.exclamationmark_triangle,
-            title: 'La búsqueda falló',
-            message: 'Revisá tu conexión y volvé a intentar.',
-            actionLabel: 'Reintentar',
+            title: tr('La búsqueda falló'),
+            message: tr('Revisá tu conexión y volvé a intentar.'),
+            actionLabel: tr('Reintentar'),
             onAction: data.modo == ModoBusqueda.ia ? _buscarIa : _buscarTexto,
           ),
         ),
@@ -512,9 +512,8 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
           child: MpEmptyState(
             icon: CupertinoIcons.sparkles,
-            title: 'La IA todavía no puede recomendarte',
-            message: 'Necesita el perfil de tu empresa cargado para saber qué '
-                'buscás. Completá tu descripción y volvé a intentar.',
+            title: tr('La IA todavía no puede recomendarte'),
+            message: tr('Necesita el perfil de tu empresa cargado para saber qué buscás. Completá tu descripción y volvé a intentar.'),
             // El vacío nombra la causa y ofrece la salida exacta, en vez de
             // dejar al usuario adivinando qué le falta.
             actionLabel: 'Completar perfil',
@@ -536,10 +535,10 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
       return [
         MpCard(
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
-          child: const MpEmptyState(
+          child: MpEmptyState(
             icon: CupertinoIcons.person_2,
-            title: 'Sin resultados',
-            message: 'Probá con otras palabras o quitá algún filtro.',
+            title: tr('Sin resultados'),
+            message: tr('Probá con otras palabras o quitá algún filtro.'),
           ),
         ),
       ];
@@ -556,7 +555,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
             ),
           ),
           MpTypeChip(
-            label: data.modo == ModoBusqueda.ia ? 'Por IA' : 'Por texto',
+            label: data.modo == ModoBusqueda.ia ? tr('Por IA') : tr('Por texto'),
             color: data.modo == ModoBusqueda.ia
                 ? MpTokens.primary
                 : MpTokens.catBlue,
@@ -569,9 +568,8 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
       const SizedBox(height: MpTokens.space4),
       Text(
         data.modo == ModoBusqueda.ia
-            ? 'Ordenados por afinidad con el perfil de tu empresa.'
-            : 'Coinciden con el texto o las habilidades que pediste. La '
-                'búsqueda por texto no calcula match.',
+            ? tr('Ordenados por afinidad con el perfil de tu empresa.')
+            : tr('Coinciden con el texto o las habilidades que pediste. La búsqueda por texto no calcula match.'),
         style: MpTokens.micro.copyWith(color: s.textTertiary),
       ),
       const SizedBox(height: MpTokens.space12),
@@ -688,7 +686,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
                   ),
                 ),
                 Text(
-                  'Match IA',
+                  tr('Match IA'),
                   style: MpTokens.micro.copyWith(
                     color: s.textTertiary,
                     fontSize: 9.5,
@@ -722,7 +720,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
         children: [
           Expanded(
             child: MpButton(
-              label: 'Buscar',
+              label: tr('Buscar'),
               icon: CupertinoIcons.search,
               variant: MpButtonVariant.neutral,
               expand: true,
@@ -733,7 +731,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
           Expanded(
             flex: 2,
             child: MpButton(
-              label: 'Buscar con IA',
+              label: tr('Buscar con IA'),
               icon: CupertinoIcons.sparkles,
               expand: true,
               loading: _buscando,

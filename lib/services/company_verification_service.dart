@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CompanyVerificationService — Verificación de empresas
@@ -110,7 +111,7 @@ class CompanyVerificationService {
 
     // El esquema/RLS no está versionado. La futura RPC deberá derivar
     // company_id de auth.uid() y forzar status = pending.
-    return 'Las solicitudes de verificación estarán disponibles próximamente.';
+    return tr('Las solicitudes de verificación estarán disponibles próximamente.');
   }
 
   /// El nivel trusted deberá calcularse server-side.

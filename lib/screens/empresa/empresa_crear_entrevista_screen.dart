@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_crear_entrevista_data.dart';
+import '../../l10n/tr.dart';
 
 /// Pedir una entrevista con IA a un candidato.
 ///
@@ -82,8 +83,8 @@ class _EmpresaCrearEntrevistaScreenState
 
     if (!res.ok) {
       await _alerta(
-        'No pudimos crear la entrevista',
-        res.error ?? 'Probá de nuevo en un momento.',
+        tr('No pudimos crear la entrevista'),
+        res.error ?? tr('Probá de nuevo en un momento.'),
       );
       return;
     }
@@ -93,19 +94,17 @@ class _EmpresaCrearEntrevistaScreenState
     // separado es la generación de preguntas, que va después.
     final detalle = StringBuffer(
       res.yaExistia
-          ? 'Esta persona ya tenía una entrevista pedida para esta vacante. No '
-              'se creó otra ni se le volvió a avisar.'
-          : 'El candidato ya recibió la invitación.',
+          ? tr('Esta persona ya tenía una entrevista pedida para esta vacante. No se creó otra ni se le volvió a avisar.')
+          : tr('El candidato ya recibió la invitación.'),
     );
     detalle.write(
       res.preguntas.isEmpty
-          ? '\n\nLas preguntas todavía no se generaron. Se pueden generar más '
-              'tarde: la entrevista queda igual.'
-          : '\n\nSe generaron ${res.preguntas.length} preguntas.',
+          ? tr('\n\nLas preguntas todavía no se generaron. Se pueden generar más tarde: la entrevista queda igual.')
+          : tr('\n\nSe generaron {1} preguntas.', {'1': res.preguntas.length}),
     );
 
     await _alerta(
-      res.yaExistia ? 'La entrevista ya existía' : 'Entrevista creada',
+      res.yaExistia ? tr('La entrevista ya existía') : tr('Entrevista creada'),
       detalle.toString(),
     );
     await _load();
@@ -120,7 +119,7 @@ class _EmpresaCrearEntrevistaScreenState
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),
@@ -147,8 +146,8 @@ class _EmpresaCrearEntrevistaScreenState
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Nueva entrevista con IA',
-                  subtitle: 'El candidato responde cuando puede.',
+                  title: tr('Nueva entrevista con IA'),
+                  subtitle: tr('El candidato responde cuando puede.'),
                   onBack: () => Navigator.of(context).maybePop(),
                   actions: [
                     MpIconButton(
@@ -215,14 +214,12 @@ class _EmpresaCrearEntrevistaScreenState
             ? CupertinoIcons.exclamationmark_triangle
             : CupertinoIcons.person_2,
         title: _data.error
-            ? 'No pudimos cargar tus candidatos'
-            : 'Todavía no hay a quién entrevistar',
+            ? tr('No pudimos cargar tus candidatos')
+            : tr('Todavía no hay a quién entrevistar'),
         message: _data.error
-            ? 'Revisá tu conexión y volvé a intentar.'
-            : 'La entrevista con IA se le pide a alguien que se postuló a una '
-                'de tus vacantes. Cuando recibas postulaciones vas a poder '
-                'pedirla desde acá.',
-        actionLabel: _data.error ? 'Reintentar' : null,
+            ? tr('Revisá tu conexión y volvé a intentar.')
+            : tr('La entrevista con IA se le pide a alguien que se postuló a una de tus vacantes. Cuando recibas postulaciones vas a poder pedirla desde acá.'),
+        actionLabel: _data.error ? tr('Reintentar') : null,
         onAction: _data.error ? _load : null,
       ),
     );
@@ -232,15 +229,13 @@ class _EmpresaCrearEntrevistaScreenState
     final s = context.mp;
 
     return MpAiCard(
-      title: 'Cómo funciona',
+      title: tr('Cómo funciona'),
       tag: 'BETA',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'La IA genera las preguntas a partir de la vacante. El candidato '
-            'las responde en video cuando puede, y cuando termina se genera el '
-            'informe con su evaluación.',
+            tr('La IA genera las preguntas a partir de la vacante. El candidato las responde en video cuando puede, y cuando termina se genera el informe con su evaluación.'),
             style: MpTokens.body.copyWith(
               color: s.textSecondary,
               fontSize: 13.5,
@@ -248,7 +243,7 @@ class _EmpresaCrearEntrevistaScreenState
           ),
           const SizedBox(height: MpTokens.space8),
           Text(
-            'Vas a ver el resultado en Entrevistas, en la sección de IA.',
+            tr('Vas a ver el resultado en Entrevistas, en la sección de IA.'),
             style: MpTokens.micro.copyWith(color: s.textTertiary),
           ),
         ],
@@ -294,10 +289,10 @@ class _EmpresaCrearEntrevistaScreenState
           ),
           const SizedBox(width: MpTokens.space8),
           if (c.yaTieneEntrevista)
-            const MpStatusBadge(label: 'Ya pedida', status: MpStatus.finished)
+            MpStatusBadge(label: tr('Ya pedida'), status: MpStatus.finished)
           else
             MpButton(
-              label: 'Pedir',
+              label: tr('Pedir'),
               icon: CupertinoIcons.sparkles,
               size: MpButtonSize.small,
               loading: ocupado,

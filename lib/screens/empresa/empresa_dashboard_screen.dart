@@ -12,6 +12,7 @@ import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_rendimiento_screen.dart';
 import 'empresa_talent_feed_screen.dart';
 import 'empresa_vacantes_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Dashboard de Empresa.
 ///
@@ -74,7 +75,7 @@ class EmpresaDashboardScreen extends StatefulWidget {
 class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
   EmpresaDashboardData _data = EmpresaDashboardData.empty;
   bool _loading = true;
-  String _period = 'Este mes';
+  String _period = tr('Este mes');
 
   /// Colores de las 4 etapas reales del embudo (Postulados/Screening/
   /// Entrevistas/Oferta), en el orden del mockup. La 5ª etapa del PNG
@@ -129,11 +130,11 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
   }
 
   Future<void> _pickPeriod() async {
-    const options = ['Esta semana', 'Este mes', 'Este trimestre', 'Este año'];
+    final options = [tr('Esta semana'), tr('Este mes'), tr('Este trimestre'), tr('Este año')];
     await showCupertinoModalPopup<void>(
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
-        title: const Text('Período'),
+        title: Text(tr('Período')),
         actions: [
           for (final option in options)
             CupertinoActionSheetAction(
@@ -146,7 +147,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -211,7 +212,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         // salen mal enteros. En producción `funnel` viene vacío y este bloque
         // no se dibuja.
         if (_data.hasFunnel) ...[
-          _sectionTitle('Mis candidatos', 'Ver todos',
+          _sectionTitle(tr('Mis candidatos'), tr('Ver todos'),
               () => _push(const EmpresaPipelineScreen())),
           const SizedBox(height: MpTokens.space12),
           _pipelineCard(wide),
@@ -242,7 +243,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
 
   Widget _greeting(bool wide) {
     final s = context.mp;
-    final name = _data.companyName.isEmpty ? 'tu empresa' : _data.companyName;
+    final name = _data.companyName.isEmpty ? tr('tu empresa') : _data.companyName;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,7 +253,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Hola, $name 👋',
+                tr('Hola, {1} 👋', {'1': name}),
                 style: MpTokens.h1.copyWith(
                   color: s.text,
                   fontSize: wide ? 30 : 26,
@@ -261,7 +262,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
               ),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Así va tu proceso de contratación',
+                tr('Así va tu proceso de contratación'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14.5,
@@ -323,9 +324,8 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
   Widget _bannerPerfilIncompleto() {
     return MpBanner(
       icon: CupertinoIcons.pencil_outline,
-      title: 'Tu perfil está incompleto',
-      message: 'Los candidatos ven esta ficha antes de postularse. Sumá una '
-          'descripción y un titular para que sepan quién sos.',
+      title: tr('Tu perfil está incompleto'),
+      message: tr('Los candidatos ven esta ficha antes de postularse. Sumá una descripción y un titular para que sepan quién sos.'),
       actionLabel: 'Completar perfil',
       onAction: () => _push(const EmpresaPerfilScreen()),
     );
@@ -339,24 +339,24 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         icon: CupertinoIcons.briefcase,
         color: MpTokens.primary,
         value: _data.vacantesActivas,
-        label: 'Vacantes\nactivas',
-        link: 'Ver todas',
+        label: tr('Vacantes\nactivas'),
+        link: tr('Ver todas'),
         onTap: () => _push(const EmpresaVacantesScreen()),
       ),
       _Kpi(
         icon: CupertinoIcons.person_2,
         color: MpTokens.primary,
         value: _data.candidatosEnProceso,
-        label: 'Candidatos\nen proceso',
-        link: 'Ver candidatos',
+        label: tr('Candidatos\nen proceso'),
+        link: tr('Ver candidatos'),
         onTap: () => _push(const EmpresaPipelineScreen()),
       ),
       _Kpi(
         icon: CupertinoIcons.calendar,
         color: MpTokens.primary,
         value: _data.entrevistasSemana,
-        label: 'Entrevistas\nesta semana',
-        link: 'Ver agenda',
+        label: tr('Entrevistas\nesta semana'),
+        link: tr('Ver agenda'),
         onTap: () => _push(const EmpresaEntrevistasScreen()),
       ),
       _Kpi(
@@ -365,8 +365,8 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         value: _data.contratacionesMes,
         // `accepted` de job_applications. NO es una contratación: el sistema
         // todavía no puede registrar contrataciones.
-        label: 'Ofertas\naceptadas',
-        link: 'Ver informes',
+        label: tr('Ofertas\naceptadas'),
+        link: tr('Ver informes'),
         onTap: () => _push(const EmpresaRendimientoScreen()),
       ),
     ];
@@ -603,7 +603,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
       children: [
         Expanded(
           child: Text(
-            'Rendimiento',
+            tr('Rendimiento'),
             style: MpTokens.h2.copyWith(color: s.text, fontSize: 19),
           ),
         ),
@@ -666,7 +666,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
   Widget _sourcesCard(bool wide) {
     return _perfCard(
       wide,
-      'Fuentes de candidatos',
+      tr('Fuentes de candidatos'),
       _data.hasSources
           ? MpDonutChart(
               size: wide ? 130 : 62,
@@ -684,7 +684,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
           : _noData(
               wide,
               CupertinoIcons.chart_pie,
-              'Todavía no registramos el origen de cada postulación.',
+              tr('Todavía no registramos el origen de cada postulación.'),
             ),
     );
   }
@@ -694,7 +694,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
 
     return _perfCard(
       wide,
-      'Tiempo promedio por etapa',
+      tr('Tiempo promedio por etapa'),
       _data.hasStageDays
           ? Column(
               children: [
@@ -716,7 +716,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                               ),
                             ),
                             Text(
-                              '${entry.value.toStringAsFixed(1)} días',
+                              tr('{1} días', {'1': entry.value.toStringAsFixed(1)}),
                               style: MpTokens.caption.copyWith(
                                 color: s.text,
                                 fontSize: wide ? 13.5 : 11.5,
@@ -734,7 +734,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
           : _noData(
               wide,
               CupertinoIcons.time,
-              'Necesitamos más movimientos de candidatos para calcularlo.',
+              tr('Necesitamos más movimientos de candidatos para calcularlo.'),
             ),
     );
   }
@@ -792,7 +792,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Evolución de contrataciones',
+            tr('Evolución de contrataciones'),
             style: MpTokens.title.copyWith(
               color: s.text,
               fontSize: wide ? 16 : 15,
@@ -803,7 +803,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
             _noData(
               wide,
               CupertinoIcons.graph_square,
-              'Sin contrataciones registradas en los últimos 6 meses.',
+              tr('Sin contrataciones registradas en los últimos 6 meses.'),
             )
           else
             MpLineChart(
@@ -830,7 +830,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
     final actions = <_QuickAction>[
       _QuickAction(
         icon: CupertinoIcons.add,
-        label: 'Publicar\nvacante',
+        label: tr('Publicar\nvacante'),
         color: MpTokens.primary,
         // Sólo la primera lleva círculo relleno, como en el mockup.
         solid: true,
@@ -839,26 +839,26 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
       ),
       _QuickAction(
         icon: CupertinoIcons.person_2,
-        label: 'Buscar\ncandidatos',
+        label: tr('Buscar\ncandidatos'),
         color: MpTokens.catBlue,
         coachKey: cmEmpresaBuscarKey,
         onTap: () => _push(const EmpresaTalentFeedScreen()),
       ),
       _QuickAction(
         icon: CupertinoIcons.calendar,
-        label: 'Agenda de\nentrevistas',
+        label: tr('Agenda de\nentrevistas'),
         color: MpTokens.catOrange,
         onTap: () => _push(const EmpresaEntrevistasScreen()),
       ),
       _QuickAction(
         icon: CupertinoIcons.chart_bar_alt_fill,
-        label: 'Informes y\nmétricas',
+        label: tr('Informes y\nmétricas'),
         color: MpTokens.catGreen,
         onTap: () => _push(const EmpresaRendimientoScreen()),
       ),
       _QuickAction(
         icon: CupertinoIcons.chat_bubble_2,
-        label: 'Mensajes\nrecientes',
+        label: tr('Mensajes\nrecientes'),
         color: MpTokens.primary,
         onTap: () => _push(const EmpresaMensajesScreen()),
       ),
@@ -867,7 +867,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _sectionTitle('Accesos rápidos', null, null),
+        _sectionTitle(tr('Accesos rápidos'), null, null),
         const SizedBox(height: MpTokens.space12),
         IntrinsicHeight(
           child: Row(

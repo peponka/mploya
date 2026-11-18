@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../services/my_profile_service.dart';
 import '../camera_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Estado del video institucional de la empresa (`users.video_url`).
 @immutable
@@ -97,11 +98,11 @@ class _EmpresaVideoPitchScreenState extends State<EmpresaVideoPitchScreen> {
   bool _quitando = false;
   String? _aviso;
 
-  static const _guia = [
-    'Presentá tu empresa y a qué se dedican',
-    'Qué los hace únicos y por qué es un gran lugar para trabajar',
-    'Qué tipo de talento están buscando',
-    'Sé claro, auténtico y breve',
+  static List<String> get _guia => [
+    tr('Presentá tu empresa y a qué se dedican'),
+    tr('Qué los hace únicos y por qué es un gran lugar para trabajar'),
+    tr('Qué tipo de talento están buscando'),
+    tr('Sé claro, auténtico y breve'),
   ];
 
   @override
@@ -154,7 +155,7 @@ class _EmpresaVideoPitchScreenState extends State<EmpresaVideoPitchScreen> {
     } else {
       setState(() {
         _quitando = false;
-        _aviso = 'No pudimos quitar el video. Probá de nuevo en un momento.';
+        _aviso = tr('No pudimos quitar el video. Probá de nuevo en un momento.');
       });
     }
   }
@@ -178,8 +179,8 @@ class _EmpresaVideoPitchScreenState extends State<EmpresaVideoPitchScreen> {
                     0,
                   ),
                   child: MpHeader(
-                    title: 'Video de tu empresa',
-                    subtitle: 'Contales en 60 segundos quiénes son.',
+                    title: tr('Video de tu empresa'),
+                    subtitle: tr('Contales en 60 segundos quiénes son.'),
                     onBack: () => Navigator.of(context).maybePop(),
                   ),
                 ),
@@ -219,9 +220,9 @@ class _EmpresaVideoPitchScreenState extends State<EmpresaVideoPitchScreen> {
           padding: const EdgeInsets.only(top: MpTokens.space32),
           child: MpEmptyState(
             icon: CupertinoIcons.exclamationmark_triangle,
-            title: 'No pudimos leer tu video',
-            message: 'Revisá tu conexión y volvé a intentar.',
-            actionLabel: 'Reintentar',
+            title: tr('No pudimos leer tu video'),
+            message: tr('Revisá tu conexión y volvé a intentar.'),
+            actionLabel: tr('Reintentar'),
             onAction: _load,
           ),
         ),
@@ -238,7 +239,7 @@ class _EmpresaVideoPitchScreenState extends State<EmpresaVideoPitchScreen> {
         const SizedBox(height: MpTokens.space16),
         MpBanner(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No se pudo',
+          title: tr('No se pudo'),
           message: _aviso!,
           color: MpTokens.danger,
           onDismiss: () => setState(() => _aviso = null),
@@ -276,15 +277,14 @@ class _EmpresaVideoPitchScreenState extends State<EmpresaVideoPitchScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      tiene ? 'Tu empresa tiene video' : 'Todavía sin video',
+                      tiene ? tr('Tu empresa tiene video') : tr('Todavía sin video'),
                       style: MpTokens.title.copyWith(color: s.text),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       tiene
-                          ? 'Los candidatos lo ven en tu perfil.'
-                          : 'Las empresas con video reciben más postulaciones '
-                              'porque se entiende quiénes son.',
+                          ? tr('Los candidatos lo ven en tu perfil.')
+                          : tr('Las empresas con video reciben más postulaciones porque se entiende quiénes son.'),
                       style: MpTokens.caption.copyWith(
                         color: s.textSecondary,
                       ),
@@ -297,7 +297,7 @@ class _EmpresaVideoPitchScreenState extends State<EmpresaVideoPitchScreen> {
           if (tiene) ...[
             const SizedBox(height: MpTokens.space12),
             MpButton(
-              label: 'Quitar del perfil',
+              label: tr('Quitar del perfil'),
               icon: CupertinoIcons.trash,
               variant: MpButtonVariant.neutral,
               size: MpButtonSize.small,
@@ -329,7 +329,7 @@ class _EmpresaVideoPitchScreenState extends State<EmpresaVideoPitchScreen> {
               ),
               const SizedBox(width: MpTokens.space8),
               Text(
-                'Guía para tu video',
+                tr('Guía para tu video'),
                 style: MpTokens.title.copyWith(color: s.accent, fontSize: 16),
               ),
             ],
@@ -374,8 +374,7 @@ class _EmpresaVideoPitchScreenState extends State<EmpresaVideoPitchScreen> {
         const SizedBox(width: MpTokens.space8),
         Expanded(
           child: Text(
-            'Este video es visible en tu perfil para que los candidatos '
-            'conozcan tu empresa.',
+            tr('Este video es visible en tu perfil para que los candidatos conozcan tu empresa.'),
             style: MpTokens.micro.copyWith(color: s.textTertiary),
           ),
         ),
@@ -398,7 +397,7 @@ class _EmpresaVideoPitchScreenState extends State<EmpresaVideoPitchScreen> {
         border: Border(top: BorderSide(color: s.border)),
       ),
       child: MpButton(
-        label: _data.tieneVideo ? 'Grabar uno nuevo' : 'Grabar video',
+        label: _data.tieneVideo ? tr('Grabar uno nuevo') : 'Grabar video',
         icon: CupertinoIcons.videocam_fill,
         size: MpButtonSize.large,
         expand: true,
@@ -455,8 +454,8 @@ class _CompanyVideoPitchPoster extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'Ver el video de tu empresa',
+                Text(
+                  tr('Ver el video de tu empresa'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -527,7 +526,7 @@ class _CompanyVideoPitchPlayerPageState
           Center(
             child: _hasError
                 ? Text(
-                    'No pudimos cargar el video.',
+                    tr('No pudimos cargar el video.'),
                     style: MpTokens.body.copyWith(
                       color: const Color(0xFFFFFFFF),
                     ),

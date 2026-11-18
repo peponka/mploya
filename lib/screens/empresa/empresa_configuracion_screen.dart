@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../services/my_profile_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// Preferencias de cuenta de la Empresa, tal como están en `public.users`.
 @immutable
@@ -152,7 +153,7 @@ class _EmpresaConfiguracionScreenState
     if (!ok) {
       setState(() {
         _data = previo;
-        _aviso = 'No pudimos guardar ese cambio.';
+        _aviso = tr('No pudimos guardar ese cambio.');
       });
     }
   }
@@ -209,11 +210,9 @@ class _EmpresaConfiguracionScreenState
           padding: const EdgeInsets.only(top: MpTokens.space32),
           child: MpEmptyState(
             icon: CupertinoIcons.exclamationmark_triangle,
-            title: 'No pudimos cargar tu configuración',
-            message: 'Sin poder leer tus preferencias no se muestran '
-                'interruptores: encenderlos sin saber su estado real sería '
-                'peor que no mostrarlos.',
-            actionLabel: 'Reintentar',
+            title: tr('No pudimos cargar tu configuración'),
+            message: tr('Sin poder leer tus preferencias no mostramos los interruptores, para no mostrarte un estado equivocado.'),
+            actionLabel: tr('Reintentar'),
             onAction: _load,
           ),
         ),
@@ -226,7 +225,7 @@ class _EmpresaConfiguracionScreenState
         const SizedBox(height: MpTokens.space16),
         MpBanner(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No se guardó',
+          title: tr('No se guardó'),
           message: _aviso!,
           color: MpTokens.danger,
           onDismiss: () => setState(() => _aviso = null),
@@ -234,7 +233,7 @@ class _EmpresaConfiguracionScreenState
       ],
       const SizedBox(height: MpTokens.space24),
       Text(
-        'Notificaciones',
+        tr('Notificaciones'),
         style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
       ),
       const SizedBox(height: MpTokens.space12),
@@ -244,8 +243,8 @@ class _EmpresaConfiguracionScreenState
             _interruptor(
               icon: CupertinoIcons.bell_fill,
               color: MpTokens.primary,
-              titulo: 'Notificaciones push',
-              detalle: 'Avisos en el teléfono.',
+              titulo: tr('Notificaciones push'),
+              detalle: tr('Avisos en el teléfono.'),
               valor: _data.push,
               clave: 'push',
             ),
@@ -253,8 +252,8 @@ class _EmpresaConfiguracionScreenState
             _interruptor(
               icon: CupertinoIcons.mail,
               color: MpTokens.catBlue,
-              titulo: 'Correos',
-              detalle: 'Resúmenes y avisos por email.',
+              titulo: tr('Correos'),
+              detalle: tr('Resúmenes y avisos por email.'),
               valor: _data.email,
               clave: 'email',
             ),
@@ -262,8 +261,8 @@ class _EmpresaConfiguracionScreenState
             _interruptor(
               icon: CupertinoIcons.briefcase,
               color: MpTokens.catGreen,
-              titulo: 'Alertas de candidatos',
-              detalle: 'Avisos cuando aparece talento afín.',
+              titulo: tr('Alertas de candidatos'),
+              detalle: tr('Avisos cuando aparece talento afín.'),
               valor: _data.alertas,
               clave: 'alertas',
             ),
@@ -272,7 +271,7 @@ class _EmpresaConfiguracionScreenState
       ),
       const SizedBox(height: MpTokens.space24),
       Text(
-        'Reclutamiento',
+        tr('Reclutamiento'),
         style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
       ),
       const SizedBox(height: MpTokens.space12),
@@ -282,8 +281,8 @@ class _EmpresaConfiguracionScreenState
             _interruptor(
               icon: CupertinoIcons.checkmark_seal_fill,
               color: MpTokens.catGreen,
-              titulo: 'Estamos contratando',
-              detalle: 'Muestra el distintivo en tu perfil y en el feed.',
+              titulo: tr('Estamos contratando'),
+              detalle: tr('Muestra el distintivo en tu perfil y en el feed.'),
               valor: _data.contratando,
               clave: 'contratando',
             ),
@@ -291,9 +290,8 @@ class _EmpresaConfiguracionScreenState
             _interruptor(
               icon: CupertinoIcons.eye_slash_fill,
               color: MpTokens.catIndigo,
-              titulo: 'Contratación a ciegas',
-              detalle: 'Oculta nombre y foto de los candidatos hasta la '
-                  'entrevista, para reducir sesgos.',
+              titulo: tr('Contratación a ciegas'),
+              detalle: tr('Oculta nombre y foto de los candidatos hasta la entrevista, para reducir sesgos.'),
               valor: _data.contratacionCiega,
               clave: 'ciega',
             ),
@@ -329,10 +327,10 @@ class _EmpresaConfiguracionScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Configuración', style: MpTokens.h1.copyWith(color: s.text)),
+              Text(tr('Configuración'), style: MpTokens.h1.copyWith(color: s.text)),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Cómo se comporta tu cuenta.',
+                tr('Cómo se comporta tu cuenta.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -391,10 +389,8 @@ class _EmpresaConfiguracionScreenState
 
     return MpBanner(
       icon: CupertinoIcons.info,
-      title: 'Qué no está acá todavía',
-      message: 'Cambiar contraseña, autenticación en dos pasos, sesiones '
-          'activas, descargar tus datos y eliminar la cuenta no tienen soporte '
-          'todavía, así que no se ofrecen como opciones que no harían nada.',
+      title: tr('Qué no está acá todavía'),
+      message: tr('Cambiar contraseña, verificación en dos pasos, sesiones activas y descarga de datos todavía no están disponibles acá.'),
       color: s.textTertiary,
     );
   }

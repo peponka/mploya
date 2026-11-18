@@ -5,6 +5,7 @@ import '../../widgets/ds/mploya_ds.dart';
 import '../chat_inmail_screen.dart';
 import 'empresa_mensajes_data.dart';
 import '../../widgets/empresa/empresa_header_actions.dart';
+import '../../l10n/tr.dart';
 
 /// Mensajes de Empresa — lista de conversaciones a pantalla completa.
 ///
@@ -139,12 +140,12 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Mensajes', style: MpTokens.h1.copyWith(color: s.text)),
+                Text(tr('Mensajes'), style: MpTokens.h1.copyWith(color: s.text)),
                 const SizedBox(height: MpTokens.space4),
                 Text(
                   sinLeer > 0
-                      ? '$sinLeer sin leer'
-                      : 'Comunicate con el talento y avanzá en el proceso.',
+                      ? tr('{1} sin leer', {'1': sinLeer})
+                      : tr('Comunicate con el talento y avanzá en el proceso.'),
                   style: MpTokens.body.copyWith(
                     color: sinLeer > 0 ? MpTokens.primary : s.textSecondary,
                     fontSize: 14,
@@ -173,15 +174,15 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
         children: [
           MpTextField(
             controller: _buscador,
-            placeholder: 'Buscar conversación…',
+            placeholder: tr('Buscar conversación…'),
             icon: CupertinoIcons.search,
             onChanged: (value) => setState(() => _query = value),
           ),
           const SizedBox(height: MpTokens.space12),
           MpSegmentedFilter(
             options: [
-              MpFilterOption('Todos', count: _data.conversaciones.length),
-              MpFilterOption('Sin leer', count: _data.totalSinLeer),
+              MpFilterOption(tr('Todos'), count: _data.conversaciones.length),
+              MpFilterOption(tr('Sin leer'), count: _data.totalSinLeer),
             ],
             selectedIndex: _filtro,
             onChanged: (i) => setState(() => _filtro = i),
@@ -201,16 +202,16 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
               ? CupertinoIcons.exclamationmark_triangle
               : CupertinoIcons.chat_bubble_2,
           title: _data.error
-              ? 'No pudimos cargar tus mensajes'
+              ? tr('No pudimos cargar tus mensajes')
               : (_data.conversaciones.isEmpty
-                  ? 'Todavía no tenés conversaciones'
-                  : 'Sin resultados'),
+                  ? tr('Todavía no tenés conversaciones')
+                  : tr('Sin resultados')),
           message: _data.error
-              ? 'Revisá tu conexión y volvé a intentar.'
+              ? tr('Revisá tu conexión y volvé a intentar.')
               : (_data.conversaciones.isEmpty
-                  ? 'Cuando escribas a un candidato desde el feed, la conversación aparece acá.'
-                  : 'Probá con otra búsqueda o cambiá el filtro.'),
-          actionLabel: _data.error ? 'Reintentar' : null,
+                  ? tr('Cuando escribas a un candidato desde el feed, la conversación aparece acá.')
+                  : tr('Probá con otra búsqueda o cambiá el filtro.')),
+          actionLabel: _data.error ? tr('Reintentar') : null,
           onAction: _data.error ? _load : null,
         ),
       );
@@ -279,7 +280,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        c.confidencial ? 'Candidato confidencial' : c.nombre,
+                        c.confidencial ? tr('Candidato confidencial') : c.nombre,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: MpTokens.title.copyWith(

@@ -8,6 +8,7 @@ import 'package:video_thumbnail/video_thumbnail.dart';
 import '../../services/company_culture_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_cultura_editor_screen.dart' show iconForCultureValorKey;
+import '../../l10n/tr.dart';
 
 /// Vista pública de "Cultura de la Empresa" (Pantalla 40) — la ve cualquier
 /// candidato desde el Perfil de Empresa.
@@ -88,7 +89,7 @@ class _CompanyCulturaScreenState extends State<CompanyCulturaScreen> {
                 onPressed: () => Navigator.of(context).maybePop(),
                 child: Icon(CupertinoIcons.chevron_back, color: s.text),
               ),
-              middle: Text('Cultura de la empresa', style: TextStyle(color: s.text)),
+              middle: Text(tr('Cultura de la empresa'), style: TextStyle(color: s.text)),
               backgroundColor: s.bg,
               border: null,
             ),
@@ -110,9 +111,9 @@ class _CompanyCulturaScreenState extends State<CompanyCulturaScreen> {
     if (!tieneAlgo) {
       return MpEmptyState(
         icon: CupertinoIcons.building_2_fill,
-        title: 'Todavía no hay nada cargado',
+        title: tr('Todavía no hay nada cargado'),
         message:
-            '${widget.companyName} todavía no subió su video institucional ni contó su cultura.',
+            tr('{1} todavía no subió su video institucional ni contó su cultura.', {'1': widget.companyName}),
       );
     }
 
@@ -128,7 +129,7 @@ class _CompanyCulturaScreenState extends State<CompanyCulturaScreen> {
         if (culture?.tieneVideo ?? false) ...[
           _CompanyCultureVideoPoster(
             videoUrl: culture!.introVideoUrl!,
-            label: 'Video institucional',
+            label: tr('Video institucional'),
           ),
           const SizedBox(height: MpTokens.space24),
         ],
@@ -144,7 +145,7 @@ class _CompanyCulturaScreenState extends State<CompanyCulturaScreen> {
                     icon: CupertinoIcons.flag_fill,
                     color: MpTokens.catBlue,
                     value: '${culture.foundedYear}',
-                    label: 'Fundada',
+                    label: tr('Fundada'),
                     compact: true,
                   ),
                 ),
@@ -157,7 +158,7 @@ class _CompanyCulturaScreenState extends State<CompanyCulturaScreen> {
                     icon: CupertinoIcons.person_3_fill,
                     color: MpTokens.catGreen,
                     value: '${culture.employeeCount}',
-                    label: 'Empleados',
+                    label: tr('Empleados'),
                     compact: true,
                   ),
                 ),
@@ -169,7 +170,7 @@ class _CompanyCulturaScreenState extends State<CompanyCulturaScreen> {
                     icon: CupertinoIcons.chart_bar_alt_fill,
                     color: MpTokens.catOrange,
                     value: '${culture.growthPercentage!.toStringAsFixed(0)}%',
-                    label: 'Crecimiento anual',
+                    label: tr('Crecimiento anual'),
                     compact: true,
                   ),
                 ),
@@ -178,7 +179,7 @@ class _CompanyCulturaScreenState extends State<CompanyCulturaScreen> {
           const SizedBox(height: MpTokens.space24),
         ],
         if (culture != null && culture.valores.isNotEmpty) ...[
-          MpSectionHeader(title: 'Nuestros valores'),
+          MpSectionHeader(title: tr('Nuestros valores')),
           const SizedBox(height: MpTokens.space12),
           Wrap(
             spacing: MpTokens.space12,
@@ -227,7 +228,7 @@ class _CompanyCulturaScreenState extends State<CompanyCulturaScreen> {
         ],
         if (_historias.isNotEmpty) ...[
           MpSectionHeader(
-            title: 'El equipo cuenta cómo es trabajar acá',
+            title: tr('El equipo cuenta cómo es trabajar acá'),
           ),
           const SizedBox(height: MpTokens.space12),
           for (final h in _historias) ...[
@@ -487,7 +488,7 @@ class _CompanyCultureVideoPlayerPageState
           Center(
             child: _hasError
                 ? Text(
-                    'No pudimos cargar el video.',
+                    tr('No pudimos cargar el video.'),
                     style: MpTokens.body.copyWith(color: const Color(0xFFFFFFFF)),
                   )
                 : !ready

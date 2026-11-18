@@ -14,6 +14,7 @@ import '../../services/video_preload_manager.dart';
 import '../ds/mploya_ds.dart';
 import '../reel_card_video.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../../l10n/tr.dart';
 
 /// Reel de UN candidato para el feed de talento de Empresa.
 ///
@@ -421,14 +422,14 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
               Navigator.pop(sheetContext);
               _openProfile();
             },
-            child: const Text('Ver perfil completo'),
+            child: Text(tr('Ver perfil completo')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(sheetContext);
               _markInterested();
             },
-            child: const Text('Agregar a mis candidatos'),
+            child: Text(tr('Agregar a mis candidatos')),
           ),
           // "Invitar" salió del riel (feed limpio, nov 2026) y vive acá.
           CupertinoActionSheetAction(
@@ -436,7 +437,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
               Navigator.pop(sheetContext);
               _openScheduling();
             },
-            child: const Text('Invitar a entrevista'),
+            child: Text(tr('Invitar a entrevista')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
@@ -445,14 +446,14 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
             },
             child: Text(
               widget.selectedJobTitle == null
-                  ? 'Elegir vacante para el Match'
-                  : 'Cambiar vacante del Match',
+                  ? tr('Elegir vacante para el Match')
+                  : tr('Cambiar vacante del Match'),
             ),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -493,7 +494,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
               fit: StackFit.expand,
               children: [
                 if (_hasError)
-                  const DecoratedBox(
+                  DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
@@ -513,7 +514,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                           _NoVideoBadge(),
                           SizedBox(height: 12),
                           Text(
-                            'Sin video pitch todavía',
+                            tr('Sin video todavía'),
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -620,8 +621,8 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                               child: Semantics(
                                 button: true,
                                 label: widget.muted
-                                    ? 'Activar sonido'
-                                    : 'Silenciar',
+                                    ? tr('Activar sonido')
+                                    : tr('Silenciar'),
                                 child: GestureDetector(
                                   behavior: HitTestBehavior.opaque,
                                   onTap: widget.onToggleMute,
@@ -684,7 +685,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
           icon: _interested
               ? CupertinoIcons.hand_thumbsup_fill
               : CupertinoIcons.hand_thumbsup,
-          label: 'Interesado',
+          label: tr('Interesado'),
           solid: true,
           onTap: _markInterested,
         ),
@@ -693,20 +694,20 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
           icon: _isSaved
               ? CupertinoIcons.bookmark_fill
               : CupertinoIcons.bookmark,
-          label: 'Guardar',
+          label: tr('Guardar'),
           active: _isSaved,
           onTap: _toggleSaved,
         ),
         const SizedBox(height: 20),
         _railAction(
           icon: CupertinoIcons.chat_bubble_text,
-          label: 'Mensaje',
+          label: tr('Mensaje'),
           onTap: _openChat,
         ),
         const SizedBox(height: 20),
         _railAction(
           icon: CupertinoIcons.ellipsis_circle,
-          label: 'Más',
+          label: tr('Más'),
           onTap: _share,
         ),
       ],
@@ -821,7 +822,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                     borderRadius: BorderRadius.circular(MpTokens.radiusPill),
                   ),
                   child: Text(
-                    '$match% match',
+                    tr('{1}% match', {'1': match}),
                     style: MpTokens.micro.copyWith(
                       color: MpTokens.ink,
                       fontSize: 11.5,

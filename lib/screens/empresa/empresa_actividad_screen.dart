@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// Categorías de la barra superior de `actividad y notificaciones.png`.
 enum ActividadTipo { candidatos, entrevistas, vacantes, sistema }
@@ -27,16 +28,16 @@ class Actividad {
 
   /// "Hoy" / "Ayer" / "Anteriores": los grupos del mockup.
   String get grupo {
-    if (fecha == null) return 'Anteriores';
+    if (fecha == null) return tr('Anteriores');
     final hoy = DateTime.now();
     final f = fecha!;
     final mismoDia = f.year == hoy.year && f.month == hoy.month && f.day == hoy.day;
-    if (mismoDia) return 'Hoy';
+    if (mismoDia) return tr('Hoy');
     final ayer = hoy.subtract(const Duration(days: 1));
     if (f.year == ayer.year && f.month == ayer.month && f.day == ayer.day) {
-      return 'Ayer';
+      return tr('Ayer');
     }
-    return 'Anteriores';
+    return tr('Anteriores');
   }
 
   String get hora {
@@ -109,7 +110,7 @@ Future<ActividadData> loadEmpresaActividad() async {
             id: fila['id'].toString(),
             titulo: (fila['title']?.toString().isNotEmpty ?? false)
                 ? fila['title'].toString()
-                : 'Actividad',
+                : tr('Actividad'),
             detalle: (fila['body']?.toString().isNotEmpty ?? false)
                 ? fila['body'].toString()
                 : null,
@@ -238,10 +239,10 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Actividad', style: MpTokens.h1.copyWith(color: s.text)),
+              Text(tr('Actividad'), style: MpTokens.h1.copyWith(color: s.text)),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Mantenete al día con todo lo que sucede',
+                tr('Mantenete al día con todo lo que sucede'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14.5,
@@ -296,11 +297,11 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
     ActividadTipo.sistema: CupertinoIcons.settings,
   };
 
-  static const _categoriaNombres = {
-    ActividadTipo.candidatos: 'Candidatos',
-    ActividadTipo.entrevistas: 'Entrevistas',
-    ActividadTipo.vacantes: 'Vacantes',
-    ActividadTipo.sistema: 'Sistema',
+  static Map<ActividadTipo, String> get _categoriaNombres => {
+    ActividadTipo.candidatos: tr('Candidatos'),
+    ActividadTipo.entrevistas: tr('Entrevistas'),
+    ActividadTipo.vacantes: tr('Vacantes'),
+    ActividadTipo.sistema: tr('Sistema'),
   };
 
   Widget _categorias() {
@@ -387,7 +388,7 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
         Expanded(
           child: item(
             icon: CupertinoIcons.waveform,
-            label: 'Todo',
+            label: tr('Todo'),
             count: _data.items.length,
             active: _filtro == null,
             onTap: () => setState(() => _filtro = null),
@@ -422,12 +423,12 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
                 ? CupertinoIcons.exclamationmark_triangle
                 : CupertinoIcons.bell,
             title: _data.error
-                ? 'No pudimos cargar tu actividad'
-                : 'Sin actividad todavía',
+                ? tr('No pudimos cargar tu actividad')
+                : tr('Sin actividad todavía'),
             message: _data.error
-                ? 'Revisá tu conexión y volvé a intentar.'
-                : 'Cuando haya movimiento en tus vacantes y candidatos lo vas a ver acá.',
-            actionLabel: _data.error ? 'Reintentar' : null,
+                ? tr('Revisá tu conexión y volvé a intentar.')
+                : tr('Cuando haya movimiento en tus vacantes y candidatos lo vas a ver acá.'),
+            actionLabel: _data.error ? tr('Reintentar') : null,
             onAction: _data.error ? _load : null,
           ),
         ),
@@ -440,7 +441,7 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
       grupos.putIfAbsent(item.grupo, () => []).add(item);
     }
 
-    final orden = ['Hoy', 'Ayer', 'Anteriores'];
+    final orden = [tr('Hoy'), tr('Ayer'), tr('Anteriores')];
     final widgets = <Widget>[];
 
     for (final grupo in orden) {
@@ -513,7 +514,7 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Resumen de tu actividad',
+            tr('Resumen de tu actividad'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
           const SizedBox(height: MpTokens.space16),
@@ -525,21 +526,21 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
                   CupertinoIcons.person,
                   MpTokens.primary,
                   _data.contarDe(ActividadTipo.candidatos),
-                  'Candidatos',
+                  tr('Candidatos'),
                 ),
                 const SizedBox(width: MpTokens.space8),
                 tile(
                   CupertinoIcons.calendar,
                   MpTokens.catGreen,
                   _data.contarDe(ActividadTipo.entrevistas),
-                  'Entrevistas',
+                  tr('Entrevistas'),
                 ),
                 const SizedBox(width: MpTokens.space8),
                 tile(
                   CupertinoIcons.briefcase,
                   MpTokens.catOrange,
                   _data.contarDe(ActividadTipo.vacantes),
-                  'Vacantes',
+                  tr('Vacantes'),
                 ),
               ],
             ),

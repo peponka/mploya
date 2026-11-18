@@ -10,6 +10,7 @@ import 'empresa_perfil_data.dart';
 import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_vacante_detalle_screen.dart';
 import 'empresa_vacantes_data.dart';
+import '../../l10n/tr.dart';
 
 /// Perfil público de la propia Empresa.
 ///
@@ -137,9 +138,9 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
             ? SafeArea(
                 child: MpEmptyState(
                   icon: CupertinoIcons.building_2_fill,
-                  title: 'No pudimos cargar tu perfil',
-                  message: 'Revisá tu conexión y volvé a intentar.',
-                  actionLabel: 'Reintentar',
+                  title: tr('No pudimos cargar tu perfil'),
+                  message: tr('Revisá tu conexión y volvé a intentar.'),
+                  actionLabel: tr('Reintentar'),
                   onAction: _load,
                 ),
               )
@@ -338,7 +339,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                               ),
                             ),
                             child: Text(
-                              'Empresa · Perfil público',
+                              tr('Empresa · Perfil público'),
                               style: MpTokens.micro.copyWith(
                                 color: const Color(0xFFFFFFFF),
                                 fontSize: 10,
@@ -350,7 +351,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                       )
                     else
                       Text(
-                        'Empresa · Perfil público',
+                        tr('Empresa · Perfil público'),
                         style: MpTokens.caption.copyWith(
                           color: const Color(0xE6FFFFFF),
                         ),
@@ -372,7 +373,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
 
     return [
       Text(
-        'Así te ven los candidatos',
+        tr('Así te ven los candidatos'),
         style: MpTokens.micro.copyWith(color: context.mp.textTertiary),
       ),
       const SizedBox(height: MpTokens.space12),
@@ -421,19 +422,19 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Cultura de la empresa',
+                  tr('Cultura de la empresa'),
                   style: MpTokens.title.copyWith(color: s.text, fontSize: 15),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Video institucional, valores y el equipo.',
+                  tr('Video institucional, valores y el equipo.'),
                   style: MpTokens.caption.copyWith(color: s.textSecondary),
                 ),
               ],
             ),
           ),
           MpButton(
-            label: 'Ver',
+            label: tr('Ver'),
             size: MpButtonSize.small,
             variant: MpButtonVariant.outline,
             onPressed: () => Navigator.of(context).push(
@@ -447,7 +448,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
           ),
           const SizedBox(width: MpTokens.space8),
           MpButton(
-            label: 'Cargar',
+            label: tr('Subir'),
             size: MpButtonSize.small,
             onPressed: () async {
               await Navigator.of(context).push(
@@ -475,19 +476,19 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
         icon: CupertinoIcons.briefcase,
         color: MpTokens.primary,
         valor: '${data.vacantes.length}',
-        etiqueta: 'Vacantes',
+        etiqueta: tr('Vacantes'),
       ),
       (
         icon: CupertinoIcons.play_circle,
         color: MpTokens.catGreen,
         valor: '${data.vacantesActivas}',
-        etiqueta: 'Activas',
+        etiqueta: tr('Activas'),
       ),
       (
         icon: CupertinoIcons.person_2,
         color: MpTokens.catBlue,
         valor: data.postulacionesNoDisponibles ? '—' : '${data.postulaciones}',
-        etiqueta: 'Postulaciones',
+        etiqueta: tr('Postulaciones'),
       ),
       // Sólo si alguien calificó de verdad: un 0.0 con estrella parecería una
       // mala reputación, y lo que pasa es que no hay reseñas.
@@ -496,7 +497,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
           icon: CupertinoIcons.star_fill,
           color: MpTokens.premium,
           valor: data.empresa.ratingStars.toStringAsFixed(1),
-          etiqueta: 'Valoración',
+          etiqueta: tr('Valoración'),
         ),
     ];
 
@@ -552,10 +553,9 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
   Widget _bannerIncompleto() {
     return MpBanner(
       icon: CupertinoIcons.pencil_outline,
-      title: 'Tu perfil está incompleto',
+      title: tr('Tu perfil está incompleto'),
       message:
-          'Los candidatos ven esta ficha antes de postularse. Sumá una '
-          'descripción y un titular para que sepan quién sos.',
+          tr('Los candidatos ven esta ficha antes de postularse. Sumá una descripción y un titular para que sepan quién sos.'),
       actionLabel: 'Completar perfil',
       onAction: _editar,
     );
@@ -568,7 +568,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Sobre ${_data!.empresa.name}',
+          tr('Sobre {1}', {'1': _data!.empresa.name}),
           style: MpTokens.h2.copyWith(color: s.text),
         ),
         const SizedBox(height: MpTokens.space12),
@@ -602,7 +602,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Ubicación',
+                  tr('Ubicación'),
                   style: MpTokens.caption.copyWith(color: s.textSecondary),
                 ),
                 Text(
@@ -623,10 +623,10 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('En qué buscamos', style: MpTokens.h2.copyWith(color: s.text)),
+        Text(tr('Qué buscamos'), style: MpTokens.h2.copyWith(color: s.text)),
         const SizedBox(height: MpTokens.space4),
         Text(
-          'Las habilidades que más pedís en tus vacantes.',
+          tr('Las habilidades que más pedís en tus vacantes.'),
           style: MpTokens.micro.copyWith(color: s.textTertiary),
         ),
         const SizedBox(height: MpTokens.space12),
@@ -649,11 +649,10 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
           child: MpEmptyState(
             icon: CupertinoIcons.briefcase,
-            title: 'Todavía no publicaste vacantes',
+            title: tr('Todavía no publicaste vacantes'),
             message:
-                'Los candidatos que entren a tu perfil no van a encontrar '
-                'a qué postularse.',
-            actionLabel: 'Publicar vacante',
+                tr('Los candidatos que entren a tu perfil no van a encontrar a qué postularse.'),
+            actionLabel: tr('Publicar vacante'),
             onAction: () async {
               await Navigator.of(context).push(
                 CupertinoPageRoute(
@@ -668,7 +667,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
     }
 
     return [
-      Text('Vacantes activas', style: MpTokens.h2.copyWith(color: s.text)),
+      Text(tr('Vacantes activas'), style: MpTokens.h2.copyWith(color: s.text)),
       const SizedBox(height: MpTokens.space12),
       for (final v in vacantes.take(6)) ...[
         _filaVacante(v),
@@ -693,7 +692,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
         '${v.candidatos} ${v.candidatos == 1 ? 'candidato' : 'candidatos'}',
       ].join('  ·  '),
       badge: v.estado == VacanteEstado.pausada
-          ? const MpStatusBadge(label: 'Pausada', status: MpStatus.paused)
+          ? MpStatusBadge(label: tr('Pausada'), status: MpStatus.paused)
           : null,
       onTap: () async {
         await Navigator.of(context).push(
@@ -726,7 +725,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
         children: [
           Expanded(
             child: MpButton(
-              label: 'Compartir',
+              label: tr('Compartir'),
               icon: CupertinoIcons.share,
               variant: MpButtonVariant.neutral,
               expand: true,
@@ -738,7 +737,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
           // truncado en "Comp…" a 393pt.
           Expanded(
             child: MpButton(
-              label: 'Editar perfil',
+              label: tr('Editar perfil'),
               icon: CupertinoIcons.pencil,
               expand: true,
               onPressed: _editar,
@@ -796,7 +795,7 @@ class _CompanyVideoPoster extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                'Video de la empresa',
+                tr('Video de la empresa'),
                 style: MpTokens.label.copyWith(
                   color: const Color(0xE6FFFFFF),
                   fontSize: 13,
@@ -864,7 +863,7 @@ class _CompanyVideoPlayerPageState extends State<_CompanyVideoPlayerPage> {
           Center(
             child: _hasError
                 ? Text(
-                    'No pudimos cargar el video.',
+                    tr('No pudimos cargar el video.'),
                     style: MpTokens.body.copyWith(
                       color: const Color(0xFFFFFFFF),
                     ),

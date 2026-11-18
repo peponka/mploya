@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../services/application_stage_service.dart';
 import '../ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// Lo que la empresa eligió al mover a alguien de etapa.
 @immutable
@@ -127,13 +128,12 @@ class _CambioEtapaSheetState extends State<_CambioEtapaSheet> {
                     ),
                     const SizedBox(height: MpTokens.space16),
                     Text(
-                      'Mover a ${widget.nombreCandidato}',
+                      tr('Mover a {1}', {'1': widget.nombreCandidato}),
                       style: MpTokens.h2.copyWith(color: s.text),
                     ),
                     const SizedBox(height: MpTokens.space4),
                     Text(
-                      'Ahora está en '
-                      '${applicationStageLabel(widget.estadoActual)}.',
+                      tr('Ahora está en {1}.', {'1': applicationStageLabel(widget.estadoActual)}),
                       style: MpTokens.body.copyWith(
                         color: s.textSecondary,
                         fontSize: 14,
@@ -143,7 +143,7 @@ class _CambioEtapaSheetState extends State<_CambioEtapaSheet> {
 
                     if (destinos.isEmpty)
                       Text(
-                        'Desde esta etapa no hay movimientos disponibles.',
+                        tr('Desde esta etapa no hay movimientos disponibles.'),
                         style: MpTokens.body.copyWith(color: s.textSecondary),
                       )
                     else
@@ -158,8 +158,7 @@ class _CambioEtapaSheetState extends State<_CambioEtapaSheet> {
                     if (requiereOfertaPrevia(widget.estadoActual, 'hired')) ...[
                       const SizedBox(height: MpTokens.space4),
                       Text(
-                        'Para marcarlo como contratado primero tiene que '
-                        'pasar por Con oferta.',
+                        tr('Para marcarlo como contratado primero tiene que pasar por Con oferta.'),
                         style: MpTokens.micro.copyWith(color: s.textTertiary),
                       ),
                     ],
@@ -167,24 +166,24 @@ class _CambioEtapaSheetState extends State<_CambioEtapaSheet> {
                     if (_destino != null) ...[
                       const SizedBox(height: MpTokens.space16),
                       MpFieldLabel(
-                        _pideMotivo ? 'Motivo (obligatorio)' : 'Motivo',
+                        _pideMotivo ? tr('Motivo (obligatorio)') : tr('Motivo'),
                       ),
                       const SizedBox(height: MpTokens.space8),
                       MpTextField(
                         controller: _motivo,
                         placeholder: _pideMotivo
-                            ? 'Por qué no sigue en el proceso'
-                            : 'Opcional',
+                            ? tr('Por qué no sigue en el proceso')
+                            : tr('Opcional'),
                         maxLines: 2,
                         counter: '${_motivo.text.length}/240',
                         onChanged: (_) => setState(() {}),
                       ),
                       const SizedBox(height: MpTokens.space12),
-                      const MpFieldLabel('Notas internas'),
+                      MpFieldLabel(tr('Notas internas')),
                       const SizedBox(height: MpTokens.space8),
                       MpTextField(
                         controller: _notas,
-                        placeholder: 'Sólo las ve tu equipo',
+                        placeholder: tr('Sólo las ve tu equipo'),
                         maxLines: 3,
                         onChanged: (_) => setState(() {}),
                       ),
@@ -192,13 +191,13 @@ class _CambioEtapaSheetState extends State<_CambioEtapaSheet> {
 
                     const SizedBox(height: MpTokens.space20),
                     MpButton(
-                      label: 'Mover de etapa',
+                      label: tr('Mover de etapa'),
                       expand: true,
                       onPressed: _puedeConfirmar ? _confirmar : null,
                     ),
                     const SizedBox(height: MpTokens.space8),
                     MpButton(
-                      label: 'Cancelar',
+                      label: tr('Cancelar'),
                       variant: MpButtonVariant.ghost,
                       expand: true,
                       onPressed: () => Navigator.of(context).pop(),

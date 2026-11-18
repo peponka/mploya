@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'empresa_vacante_detalle_data.dart';
+import '../../l10n/tr.dart';
 
 /// Bandas de ajuste. NO son un dato de la base: son una lectura del score real
 /// que devuelve `match_candidates_for_job`, con los cortes escritos acá para
@@ -14,9 +15,9 @@ enum BandaAjuste { alta, media, baja }
 
 extension BandaInfo on BandaAjuste {
   String get etiqueta => switch (this) {
-        BandaAjuste.alta => 'Alta compatibilidad',
-        BandaAjuste.media => 'Compatibilidad media',
-        BandaAjuste.baja => 'Compatibilidad baja',
+        BandaAjuste.alta => tr('Alta compatibilidad'),
+        BandaAjuste.media => tr('Compatibilidad media'),
+        BandaAjuste.baja => tr('Compatibilidad baja'),
       };
 
   static BandaAjuste de(double score) {
@@ -73,7 +74,7 @@ class CandidatoShortlist {
   }
 
   /// Nombre a mostrar: un perfil confidencial no expone identidad.
-  String get nombreVisible => confidencial ? 'Candidato confidencial' : nombre;
+  String get nombreVisible => confidencial ? tr('Candidato confidencial') : nombre;
 
   int? get matchPct => match == null ? null : (match! * 100).round();
 
@@ -173,7 +174,7 @@ Future<ShortlistData> loadShortlist(String jobId, {int limite = 20}) async {
 
       porId[id] = CandidatoShortlist(
         id: id,
-        nombre: m['name']?.toString() ?? 'Candidato',
+        nombre: m['name']?.toString() ?? tr('Candidato'),
         headline: (m['headline']?.toString().isNotEmpty ?? false)
             ? m['headline'].toString()
             : null,
@@ -217,7 +218,7 @@ Future<ShortlistData> loadShortlist(String jobId, {int limite = 20}) async {
           'candidato';
       porId[id] = CandidatoShortlist(
         id: id,
-        nombre: previo?.nombre ?? p['candidate_name']?.toString() ?? 'Candidato',
+        nombre: previo?.nombre ?? p['candidate_name']?.toString() ?? tr('Candidato'),
         headline: previo?.headline ??
             ((p['candidate_headline']?.toString().isNotEmpty ?? false)
                 ? p['candidate_headline'].toString()

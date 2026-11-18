@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../services/ai_match_service.dart';
 import '../../utils/user_columns.dart';
+import '../../l10n/tr.dart';
 
 /// Compatibilidad real entre un candidato y una vacante.
 ///
@@ -72,7 +73,7 @@ class MatchIaData {
   /// Nombre a mostrar en el encabezado: un candidato confidencial no expone
   /// su identidad acá tampoco, aunque `candidato` guarde el nombre real.
   String get candidatoVisible =>
-      candidatoConfidencial ? 'Candidato confidencial' : candidato;
+      candidatoConfidencial ? tr('Candidato confidencial') : candidato;
 
   /// Sin foto real para un candidato confidencial — mismo criterio que el
   /// resto de Empresa.
@@ -92,9 +93,9 @@ class MatchIaData {
   String? get etiquetaMatch {
     final m = match;
     if (m == null) return null;
-    if (m >= 80) return 'Match alto';
-    if (m >= 60) return 'Match medio';
-    return 'Match bajo';
+    if (m >= 80) return tr('Match alto');
+    if (m >= 60) return tr('Match medio');
+    return tr('Match bajo');
   }
 }
 
@@ -257,7 +258,7 @@ Future<MatchIaData> loadMatchIa({
 
   return MatchIaData(
     match: match,
-    candidato: _textoNoVacio(candidato['name']) ?? 'Candidato',
+    candidato: _textoNoVacio(candidato['name']) ?? tr('Candidato'),
     candidatoHeadline: _textoNoVacio(candidato['headline']),
     candidatoAvatar: _textoNoVacio(candidato['avatar_url']),
     candidatoCiudad:
@@ -265,7 +266,7 @@ Future<MatchIaData> loadMatchIa({
     candidatoConfidencial: (candidato['account_type']?.toString() ?? '')
         .toLowerCase()
         .startsWith('confidenc'),
-    vacante: _textoNoVacio(vacante['title']) ?? 'Vacante',
+    vacante: _textoNoVacio(vacante['title']) ?? tr('Vacante'),
     empresa: _textoNoVacio(empresa?['company']) ??
         _textoNoVacio(vacante['company_name']) ??
         _textoNoVacio(empresa?['name']),

@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_informe_entrevista_data.dart';
+import '../../l10n/tr.dart';
 
 /// Informe de una entrevista con IA.
 ///
@@ -128,8 +129,8 @@ class _EmpresaInformeEntrevistaScreenState
                     0,
                   ),
                   child: MpHeader(
-                    title: 'Resumen IA',
-                    subtitle: 'Generado por Mploya IA',
+                    title: tr('Resumen de IA'),
+                    subtitle: tr('Generado por Mploya IA'),
                     onBack: () => Navigator.of(context).maybePop(),
                     actions: [
                       MpIconButton(
@@ -204,18 +205,16 @@ class _EmpresaInformeEntrevistaScreenState
 
     final (titulo, mensaje) = switch (motivo) {
       MotivoSinInforme.entrevistaIncompleta => (
-          'La entrevista todavía no terminó',
-          'El informe se genera cuando el candidato completa todas sus '
-              'respuestas.',
+          tr('La entrevista todavía no terminó'),
+          tr('El informe se genera cuando el candidato completa todas sus respuestas.'),
         ),
       MotivoSinInforme.informePendiente => (
-          'El informe todavía no está listo',
-          'La entrevista está completa y el análisis se genera después. '
-              'Probá de nuevo en unos minutos.',
+          tr('El informe todavía no está listo'),
+          tr('La entrevista está completa y el análisis se genera después. Probá de nuevo en unos minutos.'),
         ),
       _ => (
-          'No pudimos abrir el informe',
-          'Revisá tu conexión y volvé a intentar.',
+          tr('No pudimos abrir el informe'),
+          tr('Revisá tu conexión y volvé a intentar.'),
         ),
     };
 
@@ -227,7 +226,7 @@ class _EmpresaInformeEntrevistaScreenState
             : CupertinoIcons.doc_text,
         title: titulo,
         message: mensaje,
-        actionLabel: 'Reintentar',
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       ),
     );
@@ -344,13 +343,13 @@ class _EmpresaInformeEntrevistaScreenState
           children: [
             Expanded(
               child: Text(
-                'Evaluación general',
+                tr('Evaluación general'),
                 style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
               ),
             ),
             if (promedio != null)
               Text(
-                'Promedio $promedio',
+                tr('Promedio {1}', {'1': promedio}),
                 style: MpTokens.micro.copyWith(color: s.textTertiary),
               ),
           ],
@@ -400,7 +399,7 @@ class _EmpresaInformeEntrevistaScreenState
               )
             else
               Text(
-                'sin puntaje',
+                tr('sin puntaje'),
                 style: MpTokens.micro.copyWith(color: s.textTertiary),
               ),
             if (p != null)
@@ -436,7 +435,7 @@ class _EmpresaInformeEntrevistaScreenState
     final s = context.mp;
 
     return MpAiCard(
-      title: 'Veredicto de la IA',
+      title: tr('Veredicto de la IA'),
       tag: 'BETA',
       child: Text(
         i.informe.rationale!.trim(),
@@ -456,7 +455,7 @@ class _EmpresaInformeEntrevistaScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Resumen de la entrevista',
+          tr('Resumen de la entrevista'),
           style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
         ),
         const SizedBox(height: MpTokens.space12),
@@ -476,7 +475,7 @@ class _EmpresaInformeEntrevistaScreenState
               if (largo) ...[
                 const SizedBox(height: MpTokens.space8),
                 MpButton(
-                  label: _resumenExpandido ? 'Ver menos' : 'Ver más',
+                  label: _resumenExpandido ? tr('Ver menos') : tr('Ver más'),
                   variant: MpButtonVariant.ghost,
                   size: MpButtonSize.small,
                   onPressed: () => setState(
@@ -500,12 +499,12 @@ class _EmpresaInformeEntrevistaScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Habilidades detectadas',
+          tr('Habilidades detectadas'),
           style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
         ),
         const SizedBox(height: MpTokens.space4),
         Text(
-          'Las que la IA identificó en las respuestas.',
+          tr('Las que la IA identificó en las respuestas.'),
           style: MpTokens.micro.copyWith(color: s.textTertiary),
         ),
         const SizedBox(height: MpTokens.space12),
@@ -532,7 +531,7 @@ class _EmpresaInformeEntrevistaScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Respuestas del candidato',
+          tr('Respuestas del candidato'),
           style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
         ),
         const SizedBox(height: MpTokens.space12),
@@ -560,7 +559,7 @@ class _EmpresaInformeEntrevistaScreenState
                 if (r.tieneVideo && !i.candidatoConfidencial) ...[
                   const SizedBox(height: MpTokens.space12),
                   MpButton(
-                    label: 'Ver respuesta en video',
+                    label: tr('Ver respuesta en video'),
                     icon: CupertinoIcons.play_circle,
                     size: MpButtonSize.small,
                     variant: MpButtonVariant.outline,
@@ -571,7 +570,7 @@ class _EmpresaInformeEntrevistaScreenState
                 if (!r.tieneVideo && !r.tieneTranscripcion) ...[
                   const SizedBox(height: MpTokens.space4),
                   Text(
-                    'Sin respuesta registrada.',
+                    tr('Sin respuesta registrada.'),
                     style: MpTokens.micro.copyWith(color: s.textTertiary),
                   ),
                 ],
@@ -589,10 +588,8 @@ class _EmpresaInformeEntrevistaScreenState
 
     return MpBanner(
       icon: CupertinoIcons.info,
-      title: 'Cómo se generó',
-      message: 'Este informe lo produjo la IA a partir de las respuestas del '
-          'candidato. Los puntajes y el texto son los que devolvió el análisis: '
-          'no se reescriben ni se completan desde la app.',
+      title: tr('Cómo se generó'),
+      message: tr('Este informe lo produjo la IA a partir de las respuestas del candidato. Los puntajes y el texto son los que devolvió el análisis, sin cambios.'),
       color: s.textTertiary,
     );
   }

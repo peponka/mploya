@@ -7,6 +7,7 @@ import '../scheduling_screen.dart';
 import 'empresa_candidato_data.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_match_ia_data.dart';
+import '../../l10n/tr.dart';
 
 /// Match IA entre un candidato y una vacante de la Empresa.
 ///
@@ -181,9 +182,9 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
       padding: const EdgeInsets.all(MpTokens.screenPadding),
       child: MpEmptyState(
         icon: CupertinoIcons.exclamationmark_triangle,
-        title: 'No pudimos calcular el match',
-        message: 'Revisá tu conexión y volvé a intentar.',
-        actionLabel: 'Reintentar',
+        title: tr('No pudimos calcular el match'),
+        message: tr('Revisá tu conexión y volvé a intentar.'),
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       ),
     );
@@ -208,9 +209,9 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
                 icon: CupertinoIcons.chevron_left,
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Match IA',
+                  tr('Match IA'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: MpTokens.darkText,
@@ -229,7 +230,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
             children: [
               Expanded(
                 child: _extremo(
-                  nombre: _data.empresa ?? 'Tu empresa',
+                  nombre: _data.empresa ?? tr('Tu empresa'),
                   detalle: _data.vacante,
                   ciudad: _data.empresaCiudad,
                   avatar: _data.empresaAvatar,
@@ -335,8 +336,8 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
               ),
             ),
             const SizedBox(height: MpTokens.space8),
-            const Text(
-              'Sin match\ncalculado',
+            Text(
+              tr('Sin match\ncalculado'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: MpTokens.darkTextTertiary,
@@ -394,9 +395,8 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
         ..add(
           MpBanner(
             icon: CupertinoIcons.sparkles,
-            title: 'Todavía no hay match calculado',
-            message: 'El match se calcula sobre la vacante. Si es nueva, puede '
-                'tardar en estar listo.',
+            title: tr('Todavía no hay match calculado'),
+            message: tr('El match se calcula sobre la vacante. Si es nueva, puede tardar en estar listo.'),
             color: MpTokens.premium,
           ),
         )
@@ -432,11 +432,10 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
       return [
         MpCard(
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
-          child: const MpEmptyState(
+          child: MpEmptyState(
             icon: CupertinoIcons.tag,
-            title: 'Sin habilidades para cruzar',
-            message: 'Ni la vacante ni el perfil tienen habilidades cargadas, '
-                'así que no hay nada que comparar.',
+            title: tr('Sin habilidades para cruzar'),
+            message: tr('Ni la vacante ni el perfil tienen habilidades cargadas, así que no hay nada que comparar.'),
           ),
         ),
       ];
@@ -444,11 +443,10 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
 
     return [
       MpSectionHeader(
-        title: 'Habilidades',
+        title: tr('Habilidades'),
         subtitle: comunes.isEmpty
-            ? 'Ninguna de las que pide la vacante'
-            : '${comunes.length} de ${comunes.length + faltan.length} '
-                'que pide la vacante',
+            ? tr('Ninguna de las que pide la vacante')
+            : tr('{1} de {2} que pide la vacante', {'1': comunes.length, '2': comunes.length + faltan.length}),
       ),
       const SizedBox(height: MpTokens.space12),
       MpCard(
@@ -458,7 +456,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
           children: [
             if (comunes.isNotEmpty) ...[
               Text(
-                'En común',
+                tr('En común'),
                 style: MpTokens.micro.copyWith(color: s.textSecondary),
               ),
               const SizedBox(height: MpTokens.space8),
@@ -474,7 +472,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
               const SizedBox(height: MpTokens.space16),
             if (faltan.isNotEmpty) ...[
               Text(
-                'No las declara',
+                tr('No las declara'),
                 style: MpTokens.micro.copyWith(color: s.textTertiary),
               ),
               const SizedBox(height: MpTokens.space8),
@@ -494,7 +492,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
 
   List<Widget> _bloqueSalario(MpSurfaceStyle s) {
     return [
-      const MpSectionHeader(title: 'Salario'),
+      MpSectionHeader(title: tr('Salario')),
       const SizedBox(height: MpTokens.space12),
       MpCard(
         radius: MpTokens.radiusLG,
@@ -503,22 +501,21 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
             _filaDato(
               s,
               icono: CupertinoIcons.money_dollar_circle,
-              etiqueta: 'Pide el candidato',
+              etiqueta: tr('Pide el candidato'),
               valor: _data.expectativaCandidato!,
             ),
             const SizedBox(height: MpTokens.space12),
             _filaDato(
               s,
               icono: CupertinoIcons.briefcase,
-              etiqueta: 'Ofrece la vacante',
+              etiqueta: tr('Ofrece la vacante'),
               valor: _data.rangoVacante!,
             ),
             const SizedBox(height: MpTokens.space8),
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Los dos valores son texto libre: se muestran como están, sin '
-                'calcular compatibilidad.',
+                tr('Los dos valores son texto libre: se muestran como están, sin calcular compatibilidad.'),
                 style: MpTokens.micro.copyWith(color: s.textTertiary),
               ),
             ),
@@ -531,18 +528,18 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
   List<Widget> _bloqueUbicacion(MpSurfaceStyle s) {
     final km = _data.distanciaKm!;
     final texto = km < 1
-        ? 'Menos de 1 km'
-        : '${km.toStringAsFixed(km < 10 ? 1 : 0)} km de distancia';
+        ? tr('Menos de 1 km')
+        : tr('{1} km de distancia', {'1': km.toStringAsFixed(km < 10 ? 1 : 0)});
 
     return [
-      const MpSectionHeader(title: 'Ubicación'),
+      MpSectionHeader(title: tr('Ubicación')),
       const SizedBox(height: MpTokens.space12),
       MpCard(
         radius: MpTokens.radiusLG,
         child: _filaDato(
           s,
           icono: CupertinoIcons.placemark,
-          etiqueta: 'Entre el candidato y tu empresa',
+          etiqueta: tr('Entre el candidato y tu empresa'),
           valor: texto,
         ),
       ),
@@ -587,7 +584,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
           children: [
             Expanded(
               child: MpButton(
-                label: 'Mensaje',
+                label: tr('Mensaje'),
                 icon: CupertinoIcons.chat_bubble,
                 variant: MpButtonVariant.neutral,
                 expand: true,
@@ -597,7 +594,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
             const SizedBox(width: MpTokens.space8),
             Expanded(
               child: MpButton(
-                label: _guardado ? 'Guardado' : 'Guardar',
+                label: _guardado ? tr('Guardado') : tr('Guardar'),
                 icon: _guardado
                     ? CupertinoIcons.bookmark_fill
                     : CupertinoIcons.bookmark,
@@ -611,14 +608,14 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
         ),
         const SizedBox(height: MpTokens.space8),
         MpButton(
-          label: 'Agendar entrevista',
+          label: tr('Agendar entrevista'),
           icon: CupertinoIcons.calendar,
           expand: true,
           onPressed: _agendar,
         ),
         const SizedBox(height: MpTokens.space8),
         MpButton(
-          label: 'Ver perfil completo',
+          label: tr('Ver perfil completo'),
           icon: CupertinoIcons.person_crop_circle,
           variant: MpButtonVariant.ghost,
           expand: true,

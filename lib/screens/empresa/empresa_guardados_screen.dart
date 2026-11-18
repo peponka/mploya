@@ -5,6 +5,7 @@ import '../chat_inmail_screen.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_guardados_data.dart';
 import 'empresa_talent_feed_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Candidatos guardados de la Empresa.
 ///
@@ -122,14 +123,14 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
       await showCupertinoDialog<void>(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('No se pudo quitar'),
-          content: const Text(
-            'El candidato sigue guardado. Probá de nuevo en un momento.',
+          title: Text(tr('No se pudo quitar')),
+          content: Text(
+            tr('El candidato sigue guardado. Probá de nuevo en un momento.'),
           ),
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Entendido'),
+              child: Text(tr('Entendido')),
             ),
           ],
         ),
@@ -220,10 +221,10 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Guardados', style: MpTokens.h1.copyWith(color: s.text)),
+              Text(tr('Guardados'), style: MpTokens.h1.copyWith(color: s.text)),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Tu talento guardado, para no perder a los mejores.',
+                tr('Tu talento guardado, para no perder a los mejores.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -249,13 +250,12 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
             ? CupertinoIcons.exclamationmark_triangle
             : CupertinoIcons.bookmark,
         title: _data.error
-            ? 'No pudimos cargar tus guardados'
-            : 'Todavía no guardaste candidatos',
+            ? tr('No pudimos cargar tus guardados')
+            : tr('Todavía no guardaste candidatos'),
         message: _data.error
-            ? 'Revisá tu conexión y volvé a intentar.'
-            : 'Cuando encuentres un perfil que te interese, tocá "Guardar" en '
-                'su ficha y va a aparecer acá.',
-        actionLabel: _data.error ? 'Reintentar' : 'Explorar talento',
+            ? tr('Revisá tu conexión y volvé a intentar.')
+            : tr('Cuando encuentres un perfil que te interese, tocá "Guardar" en su ficha y va a aparecer acá.'),
+        actionLabel: _data.error ? tr('Reintentar') : tr('Explorar talento'),
         onAction: _data.error
             ? _load
             : () => Navigator.of(context)
@@ -276,10 +276,10 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
     final s = context.mp;
 
     final items = <({String valor, String etiqueta})>[
-      (valor: '${_data.total}', etiqueta: 'Guardados'),
-      (valor: '${_data.estaSemana}', etiqueta: 'Esta semana'),
-      (valor: '${_data.verificados}', etiqueta: 'Verificados'),
-      (valor: '${_data.disponibles}', etiqueta: 'Disponibles'),
+      (valor: '${_data.total}', etiqueta: tr('Guardados')),
+      (valor: '${_data.estaSemana}', etiqueta: tr('Esta semana')),
+      (valor: '${_data.verificados}', etiqueta: tr('Verificados')),
+      (valor: '${_data.disponibles}', etiqueta: tr('Disponibles')),
     ];
 
     return MpCard(
@@ -332,7 +332,7 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
   Widget _buscadorWidget() {
     return MpTextField(
       controller: _buscador,
-      placeholder: 'Buscar en guardados…',
+      placeholder: tr('Buscar en guardados…'),
       icon: CupertinoIcons.search,
       onChanged: (v) => setState(() => _query = v),
     );
@@ -351,13 +351,13 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
           children: [
             Expanded(
               child: Text(
-                'Por habilidad',
+                tr('Por habilidad'),
                 style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
               ),
             ),
             if (_tag != null)
               MpButton(
-                label: 'Limpiar',
+                label: tr('Limpiar'),
                 variant: MpButtonVariant.ghost,
                 size: MpButtonSize.small,
                 onPressed: () => setState(() => _tag = null),
@@ -366,7 +366,7 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
         ),
         const SizedBox(height: MpTokens.space4),
         Text(
-          'Agrupado por las habilidades reales de tus guardados.',
+          tr('Agrupado por las habilidades reales de tus guardados.'),
           style: MpTokens.micro.copyWith(color: s.textTertiary),
         ),
         const SizedBox(height: MpTokens.space12),
@@ -429,10 +429,10 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
       return [
         MpCard(
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
-          child: const MpEmptyState(
+          child: MpEmptyState(
             icon: CupertinoIcons.search,
-            title: 'Sin resultados',
-            message: 'Probá con otra búsqueda o quitá el filtro de habilidad.',
+            title: tr('Sin resultados'),
+            message: tr('Probá con otra búsqueda o quitá el filtro de habilidad.'),
           ),
         ),
       ];
@@ -547,7 +547,7 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
             children: [
               Expanded(
                 child: MpButton(
-                  label: 'Ver perfil',
+                  label: tr('Ver perfil'),
                   icon: CupertinoIcons.person,
                   size: MpButtonSize.small,
                   variant: MpButtonVariant.neutral,
@@ -558,7 +558,7 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
               const SizedBox(width: MpTokens.space8),
               Expanded(
                 child: MpButton(
-                  label: 'Mensaje',
+                  label: tr('Mensaje'),
                   icon: CupertinoIcons.chat_bubble,
                   size: MpButtonSize.small,
                   variant: MpButtonVariant.neutral,

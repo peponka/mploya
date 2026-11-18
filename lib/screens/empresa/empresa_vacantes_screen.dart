@@ -5,6 +5,7 @@ import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_vacante_detalle_screen.dart';
 import 'empresa_vacantes_data.dart';
 import '../../widgets/empresa/empresa_header_actions.dart';
+import '../../l10n/tr.dart';
 
 /// Vacantes de la Empresa.
 ///
@@ -36,7 +37,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
   final _searchCtrl = TextEditingController();
   String _query = '';
   int _filtro = 0;
-  String _orden = 'Más recientes';
+  String _orden = tr('Más recientes');
 
   @override
   void initState() {
@@ -70,12 +71,12 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
   /// Filtros disponibles. Sin campo de estado en la base, sólo "Todas".
   List<MpFilterOption> get _filtros {
     if (!_data.soportaEstados) {
-      return [MpFilterOption('Todas', count: _data.total)];
+      return [MpFilterOption(tr('Todas'), count: _data.total)];
     }
     return [
-      MpFilterOption('Todas', count: _data.total),
-      MpFilterOption('Activas', count: _data.activas),
-      MpFilterOption('Pausadas', count: _data.pausadas),
+      MpFilterOption(tr('Todas'), count: _data.total),
+      MpFilterOption(tr('Activas'), count: _data.activas),
+      MpFilterOption(tr('Pausadas'), count: _data.pausadas),
     ];
   }
 
@@ -121,11 +122,11 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
   }
 
   Future<void> _pickOrden() async {
-    const opciones = ['Más recientes', 'Más candidatos'];
+    final opciones = [tr('Más recientes'), tr('Más candidatos')];
     await showCupertinoModalPopup<void>(
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
-        title: const Text('Ordenar por'),
+        title: Text(tr('Ordenar por')),
         actions: [
           for (final opcion in opciones)
             CupertinoActionSheetAction(
@@ -138,7 +139,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -225,10 +226,10 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Vacantes', style: MpTokens.h1.copyWith(color: s.text)),
+        Text(tr('Vacantes'), style: MpTokens.h1.copyWith(color: s.text)),
         const SizedBox(height: MpTokens.space4),
         Text(
-          'Gestioná tus vacantes, seguí su progreso y encontrá al mejor talento.',
+          tr('Gestioná tus vacantes, seguí su progreso y encontrá al mejor talento.'),
           style: MpTokens.body.copyWith(color: s.textSecondary, fontSize: 14.5),
         ),
       ],
@@ -243,7 +244,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
         Expanded(
           child: MpTextField(
             controller: _searchCtrl,
-            placeholder: 'Buscar vacante…',
+            placeholder: tr('Buscar vacante…'),
             icon: CupertinoIcons.search,
             onChanged: (value) => setState(() => _query = value),
           ),
@@ -269,7 +270,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                   color: s.text,
                 ),
                 const SizedBox(width: 7),
-                Text('Orden', style: MpTokens.label.copyWith(color: s.text)),
+                Text(tr('Orden'), style: MpTokens.label.copyWith(color: s.text)),
               ],
             ),
           ),
@@ -287,15 +288,15 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
         icon: CupertinoIcons.briefcase,
         color: MpTokens.primary,
         valor: '${_data.total}',
-        etiqueta: 'Vacantes',
-        pie: 'Totales',
+        etiqueta: tr('Vacantes'),
+        pie: tr('Totales'),
       ),
       if (_data.soportaEstados)
         _metrica(
           icon: CupertinoIcons.play_circle,
           color: MpTokens.primary,
           valor: '${_data.activas}',
-          etiqueta: 'Activas',
+          etiqueta: tr('Activas'),
           pie: _porcentaje(_data.activas),
         ),
       if (_data.soportaEstados)
@@ -303,15 +304,15 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
           icon: CupertinoIcons.pause_circle,
           color: MpTokens.primary,
           valor: '${_data.pausadas}',
-          etiqueta: 'Pausadas',
+          etiqueta: tr('Pausadas'),
           pie: _porcentaje(_data.pausadas),
         ),
       _metrica(
         icon: CupertinoIcons.person_2,
         color: MpTokens.primary,
         valor: _data.conteoNoDisponible ? '—' : '${_data.candidatos}',
-        etiqueta: 'Candidatos',
-        pie: _data.conteoNoDisponible ? 'Sin acceso' : 'Postulaciones',
+        etiqueta: tr('Candidatos'),
+        pie: _data.conteoNoDisponible ? tr('Sin acceso') : tr('Postulaciones'),
       ),
     ];
 
@@ -393,7 +394,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
       children: [
         Expanded(
           child: Text(
-            'Todas las vacantes',
+            tr('Todas las vacantes'),
             style: MpTokens.h2.copyWith(color: s.text, fontSize: 18),
           ),
         ),
@@ -427,9 +428,9 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
           child: MpEmptyState(
             icon: CupertinoIcons.exclamationmark_triangle,
-            title: 'No pudimos cargar tus vacantes',
-            message: 'Revisá tu conexión y volvé a intentarlo.',
-            actionLabel: 'Reintentar',
+            title: tr('No pudimos cargar tus vacantes'),
+            message: tr('Revisá tu conexión y volvé a intentarlo.'),
+            actionLabel: tr('Reintentar'),
             onAction: _load,
           ),
         ),
@@ -444,12 +445,12 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
           child: MpEmptyState(
             icon: CupertinoIcons.briefcase,
             title: _data.total == 0
-                ? 'Todavía no publicaste vacantes'
-                : 'Sin resultados',
+                ? tr('Todavía no publicaste vacantes')
+                : tr('Sin resultados'),
             message: _data.total == 0
-                ? 'Publicá tu primera vacante y empezá a recibir candidatos.'
-                : 'Probá con otra búsqueda o cambiá el filtro.',
-            actionLabel: _data.total == 0 ? 'Publicar vacante' : null,
+                ? tr('Publicá tu primera vacante y empezá a recibir candidatos.')
+                : tr('Probá con otra búsqueda o cambiá el filtro.'),
+            actionLabel: _data.total == 0 ? tr('Publicar vacante') : null,
             onAction: _data.total == 0 ? _nuevaVacante : null,
           ),
         ),
@@ -519,8 +520,8 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                       const SizedBox(width: MpTokens.space8),
                       MpStatusBadge(
                         label: vacante.estado == VacanteEstado.activa
-                            ? 'Activa'
-                            : 'Pausada',
+                            ? tr('Activa')
+                            : tr('Pausada'),
                         status: vacante.estado == VacanteEstado.activa
                             ? MpStatus.active
                             : MpStatus.paused,
@@ -560,7 +561,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                     Flexible(
                       child: Text(
                         _data.conteoNoDisponible
-                            ? 'Candidatos no disponibles'
+                            ? tr('Candidatos no disponibles')
                             : '${vacante.candidatos} '
                                   '${vacante.candidatos == 1 ? 'candidato' : 'candidatos'}',
                         maxLines: 1,
@@ -620,9 +621,9 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
   Widget _bannerCrear() {
     return MpBanner(
       icon: CupertinoIcons.briefcase,
-      title: '¿Querés publicar una nueva vacante?',
-      message: 'Creá una vacante y encontrá al talento ideal más rápido.',
-      actionLabel: 'Nueva vacante',
+      title: tr('¿Querés publicar una nueva vacante?'),
+      message: tr('Creá una vacante y encontrá al talento ideal más rápido.'),
+      actionLabel: tr('Nueva vacante'),
       onAction: _nuevaVacante,
     );
   }

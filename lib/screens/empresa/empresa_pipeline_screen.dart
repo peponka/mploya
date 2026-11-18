@@ -14,6 +14,7 @@ import 'empresa_oferta_detalle_screen.dart';
 import '../../navigation/main_navigation.dart'
     show requestEmpresaTabNotifier;
 import '../../widgets/empresa/empresa_header_actions.dart';
+import '../../l10n/tr.dart';
 
 /// Etapas del pipeline de Empresa.
 ///
@@ -171,7 +172,7 @@ Future<PipelineData> loadEmpresaPipeline() async {
       final v = raw as Map;
       final id = v['id']?.toString();
       if (id == null || id.isEmpty) continue;
-      titulos[id] = v['title']?.toString() ?? 'Vacante';
+      titulos[id] = v['title']?.toString() ?? tr('Vacante');
     }
     if (titulos.isEmpty) return PipelineData.empty;
 
@@ -227,7 +228,7 @@ Future<PipelineData> loadEmpresaPipeline() async {
           vacante: titulos[jobId],
           usuario: NexUser.fromJson({
             'id': candidatoId,
-            'name': perfil?['candidate_name']?.toString() ?? 'Candidato',
+            'name': perfil?['candidate_name']?.toString() ?? tr('Candidato'),
             'headline': perfil?['candidate_headline'],
             'avatar_url': perfil?['candidate_avatar_url'],
             'account_type': confidencial ? 'confidencial' : 'candidato',
@@ -347,7 +348,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
       c.usuario.accountType.toLowerCase().startsWith('confidenc');
 
   String _nombre(CandidatoPipeline c) =>
-      _esConfidencial(c) ? 'Candidato confidencial' : c.usuario.name;
+      _esConfidencial(c) ? tr('Candidato confidencial') : c.usuario.name;
 
   /// Lo que se ve en la lista: filtro de etapa + búsqueda por nombre, puesto
   /// o vacante.
@@ -440,13 +441,12 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Mis candidatos',
+                  tr('Mis candidatos'),
                   style: MpTokens.h1.copyWith(color: s.text),
                 ),
                 const SizedBox(height: MpTokens.space4),
                 Text(
-                  'Seguí a cada persona desde que se postula hasta que la '
-                  'contratás.',
+                  tr('Seguí a cada persona desde que se postula hasta que la contratás.'),
                   style: MpTokens.body.copyWith(
                     color: s.textSecondary,
                     fontSize: 14,
@@ -467,7 +467,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
       padding: const EdgeInsets.symmetric(horizontal: MpTokens.screenPadding),
       child: MpTextField(
         controller: _buscador,
-        placeholder: 'Buscar por nombre, puesto o vacante…',
+        placeholder: tr('Buscar por nombre, puesto o vacante…'),
         icon: CupertinoIcons.search,
         onChanged: (value) => setState(() => _query = value),
       ),
@@ -486,7 +486,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
           vertical: MpTokens.space12,
         ),
         children: [
-          _chip(label: 'Todos', cantidad: _data.total, etapa: null),
+          _chip(label: tr('Todos'), cantidad: _data.total, etapa: null),
           for (final etapa in EtapaPipeline.values) ...[
             const SizedBox(width: MpTokens.space8),
             _chip(
@@ -582,7 +582,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
           const SizedBox(height: MpTokens.space12),
           Text(
             buscando
-                ? 'Sin resultados'
+                ? tr('Sin resultados')
                 : 'Nadie en "${_filtro?.etiqueta ?? 'Todos'}" por ahora',
             textAlign: TextAlign.center,
             style: MpTokens.title.copyWith(color: s.text),
@@ -590,8 +590,8 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
           const SizedBox(height: MpTokens.space4),
           Text(
             buscando
-                ? 'Probá con otro nombre o cambiá de etapa.'
-                : 'Cuando muevas a alguien a esta etapa va a aparecer acá.',
+                ? tr('Probá con otro nombre o cambiá de etapa.')
+                : tr('Cuando muevas a alguien a esta etapa va a aparecer acá.'),
             textAlign: TextAlign.center,
             style: MpTokens.body.copyWith(
               color: s.textSecondary,
@@ -601,7 +601,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
           if (_filtro != null || buscando) ...[
             const SizedBox(height: MpTokens.space16),
             MpButton(
-              label: 'Ver todos',
+              label: tr('Ver todos'),
               variant: MpButtonVariant.outline,
               onPressed: () {
                 _buscador.clear();
@@ -621,9 +621,9 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     if (_data.error) {
       return MpEmptyState(
         icon: CupertinoIcons.exclamationmark_triangle,
-        title: 'No pudimos cargar tus candidatos',
-        message: 'Revisá tu conexión y volvé a intentar.',
-        actionLabel: 'Reintentar',
+        title: tr('No pudimos cargar tus candidatos'),
+        message: tr('Revisá tu conexión y volvé a intentar.'),
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       );
     }
@@ -634,7 +634,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     if (_data.sinSoporte > 0) {
       return MpEmptyState(
         icon: CupertinoIcons.exclamationmark_circle,
-        title: 'Hay postulaciones que la app no sabe ubicar',
+        title: tr('Hay postulaciones que la app no sabe ubicar'),
         message: 'Tenés ${_data.sinSoporte} '
             '${_data.sinSoporte == 1 ? "postulación" : "postulaciones"} '
             'con un estado que esta versión no reconoce. Actualizá la app '
@@ -644,11 +644,10 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
 
     return MpEmptyState(
       icon: CupertinoIcons.person_2,
-      title: 'Todavía no hay candidatos en proceso',
-      message: 'Cuando alguien se postule a una de tus vacantes va a aparecer '
-          'acá, y desde esta pantalla lo movés de etapa.',
+      title: tr('Todavía no hay candidatos en proceso'),
+      message: tr('Cuando alguien se postule a una de tus vacantes va a aparecer acá, y desde esta pantalla lo movés de etapa.'),
       // Sólo como pestaña: lleva al feed de talento de la barra.
-      actionLabel: Navigator.of(context).canPop() ? null : 'Descubrir talento',
+      actionLabel: Navigator.of(context).canPop() ? null : tr('Descubrir talento'),
       onAction: Navigator.of(context).canPop()
           ? null
           : () => requestEmpresaTabNotifier.value = 0,
@@ -756,14 +755,14 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
               children: [
                 _accionTarjeta(
                   icon: CupertinoIcons.arrow_right_arrow_left,
-                  label: 'Mover de etapa',
+                  label: tr('Mover de etapa'),
                   destacada: true,
                   onTap: () => _moverEtapa(c, nombre),
                 ),
                 const Spacer(),
                 _accionTarjeta(
                   icon: CupertinoIcons.chat_bubble,
-                  label: 'Mensaje',
+                  label: tr('Mensaje'),
                   onTap: () => Navigator.of(context).push(
                     CupertinoPageRoute(
                       builder: (_) => ChatInmailScreen(targetUser: c.usuario),
@@ -853,7 +852,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
   Future<void> _acciones(CandidatoPipeline c) async {
     final confidencial =
         c.usuario.accountType.toLowerCase().startsWith('confidenc');
-    final nombre = confidencial ? 'Candidato confidencial' : c.usuario.name;
+    final nombre = confidencial ? tr('Candidato confidencial') : c.usuario.name;
 
     await showCupertinoModalPopup<void>(
       context: context,
@@ -861,7 +860,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
         title: Text(nombre),
         message: Text(
           c.vacante == null
-              ? 'Está en ${c.etapa.etiqueta}'
+              ? tr('Está en {1}', {'1': c.etapa.etiqueta})
               : '${c.vacante} · ${c.etapa.etiqueta}',
         ),
         actions: [
@@ -870,7 +869,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
               Navigator.pop(sheetContext);
               _moverEtapa(c, nombre);
             },
-            child: const Text('Mover de etapa'),
+            child: Text(tr('Mover de etapa')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
@@ -885,7 +884,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                 ),
               );
             },
-            child: const Text('Ver historial'),
+            child: Text(tr('Ver historial')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
@@ -897,19 +896,19 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                 ),
               );
             },
-            child: const Text('Ver perfil'),
+            child: Text(tr('Ver perfil')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(sheetContext);
               _oferta(c, nombre);
             },
-            child: const Text('Oferta'),
+            child: Text(tr('Oferta')),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -929,7 +928,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     if (!mounted) return;
     setState(() => _loading = false);
 
-    final vacante = c.vacante ?? 'Vacante';
+    final vacante = c.vacante ?? tr('Vacante');
     if (existente == null) {
       await Navigator.of(context).push(
         CupertinoPageRoute(
@@ -977,7 +976,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     } on StageChangeException catch (e) {
       if (!mounted) return;
       setState(() => _loading = false);
-      await _avisar('No se pudo mover', e.mensaje);
+      await _avisar(tr('No se pudo mover'), e.mensaje);
       return;
     }
     if (!mounted) return;
@@ -1005,7 +1004,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),

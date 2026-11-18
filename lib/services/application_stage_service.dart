@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../l10n/tr.dart';
 
 /// Etapas de una postulación y su historial (migraciones 029 y 050).
 ///
@@ -31,19 +32,19 @@ const String kApplicationRejected = 'rejected';
 /// Etiqueta en castellano de cada estado. Se usa en Pipeline, historial y
 /// Contrataciones para que las tres pantallas digan lo mismo.
 String applicationStageLabel(String status) => switch (status) {
-      'pending' => 'Nuevo',
-      'viewed' => 'Visto',
-      'interviewing' => 'En entrevista',
-      'accepted' => 'Con oferta',
-      'hired' => 'Contratado',
-      'rejected' => 'Descartado',
+      'pending' => tr('Nuevo'),
+      'viewed' => tr('Visto'),
+      'interviewing' => tr('En entrevista'),
+      'accepted' => tr('Con oferta'),
+      'hired' => tr('Contratado'),
+      'rejected' => tr('Descartado'),
       _ => status,
     };
 
 /// Frase corta para el historial: "pasó a En entrevista".
 String applicationStageVerb(String status) => switch (status) {
-      'hired' => 'Contratado',
-      'rejected' => 'Descartado',
+      'hired' => tr('Contratado'),
+      'rejected' => tr('Descartado'),
       _ => applicationStageLabel(status),
     };
 
@@ -99,38 +100,37 @@ StageChangeException _traducir(Object e) {
 
   if (texto.contains('hace falta un motivo')) {
     return StageChangeException(
-      'Para descartar a alguien hace falta anotar el motivo.',
+      tr('Para descartar a alguien hace falta anotar el motivo.'),
       original: e,
     );
   }
   if (texto.contains('transición no permitida')) {
     return StageChangeException(
-      'Ese cambio de etapa no está permitido desde la etapa actual. '
-      'Actualizá la pantalla y probá de nuevo.',
+      tr('Ese cambio de etapa no está permitido desde la etapa actual. Actualizá la pantalla y probá de nuevo.'),
       original: e,
     );
   }
   if (texto.contains('no existe o no pertenece') ||
       texto.contains('dejó de pertenecer')) {
     return StageChangeException(
-      'Esta postulación ya no está disponible para tu empresa.',
+      tr('Esta postulación ya no está disponible para tu empresa.'),
       original: e,
     );
   }
   if (texto.contains('sin sesión activa')) {
     return StageChangeException(
-      'Tu sesión se cerró. Volvé a entrar para seguir.',
+      tr('Tu sesión se cerró. Volvé a entrar para seguir.'),
       original: e,
     );
   }
   if (texto.contains('240 caracteres')) {
     return StageChangeException(
-      'El motivo es muy largo. Dejá lo esencial acá y el resto en las notas.',
+      tr('El motivo es muy largo. Dejá lo esencial acá y el resto en las notas.'),
       original: e,
     );
   }
   return StageChangeException(
-    'No pudimos cambiar la etapa en este momento. Probá de nuevo.',
+    tr('No pudimos cambiar la etapa en este momento. Probá de nuevo.'),
     original: e,
   );
 }
@@ -153,8 +153,8 @@ Future<void> setApplicationStage({
 }) async {
   final motivo = reason?.trim();
   if (status == kApplicationRejected && (motivo == null || motivo.isEmpty)) {
-    throw const StageChangeException(
-      'Para descartar a alguien hace falta anotar el motivo.',
+    throw StageChangeException(
+      tr('Para descartar a alguien hace falta anotar el motivo.'),
     );
   }
 
@@ -225,9 +225,9 @@ class ApplicationStageEvent {
   /// con la sesión. Cuando exista el equipo, acá se resuelve el nombre real
   /// del integrante en vez de esta etiqueta.
   String actorLabel(String? miUid) {
-    if (changedById == null) return 'Sistema';
-    if (miUid != null && changedById == miUid) return 'Vos';
-    return 'Otro integrante';
+    if (changedById == null) return tr('Sistema');
+    if (miUid != null && changedById == miUid) return tr('Vos');
+    return tr('Otro integrante');
   }
 }
 

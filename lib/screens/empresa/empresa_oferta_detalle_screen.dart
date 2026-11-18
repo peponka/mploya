@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../services/job_offer_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_crear_oferta_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Detalle de una oferta desde el lado de la empresa (migración 051, E2).
 ///
@@ -59,7 +60,7 @@ class _EmpresaOfertaDetalleScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'No pudimos cargar la oferta.';
+        _error = tr('No pudimos cargar la oferta.');
         _cargando = false;
       });
     }
@@ -88,20 +89,19 @@ class _EmpresaOfertaDetalleScreenState
     final confirmar = await showCupertinoDialog<bool>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('¿Retirar esta oferta?'),
-        content: const Text(
-          'El candidato ya no va a poder responderla. Esta acción no se '
-          'puede deshacer.',
+        title: Text(tr('¿Retirar esta oferta?')),
+        content: Text(
+          tr('El candidato ya no va a poder responderla. Esta acción no se puede deshacer.'),
         ),
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Retirar'),
+            child: Text(tr('Retirar')),
           ),
         ],
       ),
@@ -117,7 +117,7 @@ class _EmpresaOfertaDetalleScreenState
       _avisar(e.mensaje);
     } catch (_) {
       if (!mounted) return;
-      _avisar('No pudimos retirar la oferta. Probá de nuevo.');
+      _avisar(tr('No pudimos retirar la oferta. Probá de nuevo.'));
     } finally {
       if (mounted) setState(() => _accionando = false);
     }
@@ -131,7 +131,7 @@ class _EmpresaOfertaDetalleScreenState
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),
@@ -191,23 +191,23 @@ class _EmpresaOfertaDetalleScreenState
       if (_error != null)
         MpEmptyState(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No pudimos cargar la oferta',
+          title: tr('No pudimos cargar la oferta'),
           message: _error!,
-          actionLabel: 'Reintentar',
+          actionLabel: tr('Reintentar'),
           onAction: _cargar,
         )
       else if (oferta == null)
-        const MpEmptyState(
+        MpEmptyState(
           icon: CupertinoIcons.doc_text,
-          title: 'Esta postulación todavía no tiene oferta',
-          message: 'Se creó y se retiró, o todavía no se hizo ninguna.',
+          title: tr('Esta postulación todavía no tiene oferta'),
+          message: tr('Se creó y se retiró, o todavía no se hizo ninguna.'),
         )
       else ...[
         _tarjetaOferta(oferta),
         const SizedBox(height: MpTokens.space20),
         if (oferta.abierta) ...[
           MpButton(
-            label: 'Revisar oferta',
+            label: tr('Revisar oferta'),
             expand: true,
             variant: MpButtonVariant.outline,
             loading: _accionando,
@@ -215,7 +215,7 @@ class _EmpresaOfertaDetalleScreenState
           ),
           const SizedBox(height: MpTokens.space8),
           MpButton(
-            label: 'Retirar oferta',
+            label: tr('Retirar oferta'),
             expand: true,
             variant: MpButtonVariant.ghost,
             color: MpTokens.danger,
@@ -224,7 +224,7 @@ class _EmpresaOfertaDetalleScreenState
           const SizedBox(height: MpTokens.space20),
         ],
         if (_versiones.isNotEmpty) ...[
-          Text('Historial', style: MpTokens.h2.copyWith(color: s.text, fontSize: 17)),
+          Text(tr('Historial'), style: MpTokens.h2.copyWith(color: s.text, fontSize: 17)),
           const SizedBox(height: MpTokens.space12),
           for (final v in _versiones.reversed) ...[
             _filaVersion(v),
@@ -267,16 +267,16 @@ class _EmpresaOfertaDetalleScreenState
                 style: MpTokens.body.copyWith(color: s.textSecondary)),
           ],
           const SizedBox(height: MpTokens.space16),
-          _dato('Fecha de inicio', o.startDate == null
+          _dato(tr('Fecha de inicio'), o.startDate == null
               ? '—'
               : '${o.startDate!.day}/${o.startDate!.month}/${o.startDate!.year}'),
-          _dato('Vencimiento', o.expiresAt == null
+          _dato(tr('Vencimiento'), o.expiresAt == null
               ? '—'
               : '${o.expiresAt!.day}/${o.expiresAt!.month}/${o.expiresAt!.year}'),
           if (o.decidedAt != null)
-            _dato('Respondida el',
+            _dato(tr('Respondida el'),
                 '${o.decidedAt!.day}/${o.decidedAt!.month}/${o.decidedAt!.year}'),
-          if (o.declineReason != null) _dato('Motivo', o.declineReason!),
+          if (o.declineReason != null) _dato(tr('Motivo'), o.declineReason!),
           if (o.benefits.isNotEmpty) ...[
             const SizedBox(height: MpTokens.space12),
             Wrap(

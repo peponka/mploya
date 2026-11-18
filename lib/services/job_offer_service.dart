@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../l10n/tr.dart';
 
 /// Ofertas laborales reales (migración 051).
 ///
@@ -32,14 +33,14 @@ const List<String> kOfferClosedStatuses = [
 ];
 
 String offerStatusLabel(String status) => switch (status) {
-      'draft' => 'Borrador',
-      'sent' => 'Enviada',
-      'viewed' => 'Vista',
-      'changes_requested' => 'Cambios pedidos',
-      'accepted' => 'Aceptada',
-      'declined' => 'Rechazada',
-      'withdrawn' => 'Retirada',
-      'expired' => 'Vencida',
+      'draft' => tr('Borrador'),
+      'sent' => tr('Enviada'),
+      'viewed' => tr('Vista'),
+      'changes_requested' => tr('Cambios pedidos'),
+      'accepted' => tr('Aceptada'),
+      'declined' => tr('Rechazada'),
+      'withdrawn' => tr('Retirada'),
+      'expired' => tr('Vencida'),
       _ => status,
     };
 
@@ -47,15 +48,15 @@ String offerStatusLabel(String status) => switch (status) {
 bool offerStatusAbierta(String status) => kOfferOpenStatuses.contains(status);
 
 String offerChangeKindLabel(String changeKind) => switch (changeKind) {
-      'creada' => 'Oferta creada',
-      'enviada' => 'Oferta enviada',
-      'revisada' => 'Oferta revisada',
-      'vista' => 'El candidato la vio',
-      'cambios_pedidos' => 'Pidió cambios',
-      'aceptada' => 'Oferta aceptada',
-      'rechazada' => 'Oferta rechazada',
-      'retirada' => 'Oferta retirada',
-      'vencida' => 'Oferta vencida',
+      'creada' => tr('Oferta creada'),
+      'enviada' => tr('Oferta enviada'),
+      'revisada' => tr('Oferta revisada'),
+      'vista' => tr('El candidato la vio'),
+      'cambios_pedidos' => tr('Pidió cambios'),
+      'aceptada' => tr('Oferta aceptada'),
+      'rechazada' => tr('Oferta rechazada'),
+      'retirada' => tr('Oferta retirada'),
+      'vencida' => tr('Oferta vencida'),
       _ => changeKind,
     };
 
@@ -161,7 +162,7 @@ class JobOffer {
       (m) => '.',
     );
     final periodo = switch (salaryPeriod) {
-      'anual' => '/año',
+      'anual' => tr('/año'),
       'hora' => '/hora',
       _ => '/mes',
     };
@@ -169,9 +170,9 @@ class JobOffer {
   }
 
   String get modalidadLabel => switch (modalidad) {
-        'presencial' => 'Presencial',
-        'hibrido' => 'Híbrido',
-        'remoto' => 'Remoto',
+        'presencial' => tr('Presencial'),
+        'hibrido' => tr('Híbrido'),
+        'remoto' => tr('Remoto'),
         _ => '',
       };
 }
@@ -234,39 +235,37 @@ JobOfferException _traducir(Object e) {
 
   if (texto.contains('ya tiene una oferta abierta')) {
     return JobOfferException(
-      'Esta postulación ya tiene una oferta abierta. Retirala o esperá su '
-      'respuesta antes de crear otra.',
+      tr('Esta postulación ya tiene una oferta abierta. Retirala o esperá su respuesta antes de crear otra.'),
       original: e,
     );
   }
   if (texto.contains('ya está contratada')) {
     return JobOfferException(
-      'Esta persona ya está contratada.',
+      tr('Esta persona ya está contratada.'),
       original: e,
     );
   }
   if (texto.contains('descartado')) {
     return JobOfferException(
-      'No se le puede hacer una oferta a alguien descartado.',
+      tr('No se le puede hacer una oferta a alguien descartado.'),
       original: e,
     );
   }
   if (texto.contains('faltan datos')) {
     return JobOfferException(
-      'Faltan datos para enviarla: monto, moneda, fecha de inicio y '
-      'vencimiento son obligatorios.',
+      tr('Faltan datos para enviarla: monto, moneda, fecha de inicio y vencimiento son obligatorios.'),
       original: e,
     );
   }
   if (texto.contains('vencimiento tiene que ser posterior')) {
     return JobOfferException(
-      'La fecha de vencimiento tiene que ser posterior a ahora.',
+      tr('La fecha de vencimiento tiene que ser posterior a ahora.'),
       original: e,
     );
   }
   if (texto.contains('la oferta venció')) {
     return JobOfferException(
-      'Esta oferta venció y ya no se puede responder.',
+      tr('Esta oferta venció y ya no se puede responder.'),
       original: e,
     );
   }
@@ -274,30 +273,30 @@ JobOfferException _traducir(Object e) {
       texto.contains('ya fue enviada o está cerrada') ||
       texto.contains('ya está cerrada')) {
     return JobOfferException(
-      'Esta oferta ya no está abierta. Actualizá la pantalla.',
+      tr('Esta oferta ya no está abierta. Actualizá la pantalla.'),
       original: e,
     );
   }
   if (texto.contains('hace falta un mensaje')) {
     return JobOfferException(
-      'Para rechazar o pedir cambios hace falta escribir un mensaje.',
+      tr('Para rechazar o pedir cambios hace falta escribir un mensaje.'),
       original: e,
     );
   }
   if (texto.contains('no existe o no es') || texto.contains('no existe o no pertenece')) {
     return JobOfferException(
-      'Esta oferta ya no está disponible.',
+      tr('Esta oferta ya no está disponible.'),
       original: e,
     );
   }
   if (texto.contains('sin sesión activa')) {
     return JobOfferException(
-      'Tu sesión se cerró. Volvé a entrar para seguir.',
+      tr('Tu sesión se cerró. Volvé a entrar para seguir.'),
       original: e,
     );
   }
   return JobOfferException(
-    'No pudimos completar la acción en este momento. Probá de nuevo.',
+    tr('No pudimos completar la acción en este momento. Probá de nuevo.'),
     original: e,
   );
 }
@@ -412,8 +411,8 @@ Future<void> respondToJobOffer({
 }) async {
   final msg = message?.trim();
   if (decision != 'accepted' && (msg == null || msg.isEmpty)) {
-    throw const JobOfferException(
-      'Para rechazar o pedir cambios hace falta escribir un mensaje.',
+    throw JobOfferException(
+      tr('Para rechazar o pedir cambios hace falta escribir un mensaje.'),
     );
   }
 

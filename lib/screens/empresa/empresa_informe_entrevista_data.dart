@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/ai_interview_models.dart';
 import '../../services/ai_interview_service.dart';
 import '../../utils/user_columns.dart';
+import '../../l10n/tr.dart';
 
 /// Una competencia evaluada por la IA.
 ///
@@ -94,7 +95,7 @@ class InformeEntrevista {
   /// Nombre a mostrar: un candidato confidencial no expone su identidad acá
   /// tampoco, aunque `candidato` guarde el nombre real.
   String get candidatoVisible =>
-      candidatoConfidencial ? 'Candidato confidencial' : candidato;
+      candidatoConfidencial ? tr('Candidato confidencial') : candidato;
 
   /// Sin foto real para un candidato confidencial — mismo criterio que el
   /// resto de Empresa.
@@ -183,7 +184,7 @@ Future<InformeEntrevistaData> loadInformeEntrevista(String interviewId) async {
   }
 
   // ── Candidato y vacante ──
-  var candidato = 'Candidato';
+  var candidato = tr('Candidato');
   String? headline;
   String? avatar;
   String? vacante;
@@ -196,7 +197,7 @@ Future<InformeEntrevistaData> loadInformeEntrevista(String interviewId) async {
         .eq('id', entrevista.candidateId)
         .maybeSingle();
     if (fila != null) {
-      candidato = fila['name']?.toString() ?? 'Candidato';
+      candidato = fila['name']?.toString() ?? tr('Candidato');
       final h = fila['headline']?.toString() ?? '';
       headline = h.isEmpty ? null : h;
       final a = fila['avatar_url']?.toString() ?? '';
@@ -269,7 +270,7 @@ Future<InformeEntrevistaData> loadInformeEntrevista(String interviewId) async {
       final transcript = f['transcript']?.toString() ?? '';
       respuestas.add(
         RespuestaEntrevista(
-          pregunta: textoPorId[idPregunta] ?? 'Pregunta de la entrevista',
+          pregunta: textoPorId[idPregunta] ?? tr('Pregunta de la entrevista'),
           videoUrl: video.isEmpty ? null : video,
           transcripcion: transcript.isEmpty ? null : transcript,
         ),

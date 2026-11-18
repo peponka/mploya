@@ -5,6 +5,7 @@ import '../chat_inmail_screen.dart';
 import '../../models/models.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_proceso_data.dart';
+import '../../l10n/tr.dart';
 
 /// Contrataciones de la Empresa.
 ///
@@ -137,12 +138,12 @@ class _EmpresaContratacionesScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Contrataciones',
+                tr('Contrataciones'),
                 style: MpTokens.h1.copyWith(color: s.text),
               ),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Las personas que ya sumaste a tu equipo.',
+                tr('Las personas que ya sumaste a tu equipo.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -165,13 +166,12 @@ class _EmpresaContratacionesScreenState
             ? CupertinoIcons.exclamationmark_triangle
             : CupertinoIcons.checkmark_seal,
         title: _data.error
-            ? 'No pudimos cargar las contrataciones'
-            : 'Todavía no hay contrataciones',
+            ? tr('No pudimos cargar las contrataciones')
+            : tr('Todavía no hay contrataciones'),
         message: _data.error
-            ? 'Revisá tu conexión y volvé a intentar.'
-            : 'Cuando marques a un candidato como contratado en Mis candidatos, '
-                'va a aparecer acá.',
-        actionLabel: _data.error ? 'Reintentar' : null,
+            ? tr('Revisá tu conexión y volvé a intentar.')
+            : tr('Cuando marques a un candidato como contratado en Mis candidatos, va a aparecer acá.'),
+        actionLabel: _data.error ? tr('Reintentar') : null,
         onAction: _data.error ? _load : null,
       ),
     );
@@ -183,8 +183,8 @@ class _EmpresaContratacionesScreenState
         _data.personas.where((p) => p.vacante != null).length;
 
     final items = <({String valor, String etiqueta})>[
-      (valor: '${_data.total}', etiqueta: 'Contratados'),
-      (valor: '$conVacante', etiqueta: 'Con vacante'),
+      (valor: '${_data.total}', etiqueta: tr('Contratados')),
+      (valor: '$conVacante', etiqueta: tr('Con vacante')),
     ];
 
     return MpCard(
@@ -279,8 +279,8 @@ class _EmpresaContratacionesScreenState
                 ),
               ),
               const SizedBox(width: MpTokens.space8),
-              const MpStatusBadge(
-                label: 'Contratado',
+              MpStatusBadge(
+                label: tr('Contratado'),
                 status: MpStatus.active,
               ),
             ],
@@ -298,7 +298,7 @@ class _EmpresaContratacionesScreenState
                 child: Text(
                   // Sin vacante registrada NO se adivina: viene del pipeline,
                   // que no guarda a qué vacante corresponde.
-                  p.vacante ?? 'Vacante no registrada',
+                  p.vacante ?? tr('Vacante no registrada'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MpTokens.micro.copyWith(
@@ -318,7 +318,7 @@ class _EmpresaContratacionesScreenState
           ),
           const SizedBox(height: MpTokens.space12),
           MpButton(
-            label: 'Escribirle',
+            label: tr('Escribirle'),
             icon: CupertinoIcons.chat_bubble,
             size: MpButtonSize.small,
             variant: MpButtonVariant.neutral,
@@ -345,7 +345,7 @@ class _EmpresaContratacionesScreenState
   Widget _avisoSinVacante(int cuantos) {
     return MpBanner(
       icon: CupertinoIcons.info,
-      title: 'Sin vacante asociada',
+      title: tr('Sin vacante asociada'),
       message: '$cuantos ${cuantos == 1 ? 'contratación viene' : 'contrataciones vienen'} '
           'del pipeline, que no guarda a qué vacante corresponde. Para que '
           'quede registrada, la contratación tiene que salir de una postulación.',
@@ -358,9 +358,8 @@ class _EmpresaContratacionesScreenState
 
     return MpBanner(
       icon: CupertinoIcons.info,
-      title: 'Qué no queda registrado',
-      message: 'No se guarda la fecha de contratación ni la de ingreso, el '
-          'salario final, el manager ni el período de prueba.',
+      title: tr('Qué no queda registrado'),
+      message: tr('No se guarda la fecha de contratación ni la de ingreso, el salario final, el manager ni el período de prueba.'),
       color: s.textTertiary,
     );
   }

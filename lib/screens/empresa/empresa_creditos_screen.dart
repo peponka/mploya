@@ -4,6 +4,7 @@ import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_confidenciales_screen.dart';
 import 'empresa_creditos_data.dart';
+import '../../l10n/tr.dart';
 
 /// Créditos y consumo de la Empresa.
 ///
@@ -100,12 +101,12 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
       await showCupertinoDialog<void>(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('No pudimos activar los créditos'),
-          content: const Text('Probá de nuevo en unos minutos.'),
+          title: Text(tr('No pudimos activar los créditos')),
+          content: Text(tr('Probá de nuevo en unos minutos.')),
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Entendido'),
+              child: Text(tr('Entendido')),
             ),
           ],
         ),
@@ -180,10 +181,10 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Créditos', style: MpTokens.h1.copyWith(color: s.text)),
+              Text(tr('Créditos'), style: MpTokens.h1.copyWith(color: s.text)),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Tu saldo y en qué lo usaste.',
+                tr('Tu saldo y en qué lo usaste.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -202,10 +203,10 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
     if (_data.billeteraNoDisponible) {
       return MpBanner(
         icon: CupertinoIcons.exclamationmark_triangle,
-        title: 'No pudimos leer tu saldo',
-        message: 'Revisá tu conexión y volvé a intentar.',
+        title: tr('No pudimos leer tu saldo'),
+        message: tr('Revisá tu conexión y volvé a intentar.'),
         color: MpTokens.danger,
-        actionLabel: 'Reintentar',
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       );
     }
@@ -223,7 +224,7 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Créditos disponibles',
+                  tr('Créditos disponibles'),
                   style: MpTokens.caption.copyWith(
                     color: MpTokens.darkTextSecondary,
                   ),
@@ -270,8 +271,8 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
           const SizedBox(height: MpTokens.space4),
           Text(
             _data.creditos == 0
-                ? 'Sin créditos: no vas a poder desbloquear perfiles.'
-                : 'Cada perfil confidencial cuesta 1 crédito.',
+                ? tr('Sin créditos: no vas a poder desbloquear perfiles.')
+                : tr('Cada perfil confidencial cuesta 1 crédito.'),
             style: MpTokens.caption.copyWith(
               color: MpTokens.darkTextSecondary,
             ),
@@ -279,7 +280,7 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
           const SizedBox(height: MpTokens.space16),
           if (_data.puedeReclamarBienvenida) ...[
             MpButton(
-              label: 'Activar 5 créditos de bienvenida',
+              label: tr('Activar 5 créditos de bienvenida'),
               icon: CupertinoIcons.gift,
               variant: MpButtonVariant.neutral,
               expand: true,
@@ -289,7 +290,7 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
             const SizedBox(height: MpTokens.space8),
           ],
           MpButton(
-            label: 'Ver talento confidencial',
+            label: tr('Ver talento confidencial'),
             icon: CupertinoIcons.lock_open,
             variant: MpButtonVariant.neutral,
             expand: true,
@@ -312,16 +313,16 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
     if (_data.historialNoDisponible) {
       return MpBanner(
         icon: CupertinoIcons.exclamationmark_triangle,
-        title: 'No pudimos leer tu consumo',
-        message: 'El saldo de arriba sí es correcto.',
+        title: tr('No pudimos leer tu consumo'),
+        message: tr('El saldo de arriba sí es correcto.'),
         color: MpTokens.premium,
       );
     }
 
     final items = <({String valor, String etiqueta})>[
-      (valor: '${_data.totalDesbloqueos}', etiqueta: 'Desbloqueos'),
-      (valor: '${_data.desbloqueosDelMes}', etiqueta: 'Este mes'),
-      (valor: '${_data.creditosGastados}', etiqueta: 'Créditos usados'),
+      (valor: '${_data.totalDesbloqueos}', etiqueta: tr('Desbloqueos')),
+      (valor: '${_data.desbloqueosDelMes}', etiqueta: tr('Este mes')),
+      (valor: '${_data.creditosGastados}', etiqueta: tr('Créditos usados')),
     ];
 
     return MpCard(
@@ -380,11 +381,10 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
       return [
         MpCard(
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
-          child: const MpEmptyState(
+          child: MpEmptyState(
             icon: CupertinoIcons.lock_open,
-            title: 'Todavía no desbloqueaste a nadie',
-            message: 'Cuando desbloquees un perfil confidencial vas a ver acá '
-                'a quién y cuándo.',
+            title: tr('Todavía no desbloqueaste a nadie'),
+            message: tr('Cuando desbloquees un perfil confidencial vas a ver acá a quién y cuándo.'),
           ),
         ),
       ];
@@ -392,8 +392,8 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
 
     return [
       MpSectionHeader(
-        title: 'Perfiles desbloqueados',
-        subtitle: '${_data.totalDesbloqueos} en total.',
+        title: tr('Perfiles desbloqueados'),
+        subtitle: tr('{1} en total.', {'1': _data.totalDesbloqueos}),
       ),
       const SizedBox(height: MpTokens.space12),
       MpRowGroup(
@@ -402,12 +402,12 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
           for (final d in _data.desbloqueos)
             MpListRow(
               leading: MpAvatar(
-                name: d.nombre ?? 'Candidato',
+                name: d.nombre ?? tr('Candidato'),
                 size: 42,
                 image:
                     d.avatarUrl == null ? null : NetworkImage(d.avatarUrl!),
               ),
-              title: d.nombre ?? 'Candidato',
+              title: d.nombre ?? tr('Candidato'),
               subtitle: d.headline,
               trailingText: _fecha(d.cuando),
               onTap: () => Navigator.of(context).push(
@@ -422,7 +422,7 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
       ),
       const SizedBox(height: MpTokens.space8),
       Text(
-        'Cada uno costó 1 crédito.',
+        tr('Cada uno costó 1 crédito.'),
         style: MpTokens.micro.copyWith(color: s.textTertiary),
       ),
     ];
@@ -439,14 +439,12 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Cómo funcionan los créditos',
+            tr('Cómo funcionan los créditos'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
           const SizedBox(height: MpTokens.space12),
           Text(
-            'Un crédito desbloquea un perfil confidencial: te muestra su nombre '
-            'y su información completa, y podés escribirle. El desbloqueo es '
-            'para siempre — no se vuelve a cobrar por el mismo perfil.',
+            tr('Un crédito desbloquea un perfil confidencial: te muestra su nombre y su información completa, y podés escribirle. El desbloqueo es para siempre — no se vuelve a cobrar por el mismo perfil.'),
             style: MpTokens.body.copyWith(
               color: s.textSecondary,
               fontSize: 13.5,
@@ -463,12 +461,8 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
               Expanded(
                 child: Text(
                   _data.puedeReclamarBienvenida
-                      ? 'Podés activar una vez los 5 créditos de bienvenida. '
-                          'La compra de créditos y los planes todavía no están '
-                          'disponibles en la app.'
-                      : 'La compra de créditos y los planes todavía no están '
-                          'disponibles en la app. Por ahora el saldo se '
-                          'administra desde tu cuenta.',
+                      ? tr('Podés activar una vez los 5 créditos de bienvenida. La compra de créditos y los planes todavía no están disponibles en la app.')
+                      : tr('La compra de créditos y los planes todavía no están disponibles en la app. Por ahora el saldo se administra desde tu cuenta.'),
                   style: MpTokens.micro.copyWith(color: s.textTertiary),
                 ),
               ),

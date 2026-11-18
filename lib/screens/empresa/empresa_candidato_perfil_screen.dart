@@ -7,6 +7,7 @@ import '../../services/social_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../chat_inmail_screen.dart';
 import 'empresa_candidato_data.dart';
+import '../../l10n/tr.dart';
 
 /// Perfil de un candidato, visto por la Empresa.
 ///
@@ -115,7 +116,7 @@ class _EmpresaCandidatoPerfilScreenState
     setState(() {
       _guardando = false;
       if (resultado == null) {
-        _aviso = 'No pudimos guardar el cambio.';
+        _aviso = tr('No pudimos guardar el cambio.');
       } else {
         _data = CandidatoPerfil(
           usuario: data.usuario,
@@ -146,8 +147,8 @@ class _EmpresaCandidatoPerfilScreenState
     setState(() {
       _conectando = false;
       _aviso = res['error'] != null
-          ? 'No pudimos conectar con este candidato.'
-          : 'Listo: el candidato ya está en Mis candidatos.';
+          ? tr('No pudimos conectar con este candidato.')
+          : tr('Listo: el candidato ya está en Mis candidatos.');
     });
   }
 
@@ -171,8 +172,8 @@ class _EmpresaCandidatoPerfilScreenState
     setState(() {
       _calificando = false;
       _aviso = res['error'] != null
-          ? 'No pudimos guardar la calificacion.'
-          : 'Gracias: calificacion guardada.';
+          ? tr('No pudimos guardar la calificación.')
+          : tr('Gracias: calificación guardada.');
     });
 
     if (res['error'] == null) {
@@ -187,21 +188,21 @@ class _EmpresaCandidatoPerfilScreenState
     final stars = await showCupertinoModalPopup<double>(
       context: context,
       builder: (context) => CupertinoActionSheet(
-        title: const Text('Calificar candidato'),
+        title: Text(tr('Calificar candidato')),
         message: Text(
-          '\u00bfComo fue tu experiencia con ${data.usuario.name}?',
+          tr('¿Cómo fue tu experiencia con {1}?', {'1': data.usuario.name}),
         ),
         actions: [
           for (var i = 5; i >= 1; i--)
             CupertinoActionSheetAction(
               onPressed: () => Navigator.of(context).pop(i.toDouble()),
-              child: Text(i == 1 ? '1 estrella' : '$i estrellas'),
+              child: Text(i == 1 ? tr('1 estrella') : tr('{1} estrellas', {'1': i})),
             ),
         ],
         cancelButton: CupertinoActionSheetAction(
           isDefaultAction: true,
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -278,10 +279,9 @@ class _EmpresaCandidatoPerfilScreenState
     return SafeArea(
       child: MpEmptyState(
         icon: CupertinoIcons.person_crop_circle_badge_xmark,
-        title: 'No pudimos abrir el perfil',
-        message: 'El candidato puede haber cerrado su cuenta, o hubo un '
-            'problema de conexión.',
-        actionLabel: 'Reintentar',
+        title: tr('No pudimos abrir el perfil'),
+        message: tr('El candidato puede haber cerrado su cuenta, o hubo un problema de conexión.'),
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       ),
     );
@@ -407,7 +407,7 @@ class _EmpresaCandidatoPerfilScreenState
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Disponible',
+                            tr('Disponible'),
                             style: MpTokens.micro.copyWith(
                               color: MpTokens.darkText,
                             ),
@@ -507,7 +507,7 @@ class _EmpresaCandidatoPerfilScreenState
                         ),
                       ),
                       Text(
-                        'Match',
+                        tr('Match'),
                         style: MpTokens.micro.copyWith(
                           color: MpTokens.darkTextSecondary,
                           fontSize: 9,
@@ -601,13 +601,12 @@ class _EmpresaCandidatoPerfilScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Perfil sin completar',
+            tr('Perfil sin completar'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
           const SizedBox(height: MpTokens.space4),
           Text(
-            'Este candidato todavía no cargó su descripción, habilidades ni '
-            'experiencia. Podés escribirle igual.',
+            tr('Este candidato todavía no cargó su descripción, habilidades ni experiencia. Podés escribirle igual.'),
             style: MpTokens.body.copyWith(color: s.textSecondary, fontSize: 14),
           ),
         ],
@@ -637,7 +636,7 @@ class _EmpresaCandidatoPerfilScreenState
               icon: data.guardado
                   ? CupertinoIcons.bookmark_fill
                   : CupertinoIcons.bookmark,
-              label: data.guardado ? 'Guardado' : 'Guardar',
+              label: data.guardado ? tr('Guardado') : tr('Guardar'),
               activo: data.guardado,
               onTap: _toggleGuardado,
             ),
@@ -645,14 +644,14 @@ class _EmpresaCandidatoPerfilScreenState
           Expanded(
             child: _accion(
               icon: CupertinoIcons.chat_bubble,
-              label: 'Mensaje',
+              label: tr('Mensaje'),
               onTap: _mensaje,
             ),
           ),
           Expanded(
             child: _accion(
               icon: CupertinoIcons.bolt_fill,
-              label: 'Hacer match',
+              label: tr('Hacer match'),
               activo: true,
               onTap: _conectar,
             ),
@@ -662,7 +661,7 @@ class _EmpresaCandidatoPerfilScreenState
             Expanded(
               child: _accion(
                 icon: CupertinoIcons.share,
-                label: 'Compartir',
+                label: tr('Compartir'),
                 onTap: _compartir,
               ),
             ),
@@ -672,7 +671,7 @@ class _EmpresaCandidatoPerfilScreenState
           Expanded(
             child: _accion(
               icon: CupertinoIcons.ellipsis,
-              label: 'Más',
+              label: tr('Más'),
               onTap: _mostrarMenuCalificar,
             ),
           ),
@@ -717,7 +716,7 @@ class _EmpresaCandidatoPerfilScreenState
       icon: esError
           ? CupertinoIcons.exclamationmark_triangle
           : CupertinoIcons.checkmark_circle,
-      title: esError ? 'No se pudo aplicar' : 'Hecho',
+      title: esError ? tr('No se pudo aplicar') : tr('Hecho'),
       message: _aviso!,
       color: esError ? MpTokens.danger : MpTokens.success,
       onDismiss: () => setState(() => _aviso = null),
@@ -732,8 +731,8 @@ class _EmpresaCandidatoPerfilScreenState
     final data = _data!;
 
     return MpAiCard(
-      title: 'Match con tu vacante',
-      tag: 'MATCH IA',
+      title: tr('Match con tu vacante'),
+      tag: tr('Match IA'),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -751,9 +750,8 @@ class _EmpresaCandidatoPerfilScreenState
                 const SizedBox(height: MpTokens.space4),
                 Text(
                   data.match == null
-                      ? 'Aparece en la shortlist de esta vacante.'
-                      : 'Según la afinidad de su perfil y las habilidades que '
-                          'pediste.',
+                      ? tr('Aparece en la shortlist de esta vacante.')
+                      : tr('Según la afinidad de su perfil y las habilidades que pediste.'),
                   style: MpTokens.caption.copyWith(color: s.textSecondary),
                 ),
               ],
@@ -775,7 +773,7 @@ class _EmpresaCandidatoPerfilScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Sobre el candidato', style: MpTokens.h2.copyWith(color: s.text)),
+        Text(tr('Sobre el candidato'), style: MpTokens.h2.copyWith(color: s.text)),
         const SizedBox(height: MpTokens.space12),
         // Dentro de una tarjeta, no como texto suelto sobre el fondo: es lo que
         // separa un perfil de un volcado de campos.
@@ -794,7 +792,7 @@ class _EmpresaCandidatoPerfilScreenState
               if (largo) ...[
                 const SizedBox(height: MpTokens.space8),
                 MpButton(
-                  label: _sobreMiExpandido ? 'Ver menos' : 'Ver más',
+                  label: _sobreMiExpandido ? tr('Ver menos') : tr('Ver más'),
                   variant: MpButtonVariant.ghost,
                   size: MpButtonSize.small,
                   onPressed: () =>
@@ -817,13 +815,13 @@ class _EmpresaCandidatoPerfilScreenState
       if ((u.location?.isNotEmpty ?? false) && !confidencial)
         (
           icon: CupertinoIcons.placemark,
-          etiqueta: 'Ubicación',
+          etiqueta: tr('Ubicación'),
           valor: u.location!,
         ),
       if (u.salaryExpectation?.isNotEmpty ?? false)
         (
           icon: CupertinoIcons.money_dollar_circle,
-          etiqueta: 'Salario esperado',
+          etiqueta: tr('Salario esperado'),
           valor: u.salaryExpectation!,
         ),
       // Sólo cuando el candidato DECLARÓ que busca. `open_to_work` en false
@@ -832,13 +830,13 @@ class _EmpresaCandidatoPerfilScreenState
       if (u.isOpenToWork)
         (
           icon: CupertinoIcons.clock,
-          etiqueta: 'Disponibilidad',
-          valor: 'Buscando trabajo',
+          etiqueta: tr('Disponibilidad'),
+          valor: tr('Buscando trabajo'),
         ),
       if (u.ratingCount > 0)
         (
           icon: CupertinoIcons.star,
-          etiqueta: 'Valoración',
+          etiqueta: tr('Valoración'),
           valor: '${u.ratingStars.toStringAsFixed(1)} (${u.ratingCount})',
         ),
     ];
@@ -854,7 +852,7 @@ class _EmpresaCandidatoPerfilScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Información clave', style: MpTokens.h2.copyWith(color: s.text)),
+        Text(tr('Información clave'), style: MpTokens.h2.copyWith(color: s.text)),
         const SizedBox(height: MpTokens.space12),
         MpCard(
           child: Column(
@@ -932,7 +930,7 @@ class _EmpresaCandidatoPerfilScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Skills principales', style: MpTokens.h2.copyWith(color: s.text)),
+        Text(tr('Habilidades principales'), style: MpTokens.h2.copyWith(color: s.text)),
         const SizedBox(height: MpTokens.space12),
         Wrap(
           spacing: MpTokens.space8,
@@ -953,7 +951,7 @@ class _EmpresaCandidatoPerfilScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Experiencia', style: MpTokens.h2.copyWith(color: s.text)),
+        Text(tr('Experiencia'), style: MpTokens.h2.copyWith(color: s.text)),
         const SizedBox(height: MpTokens.space12),
         MpCard(
           child: Column(
@@ -1018,7 +1016,7 @@ class _EmpresaCandidatoPerfilScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Educación', style: MpTokens.h2.copyWith(color: s.text)),
+        Text(tr('Educación'), style: MpTokens.h2.copyWith(color: s.text)),
         const SizedBox(height: MpTokens.space12),
         MpCard(
           child: Column(
@@ -1092,7 +1090,7 @@ class _EmpresaCandidatoPerfilScreenState
         children: [
           Expanded(
             child: MpButton(
-              label: 'Mensaje',
+              label: tr('Mensaje'),
               icon: CupertinoIcons.chat_bubble,
               variant: MpButtonVariant.neutral,
               expand: true,
@@ -1104,7 +1102,7 @@ class _EmpresaCandidatoPerfilScreenState
           // truncado en "Mens…" a 393pt.
           Expanded(
             child: MpButton(
-              label: 'Hacer match',
+              label: tr('Hacer match'),
               icon: CupertinoIcons.bolt_fill,
               expand: true,
               loading: _conectando,
@@ -1170,7 +1168,7 @@ class _CandidatoVideoPlayerPageState extends State<_CandidatoVideoPlayerPage> {
           Center(
             child: _hasError
                 ? Text(
-                    'No pudimos cargar el video.',
+                    tr('No pudimos cargar el video.'),
                     style: MpTokens.body.copyWith(
                       color: const Color(0xFFFFFFFF),
                     ),

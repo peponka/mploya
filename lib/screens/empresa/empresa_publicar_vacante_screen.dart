@@ -6,6 +6,7 @@ import '../../services/ai_match_service.dart';
 import '../../services/coach_mark_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../../l10n/tr.dart';
 
 /// Modalidad de trabajo. Se guarda como tag porque `jobs` no tiene columna
 /// propia y es de ahí de donde la lista de vacantes la deduce hoy.
@@ -77,11 +78,11 @@ class _EmpresaPublicarVacanteScreenState
   String? _errorIa;
   String? _errorPublicar;
 
-  static const _pasos = [
-    MpStep('Información', icon: CupertinoIcons.briefcase),
-    MpStep('Descripción', icon: CupertinoIcons.doc_text),
-    MpStep('Requisitos', icon: CupertinoIcons.checkmark_seal),
-    MpStep('Publicar', icon: CupertinoIcons.paperplane),
+  static List<MpStep> get _pasos => [
+    MpStep(tr('Información'), icon: CupertinoIcons.briefcase),
+    MpStep(tr('Descripción'), icon: CupertinoIcons.doc_text),
+    MpStep(tr('Requisitos'), icon: CupertinoIcons.checkmark_seal),
+    MpStep(tr('Publicar'), icon: CupertinoIcons.paperplane),
   ];
 
   @override
@@ -175,8 +176,7 @@ class _EmpresaPublicarVacanteScreenState
     if (res == null) {
       setState(() {
         _generandoIa = false;
-        _errorIa = 'No pudimos generar la descripción. Probá de nuevo en un '
-            'momento o escribila vos.';
+        _errorIa = tr('No pudimos generar la descripción. Probá de nuevo en un momento o escribila vos.');
       });
       return;
     }
@@ -299,8 +299,7 @@ class _EmpresaPublicarVacanteScreenState
       if (!mounted) return;
       setState(() {
         _publicando = false;
-        _errorPublicar = 'No pudimos publicar la vacante. Revisá tu conexión '
-            'y volvé a intentar.';
+        _errorPublicar = tr('No pudimos publicar la vacante. Revisá tu conexión y volvé a intentar.');
       });
     }
   }
@@ -325,8 +324,8 @@ class _EmpresaPublicarVacanteScreenState
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Publicar vacante',
-                  subtitle: 'Publicá una posición y recibí candidatos.',
+                  title: tr('Publicar vacante'),
+                  subtitle: tr('Publicá una posición y recibí candidatos.'),
                   onBack: _retroceder,
                 ),
               ),
@@ -389,45 +388,45 @@ class _EmpresaPublicarVacanteScreenState
     final s = context.mp;
 
     return [
-      Text('Información básica', style: MpTokens.h2.copyWith(color: s.text)),
+      Text(tr('Información básica'), style: MpTokens.h2.copyWith(color: s.text)),
       const SizedBox(height: MpTokens.space16),
-      const MpFieldLabel('Título del puesto'),
+      MpFieldLabel(tr('Título del puesto')),
       MpTextField(
         controller: _titulo,
-        placeholder: 'Ej: Product Manager Senior',
+        placeholder: tr('Ej: Product Manager Senior'),
         counter: '${_titulo.text.characters.length}/80',
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: MpTokens.space16),
-      const MpFieldLabel('Ubicación'),
+      MpFieldLabel(tr('Ubicación')),
       MpTextField(
         controller: _ubicacion,
-        placeholder: 'Ej: Buenos Aires, Argentina',
+        placeholder: tr('Ej: Buenos Aires, Argentina'),
         icon: CupertinoIcons.placemark,
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: MpTokens.space16),
-      const MpFieldLabel('Modalidad'),
+      MpFieldLabel(tr('Modalidad')),
       _pildoras(_modalidades, _modalidad, (v) => setState(() => _modalidad = v)),
       const SizedBox(height: MpTokens.space20),
-      const MpFieldLabel('Tipo de contrato'),
+      MpFieldLabel(tr('Tipo de contrato')),
       _tarjetasContrato(),
       const SizedBox(height: MpTokens.space20),
-      const MpFieldLabel('Nivel de experiencia'),
+      MpFieldLabel(tr('Nivel de experiencia')),
       _pildoras(_niveles, _nivel, (v) => setState(() => _nivel = v)),
       const SizedBox(height: MpTokens.space20),
-      const MpFieldLabel('Salario', helper: 'Opcional'),
+      MpFieldLabel(tr('Salario'), helper: tr('Opcional')),
       MpTextField(
         controller: _salario,
-        placeholder: 'Ej: USD 3.000 – 4.500 / mes',
+        placeholder: tr('Ej: USD 3.000 – 4.500 / mes'),
         icon: CupertinoIcons.money_dollar_circle,
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: MpTokens.space16),
-      const MpFieldLabel('Horario', helper: 'Opcional'),
+      MpFieldLabel(tr('Horario'), helper: tr('Opcional')),
       MpTextField(
         controller: _horario,
-        placeholder: 'Ej: Lun a Vie, 9 a 18',
+        placeholder: tr('Ej: Lun a Vie, 9 a 18'),
         icon: CupertinoIcons.time,
       ),
     ];
@@ -463,7 +462,7 @@ class _EmpresaPublicarVacanteScreenState
                 ),
               ),
               child: Text(
-                o,
+                tr(o),
                 style: MpTokens.label.copyWith(
                   color: o == valor ? s.accent : s.textSecondary,
                   fontWeight: o == valor ? FontWeight.w700 : FontWeight.w600,
@@ -496,7 +495,7 @@ class _EmpresaPublicarVacanteScreenState
             Expanded(
               child: MpOptionCard(
                 icon: iconos[i],
-                label: _contratos[i],
+                label: tr(_contratos[i]),
                 selected: _contrato == _contratos[i],
                 onTap: () => setState(() => _contrato = _contratos[i]),
               ),
@@ -522,34 +521,33 @@ class _EmpresaPublicarVacanteScreenState
 
     return [
       Text(
-        'Descripción de la vacante',
+        tr('Descripción de la vacante'),
         style: MpTokens.h2.copyWith(color: s.text),
       ),
       const SizedBox(height: MpTokens.space4),
       Text(
-        'Es lo que va a leer el candidato, y también lo que usa el match para '
-        'encontrar perfiles parecidos.',
+        tr('Es lo que va a leer el candidato, y también lo que usa el match para encontrar perfiles parecidos.'),
         style: MpTokens.body.copyWith(color: s.textSecondary, fontSize: 14),
       ),
       const SizedBox(height: MpTokens.space16),
       _asistenteIa(),
       const SizedBox(height: MpTokens.space20),
-      const MpFieldLabel('Descripción del puesto'),
+      MpFieldLabel(tr('Descripción del puesto')),
       MpTextField(
         controller: _descripcion,
-        placeholder: 'Qué va a hacer la persona, con qué equipo, qué se espera…',
+        placeholder: tr('Qué va a hacer la persona, con qué equipo, qué se espera…'),
         maxLines: 8,
         counter: '${_descripcion.text.characters.length}/2000',
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: MpTokens.space16),
-      const MpFieldLabel(
-        'Beneficios y extras',
-        helper: 'Opcional. Prepaga, home office, capacitación…',
+      MpFieldLabel(
+        tr('Beneficios y extras'),
+        helper: tr('Opcional. Prepaga, home office, capacitación…'),
       ),
       MpTextField(
         controller: _extras,
-        placeholder: 'Ej: Prepaga familiar, 15 días libres extra',
+        placeholder: tr('Ej: Prepaga familiar, 15 días libres extra'),
         maxLines: 3,
       ),
     ];
@@ -559,24 +557,21 @@ class _EmpresaPublicarVacanteScreenState
     final s = context.mp;
 
     return MpAiCard(
-      title: 'Asistente IA',
+      title: tr('Asistente de IA'),
       tag: 'BETA',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             _tituloListo
-                ? 'Contanos qué necesitás y la IA redacta la descripción a '
-                    'partir del título "${_titulo.text.trim()}". Después la '
-                    'podés editar.'
-                : 'Volvé al paso 1 y cargá el título del puesto: la IA lo '
-                    'necesita para redactar.',
+                ? tr('Contanos qué necesitás y la IA redacta la descripción a partir del título "{1}". Después la podés editar.', {'1': _titulo.text.trim()})
+                : tr('Volvé al paso 1 y cargá el título del puesto: la IA lo necesita para redactar.'),
             style: MpTokens.body.copyWith(color: s.textSecondary, fontSize: 13.5),
           ),
           const SizedBox(height: MpTokens.space12),
           MpTextField(
             controller: _notasIa,
-            placeholder: 'Ej: para liderar el desarrollo de nuestra app mobile',
+            placeholder: tr('Ej: para liderar el desarrollo de nuestra app mobile'),
             maxLines: 2,
             enabled: _tituloListo,
           ),
@@ -589,7 +584,7 @@ class _EmpresaPublicarVacanteScreenState
           ],
           const SizedBox(height: MpTokens.space12),
           MpButton(
-            label: _generandoIa ? 'Generando…' : 'Generar descripción con IA',
+            label: _generandoIa ? tr('Generando…') : tr('Generar descripción con IA'),
             icon: CupertinoIcons.sparkles,
             variant: MpButtonVariant.outline,
             expand: true,
@@ -607,18 +602,17 @@ class _EmpresaPublicarVacanteScreenState
     final s = context.mp;
 
     return [
-      Text('Requisitos', style: MpTokens.h2.copyWith(color: s.text)),
+      Text(tr('Requisitos'), style: MpTokens.h2.copyWith(color: s.text)),
       const SizedBox(height: MpTokens.space4),
       Text(
-        'Las habilidades que cargues son con las que el match compara los '
-        'perfiles. Sin habilidades, el match usa sólo el texto.',
+        tr('Las habilidades que cargues son con las que el match compara los perfiles. Sin habilidades, el match usa sólo el texto.'),
         style: MpTokens.body.copyWith(color: s.textSecondary, fontSize: 14),
       ),
       const SizedBox(height: MpTokens.space20),
-      const MpFieldLabel('Habilidades principales'),
+      MpFieldLabel(tr('Habilidades principales')),
       MpTextField(
         controller: _nuevaHabilidad,
-        placeholder: 'Escribí una habilidad y agregala',
+        placeholder: tr('Escribí una habilidad y agregala'),
         icon: CupertinoIcons.tag,
         trailingIcon: CupertinoIcons.add_circled_solid,
         onTrailingTap: _agregarHabilidad,
@@ -627,7 +621,7 @@ class _EmpresaPublicarVacanteScreenState
       const SizedBox(height: MpTokens.space12),
       if (_habilidades.isEmpty)
         Text(
-          'Todavía no agregaste habilidades.',
+          tr('Todavía no agregaste habilidades.'),
           style: MpTokens.caption.copyWith(color: s.textTertiary),
         )
       else
@@ -658,12 +652,12 @@ class _EmpresaPublicarVacanteScreenState
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Vacante confidencial',
+                    tr('Vacante confidencial'),
                     style: MpTokens.title.copyWith(color: s.text, fontSize: 15),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'No se muestra el nombre de tu empresa en el feed.',
+                    tr('No se muestra el nombre de tu empresa en el feed.'),
                     style: MpTokens.caption.copyWith(color: s.textSecondary),
                   ),
                 ],
@@ -687,12 +681,12 @@ class _EmpresaPublicarVacanteScreenState
 
     return [
       Text(
-        'Vista previa de tu vacante',
+        tr('Vista previa de tu vacante'),
         style: MpTokens.h2.copyWith(color: s.text),
       ),
       const SizedBox(height: MpTokens.space4),
       Text(
-        'Así la va a ver la comunidad de candidatos.',
+        tr('Así la va a ver la comunidad de candidatos.'),
         style: MpTokens.body.copyWith(color: s.textSecondary, fontSize: 14),
       ),
       const SizedBox(height: MpTokens.space16),
@@ -703,7 +697,7 @@ class _EmpresaPublicarVacanteScreenState
         const SizedBox(height: MpTokens.space16),
         MpBanner(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No se pudo publicar',
+          title: tr('No se pudo publicar'),
           message: _errorPublicar!,
           color: MpTokens.danger,
         ),
@@ -737,7 +731,7 @@ class _EmpresaPublicarVacanteScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      titulo.isEmpty ? 'Título de la vacante' : titulo,
+                      titulo.isEmpty ? tr('Título de la vacante') : titulo,
                       style: MpTokens.title.copyWith(
                         color: titulo.isEmpty ? s.textTertiary : s.text,
                       ),
@@ -804,7 +798,7 @@ class _EmpresaPublicarVacanteScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Dónde se publica',
+            tr('Dónde se publica'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
           const SizedBox(height: MpTokens.space12),
@@ -827,8 +821,8 @@ class _EmpresaPublicarVacanteScreenState
                     ),
                     Text(
                       _confidencial
-                          ? 'Feed y buscador, sin el nombre de tu empresa.'
-                          : 'Feed de candidatos, buscador y mapa.',
+                          ? tr('Feed y buscador, sin el nombre de tu empresa.')
+                          : tr('Feed de candidatos, buscador y mapa.'),
                       style: MpTokens.micro.copyWith(color: s.textSecondary),
                     ),
                   ],
@@ -840,7 +834,7 @@ class _EmpresaPublicarVacanteScreenState
           Container(height: 1, color: s.border),
           const SizedBox(height: MpTokens.space12),
           Text(
-            'Publicación en canales externos',
+            tr('Publicación en canales externos'),
             style: MpTokens.micro.copyWith(color: s.textTertiary),
           ),
           const SizedBox(height: MpTokens.space8),
@@ -859,7 +853,7 @@ class _EmpresaPublicarVacanteScreenState
                     borderRadius: BorderRadius.circular(MpTokens.radiusXS),
                   ),
                   child: Text(
-                    '$canal · Próximamente',
+                    tr('{1} · Próximamente', {'1': canal}),
                     style: MpTokens.micro.copyWith(
                       color: s.textTertiary,
                       fontSize: 10.5,
@@ -894,7 +888,7 @@ class _EmpresaPublicarVacanteScreenState
         children: [
           Expanded(
             child: MpButton(
-              label: _paso == 0 ? 'Cancelar' : 'Volver',
+              label: _paso == 0 ? tr('Cancelar') : tr('Volver'),
               variant: MpButtonVariant.neutral,
               expand: true,
               onPressed: _retroceder,
@@ -905,14 +899,14 @@ class _EmpresaPublicarVacanteScreenState
             flex: 2,
             child: ultimo
                 ? MpButton(
-                    label: 'Publicar vacante',
+                    label: tr('Publicar vacante'),
                     icon: CupertinoIcons.paperplane_fill,
                     expand: true,
                     loading: _publicando,
                     onPressed: _tituloListo ? _publicar : null,
                   )
                 : MpButton(
-                    label: 'Continuar',
+                    label: tr('Continuar'),
                     trailingArrow: true,
                     expand: true,
                     onPressed: _puedeAvanzar ? _avanzar : null,
@@ -938,24 +932,21 @@ class _EmpresaPublicarVacanteScreenState
 class _PublicarVacanteIntro extends StatelessWidget {
   const _PublicarVacanteIntro();
 
-  static const _pasos = [
+  static List<(IconData, String, String)> get _pasos => [
     (
       CupertinoIcons.video_camera_solid,
-      'Grabá tu vacante en video',
-      'Contá el puesto en cámara (o dejá que la IA te arme el texto). '
-          'Un video se nota más humano que un anuncio de texto y filtra mejor.',
+      tr('Grabá tu vacante en video'),
+      tr('Contá el puesto en cámara (o dejá que la IA te arme el texto). Un video se nota más humano que un anuncio de texto y filtra mejor.'),
     ),
     (
       CupertinoIcons.play_rectangle_fill,
-      'Descubrí candidatos en el feed',
-      'Deslizá videos de talento uno a la vez, igual que en el feed de '
-          'Inicio — no listas de CVs para leer.',
+      tr('Descubrí candidatos en el feed'),
+      tr('Deslizá videos de talento uno a la vez, igual que en el feed de Inicio. Nada de listas de CVs para leer.'),
     ),
     (
       CupertinoIcons.person_3_fill,
-      'Invitá a entrevista desde Candidatos',
-      'Cuando alguien te interesa, avanzá su postulación y coordiná la '
-          'entrevista ahí mismo.',
+      tr('Invitá a entrevista desde Candidatos'),
+      tr('Cuando alguien te interesa, avanzá su postulación y coordiná la entrevista ahí mismo.'),
     ),
   ];
 
@@ -987,7 +978,7 @@ class _PublicarVacanteIntro extends StatelessWidget {
                 ),
                 const SizedBox(height: MpTokens.space16),
                 Text(
-                  'Así se publica en Mploya',
+                  tr('Así se publica en Mploya'),
                   style: MpTokens.h1.copyWith(color: s.text, fontSize: 26),
                 ),
                 const SizedBox(height: MpTokens.space24),
@@ -1037,7 +1028,7 @@ class _PublicarVacanteIntro extends StatelessWidget {
                   ),
                 ),
                 MpButton(
-                  label: 'Empezar',
+                  label: tr('Empezar'),
                   expand: true,
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),

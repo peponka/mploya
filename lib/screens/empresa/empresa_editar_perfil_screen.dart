@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/models.dart';
 import '../../services/my_profile_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// Guarda los campos editables de la empresa.
 ///
@@ -170,7 +171,7 @@ class _EmpresaEditarPerfilScreenState extends State<EmpresaEditarPerfilScreen> {
     }
     setState(() {
       _guardando = false;
-      _aviso = 'No pudimos guardar los cambios. Probá de nuevo en un momento.';
+      _aviso = tr('No pudimos guardar los cambios. Probá de nuevo en un momento.');
     });
   }
 
@@ -194,8 +195,8 @@ class _EmpresaEditarPerfilScreenState extends State<EmpresaEditarPerfilScreen> {
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Editar perfil',
-                  subtitle: 'Lo que ven los candidatos de tu empresa.',
+                  title: tr('Editar perfil'),
+                  subtitle: tr('Lo que ven los candidatos de tu empresa.'),
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
               ),
@@ -232,51 +233,51 @@ class _EmpresaEditarPerfilScreenState extends State<EmpresaEditarPerfilScreen> {
       if (_aviso != null) ...[
         MpBanner(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No se pudo guardar',
+          title: tr('No se pudo guardar'),
           message: _aviso!,
           color: MpTokens.danger,
         ),
         const SizedBox(height: MpTokens.space20),
       ],
-      const MpFieldLabel('Nombre de la empresa'),
+      MpFieldLabel(tr('Nombre de la empresa')),
       MpTextField(
         controller: _nombre,
-        placeholder: 'Ej: NovaTech',
+        placeholder: tr('Ej: NovaTech'),
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: MpTokens.space20),
-      const MpFieldLabel(
-        'Titular',
-        helper: 'Una línea. Es lo primero que se lee debajo del nombre.',
+      MpFieldLabel(
+        tr('Titular'),
+        helper: tr('Una línea. Es lo primero que se lee debajo del nombre.'),
       ),
       MpTextField(
         controller: _titular,
-        placeholder: 'Ej: Tecnología que impulsa el futuro',
+        placeholder: tr('Ej: Tecnología que impulsa el futuro'),
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: MpTokens.space20),
-      const MpFieldLabel('Sobre la empresa'),
+      MpFieldLabel(tr('Sobre la empresa')),
       MpTextField(
         controller: _descripcion,
-        placeholder: 'Qué hacen, cómo trabajan, qué los hace distintos…',
+        placeholder: tr('Qué hacen, cómo trabajan, qué los hace distintos…'),
         maxLines: 6,
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: MpTokens.space20),
-      const MpFieldLabel('Ubicación'),
+      MpFieldLabel(tr('Ubicación')),
       MpTextField(
         controller: _ubicacion,
-        placeholder: 'Ej: Buenos Aires, Argentina',
+        placeholder: tr('Ej: Buenos Aires, Argentina'),
         icon: CupertinoIcons.placemark,
       ),
       const SizedBox(height: MpTokens.space20),
-      const MpFieldLabel(
-        'En qué buscás',
-        helper: 'Habilidades y áreas. También alimentan el match.',
+      MpFieldLabel(
+        tr('Qué buscás'),
+        helper: tr('Habilidades y áreas. También alimentan el match.'),
       ),
       MpTextField(
         controller: _nuevaEtiqueta,
-        placeholder: 'Escribí una y agregala',
+        placeholder: tr('Escribí una y agregala'),
         icon: CupertinoIcons.tag,
         trailingIcon: CupertinoIcons.add_circled_solid,
         onTrailingTap: _agregarEtiqueta,
@@ -285,7 +286,7 @@ class _EmpresaEditarPerfilScreenState extends State<EmpresaEditarPerfilScreen> {
       const SizedBox(height: MpTokens.space12),
       if (_tags.isEmpty)
         Text(
-          'Todavía no agregaste ninguna.',
+          tr('Todavía no agregaste ninguna.'),
           style: MpTokens.caption.copyWith(color: s.textTertiary),
         )
       else
@@ -316,12 +317,12 @@ class _EmpresaEditarPerfilScreenState extends State<EmpresaEditarPerfilScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Estamos contratando',
+                    tr('Estamos contratando'),
                     style: MpTokens.title.copyWith(color: s.text, fontSize: 15),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Muestra el distintivo en tu perfil y en el feed.',
+                    tr('Muestra el distintivo en tu perfil y en el feed.'),
                     style: MpTokens.caption.copyWith(color: s.textSecondary),
                   ),
                 ],
@@ -351,11 +352,8 @@ class _EmpresaEditarPerfilScreenState extends State<EmpresaEditarPerfilScreen> {
 
     return MpBanner(
       icon: CupertinoIcons.info,
-      title: 'Qué todavía no se puede cargar acá',
-      message: 'Beneficios y oficinas con dirección no tienen dónde '
-          'guardarse todavía. Cultura, valores, año de fundación y cantidad '
-          'de empleados sí se cargan, pero desde "Cultura de la empresa" en '
-          'tu Perfil de Empresa — no desde este formulario.',
+      title: tr('Qué todavía no se puede cargar acá'),
+      message: tr('Beneficios y oficinas con dirección todavía no se pueden cargar. Cultura, valores, año de fundación y cantidad de empleados se cargan desde "Cultura de la empresa" en tu perfil de empresa.'),
       color: s.textTertiary,
     );
   }
@@ -378,7 +376,7 @@ class _EmpresaEditarPerfilScreenState extends State<EmpresaEditarPerfilScreen> {
         children: [
           Expanded(
             child: MpButton(
-              label: 'Cancelar',
+              label: tr('Cancelar'),
               variant: MpButtonVariant.neutral,
               expand: true,
               onPressed: () => Navigator.of(context).maybePop(),
@@ -387,7 +385,7 @@ class _EmpresaEditarPerfilScreenState extends State<EmpresaEditarPerfilScreen> {
           const SizedBox(width: MpTokens.space8),
           Expanded(
             child: MpButton(
-              label: 'Guardar',
+              label: tr('Guardar'),
               icon: CupertinoIcons.check_mark,
               expand: true,
               loading: _guardando,

@@ -145,13 +145,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Error al cerrar sesión'),
+          title: Text(tr('Error al cerrar sesión')),
           content: Text(error),
           actions: [
             CupertinoDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Entendido'),
+              child: Text(tr('Entendido')),
             ),
           ],
         ),
@@ -169,15 +169,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     // Muestra spinner mientras SharedPreferences carga (evita flash de valores incorrectos)
     if (!_prefsLoaded) {
-      return const CupertinoPageScaffold(
-        navigationBar: CupertinoNavigationBar(middle: Text('Configuración')),
+      return CupertinoPageScaffold(
+        navigationBar: CupertinoNavigationBar(middle: Text(tr('Configuración'))),
         child: Center(child: CupertinoActivityIndicator()),
       );
     }
 
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Configuración'),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(tr('Configuración')),
       ),
       child: SafeArea(
         child: ListView(
@@ -192,13 +192,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsTile(
                   icon: CupertinoIcons.person_fill,
                   iconBg: MpTokens.primary,
-                  title: 'Información de cuenta',
+                  title: tr('Información de cuenta'),
                   onTap: _showAccountInfo,
                 ),
                 _SettingsTile(
                   icon: CupertinoIcons.lock_fill,
                   iconBg: const Color(0xFF1F5ED9),
-                  title: 'Contraseña y seguridad',
+                  title: tr('Contraseña y seguridad'),
                   onTap: _showChangePassword,
                 ),
                 // ADENDA 10/9/2026, con OK explícito de Pedro: mismo disparador
@@ -207,11 +207,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsTile(
                   icon: CupertinoIcons.arrow_2_squarepath,
                   iconBg: MpTokens.primary,
-                  title: 'Cambiar experiencia',
+                  title: tr('Cambiar experiencia'),
                   subtitle: _accountType == 'empresa' ||
                           _accountType == 'headhunter'
-                      ? 'Volvé a modo Talento o probá Headhunter'
-                      : '¿Buscás talento? Probá Mploya como Empresa',
+                      ? tr('Volvé a modo Talento o probá Headhunter')
+                      : tr('¿Buscás talento? Probá Mploya como Empresa'),
                   onTap: () => requestRoleSwitchNotifier.value++,
                 ),
                 _SettingsTile(
@@ -234,7 +234,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsToggle(
                   icon: CupertinoIcons.eye_fill,
                   iconBg: const Color(0xFF00838F),
-                  title: 'Visibilidad de perfil',
+                  title: tr('Visibilidad de perfil'),
                   value: _profileVisibility,
                   onChanged: (v) {
                     setState(() => _profileVisibility = v);
@@ -246,7 +246,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _SettingsToggle(
                     icon: CupertinoIcons.eye_slash_fill,
                     iconBg: const Color(0xFF1F5ED9),
-                    title: 'Contratación a ciegas',
+                    title: tr('Contratación a ciegas'),
                     value: _blindHiring,
                     onChanged: (v) {
                       setState(() => _blindHiring = v);
@@ -257,15 +257,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsTile(
                   icon: CupertinoIcons.doc_text_fill,
                   iconBg: const Color(0xFF666666),
-                  title: 'Datos y privacidad',
+                  title: tr('Datos y privacidad'),
                   subtitle: 'Política de privacidad',
                   onTap: () => _openUrl('https://mploya.ai/privacy'),
                 ),
                 _SettingsTile(
                   icon: CupertinoIcons.nosign,
                   iconBg: const Color(0xFFFF3B30),
-                  title: 'Usuarios bloqueados',
-                  subtitle: '${BlockUserService.instance.blockedIds.length} bloqueados',
+                  title: tr('Usuarios bloqueados'),
+                  subtitle: tr('{1} bloqueados', {'1': BlockUserService.instance.blockedIds.length}),
                   onTap: _showBlockedUsers,
                 ),
               ],
@@ -278,7 +278,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsToggle(
                   icon: CupertinoIcons.bell_fill,
                   iconBg: MployaTheme.danger,
-                  title: 'Notificaciones push',
+                  title: tr('Notificaciones push'),
                   value: _pushNotifications,
                   onChanged: (v) {
                     setState(() => _pushNotifications = v);
@@ -288,7 +288,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsToggle(
                   icon: CupertinoIcons.mail_solid,
                   iconBg: MpTokens.primary,
-                  title: 'Notificaciones por email',
+                  title: tr('Notificaciones por email'),
                   value: _emailNotifications,
                   onChanged: (v) {
                     setState(() => _emailNotifications = v);
@@ -298,7 +298,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsToggle(
                   icon: CupertinoIcons.briefcase_fill,
                   iconBg: MpTokens.primary,
-                  title: 'Alertas de trabajo',
+                  title: tr('Alertas de trabajo'),
                   value: _jobAlerts,
                   onChanged: (v) {
                     setState(() => _jobAlerts = v);
@@ -330,7 +330,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           const SizedBox(width: 12),
                           Text(
-                            'Tema',
+                            tr('Tema'),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
@@ -344,18 +344,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         width: double.infinity,
                         child: CupertinoSlidingSegmentedControl<String>(
                           groupValue: _themeMode,
-                          children: const {
+                          children: {
                             'auto': Padding(
                               padding: EdgeInsets.symmetric(vertical: 6),
                               child: Text('Automático', style: TextStyle(fontSize: 13)),
                             ),
                             'light': Padding(
                               padding: EdgeInsets.symmetric(vertical: 6),
-                              child: Text('Claro', style: TextStyle(fontSize: 13)),
+                              child: Text(tr('Claro'), style: TextStyle(fontSize: 13)),
                             ),
                             'dark': Padding(
                               padding: EdgeInsets.symmetric(vertical: 6),
-                              child: Text('Oscuro', style: TextStyle(fontSize: 13)),
+                              child: Text(tr('Oscuro'), style: TextStyle(fontSize: 13)),
                             ),
                           },
                           onValueChanged: (v) async {
@@ -371,7 +371,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Automático sigue la configuración de tu teléfono.',
+                        tr('Automático sigue la configuración de tu teléfono.'),
                         style: TextStyle(fontSize: 12, color: context.textSecondary),
                       ),
                     ],
@@ -388,7 +388,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: CupertinoIcons.star_fill,
                   iconBg: const Color(0xFFD4A843),
                   title: 'Mploya Pro',
-                  subtitle: 'Potenciá tu carrera',
+                  subtitle: tr('Potenciá tu carrera'),
                   onTap: () {
                     Navigator.of(context).push(
                       CupertinoPageRoute<void>(
@@ -402,14 +402,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             // ══════ Administración (solo admins) ══════
             if (_isAdmin) ...[
-              const _SectionHeader(title: 'ADMINISTRACIÓN'),
+              _SectionHeader(title: tr('Administración')),
               _SettingsGroup(
                 children: [
                   _SettingsTile(
                     icon: CupertinoIcons.shield_lefthalf_fill,
                     iconBg: MpTokens.primary,
-                    title: 'Panel de administración',
-                    subtitle: 'Usuarios, ofertas, reportes y métricas',
+                    title: tr('Panel de administración'),
+                    subtitle: tr('Usuarios, ofertas, reportes y métricas'),
                     onTap: () {
                       Navigator.of(context).push(
                         CupertinoPageRoute<void>(
@@ -429,20 +429,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsTile(
                   icon: CupertinoIcons.question_circle_fill,
                   iconBg: MpTokens.primary,
-                  title: 'Centro de ayuda',
+                  title: tr('Centro de ayuda'),
                   onTap: () => _openUrl('https://mploya.ai/#como-funciona'),
                 ),
                 _SettingsTile(
                   icon: CupertinoIcons.chat_bubble_2_fill,
                   iconBg: const Color(0xFF057642),
-                  title: 'Contactar soporte',
+                  title: tr('Contactar soporte'),
                   onTap: () => _openUrl('https://mploya.ai/#contacto'),
                 ),
                 _SettingsTile(
                   icon: CupertinoIcons.info_circle_fill,
                   iconBg: const Color(0xFF666666),
-                  title: 'Acerca de Mploya',
-                  subtitle: 'Versión 1.0.0',
+                  title: tr('Acerca de Mploya'),
+                  subtitle: tr('Versión 1.0.0'),
                   onTap: _showAbout,
                 ),
               ],
@@ -455,7 +455,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsTile(
                   icon: CupertinoIcons.arrow_right_square_fill,
                   iconBg: MployaTheme.danger,
-                  title: 'Cerrar sesión',
+                  title: tr('Cerrar sesión'),
                   textColor: MployaTheme.danger,
                   onTap: () => _showSignOut(context),
                 ),
@@ -467,7 +467,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _SettingsTile(
                   icon: CupertinoIcons.trash_fill,
                   iconBg: MployaTheme.danger,
-                  title: 'Eliminar cuenta',
+                  title: tr('Eliminar cuenta'),
                   textColor: MployaTheme.danger,
                   onTap: () => _showDeleteAccount(context),
                 ),
@@ -487,23 +487,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _showAccountInfo() {
     final user = Supabase.instance.client.auth.currentUser;
-    final email = user?.email ?? 'No disponible';
+    final email = user?.email ?? tr('No disponible');
     final provider = user?.appMetadata['provider']?.toString() ?? 'email';
     final createdAt = user?.createdAt ?? '';
 
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Información de cuenta'),
+        title: Text(tr('Información de cuenta')),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Column(
             children: [
-              _InfoRow(label: 'Email', value: email),
+              _InfoRow(label: tr('Email'), value: email),
               const SizedBox(height: 6),
               _InfoRow(label: 'Proveedor', value: provider == 'email' ? 'Email/Contraseña' : provider.toUpperCase()),
               const SizedBox(height: 6),
-              _InfoRow(label: 'Miembro desde', value: createdAt.isNotEmpty ? createdAt.substring(0, 10) : '—'),
+              _InfoRow(label: tr('Miembro desde'), value: createdAt.isNotEmpty ? createdAt.substring(0, 10) : '—'),
             ],
           ),
         ),
@@ -511,7 +511,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cerrar'),
+            child: Text(tr('Cerrar')),
           ),
         ],
       ),
@@ -529,19 +529,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Cambiar contraseña'),
+        title: Text(tr('Cambiar contraseña')),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Column(
             children: [
-              const Text(
-                'Mínimo 8 caracteres, una mayúscula y un número.',
+              Text(
+                tr('Mínimo 8 caracteres, una mayúscula y un número.'),
                 style: TextStyle(fontSize: 12, color: CupertinoColors.systemGrey),
               ),
               const SizedBox(height: 12),
               CupertinoTextField(
                 controller: newPwCtrl,
-                placeholder: 'Nueva contraseña',
+                placeholder: tr('Nueva contraseña'),
                 obscureText: true,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               ),
@@ -563,7 +563,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               newPwCtrl.dispose();
               confirmPwCtrl.dispose();
             },
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
@@ -572,7 +572,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               final confirmPw = confirmPwCtrl.text;
 
               if (newPw != confirmPw) {
-                _showAlert('Las contraseñas no coinciden.');
+                _showAlert(tr('Las contraseñas no coinciden.'));
                 return;
               }
 
@@ -585,10 +585,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (error != null) {
                 _showAlert(error);
               } else {
-                _showAlert('✅ Contraseña actualizada correctamente.');
+                _showAlert(tr('✅ Contraseña actualizada correctamente.'));
               }
             },
-            child: const Text('Guardar'),
+            child: Text(tr('Guardar')),
           ),
         ],
       ),
@@ -603,20 +603,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('¿Eliminar tu cuenta?'),
-        content: const Text(
-          'Esta acción es PERMANENTE e irreversible.\n\n'
-          'Se eliminarán:\n'
-          '• Tu perfil y Video-Pitch\n'
-          '• Todos tus matches y conexiones\n'
-          '• Tus mensajes y notificaciones\n'
-          '• Tus vacantes publicadas',
+        title: Text(tr('¿Eliminar tu cuenta?')),
+        content: Text(
+          tr('Esta acción es PERMANENTE e irreversible.\n\nSe eliminarán:\n• Tu perfil y tu video\n• Todos tus matches y conexiones\n• Tus mensajes y notificaciones\n• Tus vacantes publicadas'),
         ),
         actions: [
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
@@ -624,7 +619,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Navigator.pop(ctx);
               _showDeleteConfirmation2();
             },
-            child: const Text('Continuar'),
+            child: Text(tr('Continuar')),
           ),
         ],
       ),
@@ -637,13 +632,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Confirmar eliminación'),
+        title: Text(tr('Confirmar eliminación')),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Column(
             children: [
-              const Text(
-                'Para confirmar, escribí ELIMINAR en mayúsculas:',
+              Text(
+                tr('Para confirmar, escribí ELIMINAR en mayúsculas:'),
                 style: TextStyle(fontSize: 14),
               ),
               const SizedBox(height: 12),
@@ -664,7 +659,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Navigator.pop(ctx);
               confirmCtrl.dispose();
             },
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
@@ -674,7 +669,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               confirmCtrl.dispose();
               _executeDeleteAccount();
             },
-            child: const Text('Eliminar para siempre'),
+            child: Text(tr('Eliminar para siempre')),
           ),
         ],
       ),
@@ -685,8 +680,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showCupertinoDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const CupertinoAlertDialog(
-        title: Text('Eliminando tu cuenta…'),
+      builder: (_) => CupertinoAlertDialog(
+        title: Text(tr('Eliminando tu cuenta…')),
         content: Padding(
           padding: EdgeInsets.only(top: 14),
           child: CupertinoActivityIndicator(),
@@ -714,8 +709,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showCupertinoModalPopup(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Cerrar sesión'),
-        message: const Text('¿Seguro que quieres salir de tu cuenta?'),
+        title: Text(tr('Cerrar sesión')),
+        message: Text(tr('¿Seguro que querés salir de tu cuenta?')),
         actions: [
           CupertinoActionSheetAction(
             isDestructiveAction: true,
@@ -723,12 +718,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Navigator.pop(ctx);
               _signOut();
             },
-            child: const Text('Cerrar sesión'),
+            child: Text(tr('Cerrar sesión')),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -739,15 +734,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
         title: const Text('Mploya'),
-        content: const Padding(
+        content: Padding(
           padding: EdgeInsets.only(top: 8),
           child: Column(
             children: [
-              Text('Versión 1.0.0 (Build 1)'),
+              Text(tr('Versión 1.0.0 (Build 1)')),
               SizedBox(height: 8),
               Text(
-                'La red profesional basada en Video-Pitches.\n'
-                '© 2026 Mploya. Todos los derechos reservados.',
+                tr('La red profesional en video.\n© 2026 Mploya. Todos los derechos reservados.'),
                 style: TextStyle(fontSize: 13),
               ),
             ],
@@ -757,7 +751,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cerrar'),
+            child: Text(tr('Cerrar')),
           ),
         ],
       ),
@@ -769,7 +763,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (e) {
-      if (mounted) _showAlert('No se pudo abrir: $url');
+      if (mounted) _showAlert(tr('No se pudo abrir: {1}', {'1': url}));
     }
   }
 
@@ -779,7 +773,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) return;
 
     if (blocked.isEmpty) {
-      _showAlert('No tenés usuarios bloqueados.');
+      _showAlert(tr('No tenés usuarios bloqueados.'));
       return;
     }
 
@@ -793,7 +787,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _showAlert(error);
           } else if (mounted) {
             setState(() {}); // Refresh count
-            _showAlert('Usuario desbloqueado.');
+            _showAlert(tr('Usuario desbloqueado.'));
           }
         },
       ),
@@ -1067,10 +1061,10 @@ class _BlockedUsersSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(16),
               child: Text(
-                'Usuarios Bloqueados',
+                tr('Usuarios bloqueados'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -1131,8 +1125,8 @@ class _BlockedUsersSheet extends StatelessWidget {
                             Navigator.pop(context);
                             onUnblock(blockedId);
                           },
-                          child: const Text(
-                            'Desbloquear',
+                          child: Text(
+                            tr('Desbloquear'),
                             style: TextStyle(fontSize: 13, color: CupertinoColors.white),
                           ),
                         ),

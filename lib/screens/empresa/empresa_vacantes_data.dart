@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../l10n/tr.dart';
 
 /// Estado de una vacante, derivado SOLO de lo que el modelo soporta hoy.
 ///
@@ -69,8 +70,8 @@ class Vacante {
     if (diff.inDays >= 1) {
       return 'Hace ${diff.inDays} ${diff.inDays == 1 ? 'día' : 'días'}';
     }
-    if (diff.inHours >= 1) return 'Hace ${diff.inHours} h';
-    return 'Recién publicada';
+    if (diff.inHours >= 1) return tr('Hace {1} h', {'1': diff.inHours});
+    return tr('Recién publicada');
   }
 }
 
@@ -110,10 +111,10 @@ class VacantesData {
 }
 
 /// Las tres modalidades que el alta de vacante ofrece, tal como se guardan.
-const _modalidades = {
-  'remoto': 'Remoto',
-  'hibrido': 'Híbrido',
-  'presencial': 'Presencial',
+Map<String, String> get _modalidades => {
+  'remoto': tr('Remoto'),
+  'hibrido': tr('Híbrido'),
+  'presencial': tr('Presencial'),
 };
 
 /// Sin tildes ni mayúsculas, para que "Híbrido" y "hibrido" sean lo mismo.
@@ -149,7 +150,7 @@ String? _modalidad(Object? isRemote, List<String> tags) {
 
   // Sin tag de modalidad, `is_remote` sólo puede afirmar el caso positivo:
   // `false` es el valor por defecto de la columna y no significa "presencial".
-  if (isRemote == true) return 'Remoto';
+  if (isRemote == true) return tr('Remoto');
 
   return null;
 }

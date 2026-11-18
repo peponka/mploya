@@ -8,6 +8,7 @@ import '../agora_call_screen.dart';
 import '../chat_inmail_screen.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_entrevistas_data.dart';
+import '../../l10n/tr.dart';
 
 /// Link determinista de la sala de una entrevista.
 ///
@@ -104,7 +105,7 @@ class _EmpresaSalaEntrevistaScreenState
 
   String get _cuando {
     final c = _e.cuando;
-    if (c == null) return 'Sin fecha agendada';
+    if (c == null) return tr('Sin fecha agendada');
     final h = c.hour.toString().padLeft(2, '0');
     final m = c.minute.toString().padLeft(2, '0');
     return '${c.day} de ${_meses[c.month - 1]} · $h:$m';
@@ -118,11 +119,11 @@ class _EmpresaSalaEntrevistaScreenState
   }
 
   String get _estadoLegible => switch (_e.estado.toLowerCase()) {
-        'confirmed' => 'Confirmada',
-        'pending' => 'Pendiente',
-        'cancelled' => 'Cancelada',
-        'completed' => 'Completada',
-        'in_progress' => 'En curso',
+        'confirmed' => tr('Confirmada'),
+        'pending' => tr('Pendiente'),
+        'cancelled' => tr('Cancelada'),
+        'completed' => tr('Completada'),
+        'in_progress' => tr('En curso'),
         _ => _e.estado,
       };
 
@@ -149,9 +150,9 @@ class _EmpresaSalaEntrevistaScreenState
       _creando = false;
       if (ok) {
         _meetingUrl = url;
-        _aviso = 'Sala creada. El candidato ya la ve en su agenda.';
+        _aviso = tr('Sala creada. El candidato ya la ve en su agenda.');
       } else {
-        _aviso = 'No pudimos guardar la sala. Probá de nuevo en un momento.';
+        _aviso = tr('No pudimos guardar la sala. Probá de nuevo en un momento.');
       }
     });
   }
@@ -198,7 +199,7 @@ class _EmpresaSalaEntrevistaScreenState
                     0,
                   ),
                   child: MpHeader(
-                    title: 'Sala de entrevista',
+                    title: tr('Sala de entrevista'),
                     onBack: () => Navigator.of(context).maybePop(),
                   ),
                 ),
@@ -330,7 +331,7 @@ class _EmpresaSalaEntrevistaScreenState
                     ),
                     if (_e.duracionMinutos != null)
                       Text(
-                        '${_e.duracionMinutos} minutos',
+                        tr('{1} minutos', {'1': _e.duracionMinutos}),
                         style: MpTokens.micro.copyWith(
                           color: s.textSecondary,
                         ),
@@ -349,12 +350,12 @@ class _EmpresaSalaEntrevistaScreenState
             const SizedBox(height: MpTokens.space12),
             Text(
               minutos > 60
-                  ? 'Empieza en ${(minutos / 60).floor()} h ${minutos % 60} min'
+                  ? tr('Empieza en {1} h {2} min', {'1': (minutos / 60).floor(), '2': minutos % 60})
                   : minutos > 0
-                      ? 'Empieza en $minutos min'
+                      ? tr('Empieza en {1} min', {'1': minutos})
                       : minutos > -120
-                          ? 'Ya debería haber empezado'
-                          : 'Esta entrevista ya pasó',
+                          ? tr('Ya debería haber empezado')
+                          : tr('Esta entrevista ya pasó'),
               style: MpTokens.caption.copyWith(color: s.textSecondary),
             ),
           ],
@@ -370,7 +371,7 @@ class _EmpresaSalaEntrevistaScreenState
       icon: esError
           ? CupertinoIcons.exclamationmark_triangle
           : CupertinoIcons.checkmark_circle,
-      title: esError ? 'No se pudo' : 'Listo',
+      title: esError ? tr('No se pudo') : tr('Listo'),
       message: _aviso!,
       color: esError ? MpTokens.danger : MpTokens.success,
       onDismiss: () => setState(() => _aviso = null),
@@ -389,13 +390,12 @@ class _EmpresaSalaEntrevistaScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Entrevista con IA',
+              tr('Entrevista con IA'),
               style: MpTokens.title.copyWith(color: s.text),
             ),
             const SizedBox(height: MpTokens.space4),
             Text(
-              'Es asíncrona: el candidato graba sus respuestas cuando puede. '
-              'No hay una sala en vivo para esta entrevista.',
+              tr('Es asíncrona: el candidato graba sus respuestas cuando puede. No hay una sala en vivo para esta entrevista.'),
               style: MpTokens.body.copyWith(
                 color: s.textSecondary,
                 fontSize: 14,
@@ -427,7 +427,7 @@ class _EmpresaSalaEntrevistaScreenState
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _meetingUrl == null ? 'Todavía sin sala' : 'Sala lista',
+                      _meetingUrl == null ? tr('Todavía sin sala') : tr('Sala lista'),
                       style: MpTokens.title.copyWith(
                         color: s.text,
                         fontSize: 15,
@@ -435,9 +435,8 @@ class _EmpresaSalaEntrevistaScreenState
                     ),
                     Text(
                       _meetingUrl == null
-                          ? 'Creá la sala y el candidato la va a ver en su '
-                              'agenda.'
-                          : 'La misma sala para vos y para el candidato.',
+                          ? tr('Creá la sala y el candidato la va a ver en su agenda.')
+                          : tr('La misma sala para vos y para el candidato.'),
                       style: MpTokens.micro.copyWith(color: s.textSecondary),
                     ),
                   ],
@@ -479,7 +478,7 @@ class _EmpresaSalaEntrevistaScreenState
           ] else ...[
             const SizedBox(height: MpTokens.space12),
             MpButton(
-              label: 'Crear sala',
+              label: tr('Crear sala'),
               icon: CupertinoIcons.add_circled,
               variant: MpButtonVariant.outline,
               expand: true,
@@ -503,7 +502,7 @@ class _EmpresaSalaEntrevistaScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Antes de empezar',
+            tr('Antes de empezar'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
           const SizedBox(height: MpTokens.space12),
@@ -513,8 +512,8 @@ class _EmpresaSalaEntrevistaScreenState
               color: MpTokens.primary,
               size: 38,
             ),
-            title: 'Ver el perfil del candidato',
-            subtitle: 'Habilidades, experiencia y postulación.',
+            title: tr('Ver el perfil del candidato'),
+            subtitle: tr('Habilidades, experiencia y postulación.'),
             onTap: _e.candidatoId == null || widget.previewMode
                 ? null
                 : () => Navigator.of(context).push(
@@ -531,8 +530,8 @@ class _EmpresaSalaEntrevistaScreenState
               color: MpTokens.catBlue,
               size: 38,
             ),
-            title: 'Escribirle',
-            subtitle: 'Confirmá o reprogramá por mensaje.',
+            title: tr('Escribirle'),
+            subtitle: tr('Confirmá o reprogramá por mensaje.'),
             onTap: _e.candidatoId == null || widget.previewMode
                 ? null
                 : () => Navigator.of(context).push(
@@ -571,7 +570,7 @@ class _EmpresaSalaEntrevistaScreenState
       ),
       child: puedeEntrar
           ? MpButton(
-              label: 'Entrar a la sala',
+              label: tr('Entrar a la sala'),
               icon: CupertinoIcons.videocam_fill,
               size: MpButtonSize.large,
               expand: true,
@@ -579,8 +578,8 @@ class _EmpresaSalaEntrevistaScreenState
             )
           : Text(
               _e.cancelada
-                  ? 'Esta entrevista está cancelada.'
-                  : 'Esta entrevista no tiene sala en vivo.',
+                  ? tr('Esta entrevista está cancelada.')
+                  : tr('Esta entrevista no tiene sala en vivo.'),
               textAlign: TextAlign.center,
               style: MpTokens.caption.copyWith(color: s.textSecondary),
             ),

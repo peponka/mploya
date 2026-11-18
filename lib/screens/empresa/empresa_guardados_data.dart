@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
 import '../../utils/user_columns.dart';
+import '../../l10n/tr.dart';
 
 /// Un candidato guardado por la empresa (`public.saved_profiles`).
 @immutable
@@ -20,7 +21,7 @@ class CandidatoGuardado {
   }
 
   String get nombreVisible =>
-      confidencial ? 'Candidato confidencial' : usuario.name;
+      confidencial ? tr('Candidato confidencial') : usuario.name;
 
   String? get antiguedad {
     final f = guardadoEl;
@@ -33,8 +34,8 @@ class CandidatoGuardado {
     if (diff.inDays >= 1) {
       return 'Hace ${diff.inDays} ${diff.inDays == 1 ? 'día' : 'días'}';
     }
-    if (diff.inHours >= 1) return 'Hace ${diff.inHours} h';
-    return 'Recién';
+    if (diff.inHours >= 1) return tr('Hace {1} h', {'1': diff.inHours});
+    return tr('Recién');
   }
 }
 

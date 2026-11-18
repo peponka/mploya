@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../utils/headhunter_candidate_privacy.dart';
 import '../../utils/user_columns.dart';
+import '../../l10n/tr.dart';
 
 /// Regla de presentación para ocultar identidad en la bandeja de Empresa.
 bool empresaMensajeEsConfidencial(String? accountType) {
@@ -56,7 +57,7 @@ class Conversacion {
     }
     final ayer = ahora.subtract(const Duration(days: 1));
     if (f.year == ayer.year && f.month == ayer.month && f.day == ayer.day) {
-      return 'Ayer';
+      return tr('Ayer');
     }
     const meses = [
       'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
@@ -150,7 +151,7 @@ Future<MensajesData> loadEmpresaConversaciones() async {
           otroId: otro,
           nombre: (perfil?['name']?.toString().isNotEmpty ?? false)
               ? perfil!['name'].toString()
-              : 'Candidato',
+              : tr('Candidato'),
           headline: perfil?['headline']?.toString() ?? '',
           avatar: (perfil?['avatar_url']?.toString().isNotEmpty ?? false)
               ? perfil!['avatar_url'].toString()

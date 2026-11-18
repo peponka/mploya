@@ -4,6 +4,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../../theme/mploya_tokens.dart';
+import '../../l10n/tr.dart';
 
 /// Ruta del preview. Sólo se registra en debug (ver `main.dart`).
 const String rutaPreviewSalaEntrevista = '/debug/sala-entrevista';
@@ -91,7 +92,7 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
         if (!mounted) return;
         setState(() {
           _estado = _EstadoCamara.sinCamara;
-          _detalleError = 'No hay ninguna cámara disponible en este equipo.';
+          _detalleError = tr('No hay ninguna cámara disponible en este equipo.');
         });
         return;
       }
@@ -124,7 +125,7 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
         await controlador.initialize();
         if (mounted) {
           setState(() => _detalleError =
-              'Sin micrófono (permiso denegado o no disponible): sólo cámara.');
+              tr('Sin micrófono (permiso denegado o no disponible): sólo cámara.'));
         }
       }
 
@@ -271,8 +272,8 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            const Text(
-              'Preview finalizado',
+            Text(
+              tr('Preview finalizado'),
               style: TextStyle(
                 color: MpTokens.darkText,
                 fontSize: 20,
@@ -281,9 +282,8 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            const Text(
-              'Cámara y micrófono liberados. El indicador de grabación del '
-              'navegador tiene que estar apagado.',
+            Text(
+              tr('Cámara y micrófono liberados. El indicador de grabación del navegador tiene que estar apagado.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: MpTokens.darkTextSecondary,
@@ -297,7 +297,7 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
               color: MpTokens.primary,
               borderRadius: BorderRadius.circular(MpTokens.radiusSM),
               onPressed: _reabrir,
-              child: const Text('Volver a abrir el preview'),
+              child: Text(tr('Volver a abrir el preview')),
             ),
           ],
         ),
@@ -330,8 +330,8 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Vista remota de prueba',
+              Text(
+                tr('Vista remota de prueba'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: MpTokens.darkText,
@@ -341,9 +341,8 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'No hay ninguna persona conectada. Este cuadro existe sólo '
-                'para revisar el encuadre y la jerarquía de la sala.',
+              Text(
+                tr('No hay ninguna persona conectada. Este cuadro existe sólo para revisar el encuadre y la jerarquía de la sala.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: MpTokens.darkTextSecondary,
@@ -391,11 +390,11 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
                     size: 30,
                   ),
                 ),
-              _ => const Center(
+              _ => Center(
                   child: Padding(
                     padding: EdgeInsets.all(6),
                     child: Text(
-                      'Sin cámara',
+                      tr('Sin cámara'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: MpTokens.darkTextTertiary,
@@ -413,8 +412,8 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
               child: Container(
                 color: const Color(0xCC000810),
                 padding: const EdgeInsets.symmetric(vertical: 3),
-                child: const Text(
-                  'Vos',
+                child: Text(
+                  tr('Vos'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: MpTokens.darkText,
@@ -460,8 +459,8 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'Sala de entrevista',
+                  Text(
+                    tr('Sala de entrevista'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -488,8 +487,8 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
                       Flexible(
                         child: Text(
                           _conectado
-                              ? 'Conectado · estado simulado'
-                              : 'Conectando… · estado simulado',
+                              ? tr('Conectado · estado simulado')
+                              : tr('Conectando… · estado simulado'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -523,7 +522,7 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
               ? CupertinoIcons.mic_slash_fill
               : CupertinoIcons.mic_fill,
           activo: !_micSilenciado,
-          etiqueta: 'Micrófono',
+          etiqueta: tr('Micrófono'),
           onTap: () => setState(() => _micSilenciado = !_micSilenciado),
         ),
         const SizedBox(width: 24),
@@ -554,7 +553,7 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
               ? CupertinoIcons.video_camera_solid
               : CupertinoIcons.videocam_circle,
           activo: camaraEncendida,
-          etiqueta: 'Cámara',
+          etiqueta: tr('Cámara'),
           onTap: _alternarCamara,
         ),
       ],
@@ -574,9 +573,8 @@ class _EmpresaSalaPreviewScreenState extends State<EmpresaSalaPreviewScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              'Cámara y micrófono reales · el botón rojo los libera · '
-              'cuadro remoto simulado · no se escribe nada en Supabase',
+            Text(
+              tr('Cámara y micrófono reales · el botón rojo los libera · cuadro remoto simulado · no se guarda nada'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: MpTokens.darkTextTertiary,

@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_proceso_data.dart';
 import 'empresa_publicar_vacante_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Rendimiento comparado de las vacantes de la Empresa.
 ///
@@ -105,7 +106,7 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
       _resumen(),
       const SizedBox(height: MpTokens.space24),
       Text(
-        'Vacantes por postulaciones',
+        tr('Vacantes por postulaciones'),
         style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
       ),
       const SizedBox(height: MpTokens.space12),
@@ -150,10 +151,10 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Rendimiento', style: MpTokens.h1.copyWith(color: s.text)),
+              Text(tr('Rendimiento'), style: MpTokens.h1.copyWith(color: s.text)),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Qué vacantes atraen candidatos y cuáles no.',
+                tr('Qué vacantes atraen candidatos y cuáles no.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -176,13 +177,12 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
             ? CupertinoIcons.exclamationmark_triangle
             : CupertinoIcons.chart_bar,
         title: _data.error
-            ? 'No pudimos cargar el rendimiento'
-            : 'Todavía no publicaste vacantes',
+            ? tr('No pudimos cargar el rendimiento')
+            : tr('Todavía no publicaste vacantes'),
         message: _data.error
-            ? 'Revisá tu conexión y volvé a intentar.'
-            : 'Con dos o más vacantes vas a poder compararlas y ver cuál '
-                'funciona mejor.',
-        actionLabel: _data.error ? 'Reintentar' : 'Publicar vacante',
+            ? tr('Revisá tu conexión y volvé a intentar.')
+            : tr('Con dos o más vacantes vas a poder compararlas y ver cuál funciona mejor.'),
+        actionLabel: _data.error ? tr('Reintentar') : tr('Publicar vacante'),
         onAction: _data.error
             ? _load
             : () => Navigator.of(context)
@@ -200,11 +200,11 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
     final s = context.mp;
 
     final items = <({String valor, String etiqueta})>[
-      (valor: '${_data.vacantes.length}', etiqueta: 'Vacantes'),
-      (valor: '${_data.activas}', etiqueta: 'Activas'),
-      (valor: '${_data.totalPostulaciones}', etiqueta: 'Postulaciones'),
+      (valor: '${_data.vacantes.length}', etiqueta: tr('Vacantes')),
+      (valor: '${_data.activas}', etiqueta: tr('Activas')),
+      (valor: '${_data.totalPostulaciones}', etiqueta: tr('Postulaciones')),
       if (!_data.entrevistasNoDisponibles)
-        (valor: '${_data.totalEntrevistas}', etiqueta: 'Entrevistas'),
+        (valor: '${_data.totalEntrevistas}', etiqueta: tr('Entrevistas')),
     ];
 
     return MpCard(
@@ -274,7 +274,7 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
             ),
             if (!v.activa) ...[
               const SizedBox(width: MpTokens.space8),
-              const MpStatusBadge(label: 'Pausada', status: MpStatus.paused),
+              MpStatusBadge(label: tr('Pausada'), status: MpStatus.paused),
             ],
           ],
         ),
@@ -317,10 +317,9 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
     return MpBanner(
       icon: CupertinoIcons.exclamationmark_circle,
       title: cuantas == 1
-          ? 'Una vacante sin postulaciones'
-          : '$cuantas vacantes sin postulaciones',
-      message: 'Revisá que tengan descripción y habilidades cargadas: sin eso '
-          'el match no las puede recomendar a nadie.',
+          ? tr('Una vacante sin postulaciones')
+          : tr('{1} vacantes sin postulaciones', {'1': cuantas}),
+      message: tr('Revisá que tengan descripción y habilidades cargadas: sin eso el match no las puede recomendar a nadie.'),
       color: MpTokens.premium,
     );
   }
@@ -330,10 +329,8 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
 
     return MpBanner(
       icon: CupertinoIcons.info,
-      title: 'Qué no se mide todavía',
-      message: 'No hay registro de cuántas veces se vio cada vacante, así que '
-          'no se puede calcular conversión sobre visitas, costo por '
-          'contratación ni tiempo hasta contratar.',
+      title: tr('Qué no se mide todavía'),
+      message: tr('No hay registro de cuántas veces se vio cada vacante, así que no se puede calcular conversión sobre visitas, costo por contratación ni tiempo hasta contratar.'),
       color: s.textTertiary,
     );
   }

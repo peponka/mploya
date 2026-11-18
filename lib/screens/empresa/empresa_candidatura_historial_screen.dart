@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../services/application_stage_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// Historial de una candidatura: cada cambio de etapa, con quién y por qué.
 ///
@@ -131,7 +132,7 @@ class _EmpresaCandidaturaHistorialScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Historial', style: MpTokens.h1.copyWith(color: s.text)),
+                Text(tr('Historial'), style: MpTokens.h1.copyWith(color: s.text)),
                 const SizedBox(height: MpTokens.space4),
                 Text(
                   widget.vacante == null
@@ -156,20 +157,18 @@ class _EmpresaCandidaturaHistorialScreenState
     if (_error) {
       return MpEmptyState(
         icon: CupertinoIcons.exclamationmark_triangle,
-        title: 'No pudimos cargar el historial',
-        message: 'Revisá tu conexión y volvé a intentar.',
-        actionLabel: 'Reintentar',
+        title: tr('No pudimos cargar el historial'),
+        message: tr('Revisá tu conexión y volvé a intentar.'),
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       );
     }
 
     if (_eventos.isEmpty) {
-      return const MpEmptyState(
+      return MpEmptyState(
         icon: CupertinoIcons.clock,
-        title: 'Todavía no hay movimientos registrados',
-        message: 'El historial empieza a guardarse a partir del primer cambio '
-            'de etapa. Las postulaciones que ya venían de antes no tienen '
-            'registro previo, y no se les inventa uno.',
+        title: tr('Todavía no hay movimientos registrados'),
+        message: tr('El historial empieza a guardarse a partir del primer cambio de etapa. Las postulaciones que ya venían de antes no tienen registro previo, y no se les inventa uno.'),
       );
     }
 
@@ -224,7 +223,7 @@ class _EmpresaCandidaturaHistorialScreenState
           ),
           if (e.reason != null) ...[
             const SizedBox(height: MpTokens.space12),
-            const MpFieldLabel('Motivo'),
+            MpFieldLabel(tr('Motivo')),
             const SizedBox(height: MpTokens.space4),
             Text(
               e.reason!,
@@ -233,7 +232,7 @@ class _EmpresaCandidaturaHistorialScreenState
           ],
           if (e.notes != null) ...[
             const SizedBox(height: MpTokens.space12),
-            const MpFieldLabel('Notas internas'),
+            MpFieldLabel(tr('Notas internas')),
             const SizedBox(height: MpTokens.space4),
             Text(
               e.notes!,

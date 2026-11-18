@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/ai_interview_models.dart';
 import '../../services/ai_interview_service.dart';
+import '../../l10n/tr.dart';
 
 /// Un candidato al que se le puede pedir una entrevista con IA.
 ///
@@ -70,7 +71,7 @@ Future<CrearEntrevistaData> loadCandidatosEntrevistables() async {
       candidatos.add(
         CandidatoEntrevistable(
           candidatoId: id,
-          nombre: p['candidate_name']?.toString() ?? 'Candidato',
+          nombre: p['candidate_name']?.toString() ?? tr('Candidato'),
           headline: (p['candidate_headline']?.toString().isNotEmpty ?? false)
               ? p['candidate_headline'].toString()
               : null,
@@ -78,7 +79,7 @@ Future<CrearEntrevistaData> loadCandidatosEntrevistables() async {
               ? p['candidate_avatar_url'].toString()
               : null,
           vacanteId: jobId,
-          vacante: p['job_title']?.toString() ?? 'Vacante',
+          vacante: p['job_title']?.toString() ?? tr('Vacante'),
         ),
       );
     }
@@ -163,20 +164,19 @@ class ResultadoPedido {
 String mensajeDeErrorPedido(String? codigo) {
   switch (codigo) {
     case 'no_auth':
-      return 'Tu sesión venció. Volvé a entrar y probá de nuevo.';
+      return tr('Tu sesión venció. Volvé a entrar y probá de nuevo.');
     case 'autoentrevista':
-      return 'No podés pedirte una entrevista a vos mismo.';
+      return tr('No podés pedirte una entrevista a vos mismo.');
     case 'vacante_inexistente':
-      return 'Esa vacante ya no existe. Actualizá la lista.';
+      return tr('Esa vacante ya no existe. Actualizá la lista.');
     case 'vacante_ajena':
-      return 'Esa vacante no es de tu empresa.';
+      return tr('Esa vacante no es de tu empresa.');
     case 'no_postulado':
-      return 'Esa persona no se postuló a esta vacante, así que no se le puede '
-          'pedir una entrevista. Actualizá la lista.';
+      return tr('Esa persona no se postuló a esta vacante, así que no se le puede pedir una entrevista. Actualizá la lista.');
     case 'candidato_inexistente':
-      return 'El perfil de esa persona ya no está disponible.';
+      return tr('El perfil de esa persona ya no está disponible.');
     default:
-      return 'No pudimos crear la entrevista. Probá de nuevo en un momento.';
+      return tr('No pudimos crear la entrevista. Probá de nuevo en un momento.');
   }
 }
 

@@ -10,6 +10,7 @@ import '../../widgets/web_map_stub.dart'
     if (dart.library.html) '../../widgets/web_map.dart';
 import '../chat_inmail_screen.dart';
 import 'empresa_candidato_perfil_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Un candidato ubicado en el mapa. Todos los campos vienen de la RPC
 /// `get_explore_pins`; no hay ninguno derivado ni inventado.
@@ -47,9 +48,9 @@ class CandidatoCercano {
   String? get distancia {
     if (distanciaKm == null) return null;
     if (distanciaKm! < 1) {
-      return 'a ${(distanciaKm! * 1000).round()} m del centro';
+      return tr('a {1} m del centro', {'1': (distanciaKm! * 1000).round()});
     }
-    return 'a ${distanciaKm!.toStringAsFixed(1)} km del centro';
+    return tr('a {1} km del centro', {'1': distanciaKm!.toStringAsFixed(1)});
   }
 
   Map<String, dynamic> get comoPin => {
@@ -113,7 +114,7 @@ List<CandidatoCercano> candidatosDesdeFilas(List<Map<String, dynamic>> filas) {
     candidatos.add(
       CandidatoCercano(
         id: fila['pin_id'].toString(),
-        nombre: (fila['pin_name'] ?? 'Candidato').toString(),
+        nombre: (fila['pin_name'] ?? tr('Candidato')).toString(),
         headline: (fila['pin_headline'] ?? '').toString(),
         lat: plat,
         lng: plng,
@@ -378,7 +379,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Mapa de candidatos',
+                  tr('Mapa de candidatos'),
                   style: MpTokens.h1.copyWith(
                     color: s.text,
                     fontSize: flotante ? 19 : 25,
@@ -387,7 +388,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                 const SizedBox(height: MpTokens.space4),
                 Text(
                   total == 0
-                      ? 'Sin candidatos con ubicación'
+                      ? tr('Sin candidatos con ubicación')
                       : '$total ${total == 1 ? 'candidato' : 'candidatos'} con ubicación',
                   style: MpTokens.body.copyWith(
                     color: s.textSecondary,
@@ -411,13 +412,13 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
           : const EdgeInsets.symmetric(horizontal: MpTokens.screenPadding),
       child: MpSegmentedFilter(
         options: [
-          MpFilterOption('Todos', count: _data.candidatos.length),
+          MpFilterOption(tr('Todos'), count: _data.candidatos.length),
           MpFilterOption(
-            'Con video',
+            tr('Con video'),
             count: _data.candidatos.where((c) => c.tieneVideo).length,
           ),
           MpFilterOption(
-            'Cerca',
+            tr('Cerca'),
             count: _data.candidatos
                 .where((c) => c.distanciaKm != null && c.distanciaKm! <= 25)
                 .length,
@@ -554,13 +555,13 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'Candidatos cerca',
+                    tr('Candidatos cerca'),
                     style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
                   ),
                 ),
                 if (visibles.isNotEmpty)
                   Text(
-                    'Más cercanos',
+                    tr('Más cercanos'),
                     style: MpTokens.label.copyWith(color: s.textSecondary),
                   ),
               ],
@@ -582,12 +583,12 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
             ? CupertinoIcons.exclamationmark_triangle
             : CupertinoIcons.map_pin_slash,
         title: _data.error
-            ? 'No pudimos cargar el mapa'
-            : 'Sin candidatos con ubicación',
+            ? tr('No pudimos cargar el mapa')
+            : tr('Sin candidatos con ubicación'),
         message: _data.error
-            ? 'Revisá tu conexión y volvé a intentar.'
-            : 'Cuando haya talento con ubicación publicada lo vas a ver acá.',
-        actionLabel: _data.error ? 'Reintentar' : null,
+            ? tr('Revisá tu conexión y volvé a intentar.')
+            : tr('Cuando haya talento con ubicación publicada lo vas a ver acá.'),
+        actionLabel: _data.error ? tr('Reintentar') : null,
         onAction: _data.error ? _load : null,
       ),
     );
@@ -659,7 +660,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                     if (candidato.distancia != null)
                       _meta(CupertinoIcons.placemark, candidato.distancia!),
                     if (candidato.tieneVideo)
-                      _meta(CupertinoIcons.play_circle, 'Video pitch'),
+                      _meta(CupertinoIcons.play_circle, tr('Video de presentación')),
                   ],
                 ),
               ],

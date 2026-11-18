@@ -9,6 +9,7 @@ import 'empresa_shortlist_screen.dart';
 import 'empresa_vacante_analytics_screen.dart';
 import 'empresa_vacante_detalle_data.dart';
 import 'empresa_vacantes_data.dart';
+import '../../l10n/tr.dart';
 
 /// Detalle de una vacante PROPIA (rol Empresa).
 ///
@@ -100,7 +101,7 @@ class _EmpresaVacanteDetalleScreenState
     if (!ok) {
       setState(() {
         _cambiandoEstado = false;
-        _aviso = 'No pudimos cambiar el estado de la vacante.';
+        _aviso = tr('No pudimos cambiar el estado de la vacante.');
       });
       return;
     }
@@ -138,7 +139,7 @@ class _EmpresaVacanteDetalleScreenState
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Detalle de Vacante',
+                  title: tr('Detalle de vacante'),
                   centerTitle: true,
                   onBack: () => Navigator.of(context).maybePop(),
                   actions: [
@@ -193,10 +194,10 @@ class _EmpresaVacanteDetalleScreenState
       const SizedBox(height: MpTokens.space20),
       MpSegmentedFilter(
         options: [
-          const MpFilterOption('Descripción'),
-          MpFilterOption('Requisitos', count: _vacante.tags.length),
+          MpFilterOption(tr('Descripción')),
+          MpFilterOption(tr('Requisitos'), count: _vacante.tags.length),
           MpFilterOption(
-            'Candidatos',
+            tr('Candidatos'),
             count: _detalle?.postulantesNoDisponibles == true
                 ? null
                 : _detalle?.totalPostulantes ?? _vacante.candidatos,
@@ -251,15 +252,15 @@ class _EmpresaVacanteDetalleScreenState
                         if (v.estado != VacanteEstado.desconocido)
                           MpStatusBadge(
                             label: v.estado == VacanteEstado.activa
-                                ? 'Activa'
-                                : 'Pausada',
+                                ? tr('Activa')
+                                : tr('Pausada'),
                             status: v.estado == VacanteEstado.activa
                                 ? MpStatus.active
                                 : MpStatus.paused,
                           ),
                         if (v.confidencial)
-                          const MpTypeChip(
-                            label: 'Confidencial',
+                          MpTypeChip(
+                            label: tr('Confidencial'),
                             color: MpTokens.catIndigo,
                             icon: CupertinoIcons.lock,
                           ),
@@ -320,25 +321,25 @@ class _EmpresaVacanteDetalleScreenState
         (
           icon: CupertinoIcons.money_dollar_circle,
           valor: v.salario!,
-          etiqueta: 'Rango salarial',
+          etiqueta: tr('Rango salarial'),
         ),
       if (d?.experiencia != null)
         (
           icon: CupertinoIcons.chart_bar,
           valor: d!.experiencia!,
-          etiqueta: 'Experiencia',
+          etiqueta: tr('Experiencia'),
         ),
       if (v.jornada != null)
         (
           icon: CupertinoIcons.briefcase,
           valor: v.jornada!,
-          etiqueta: 'Tipo de trabajo',
+          etiqueta: tr('Tipo de trabajo'),
         ),
       if (d?.horario != null)
         (
           icon: CupertinoIcons.time,
           valor: d!.horario!,
-          etiqueta: 'Horario',
+          etiqueta: tr('Horario'),
         ),
     ];
   }
@@ -414,7 +415,7 @@ class _EmpresaVacanteDetalleScreenState
         value: d?.postulantesNoDisponibles == true
             ? '—'
             : '${d?.totalPostulantes ?? _vacante.candidatos}',
-        label: 'Postulaciones',
+        label: tr('Postulaciones'),
         compact: true,
       ),
       if (d?.entrevistas != null)
@@ -422,14 +423,14 @@ class _EmpresaVacanteDetalleScreenState
           icon: CupertinoIcons.calendar,
           color: MpTokens.catBlue,
           value: '${d!.entrevistas}',
-          label: 'Entrevistas',
+          label: tr('Entrevistas'),
           compact: true,
         ),
       MpStatTile(
         icon: CupertinoIcons.tag,
         color: MpTokens.catGreen,
         value: '${_vacante.tags.length}',
-        label: 'Requisitos',
+        label: tr('Requisitos'),
         compact: true,
       ),
     ];
@@ -450,7 +451,7 @@ class _EmpresaVacanteDetalleScreenState
   Widget _bannerAviso() {
     return MpBanner(
       icon: CupertinoIcons.exclamationmark_triangle,
-      title: 'No se pudo aplicar el cambio',
+      title: tr('No se pudo aplicar el cambio'),
       message: _aviso!,
       color: MpTokens.danger,
     );
@@ -477,13 +478,12 @@ class _EmpresaVacanteDetalleScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Sin descripción',
+                tr('Sin descripción'),
                 style: MpTokens.title.copyWith(color: s.text),
               ),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Esta vacante se publicó sin descripción. Los candidatos ven '
-                'sólo el título, los requisitos y las condiciones.',
+                tr('Esta vacante se publicó sin descripción. Los candidatos ven sólo el título, los requisitos y las condiciones.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -501,7 +501,7 @@ class _EmpresaVacanteDetalleScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Descripción del puesto',
+              tr('Descripción del puesto'),
               style: MpTokens.title.copyWith(color: s.text),
             ),
             const SizedBox(height: MpTokens.space12),
@@ -518,7 +518,7 @@ class _EmpresaVacanteDetalleScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Extras', style: MpTokens.title.copyWith(color: s.text)),
+              Text(tr('Extras'), style: MpTokens.title.copyWith(color: s.text)),
               const SizedBox(height: MpTokens.space8),
               Text(
                 d.extras!,
@@ -545,13 +545,12 @@ class _EmpresaVacanteDetalleScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Sin requisitos cargados',
+                tr('Sin requisitos cargados'),
                 style: MpTokens.title.copyWith(color: s.text),
               ),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Los requisitos son las habilidades con las que el match busca '
-                'candidatos. Sin ellos el match usa sólo el texto de la vacante.',
+                tr('Los requisitos son las habilidades con las que el match busca candidatos. Sin ellos el match usa sólo el texto de la vacante.'),
                 style: MpTokens.body.copyWith(
                   color: s.textSecondary,
                   fontSize: 14,
@@ -569,7 +568,7 @@ class _EmpresaVacanteDetalleScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Habilidades requeridas',
+              tr('Habilidades requeridas'),
               style: MpTokens.title.copyWith(color: s.text),
             ),
             const SizedBox(height: MpTokens.space12),
@@ -594,9 +593,9 @@ class _EmpresaVacanteDetalleScreenState
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
           child: MpEmptyState(
             icon: CupertinoIcons.exclamationmark_triangle,
-            title: 'No pudimos leer las postulaciones',
-            message: 'Puede ser un problema de conexión o de permisos.',
-            actionLabel: 'Reintentar',
+            title: tr('No pudimos leer las postulaciones'),
+            message: tr('Puede ser un problema de conexión o de permisos.'),
+            actionLabel: tr('Reintentar'),
             onAction: _load,
           ),
         ),
@@ -610,10 +609,9 @@ class _EmpresaVacanteDetalleScreenState
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
           child: MpEmptyState(
             icon: CupertinoIcons.person_2,
-            title: 'Todavía no hay postulaciones',
-            message: 'Mientras tanto podés buscar candidatos compatibles con '
-                'la shortlist inteligente.',
-            actionLabel: 'Ver shortlist',
+            title: tr('Todavía no hay postulaciones'),
+            message: tr('Mientras tanto podés buscar candidatos compatibles con la shortlist inteligente.'),
+            actionLabel: tr('Ver shortlist'),
             onAction: _abrirShortlist,
           ),
         ),
@@ -650,7 +648,7 @@ class _EmpresaVacanteDetalleScreenState
       ),
       const SizedBox(height: MpTokens.space12),
       Text(
-        'Postulaciones reales a esta vacante.',
+        tr('Postulaciones reales a esta vacante.'),
         style: MpTokens.micro.copyWith(color: s.textTertiary),
       ),
     ];
@@ -659,9 +657,9 @@ class _EmpresaVacanteDetalleScreenState
   String? _fecha(DateTime? fecha) {
     if (fecha == null) return null;
     final diff = DateTime.now().difference(fecha);
-    if (diff.inDays >= 1) return 'Hace ${diff.inDays} d';
-    if (diff.inHours >= 1) return 'Hace ${diff.inHours} h';
-    return 'Recién';
+    if (diff.inDays >= 1) return tr('Hace {1} d', {'1': diff.inDays});
+    if (diff.inHours >= 1) return tr('Hace {1} h', {'1': diff.inHours});
+    return tr('Recién');
   }
 
   // ── Accesos y barra de acciones ────────────────────────────────────────────
@@ -673,7 +671,7 @@ class _EmpresaVacanteDetalleScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const MpSectionHeader(title: 'Acciones'),
+        MpSectionHeader(title: tr('Acciones')),
         const SizedBox(height: MpTokens.space12),
         MpRowGroup(
           dividerIndent: 62,
@@ -684,8 +682,8 @@ class _EmpresaVacanteDetalleScreenState
                 color: MpTokens.primary,
                 size: 42,
               ),
-              title: 'Shortlist inteligente',
-              subtitle: 'Candidatos ordenados por match con esta vacante.',
+              title: tr('Shortlist inteligente'),
+              subtitle: tr('Candidatos ordenados por match con esta vacante.'),
               onTap: _abrirShortlist,
             ),
             MpListRow(
@@ -694,8 +692,8 @@ class _EmpresaVacanteDetalleScreenState
                 color: MpTokens.catBlue,
                 size: 42,
               ),
-              title: 'Analytics de la vacante',
-              subtitle: 'Postulaciones, evolución y entrevistas.',
+              title: tr('Métricas de la vacante'),
+              subtitle: tr('Postulaciones, evolución y entrevistas.'),
               onTap: () => Navigator.of(context).push(
                 CupertinoPageRoute(
                   builder: (_) =>
@@ -709,8 +707,8 @@ class _EmpresaVacanteDetalleScreenState
                 color: MpTokens.catOrange,
                 size: 42,
               ),
-              title: 'Candidatos',
-              subtitle: 'Seguimiento por etapa de todos tus candidatos.',
+              title: tr('Candidatos'),
+              subtitle: tr('Seguimiento por etapa de todos tus candidatos.'),
               onTap: () => Navigator.of(context).push(
                 CupertinoPageRoute(builder: (_) => const EmpresaPipelineScreen()),
               ),
@@ -722,8 +720,8 @@ class _EmpresaVacanteDetalleScreenState
                   color: MpTokens.catBlue,
                   size: 42,
                 ),
-                title: 'Comparar postulantes',
-                subtitle: 'Compará los perfiles que se postularon.',
+                title: tr('Comparar postulantes'),
+                subtitle: tr('Compará los perfiles que se postularon.'),
                 onTap: () => Navigator.of(context).push(
                   CupertinoPageRoute(
                     builder: (_) => EmpresaCompararScreen(
@@ -763,7 +761,7 @@ class _EmpresaVacanteDetalleScreenState
           if (puedePausar) ...[
             Expanded(
               child: MpButton(
-                label: v.estado == VacanteEstado.activa ? 'Pausar' : 'Activar',
+                label: v.estado == VacanteEstado.activa ? tr('Pausar') : tr('Activar'),
                 icon: v.estado == VacanteEstado.activa
                     ? CupertinoIcons.pause
                     : CupertinoIcons.play,
@@ -778,7 +776,7 @@ class _EmpresaVacanteDetalleScreenState
           Expanded(
             flex: puedePausar ? 1 : 2,
             child: MpButton(
-              label: 'Ver shortlist',
+              label: tr('Ver shortlist'),
               icon: CupertinoIcons.sparkles,
               expand: true,
               onPressed: _abrirShortlist,

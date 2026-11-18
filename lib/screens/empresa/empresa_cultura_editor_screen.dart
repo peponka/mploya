@@ -6,6 +6,7 @@ import '../../models/models.dart';
 import '../../services/company_culture_service.dart';
 import '../../services/storage_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 import '../micro_pitch_web_stub.dart'
     if (dart.library.html) '../micro_pitch_web_recorder.dart';
 
@@ -265,7 +266,7 @@ class _EmpresaCulturaEditorScreenState
       if (creada != null) {
         _historias = [..._historias, creada];
       } else {
-        _aviso = 'No pudimos guardar la historia. Probá de nuevo.';
+        _aviso = tr('No pudimos guardar la historia. Probá de nuevo.');
       }
     });
   }
@@ -274,16 +275,16 @@ class _EmpresaCulturaEditorScreenState
     final confirmar = await showCupertinoDialog<bool>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('¿Eliminar historia?'),
-        content: Text('Se va a borrar el video de ${h.memberName}.'),
+        title: Text(tr('¿Eliminar historia?')),
+        content: Text(tr('Se va a borrar el video de {1}.', {'1': h.memberName})),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
             onPressed: () => Navigator.pop(ctx, false),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
-            child: const Text('Eliminar'),
+            child: Text(tr('Eliminar')),
             onPressed: () => Navigator.pop(ctx, true),
           ),
         ],
@@ -301,7 +302,7 @@ class _EmpresaCulturaEditorScreenState
     if (ok) {
       setState(() => _historias = _historias.where((x) => x.id != h.id).toList());
     } else {
-      setState(() => _aviso = 'No pudimos eliminar la historia. Probá de nuevo.');
+      setState(() => _aviso = tr('No pudimos eliminar la historia. Probá de nuevo.'));
     }
   }
 
@@ -312,8 +313,8 @@ class _EmpresaCulturaEditorScreenState
     return showCupertinoModalPopup<bool>(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Video'),
-        message: const Text('Grabá uno nuevo o elegí uno de tu galería.'),
+        title: Text(tr('Video')),
+        message: Text(tr('Grabá uno nuevo o elegí uno de tu galería.')),
         actions: [
           CupertinoActionSheetAction(
             onPressed: () => Navigator.pop(ctx, true),
@@ -321,13 +322,13 @@ class _EmpresaCulturaEditorScreenState
           ),
           CupertinoActionSheetAction(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Elegir de galería'),
+            child: Text(tr('Elegir de galería')),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(ctx, null),
           isDestructiveAction: true,
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -353,18 +354,18 @@ class _EmpresaCulturaEditorScreenState
     final ok = await showCupertinoDialog<bool>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Historia del equipo'),
+        title: Text(tr('Historia del equipo')),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Column(
             children: [
-              CupertinoTextField(controller: nombre, placeholder: 'Nombre'),
+              CupertinoTextField(controller: nombre, placeholder: tr('Nombre')),
               const SizedBox(height: 8),
-              CupertinoTextField(controller: rol, placeholder: 'Rol (opcional)'),
+              CupertinoTextField(controller: rol, placeholder: tr('Rol (opcional)')),
               const SizedBox(height: 8),
               CupertinoTextField(
                 controller: cita,
-                placeholder: 'Una frase corta (opcional)',
+                placeholder: tr('Una frase corta (opcional)'),
                 maxLines: 2,
               ),
             ],
@@ -372,12 +373,12 @@ class _EmpresaCulturaEditorScreenState
         ),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
             onPressed: () => Navigator.pop(ctx, false),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
-            child: const Text('Continuar'),
+            child: Text(tr('Continuar')),
             onPressed: () => Navigator.pop(ctx, true),
           ),
         ],
@@ -434,7 +435,7 @@ class _EmpresaCulturaEditorScreenState
     }
     setState(() {
       _guardando = false;
-      _aviso = 'No pudimos guardar los cambios. Probá de nuevo en un momento.';
+      _aviso = tr('No pudimos guardar los cambios. Probá de nuevo en un momento.');
     });
   }
 
@@ -458,8 +459,8 @@ class _EmpresaCulturaEditorScreenState
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Cultura de la empresa',
-                  subtitle: 'Video institucional, valores y el equipo.',
+                  title: tr('Cultura de la empresa'),
+                  subtitle: tr('Video institucional, valores y el equipo.'),
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
               ),
@@ -498,21 +499,21 @@ class _EmpresaCulturaEditorScreenState
       if (_aviso != null) ...[
         MpBanner(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'Ojo',
+          title: tr('Ojo'),
           message: _aviso!,
           color: MpTokens.danger,
         ),
         const SizedBox(height: MpTokens.space20),
       ],
-      const MpFieldLabel(
-        'Video institucional',
-        helper: 'El primer video que ve un candidato al entrar a esta pantalla.',
+      MpFieldLabel(
+        tr('Video institucional'),
+        helper: tr('El primer video que ve un candidato al entrar a esta pantalla.'),
       ),
       _tarjetaVideoIntro(),
       const SizedBox(height: MpTokens.space24),
       MpSectionHeader(
-        title: 'Valores de la empresa',
-        subtitle: 'Hasta ${CompanyCultureService.maxStories}.',
+        title: tr('Valores de la empresa'),
+        subtitle: tr('Hasta {1}.', {'1': CompanyCultureService.maxStories}),
       ),
       const SizedBox(height: MpTokens.space12),
       for (final v in _valores) ...[
@@ -521,47 +522,47 @@ class _EmpresaCulturaEditorScreenState
       ],
       if (_valores.length < CompanyCultureService.maxStories)
         MpButton(
-          label: 'Agregar valor',
+          label: tr('Agregar valor'),
           icon: CupertinoIcons.add,
           variant: MpButtonVariant.neutral,
           expand: true,
           onPressed: _agregarValor,
         ),
       const SizedBox(height: MpTokens.space24),
-      MpSectionHeader(title: 'Datos de la empresa', subtitle: 'Opcional.'),
+      MpSectionHeader(title: tr('Datos de la empresa'), subtitle: tr('Opcional.')),
       const SizedBox(height: MpTokens.space12),
-      const MpFieldLabel('Año de fundación'),
+      MpFieldLabel(tr('Año de fundación')),
       MpTextField(
         controller: _fundacion,
-        placeholder: 'Ej: 2018',
+        placeholder: tr('Ej: 2018'),
         keyboardType: TextInputType.number,
       ),
       const SizedBox(height: MpTokens.space16),
-      const MpFieldLabel('Cantidad de empleados'),
+      MpFieldLabel(tr('Cantidad de empleados')),
       MpTextField(
         controller: _empleados,
-        placeholder: 'Ej: 45',
+        placeholder: tr('Ej: 45'),
         keyboardType: TextInputType.number,
       ),
       const SizedBox(height: MpTokens.space16),
-      const MpFieldLabel(
-        'Crecimiento anual (%)',
-        helper: 'Sólo si lo tenés medido — no se inventa.',
+      MpFieldLabel(
+        tr('Crecimiento anual (%)'),
+        helper: tr('Sólo si lo tenés medido.'),
       ),
       MpTextField(
         controller: _crecimiento,
-        placeholder: 'Ej: 30',
+        placeholder: tr('Ej: 30'),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
       ),
       const SizedBox(height: MpTokens.space24),
       MpSectionHeader(
-        title: 'Historias del equipo',
-        subtitle: 'Videos cortos de integrantes contando cómo es trabajar acá.',
+        title: tr('Historias del equipo'),
+        subtitle: tr('Videos cortos de integrantes contando cómo es trabajar acá.'),
       ),
       const SizedBox(height: MpTokens.space12),
       if (_historias.isEmpty)
         Text(
-          'Todavía no hay ninguna historia cargada.',
+          tr('Todavía no hay ninguna historia cargada.'),
           style: MpTokens.caption.copyWith(color: s.textTertiary),
         )
       else
@@ -572,7 +573,7 @@ class _EmpresaCulturaEditorScreenState
       const SizedBox(height: MpTokens.space8),
       if (_historias.length < CompanyCultureService.maxStories)
         MpButton(
-          label: _subiendoHistoria ? 'Subiendo…' : 'Agregar historia',
+          label: _subiendoHistoria ? 'Subiendo…' : tr('Agregar historia'),
           icon: CupertinoIcons.add,
           variant: MpButtonVariant.neutral,
           expand: true,
@@ -601,21 +602,21 @@ class _EmpresaCulturaEditorScreenState
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  tiene ? 'Video cargado' : 'Todavía no hay video',
+                  tiene ? tr('Video cargado') : tr('Todavía no hay video'),
                   style: MpTokens.title.copyWith(color: s.text, fontSize: 15),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   tiene
-                      ? 'Se muestra como héroe de esta pantalla.'
-                      : 'Grabalo o subilo desde la galería.',
+                      ? tr('Es lo primero que se ve en esta pantalla.')
+                      : tr('Grabalo o subilo desde la galería.'),
                   style: MpTokens.caption.copyWith(color: s.textSecondary),
                 ),
               ],
             ),
           ),
           MpButton(
-            label: tiene ? 'Reemplazar' : 'Agregar',
+            label: tiene ? tr('Reemplazar') : tr('Agregar'),
             size: MpButtonSize.small,
             variant: MpButtonVariant.outline,
             loading: _subiendoIntro,
@@ -659,11 +660,11 @@ class _EmpresaCulturaEditorScreenState
             ],
           ),
           const SizedBox(height: MpTokens.space12),
-          MpTextField(controller: v.titulo, placeholder: 'Título — ej: Trabajo en equipo'),
+          MpTextField(controller: v.titulo, placeholder: tr('Título — ej: Trabajo en equipo')),
           const SizedBox(height: MpTokens.space8),
           MpTextField(
             controller: v.descripcion,
-            placeholder: 'Descripción corta',
+            placeholder: tr('Descripción corta'),
             maxLines: 2,
           ),
         ],
@@ -721,7 +722,7 @@ class _EmpresaCulturaEditorScreenState
         children: [
           Expanded(
             child: MpButton(
-              label: 'Cancelar',
+              label: tr('Cancelar'),
               variant: MpButtonVariant.neutral,
               expand: true,
               onPressed: () => Navigator.of(context).maybePop(),
@@ -730,7 +731,7 @@ class _EmpresaCulturaEditorScreenState
           const SizedBox(width: MpTokens.space8),
           Expanded(
             child: MpButton(
-              label: 'Guardar',
+              label: tr('Guardar'),
               icon: CupertinoIcons.check_mark,
               expand: true,
               loading: _guardando,

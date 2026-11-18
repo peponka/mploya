@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_filtros_data.dart';
+import '../../l10n/tr.dart';
 
 /// Filtros avanzados de talento.
 ///
@@ -164,8 +165,8 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Filtros avanzados',
-                  subtitle: 'Refiná tu búsqueda de talento.',
+                  title: tr('Filtros avanzados'),
+                  subtitle: tr('Refiná tu búsqueda de talento.'),
                   onBack: () => Navigator.of(context).maybePop(),
                   actions: [
                     MpIconButton(
@@ -239,7 +240,7 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
                 minimumSize: Size.zero,
                 onPressed: _limpiarTodos,
                 child: Text(
-                  'Limpiar todos',
+                  tr('Limpiar todos'),
                   style: MpTokens.micro.copyWith(
                     color: MpTokens.primary,
                     fontWeight: FontWeight.w700,
@@ -270,24 +271,24 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
     final s = context.mp;
 
     return [
-      const MpSectionHeader(
-        title: 'Rol',
-        subtitle: 'Busca dentro del titular del perfil.',
+      MpSectionHeader(
+        title: tr('Rol'),
+        subtitle: tr('Busca dentro del titular del perfil.'),
       ),
       const SizedBox(height: MpTokens.space12),
       MpTextField(
         controller: _texto,
-        placeholder: 'Ej: Product Manager',
+        placeholder: tr('Ej: Product Manager'),
         icon: CupertinoIcons.briefcase,
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: MpTokens.space24),
 
       MpSectionHeader(
-        title: 'Habilidades',
+        title: tr('Habilidades'),
         subtitle: _sugerencias.isEmpty
-            ? 'Todavía no hay habilidades cargadas por candidatos.'
-            : 'Las más usadas por los candidatos reales.',
+            ? tr('Todavía no hay habilidades cargadas por candidatos.')
+            : tr('Las más usadas por los candidatos reales.'),
       ),
       const SizedBox(height: MpTokens.space12),
       if (_sugerencias.isNotEmpty)
@@ -307,17 +308,17 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
         ),
       const SizedBox(height: MpTokens.space24),
 
-      const MpSectionHeader(title: 'Ubicación'),
+      MpSectionHeader(title: tr('Ubicación')),
       const SizedBox(height: MpTokens.space12),
       MpTextField(
         controller: _ciudad,
-        placeholder: 'Ciudad',
+        placeholder: tr('Ciudad'),
         icon: CupertinoIcons.placemark,
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: MpTokens.space12),
       Text(
-        'Radio desde tu empresa',
+        tr('Radio desde tu empresa'),
         style: MpTokens.micro.copyWith(color: s.textSecondary),
       ),
       const SizedBox(height: MpTokens.space8),
@@ -334,20 +335,20 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
               ),
               child: Opacity(
                 opacity: _f.radioKm == km ? 1 : 0.55,
-                child: MpTagChip(label: '$km km'),
+                child: MpTagChip(label: tr('{1} km', {'1': km})),
               ),
             ),
         ],
       ),
       const SizedBox(height: MpTokens.space24),
 
-      const MpSectionHeader(title: 'Otros'),
+      MpSectionHeader(title: tr('Otros')),
       const SizedBox(height: MpTokens.space12),
       MpRowGroup(
         rows: [
           MpListRow(
-            title: 'Disponibles para propuestas',
-            subtitle: 'El candidato marcó que está abierto a ofertas.',
+            title: tr('Disponibles para propuestas'),
+            subtitle: tr('El candidato marcó que está abierto a ofertas.'),
             showChevron: false,
             titleMaxLines: 2,
             trailing: CupertinoSwitch(
@@ -358,7 +359,7 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
             ),
           ),
           MpListRow(
-            title: 'Sólo perfiles verificados',
+            title: tr('Sólo perfiles verificados'),
             showChevron: false,
             titleMaxLines: 2,
             trailing: CupertinoSwitch(
@@ -369,9 +370,8 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
             ),
           ),
           MpListRow(
-            title: 'Con expectativa salarial declarada',
-            subtitle: 'El monto es texto libre, así que no se puede filtrar '
-                'por rango: sólo por si lo declaró.',
+            title: tr('Con expectativa salarial declarada'),
+            subtitle: tr('El monto es texto libre, así que no se puede filtrar por rango: sólo por si lo declaró.'),
             showChevron: false,
             titleMaxLines: 3,
             trailing: CupertinoSwitch(
@@ -385,7 +385,7 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
       ),
       const SizedBox(height: MpTokens.space16),
       MpButton(
-        label: 'Aplicar filtros',
+        label: tr('Aplicar filtros'),
         icon: CupertinoIcons.search,
         expand: true,
         onPressed: _aplicar,
@@ -410,9 +410,9 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
       return [
         MpEmptyState(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No pudimos buscar',
-          message: 'Revisá tu conexión y volvé a intentar.',
-          actionLabel: 'Reintentar',
+          title: tr('No pudimos buscar'),
+          message: tr('Revisá tu conexión y volvé a intentar.'),
+          actionLabel: tr('Reintentar'),
           onAction: _buscar,
         ),
       ];
@@ -423,11 +423,10 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
     if (_res.sinCoordenadasPropias) {
       bloques
         ..add(
-          const MpBanner(
+          MpBanner(
             icon: CupertinoIcons.placemark,
-            title: 'No pudimos aplicar el radio',
-            message: 'Tu empresa todavía no tiene ubicación cargada, así que no '
-                'hay desde dónde medir la distancia.',
+            title: tr('No pudimos aplicar el radio'),
+            message: tr('Tu empresa todavía no tiene ubicación cargada, así que no hay desde dónde medir la distancia.'),
             color: MpTokens.premium,
           ),
         )
@@ -439,12 +438,12 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
         MpEmptyState(
           icon: CupertinoIcons.person_2,
           title: _f.hayAlguno
-              ? 'Ningún candidato con esos filtros'
-              : 'Todavía no hay candidatos',
+              ? tr('Ningún candidato con esos filtros')
+              : tr('Todavía no hay candidatos'),
           message: _f.hayAlguno
-              ? 'Probá quitando alguno: cada filtro achica la lista de verdad.'
-              : 'Cuando haya perfiles cargados vas a poder filtrarlos acá.',
-          actionLabel: _f.hayAlguno ? 'Limpiar todos' : null,
+              ? tr('Probá quitando alguno: cada filtro achica la lista de verdad.')
+              : tr('Cuando haya perfiles cargados vas a poder filtrarlos acá.'),
+          actionLabel: _f.hayAlguno ? tr('Limpiar todos') : null,
           onAction: _f.hayAlguno ? _limpiarTodos : null,
         ),
       );
@@ -551,7 +550,7 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
           ),
           if (t.disponible) ...[
             const SizedBox(width: MpTokens.space8),
-            const MpStatusBadge(label: 'Disponible', status: MpStatus.active),
+            MpStatusBadge(label: tr('Disponible'), status: MpStatus.active),
           ],
         ],
       ),
