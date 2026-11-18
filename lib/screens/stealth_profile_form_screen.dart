@@ -67,10 +67,10 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
         if (logros.isNotEmpty) aboutParts.add('\n🏆 Logros destacados:\n$logros');
 
         await updateMyConfidentialProfile(
-          name: seudonimo.isEmpty ? tr('Talento oculto') : seudonimo,
+          name: seudonimo.isEmpty ? 'Talento Oculto' : seudonimo,
           company: empresa,
           updateCompany: true,
-          headline: titular.isEmpty ? tr('Directivo confidencial') : titular,
+          headline: titular.isEmpty ? 'Directivo Stealth' : titular,
           tags: tagsList.isNotEmpty ? tagsList : null,
           updateTags: true,
           about: aboutParts.join('\n'),

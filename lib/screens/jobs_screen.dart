@@ -451,7 +451,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
   late final _supabase = Supabase.instance.client;
   bool _isLoading = true;
   List<Map<String, dynamic>> _jobs = [];
-  String _selectedFilter = tr('Para vos');
+  String _selectedFilter = 'Para Ti';
   Map<String, int> _matchScores = {};
   final Set<String> _appliedJobIds = {};
 
@@ -1208,7 +1208,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 
     return [
       chip(tr('Para vos'), _selectedFilter == 'Para Ti', () {
-        setState(() => _selectedFilter = tr('Para vos'));
+        setState(() => _selectedFilter = 'Para Ti');
         if (widget.previewData == null) _fetchJobs();
       }),
       chip('Remoto', _modalityFilter == 'remote', () {
@@ -2042,7 +2042,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 children:
-                    [tr('Para vos'), 'Todos', 'Remoto', 'Presencial', 'C-Level']
+                    ['Para Ti', 'Todos', 'Remoto', 'Presencial', 'C-Level']
                         .map(
                           (f) => Padding(
                             padding: const EdgeInsets.only(right: 8),
@@ -2071,7 +2071,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                                   ),
                                 ),
                                 child: Text(
-                                  f,
+                                  f == 'Para Ti' ? tr('Para vos') : tr(f),
                                   style: TextStyle(
                                     color: _selectedFilter == f
                                         ? Colors.white

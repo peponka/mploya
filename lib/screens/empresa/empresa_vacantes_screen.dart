@@ -37,7 +37,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
   final _searchCtrl = TextEditingController();
   String _query = '';
   int _filtro = 0;
-  String _orden = tr('Más recientes');
+  String _orden = 'Más recientes';
 
   @override
   void initState() {
@@ -122,7 +122,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
   }
 
   Future<void> _pickOrden() async {
-    final opciones = [tr('Más recientes'), tr('Más candidatos')];
+    const opciones = ['Más recientes', 'Más candidatos'];
     await showCupertinoModalPopup<void>(
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
@@ -134,7 +134,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                 Navigator.pop(sheetContext);
                 setState(() => _orden = opcion);
               },
-              child: Text(opcion),
+              child: Text(tr(opcion)),
             ),
         ],
         cancelButton: CupertinoActionSheetAction(
@@ -405,7 +405,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                _orden,
+                tr(_orden),
                 style: MpTokens.label.copyWith(color: s.textSecondary),
               ),
               const SizedBox(width: 4),

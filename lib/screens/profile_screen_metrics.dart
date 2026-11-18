@@ -887,7 +887,7 @@ class _ProfileFacts {
             item.toLowerCase().contains('remoto') ||
             item.toLowerCase().contains('hibrido') ||
             item.toLowerCase().contains('híbrido'),
-        orElse: () => tr('Modalidad no informada'),
+        orElse: () => 'Modalidad no informada',
       ),
     );
 
