@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_interview_data.dart';
+import '../../l10n/tr.dart';
 
 /// Informe de entrevista de Headhunter.
 ///
@@ -91,7 +92,7 @@ class _HeadhunterInterviewReportScreenState
                 onPressed: () => Navigator.of(context).maybePop(),
                 child: Icon(CupertinoIcons.chevron_back, color: s.text),
               ),
-              middle: Text('Informe de entrevista', style: TextStyle(color: s.text)),
+              middle: Text(tr('Informe de entrevista'), style: TextStyle(color: s.text)),
               backgroundColor: s.bg,
               border: null,
             ),
@@ -121,16 +122,16 @@ class _HeadhunterInterviewReportScreenState
     if (data.error) {
       return _state(
         context,
-        'No pudimos cargar el informe',
-        'Revisá tu conexión y volvé a intentar.',
+        tr('No pudimos cargar el informe'),
+        tr('Revisá tu conexión y volvé a intentar.'),
         retry: true,
       );
     }
     if (data.notFound || !data.hasContent) {
       return _state(
         context,
-        'Informe no disponible',
-        'Esta entrevista todavía no tiene un informe real generado.',
+        tr('Informe no disponible'),
+        tr('Esta entrevista todavía no tiene un informe.'),
       );
     }
     final interview = data.interview;
@@ -149,7 +150,7 @@ class _HeadhunterInterviewReportScreenState
             const SizedBox(width: MpTokens.space8),
             Expanded(
               child: Text(
-                'Resumen de la entrevista',
+                tr('Resumen de la entrevista'),
                 style: MpTokens.h1.copyWith(color: s.text, fontSize: 24),
               ),
             ),
@@ -179,7 +180,7 @@ class _HeadhunterInterviewReportScreenState
                     ),
                     const SizedBox(height: MpTokens.space4),
                     Text(
-                      interview.isConfidential ? 'Identidad protegida' : interview.jobTitle,
+                      interview.isConfidential ? tr('Identidad protegida') : interview.jobTitle,
                       style: TextStyle(color: s.textSecondary),
                     ),
                   ],
@@ -200,7 +201,7 @@ class _HeadhunterInterviewReportScreenState
                 const SizedBox(width: MpTokens.space8),
                 Expanded(
                   child: Text(
-                    'Este informe preserva la identidad, imagen, ubicación, contacto y video del talento.',
+                    tr('Este informe preserva la identidad, imagen, ubicación, contacto y video del talento.'),
                     style: TextStyle(color: s.textSecondary, height: 1.4),
                   ),
                 ),
@@ -214,7 +215,7 @@ class _HeadhunterInterviewReportScreenState
         ],
         if (!interview.isConfidential && data.rationale?.isNotEmpty == true) ...[
           const SizedBox(height: MpTokens.space16),
-          MpAiCard(title: 'Fundamento', child: Text(data.rationale!, style: TextStyle(color: s.textSecondary, height: 1.5))),
+          MpAiCard(title: tr('Fundamento'), child: Text(data.rationale!, style: TextStyle(color: s.textSecondary, height: 1.5))),
         ],
         if (data.competencies.isNotEmpty) ...[
           const SizedBox(height: MpTokens.space16),
@@ -223,7 +224,7 @@ class _HeadhunterInterviewReportScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Competencias',
+                  tr('Competencias'),
                   style: TextStyle(color: s.text, fontSize: 17, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: MpTokens.space12),
@@ -240,7 +241,7 @@ class _HeadhunterInterviewReportScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Palabras clave',
+                  tr('Palabras clave'),
                   style: TextStyle(color: s.text, fontSize: 17, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: MpTokens.space8),
@@ -280,7 +281,7 @@ class _HeadhunterInterviewReportScreenState
             children: [
               Expanded(
                 child: Text(
-                  name.isEmpty ? 'Competencia' : name,
+                  name.isEmpty ? tr('Competencia') : name,
                   style: TextStyle(color: s.text, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -320,7 +321,7 @@ class _HeadhunterInterviewReportScreenState
             const SizedBox(height: MpTokens.space8),
             Text(message, textAlign: TextAlign.center, style: TextStyle(color: s.textSecondary)),
             if (retry)
-              CupertinoButton(onPressed: _load, child: const Text('Reintentar')),
+              CupertinoButton(onPressed: _load, child: Text(tr('Reintentar'))),
           ],
         ),
       ),

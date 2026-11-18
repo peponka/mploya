@@ -66,47 +66,47 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
   List<CandAcceso> get _accesos => [
     CandAcceso(
       icono: CupertinoIcons.wrench_fill,
-      titulo: 'Mis Herramientas',
+      titulo: tr('Mis herramientas'),
       detalle: 'CV, referidos, impulsar perfil',
       onTap: onOpenTools,
     ),
     CandAcceso(
       icono: CupertinoIcons.bookmark_fill,
-      titulo: 'Guardados',
-      detalle: 'Vacantes que guardaste',
+      titulo: tr('Guardados'),
+      detalle: tr('Vacantes que guardaste'),
       onTap: onOpenSaved,
     ),
     CandAcceso(
       icono: CupertinoIcons.collections,
       titulo: 'Portfolio',
       detalle: facts.portfolio.isEmpty
-          ? 'Todavía sin piezas'
+          ? tr('Todavía sin piezas')
           : '${facts.portfolio.length} '
                 '${facts.portfolio.length == 1 ? 'pieza' : 'piezas'}',
       onTap: onOpenPortfolio,
     ),
     CandAcceso(
       icono: CupertinoIcons.time,
-      titulo: 'Trayectoria',
+      titulo: tr('Trayectoria'),
       detalle: profile.experience.isEmpty
-          ? 'Todavía sin experiencia cargada'
+          ? tr('Todavía sin experiencia cargada')
           : '${profile.experience.length} '
                 '${profile.experience.length == 1 ? 'experiencia' : 'experiencias'}',
       onTap: onOpenTimeline,
     ),
     CandAcceso(
       icono: CupertinoIcons.star_fill,
-      titulo: 'Referencias',
+      titulo: tr('Referencias'),
       detalle: profile.ratingCount > 0
           ? '${profile.ratingCount} '
                 '${profile.ratingCount == 1 ? 'valoración' : 'valoraciones'}'
-          : 'Todavía sin valoraciones',
+          : tr('Todavía sin valoraciones'),
       onTap: onOpenReferences,
     ),
     if (profile.isVerified)
-      const CandAcceso(
+      CandAcceso(
         icono: CupertinoIcons.checkmark_shield_fill,
-        titulo: 'Verificación',
+        titulo: tr('Verificación'),
         detalle: 'Perfil verificado',
         verde: true,
       ),
@@ -368,9 +368,9 @@ class _OwnProfileBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final mainContent = [
       _TopBar(
-        title: 'Perfil del candidato',
-        subtitle: 'Gestioná tu identidad profesional',
-        shareLabel: 'Compartir',
+        title: tr('Perfil del candidato'),
+        subtitle: tr('Gestioná tu identidad profesional'),
+        shareLabel: tr('Compartir'),
         onShare: onShare,
         onMore: onShowMore,
       ),
@@ -391,7 +391,7 @@ class _OwnProfileBody extends StatelessWidget {
       ),
       const SizedBox(height: 18),
       _InfoSectionCard(
-        title: 'Sobre mí',
+        title: tr('Sobre mí'),
         icon: CupertinoIcons.sparkles,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -424,7 +424,7 @@ class _OwnProfileBody extends StatelessWidget {
       _InfoGridSection(facts: facts),
       const SizedBox(height: 18),
       _SkillsSection(
-        title: 'Skills principales',
+        title: tr('Habilidades principales'),
         skills: facts.primarySkills,
         extra: facts.secondarySkills,
         metricMode: false,
@@ -489,12 +489,12 @@ class _OwnProfileBody extends StatelessWidget {
                   _SignalSummaryCard(facts: facts, ownMode: true),
                   const SizedBox(height: 18),
                   _VideoPitchCard(
-                    title: 'Video Pitch',
-                    subtitle: 'Tu presentación profesional en video',
+                    title: tr('Video de presentación'),
+                    subtitle: tr('Tu presentación profesional en video'),
                     videoUrl: profile.videoUrl,
                     onPrimary: onOpenVideoPitch,
-                    primaryLabel: 'Actualizar pitch',
-                    secondaryLabel: 'Abrir cámara',
+                    primaryLabel: tr('Actualizar video'),
+                    secondaryLabel: tr('Abrir cámara'),
                     onSecondary: onOpenPitchCamera,
                     compact: false,
                   ),
@@ -558,11 +558,11 @@ class _PublicProfileBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _TopBar(
-          title: isCompany ? 'Empresa' : 'Perfil público',
+          title: isCompany ? 'Empresa' : tr('Perfil público'),
           subtitle: isCompany
-              ? 'Conocé la empresa antes de postularte'
-              : 'Vista premium para empresas y headhunters',
-          shareLabel: 'Compartir',
+              ? tr('Conocé la empresa antes de postularte')
+              : tr('Vista para empresas y headhunters'),
+          shareLabel: tr('Compartir'),
           onShare: onShare,
           onMore: onShowMore,
         ),
@@ -597,7 +597,7 @@ class _PublicProfileBody extends StatelessWidget {
           Column(
             children: [
               _InfoSectionCard(
-                title: 'Sobre mí',
+                title: tr('Sobre mí'),
                 icon: CupertinoIcons.sparkles,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -628,11 +628,11 @@ class _PublicProfileBody extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               _VideoPitchCard(
-                title: 'Video presentación',
-                subtitle: 'El pitch profesional del candidato',
+                title: tr('Video de presentación'),
+                subtitle: tr('El video de presentación del candidato'),
                 videoUrl: profile.videoUrl,
                 onPrimary: onContact,
-                primaryLabel: 'Ver video completo',
+                primaryLabel: tr('Ver video completo'),
                 compact: true,
               ),
             ],
@@ -643,7 +643,7 @@ class _PublicProfileBody extends StatelessWidget {
             children: [
               Expanded(
                 child: _InfoSectionCard(
-                  title: 'Sobre mí',
+                  title: tr('Sobre mí'),
                   icon: CupertinoIcons.sparkles,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -676,11 +676,11 @@ class _PublicProfileBody extends StatelessWidget {
               const SizedBox(width: 18),
               Expanded(
                 child: _VideoPitchCard(
-                  title: 'Video presentación',
-                  subtitle: 'Video-first y listo para entrevistas',
+                  title: tr('Video de presentación'),
+                  subtitle: tr('Con video y listo para entrevistas'),
                   videoUrl: profile.videoUrl,
                   onPrimary: onContact,
-                  primaryLabel: 'Ver video completo',
+                  primaryLabel: tr('Ver video completo'),
                 ),
               ),
             ],
@@ -688,12 +688,12 @@ class _PublicProfileBody extends StatelessWidget {
         if (!isCompany) ...[
           const SizedBox(height: 18),
           _TabStrip(
-            items: const [
+            items: [
               'Experiencia',
               'Skills',
               'Educación',
-              'Certificaciones',
-              'Logros',
+              tr('Certificaciones'),
+              tr('Logros'),
               'Idiomas',
             ],
             selectedIndex: selectedTab,
@@ -750,7 +750,7 @@ class _CompanyPublicDetails extends StatelessWidget {
           icon: CupertinoIcons.building_2_fill,
           child: Text(
             about.isEmpty
-                ? 'Esta empresa todavía no agregó una descripción.'
+                ? tr('Esta empresa todavía no agregó una descripción.')
                 : about,
             style: TextStyle(
               fontSize: 15,
@@ -761,11 +761,11 @@ class _CompanyPublicDetails extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         _InfoSectionCard(
-          title: 'Especialidades',
+          title: tr('Especialidades'),
           icon: CupertinoIcons.sparkles,
           child: tags.isEmpty
               ? Text(
-                  'Todavía no hay especialidades publicadas.',
+                  tr('Todavía no hay especialidades publicadas.'),
                   style: TextStyle(fontSize: 15, color: context.textSecondary),
                 )
               : Wrap(
@@ -870,8 +870,8 @@ class _CompanyPublicVideoHero extends StatelessWidget {
                   Expanded(
                     child: Text(
                       videoUrl.isEmpty
-                          ? 'Esta empresa todavía no cargó su video institucional'
-                          : 'Conocé la empresa en su video institucional',
+                          ? tr('Esta empresa todavía no cargó su video institucional')
+                          : tr('Conocé la empresa en su video institucional'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 14,
@@ -889,8 +889,8 @@ class _CompanyPublicVideoHero extends StatelessWidget {
                         color: const Color(0x33FFFFFF),
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: const Text(
-                        'Ver video',
+                      child: Text(
+                        tr('Ver video'),
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -927,19 +927,19 @@ class _CompanyPublicMetrics extends StatelessWidget {
             title: 'Empresa',
             subtitle: profile.isVerified
                 ? 'Perfil verificado'
-                : 'Perfil de empresa',
+                : tr('Perfil de empresa'),
           ),
           if (location.isNotEmpty)
             _MiniMetric(
               icon: CupertinoIcons.location_solid,
               title: location,
-              subtitle: 'Ubicación',
+              subtitle: tr('Ubicación'),
             ),
           if (profile.isHiring)
             _MiniMetric(
               icon: CupertinoIcons.briefcase_fill,
-              title: 'Buscando talento',
-              subtitle: 'Vacantes activas',
+              title: tr('Buscando talento'),
+              subtitle: tr('Vacantes activas'),
             ),
         ],
       ),
@@ -990,21 +990,21 @@ class _CompanyPublicVacancies extends StatelessWidget {
         }
         if (snapshot.hasError) {
           return _InfoSectionCard(
-            title: 'Vacantes activas',
+            title: tr('Vacantes activas'),
             icon: CupertinoIcons.briefcase_fill,
             child: Text(
-              'No pudimos cargar las vacantes de esta empresa. Probá de nuevo en un rato.',
+              tr('No pudimos cargar las vacantes de esta empresa. Probá de nuevo en un rato.'),
               style: TextStyle(fontSize: 15, color: context.textSecondary),
             ),
           );
         }
         final jobs = snapshot.data ?? const <Map<String, dynamic>>[];
         return _InfoSectionCard(
-          title: 'Vacantes activas',
+          title: tr('Vacantes activas'),
           icon: CupertinoIcons.briefcase_fill,
           child: jobs.isEmpty
               ? Text(
-                  'Esta empresa todavía no publicó vacantes activas.',
+                  tr('Esta empresa todavía no publicó vacantes activas.'),
                   style: TextStyle(fontSize: 15, color: context.textSecondary),
                 )
               : Column(
@@ -1148,18 +1148,18 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
     await showCupertinoDialog<void>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Nuevo proyecto visual'),
+        title: Text(tr('Nuevo proyecto visual')),
         content: Column(
           children: [
             const SizedBox(height: 10),
             CupertinoTextField(
               controller: titleController,
-              placeholder: 'Título del proyecto',
+              placeholder: tr('Título del proyecto'),
             ),
             const SizedBox(height: 10),
             CupertinoTextField(
               controller: descriptionController,
-              placeholder: 'Resultado, contexto o impacto',
+              placeholder: tr('Resultado, contexto o impacto'),
               maxLines: 3,
             ),
           ],
@@ -1167,7 +1167,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
@@ -1175,7 +1175,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
               confirmed = true;
               Navigator.pop(ctx);
             },
-            child: const Text('Subir'),
+            child: Text(tr('Subir')),
           ),
         ],
       ),
@@ -1187,7 +1187,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
     final uploaded = await PortfolioService.instance.uploadVideo(
       file: picked,
       title: titleController.text.trim().isEmpty
-          ? 'Proyecto profesional'
+          ? tr('Proyecto profesional')
           : titleController.text.trim(),
       description: descriptionController.text.trim().isEmpty
           ? null
@@ -1201,14 +1201,14 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
       showCupertinoDialog<void>(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('No se pudo subir'),
-          content: const Text(
-            'Verificá el archivo, la conexión y el límite de tu portfolio.',
+          title: Text(tr('No se pudo subir')),
+          content: Text(
+            tr('Verificá el archivo, la conexión y el límite de tu portfolio.'),
           ),
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Entendido'),
+              child: Text(tr('Entendido')),
             ),
           ],
         ),
@@ -1229,7 +1229,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
     await showCupertinoDialog<void>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Editar proyecto'),
+        title: Text(tr('Editar proyecto')),
         content: Column(
           children: [
             const SizedBox(height: 10),
@@ -1241,7 +1241,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
@@ -1249,7 +1249,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
               confirmed = true;
               Navigator.pop(ctx);
             },
-            child: const Text('Guardar'),
+            child: Text(tr('Guardar')),
           ),
         ],
       ),
@@ -1269,12 +1269,12 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
     await showCupertinoDialog<void>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Eliminar proyecto'),
-        content: Text('¿Eliminar "${video.title}" del portfolio?'),
+        title: Text(tr('Eliminar proyecto')),
+        content: Text(tr('¿Eliminar "{1}" del portfolio?', {'1': video.title})),
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
@@ -1282,7 +1282,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
               confirmed = true;
               Navigator.pop(ctx);
             },
-            child: const Text('Eliminar'),
+            child: Text(tr('Eliminar')),
           ),
         ],
       ),
@@ -1339,7 +1339,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                     children: [
                       _ScreenHeader(
                         title: 'Portfolio',
-                        subtitle: 'Proyectos y trabajos destacados',
+                        subtitle: tr('Proyectos y trabajos destacados'),
                         onShare: () => ShareService.instance.shareProfile(
                           name: widget.profile.name,
                           headline: widget.profile.headline,
@@ -1376,13 +1376,13 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                       ),
                       const SizedBox(height: 18),
                       _TabStrip(
-                        items: const [
+                        items: [
                           'Resumen',
                           'Experiencia',
                           'Skills',
                           'Portfolio',
-                          'Referencias',
-                          'Logros',
+                          tr('Referencias'),
+                          tr('Logros'),
                         ],
                         selectedIndex: 3,
                         onChanged: (_) {},
@@ -1427,8 +1427,8 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                               children: [
                                 Text(
                                   widget.isOwnProfile
-                                      ? 'Todavía no cargaste proyectos visuales'
-                                      : 'Este portfolio todavía no tiene proyectos visibles',
+                                      ? tr('Todavía no cargaste proyectos visuales')
+                                      : tr('Este portfolio todavía no tiene proyectos visibles'),
                                   style: TextStyle(
                                     fontSize: 19,
                                     fontWeight: FontWeight.w700,
@@ -1438,8 +1438,8 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   widget.isOwnProfile
-                                      ? 'Subí piezas reales para mostrar impacto, proceso y resultados sin convertir tu perfil en un CV plano.'
-                                      : 'Cuando este perfil publique piezas visuales, aparecerán acá con video, contexto y resultados.',
+                                      ? tr('Subí piezas reales para mostrar impacto, proceso y resultados sin convertir tu perfil en un CV plano.')
+                                      : tr('Cuando este perfil publique proyectos, van a aparecer acá con video, contexto y resultados.'),
                                   style: TextStyle(
                                     fontSize: 14.5,
                                     height: 1.5,
@@ -1449,7 +1449,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                                 if (widget.isOwnProfile) ...[
                                   const SizedBox(height: 18),
                                   MployaPrimaryButton(
-                                    label: 'Agregar proyecto visual',
+                                    label: tr('Agregar proyecto visual'),
                                     icon: CupertinoIcons.plus,
                                     onPressed: _uploading
                                         ? null
@@ -1524,19 +1524,19 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                             ),
                             Expanded(
                               child: _LargeMetric(
-                                label: 'Visualizaciones',
+                                label: tr('Visualizaciones'),
                                 value: _compact(totalViews),
                               ),
                             ),
                             Expanded(
                               child: _LargeMetric(
-                                label: 'Skills visibles',
+                                label: tr('Habilidades visibles'),
                                 value: '${widget.profile.skills.length}',
                               ),
                             ),
                             Expanded(
                               child: _LargeMetric(
-                                label: 'Entregas destacadas',
+                                label: tr('Entregas destacadas'),
                                 value: '${math.max(90, 92 + videos.length)}%',
                               ),
                             ),
@@ -1553,7 +1553,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '¿Quieres ver el portfolio completo?',
+                                    tr('¿Querés ver el portfolio completo?'),
                                     style: TextStyle(
                                       fontSize: 24,
                                       fontWeight: FontWeight.w800,
@@ -1563,8 +1563,8 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                                   const SizedBox(height: 8),
                                   Text(
                                     widget.isOwnProfile
-                                        ? 'Completá tus piezas con contexto, resultados y video para mejorar la evaluación profesional.'
-                                        : 'Desbloqueá más contexto, casos de estudio y evidencia profesional cuando el backend lo habilite.',
+                                        ? tr('Completá tus piezas con contexto, resultados y video para mejorar la evaluación profesional.')
+                                        : tr('Más contexto y casos de estudio van a estar disponibles pronto.'),
                                     style: TextStyle(
                                       fontSize: 15,
                                       height: 1.55,
@@ -1577,8 +1577,8 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                             const SizedBox(width: 16),
                             MployaPrimaryButton(
                               label: widget.isOwnProfile
-                                  ? 'Agregar proyecto'
-                                  : 'Solicitar más contexto',
+                                  ? tr('Agregar proyecto')
+                                  : tr('Solicitar más contexto'),
                               icon: widget.isOwnProfile
                                   ? CupertinoIcons.plus
                                   : CupertinoIcons.lock,

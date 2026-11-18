@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../utils/headhunter_candidate_privacy.dart';
+import '../../l10n/tr.dart';
 
 @immutable
 class HeadhunterInterviewData {
@@ -111,7 +112,7 @@ Future<HeadhunterInterviewData> loadHeadhunterInterview(String id) async {
     return HeadhunterInterviewData(
       id: id,
       status: interview['status']?.toString() ?? 'pending',
-      jobTitle: job?['title']?.toString() ?? 'Vacante sin título',
+      jobTitle: job?['title']?.toString() ?? tr('Vacante sin título'),
       candidateName: confidential
           ? headhunterProtectedCandidateName
           : candidate?['name']?.toString() ?? 'Candidato',

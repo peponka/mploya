@@ -4,6 +4,7 @@ import '../../theme/mploya_tokens.dart';
 import 'cand_red.dart' show CandPersonaVista;
 import 'cand_ui.dart';
 import 'cand_vacantes.dart' show CandVacanteVista;
+import '../../l10n/tr.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// INICIO — columna de contexto de tablet y desktop.
@@ -106,8 +107,8 @@ class CandPanelInicio extends StatelessWidget {
                       GestureDetector(
                         onTap: onVerVacantes,
                         behavior: HitTestBehavior.opaque,
-                        child: const Text(
-                          'Ver todas',
+                        child: Text(
+                          tr('Ver todas'),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -227,7 +228,7 @@ class CandPanelInicio extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         CandBoton(
-                          'Ver perfil',
+                          tr('Ver perfil'),
                           alto: 30,
                           secundario: true,
                           onTap:

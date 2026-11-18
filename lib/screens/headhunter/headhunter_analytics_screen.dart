@@ -5,6 +5,7 @@ import '../../services/headhunter_placements_service.dart';
 import '../../services/headhunter_pipeline_candidates_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_analytics_data.dart';
+import '../../l10n/tr.dart';
 
 /// Colocaciones y Analytics (Headhunter).
 ///
@@ -33,9 +34,9 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
   String? _clientId;
   List<Map<String, dynamic>> _clients = const [];
 
-  static const _fuentes = {
-    'busqueda_activa': 'Búsqueda activa',
-    'talent_pool': 'Talent Pool',
+  static Map<String, String> get _fuentes => {
+    'busqueda_activa': tr('Búsqueda activa'),
+    'talent_pool': tr('Talent Pool'),
   };
 
   static const _colores = [
@@ -97,7 +98,7 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Colocaciones y Analytics',
+                  title: tr('Colocaciones y métricas'),
                   onBack: () => Navigator.of(context).maybePop(),
                   actions: [
                     MpIconButton(icon: CupertinoIcons.refresh, onPressed: _load),
@@ -169,21 +170,19 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
       padding: const EdgeInsets.only(top: MpTokens.space32),
       child: MpEmptyState(
         icon: CupertinoIcons.exclamationmark_triangle,
-        title: 'No pudimos cargar las métricas',
-        message: 'Revisá tu conexión y volvé a intentar.',
-        actionLabel: 'Reintentar',
+        title: tr('No pudimos cargar las métricas'),
+        message: tr('Revisá tu conexión y volvé a intentar.'),
+        actionLabel: tr('Reintentar'),
         onAction: _load,
       ),
     );
   }
 
   Widget _vacio() {
-    return const MpEmptyState(
+    return MpEmptyState(
       icon: CupertinoIcons.chart_bar,
-      title: 'Todavía no hay colocaciones',
-      message: 'Cuando muevas un candidato a "Colocado" en el pipeline de una '
-          'búsqueda vas a ver acá su evolución, sus fees y tu rendimiento por '
-          'cliente.',
+      title: tr('Todavía no hay colocaciones'),
+      message: tr('Cuando muevas un candidato a "Colocado" en el pipeline de una búsqueda vas a ver acá su evolución, sus fees y tu rendimiento por cliente.'),
     );
   }
 
@@ -194,10 +193,10 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         MpSegmentedFilter(
-          options: const [
-            MpFilterOption('Este año'),
-            MpFilterOption('Últimos 6 meses'),
-            MpFilterOption('Todo'),
+          options: [
+            MpFilterOption(tr('Este año')),
+            MpFilterOption(tr('Últimos 6 meses')),
+            MpFilterOption(tr('Todo')),
           ],
           selectedIndex: _periodo.index,
           onChanged: (i) {
@@ -208,12 +207,12 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
         const SizedBox(height: MpTokens.space8),
         MpSelectField(
           value: _clientId == null
-              ? 'Todos los clientes'
+              ? tr('Todos los clientes')
               : (_clients.firstWhere(
                     (c) => c['id'].toString() == _clientId,
                     orElse: () => const {},
                   )['company_name']?.toString() ??
-                  'Cliente'),
+                  tr('Cliente')),
           icon: CupertinoIcons.building_2_fill,
           isPlaceholder: _clientId == null,
           onTap: _elegirCliente,
@@ -226,22 +225,22 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
     final id = await showCupertinoModalPopup<String?>(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Filtrar por cliente'),
+        title: Text(tr('Filtrar por cliente')),
         actions: [
           CupertinoActionSheetAction(
             onPressed: () => Navigator.pop(ctx, null),
-            child: const Text('Todos los clientes'),
+            child: Text(tr('Todos los clientes')),
           ),
           for (final c in _clients)
             CupertinoActionSheetAction(
               onPressed: () => Navigator.pop(ctx, c['id'].toString()),
-              child: Text(c['company_name']?.toString() ?? 'Cliente'),
+              child: Text(c['company_name']?.toString() ?? tr('Cliente')),
             ),
         ],
         cancelButton: CupertinoActionSheetAction(
           isDefaultAction: true,
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -258,10 +257,10 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
     final tiempo = _data.tiempoPromedio;
 
     final items = <({String valor, String etiqueta})>[
-      (valor: '${_data.colocaciones}', etiqueta: 'Colocaciones'),
-      (valor: tasa == null ? '—' : '$tasa%', etiqueta: 'Tasa de éxito'),
-      (valor: tiempo == null ? '—' : '${tiempo.inDays}d', etiqueta: 'Tiempo promedio'),
-      (valor: '${_data.totalJobs}', etiqueta: 'Búsquedas'),
+      (valor: '${_data.colocaciones}', etiqueta: tr('Colocaciones')),
+      (valor: tasa == null ? '—' : '$tasa%', etiqueta: tr('Tasa de éxito')),
+      (valor: tiempo == null ? '—' : '${tiempo.inDays}d', etiqueta: tr('Tiempo promedio')),
+      (valor: '${_data.totalJobs}', etiqueta: tr('Búsquedas')),
     ];
 
     return IntrinsicHeight(
@@ -318,7 +317,7 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Evolución de colocaciones', style: MpTokens.title.copyWith(color: s.text)),
+          Text(tr('Evolución de colocaciones'), style: MpTokens.title.copyWith(color: s.text)),
           const SizedBox(height: MpTokens.space16),
           MpLineChart(
             series: [
@@ -350,7 +349,7 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Colocaciones por fuente', style: MpTokens.title.copyWith(color: s.text)),
+          Text(tr('Colocaciones por fuente'), style: MpTokens.title.copyWith(color: s.text)),
           const SizedBox(height: MpTokens.space16),
           MpDonutChart(
             size: 120,
@@ -390,10 +389,10 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Tiempo promedio por etapa', style: MpTokens.title.copyWith(color: s.text)),
+          Text(tr('Tiempo promedio por etapa'), style: MpTokens.title.copyWith(color: s.text)),
           const SizedBox(height: MpTokens.space4),
           Text(
-            'Desde que un candidato entra a una etapa hasta que avanza.',
+            tr('Desde que un candidato entra a una etapa hasta que avanza.'),
             style: MpTokens.micro.copyWith(color: s.textTertiary),
           ),
           const SizedBox(height: MpTokens.space16),
@@ -421,7 +420,7 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
               child: Text(pipelineStageLabel(stage), style: MpTokens.label.copyWith(color: s.text)),
             ),
             Text(
-              promedio == null ? 'Sin datos todavía' : '${promedio.inDays}d',
+              promedio == null ? tr('Sin datos todavía') : '${promedio.inDays}d',
               style: MpTokens.micro.copyWith(color: s.textTertiary),
             ),
           ],
@@ -444,12 +443,12 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Rendimiento por cliente', style: MpTokens.title.copyWith(color: s.text)),
+          Text(tr('Rendimiento por cliente'), style: MpTokens.title.copyWith(color: s.text)),
           const SizedBox(height: MpTokens.space16),
           for (var i = 0; i < top.length; i++) ...[
             MpListRow(
               title: top[i].nombre,
-              trailingText: '${top[i].colocaciones} colocaciones',
+              trailingText: tr('{1} colocaciones', {'1': top[i].colocaciones}),
               showChevron: false,
             ),
             if (i != top.length - 1) const SizedBox(height: MpTokens.space4),
@@ -466,10 +465,10 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
     final ticket = _data.ticketPromedio;
 
     final items = <({String valor, String etiqueta})>[
-      (valor: '\$${_data.feesGenerados.toStringAsFixed(0)}', etiqueta: 'Fees generados'),
-      (valor: '\$${_data.comisionesCobradas.toStringAsFixed(0)}', etiqueta: 'Cobrado'),
-      (valor: '\$${_data.pendienteDeCobro.toStringAsFixed(0)}', etiqueta: 'Pendiente de cobro'),
-      (valor: ticket == null ? '—' : '\$${ticket.toStringAsFixed(0)}', etiqueta: 'Ticket promedio'),
+      (valor: '\$${_data.feesGenerados.toStringAsFixed(0)}', etiqueta: tr('Fees generados')),
+      (valor: '\$${_data.comisionesCobradas.toStringAsFixed(0)}', etiqueta: tr('Cobrado')),
+      (valor: '\$${_data.pendienteDeCobro.toStringAsFixed(0)}', etiqueta: tr('Pendiente de cobro')),
+      (valor: ticket == null ? '—' : '\$${ticket.toStringAsFixed(0)}', etiqueta: tr('Ticket promedio')),
     ];
 
     return IntrinsicHeight(
@@ -526,7 +525,7 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Últimas colocaciones', style: MpTokens.title.copyWith(color: s.text)),
+          Text(tr('Últimas colocaciones'), style: MpTokens.title.copyWith(color: s.text)),
           const SizedBox(height: MpTokens.space16),
           for (var i = 0; i < ultimas.length; i++) ...[
             _filaColocacion(ultimas[i]),
@@ -552,12 +551,12 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            fee is num ? '\$${fee.toStringAsFixed(0)}' : 'Sin fee',
+            fee is num ? '\$${fee.toStringAsFixed(0)}' : tr('Sin fee'),
             style: MpTokens.label.copyWith(color: context.mp.text),
           ),
           if (fee is num)
             MpStatusBadge(status: cobrado ? MpStatus.active : MpStatus.paused,
-                label: cobrado ? 'Cobrado' : 'Pendiente'),
+                label: cobrado ? tr('Cobrado') : 'Pendiente'),
         ],
       ),
       onTap: () => _editarFee(p),
@@ -574,20 +573,20 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
         var cobrado = p['payment_status'] == 'cobrado';
         return StatefulBuilder(
           builder: (ctx, setDialogState) => CupertinoAlertDialog(
-            title: const Text('Editar fee'),
+            title: Text(tr('Editar fee')),
             content: Column(
               children: [
                 const SizedBox(height: MpTokens.space8),
                 CupertinoTextField(
                   controller: controller,
-                  placeholder: 'Monto en USD',
+                  placeholder: tr('Monto en USD'),
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   autofocus: true,
                 ),
                 const SizedBox(height: MpTokens.space12),
                 Row(
                   children: [
-                    const Expanded(child: Text('Marcar como cobrado')),
+                    Expanded(child: Text(tr('Marcar como cobrado'))),
                     CupertinoSwitch(
                       value: cobrado,
                       onChanged: (v) => setDialogState(() => cobrado = v),
@@ -599,12 +598,12 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
             actions: [
               CupertinoDialogAction(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancelar'),
+                child: Text(tr('Cancelar')),
               ),
               CupertinoDialogAction(
                 isDefaultAction: true,
                 onPressed: () => Navigator.pop(ctx, (fee: controller.text, cobrado: cobrado)),
-                child: const Text('Guardar'),
+                child: Text(tr('Guardar')),
               ),
             ],
           ),
@@ -628,10 +627,8 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
     final s = context.mp;
     return MpBanner(
       icon: CupertinoIcons.info,
-      title: 'Qué no se mide todavía',
-      message: 'Las colocaciones se agrupan sólo por Búsqueda activa o Talent '
-          'Pool: acá no hay flujo de Referidos ni de Aplicaciones formales, '
-          'así que esas fuentes no aparecen. No hay exportación a PDF.',
+      title: tr('Qué no se mide todavía'),
+      message: tr('Las colocaciones se agrupan sólo por Búsqueda activa o Talent Pool. No hay exportación a PDF.'),
       color: s.textTertiary,
     );
   }

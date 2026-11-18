@@ -8,6 +8,7 @@ import '../widgets/web_centered.dart';
 import '../widgets/spring_interaction.dart';
 import '../screens/onboarding_pitch_screen.dart';
 import '../widgets/unsaved_changes_guard.dart';
+import '../l10n/tr.dart';
 
 class CompanyProfileFormScreen extends StatefulWidget {
   const CompanyProfileFormScreen({super.key});
@@ -46,8 +47,8 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Completar datos'),
-          content: const Text('Por favor, ingresa al menos el nombre de tu empresa.'),
+          title: Text(tr('Completar datos')),
+          content: Text(tr('Ingresá al menos el nombre de tu empresa.')),
           actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
         ),
       );
@@ -110,7 +111,7 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
           context: context,
           builder: (ctx) => CupertinoAlertDialog(
             title: const Text('Error'),
-            content: Text('No se pudo guardar el perfil: $e'),
+            content: Text(tr('No se pudo guardar el perfil: {1}', {'1': e})),
             actions: [
               CupertinoDialogAction(child: const Text('OK'), onPressed: () => Navigator.pop(ctx))
             ],
@@ -144,11 +145,11 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
       hasUnsavedChanges: () => _nombreEmpresaController.text.trim().isNotEmpty || _descripcionController.text.trim().isNotEmpty,
       child: CupertinoPageScaffold(
         backgroundColor: MployaTheme.lightBg,
-      navigationBar: const CupertinoNavigationBar(
+      navigationBar: CupertinoNavigationBar(
         backgroundColor: MployaTheme.lightNavBar,
         border: null,
         middle: Text(
-          'Perfil Institucional',
+          tr('Perfil de la empresa'),
           style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w700),
         ),
       ),
@@ -172,7 +173,7 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
                   border: Border.all(color: MployaTheme.brandAccent.withValues(alpha: 0.3)),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(CupertinoIcons.building_2_fill, color: MployaTheme.brandAccent, size: 28),
                     SizedBox(width: 12),
@@ -180,9 +181,9 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Modo Organización', style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w700, fontSize: 16)),
+                          Text(tr('Modo empresa'), style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w700, fontSize: 16)),
                           SizedBox(height: 4),
-                          Text('Cuanto más completo, más confianza genera tu marca empleadora en los candidatos.', style: TextStyle(color: MployaTheme.lightSecondary, fontSize: 13, height: 1.3)),
+                          Text(tr('Cuanto más completo, más confianza genera tu marca empleadora en los candidatos.'), style: TextStyle(color: MployaTheme.lightSecondary, fontSize: 13, height: 1.3)),
                         ],
                       ),
                     ),
@@ -192,17 +193,17 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
               const SizedBox(height: 28),
 
               // ── Sección 1: Identidad de Marca ──
-              _sectionHeader('🏢', 'Identidad de Marca'),
+              _sectionHeader('🏢', tr('Identidad de marca')),
               const SizedBox(height: 12),
               _buildField(
                 controller: _nombreEmpresaController,
-                label: 'Nombre de la Organización *',
-                placeholder: 'Ej: Google, Spotify, Mploya...',
+                label: tr('Nombre de la empresa *'),
+                placeholder: tr('Ej: Google, Spotify, Mploya...'),
                 icon: CupertinoIcons.building_2_fill,
               ),
               const SizedBox(height: 16),
               // Tipo de empresa
-              const Text('Tipo de Organización', style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w600, fontSize: 14)),
+              Text(tr('Tipo de empresa'), style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w600, fontSize: 14)),
               const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
@@ -234,15 +235,15 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
               const SizedBox(height: 16),
               _buildField(
                 controller: _fundadaController,
-                label: 'Año de Fundación',
-                placeholder: 'Ej: 2018',
+                label: tr('Año de fundación'),
+                placeholder: tr('Ej: 2018'),
                 icon: CupertinoIcons.calendar,
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 16),
               _buildField(
                 controller: _webController,
-                label: 'Sitio Web',
+                label: tr('Sitio web'),
                 placeholder: 'Ej: https://tuempresa.com',
                 icon: CupertinoIcons.globe,
                 keyboardType: TextInputType.url,
@@ -250,19 +251,19 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
 
               const SizedBox(height: 28),
               // ── Sección 2: Lo que ofrecen ──
-              _sectionHeader('🎯', 'Propuesta de Valor'),
+              _sectionHeader('🎯', tr('Propuesta de valor')),
               const SizedBox(height: 12),
               _buildField(
                 controller: _descripcionController,
-                label: '¿Qué hace tu empresa?',
-                placeholder: 'Ej: Somos una fintech escalando en LatAm que democratiza la inversión...',
+                label: tr('¿Qué hace tu empresa?'),
+                placeholder: tr('Ej: Somos una fintech escalando en LatAm que democratiza la inversión...'),
                 icon: CupertinoIcons.doc_text_fill,
                 maxLines: 3,
               ),
               const SizedBox(height: 16),
               _buildField(
                 controller: _culturaController,
-                label: 'Cultura y Valores',
+                label: tr('Cultura y valores'),
                 placeholder: 'Ej: Innovación, autonomía, ownership, data-driven',
                 icon: CupertinoIcons.heart_fill,
                 maxLines: 2,
@@ -270,39 +271,39 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
               const SizedBox(height: 16),
               _buildField(
                 controller: _beneficiosController,
-                label: 'Beneficios y Perks',
-                placeholder: 'Ej: Equity, gimnasio, home office, vacas ilimitadas',
+                label: tr('Beneficios'),
+                placeholder: tr('Ej: Acciones, gimnasio, home office, vacaciones flexibles'),
                 icon: CupertinoIcons.gift_fill,
                 maxLines: 2,
               ),
 
               const SizedBox(height: 28),
               // ── Sección 3: Búsqueda Activa ──
-              _sectionHeader('🔍', 'Búsqueda de Talento'),
+              _sectionHeader('🔍', tr('Búsqueda de talento')),
               const SizedBox(height: 12),
               _buildField(
                 controller: _buscaController,
-                label: '¿Qué perfiles buscan?',
-                placeholder: 'Ej: Buscamos Ing. Senior y C-Level en US',
+                label: tr('¿Qué perfiles buscan?'),
+                placeholder: tr('Ej: Buscamos Ing. Senior y C-Level en US'),
                 icon: CupertinoIcons.person_2_fill,
               ),
               const SizedBox(height: 16),
               _buildField(
                 controller: _tamanoController,
-                label: 'Tamaño del Equipo',
-                placeholder: 'Ej: 50-200 personas',
+                label: tr('Tamaño del equipo'),
+                placeholder: tr('Ej: 50-200 personas'),
                 icon: CupertinoIcons.group_solid,
               ),
               const SizedBox(height: 16),
               _buildField(
                 controller: _stackController,
-                label: 'Tech Stack / Herramientas',
-                placeholder: 'Ej: React, Node.js, AWS, Figma, Notion',
+                label: tr('Tecnologías / herramientas'),
+                placeholder: tr('Ej: React, Node.js, AWS, Figma, Notion'),
                 icon: CupertinoIcons.wrench_fill,
               ),
               const SizedBox(height: 16),
               // Modalidad
-              const Text('Modalidad de Contratación', style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w600, fontSize: 14)),
+              Text(tr('Modalidad de contratación'), style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w600, fontSize: 14)),
               const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
@@ -334,19 +335,19 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
 
               const SizedBox(height: 28),
               // ── Sección 4: Ubicación e Industrias ──
-              _sectionHeader('📍', 'Ubicación e Industrias'),
+              _sectionHeader('📍', tr('Ubicación e industrias')),
               const SizedBox(height: 12),
               _buildField(
                 controller: _ubicacionController,
-                label: 'Sede / Ciudad',
-                placeholder: 'Ej: Buenos Aires, Miami, Londres',
+                label: tr('Sede / Ciudad'),
+                placeholder: tr('Ej: Buenos Aires, Miami, Londres'),
                 icon: CupertinoIcons.location_fill,
               ),
               const SizedBox(height: 16),
               _buildField(
                 controller: _sectoresController,
-                label: 'Industrias / Tags (separados por coma)',
-                placeholder: 'Ej: IT, Finanzas, Blockchain, SaaS',
+                label: tr('Industrias / etiquetas (separadas por coma)'),
+                placeholder: tr('Ej: IT, Finanzas, Blockchain, SaaS'),
                 icon: CupertinoIcons.tag_fill,
               ),
 
@@ -366,8 +367,8 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
                   alignment: Alignment.center,
                   child: _isLoading 
                     ? const CupertinoActivityIndicator(color: CupertinoColors.white)
-                    : const Text(
-                        'Continuar al Video-Pitch →',
+                    : Text(
+                        tr('Continuar al video →'),
                         style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
                       ),
                 ),

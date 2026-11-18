@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'dart:ui';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MployaErrorHandler — Manejo centralizado de errores de la app.
@@ -61,31 +62,31 @@ class MployaErrorHandler {
     final msg = error.toString().toLowerCase();
 
     if (msg.contains('pgrst301') || msg.contains('jwt')) {
-      return 'Tu sesión expiró. Reiniciá la app.';
+      return tr('Tu sesión expiró. Volvé a abrir la app.');
     }
     if (msg.contains('42501') || msg.contains('rls') || msg.contains('policy')) {
-      return 'No tenés permiso para esta acción.';
+      return tr('No tenés permiso para esta acción.');
     }
     if (msg.contains('23505') || msg.contains('duplicate')) {
-      return 'Este registro ya existe.';
+      return tr('Este registro ya existe.');
     }
     if (msg.contains('23503') || msg.contains('foreign key')) {
-      return 'Referencia no encontrada en la base de datos.';
+      return tr('Referencia no encontrada.');
     }
     if (msg.contains('timeout') || msg.contains('timed out')) {
-      return 'La conexión tardó demasiado. Intentá de nuevo.';
+      return tr('La conexión tardó demasiado. Probá de nuevo.');
     }
     if (msg.contains('socket') || msg.contains('network') || msg.contains('connection')) {
-      return 'Sin conexión a Internet. Verificá tu red.';
+      return tr('Sin conexión a internet. Revisá tu red.');
     }
     if (msg.contains('storage') || msg.contains('bucket')) {
-      return 'Error al subir el archivo. Intentá de nuevo.';
+      return tr('Error al subir el archivo. Probá de nuevo.');
     }
     if (msg.contains('email') && msg.contains('already')) {
-      return 'Este email ya está registrado.';
+      return tr('Este email ya está registrado.');
     }
 
-    return 'Algo salió mal. Intentá de nuevo.';
+    return tr('Algo salió mal. Probá de nuevo.');
   }
 
   void _showToast(BuildContext context, String message, {required bool isError}) {

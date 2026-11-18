@@ -7,6 +7,7 @@ import '../models/models.dart';
 import '../services/ai_interview_service.dart';
 import '../theme/app_theme.dart';
 import 'micro_pitch_web_stub.dart' if (dart.library.html) 'micro_pitch_web_recorder.dart';
+import '../l10n/tr.dart';
 
 class InterviewFlowScreen extends StatefulWidget {
   final String interviewId;
@@ -57,7 +58,7 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
       if (interview == null) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'No se encontró la entrevista.';
+          _errorMessage = tr('No se encontró la entrevista.');
         });
         return;
       }
@@ -76,7 +77,7 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
         } else {
           setState(() {
             _isLoading = false;
-            _errorMessage = 'No se pudieron generar las preguntas de la entrevista.';
+            _errorMessage = tr('No se pudieron generar las preguntas de la entrevista.');
           });
           return;
         }
@@ -90,7 +91,7 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
     } catch (e) {
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Ocurrió un error al cargar la entrevista: $e';
+        _errorMessage = tr('Hubo un error al cargar la entrevista: {1}', {'1': e});
       });
     }
   }
@@ -131,7 +132,7 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
         );
       }
     } catch (e) {
-      setState(() => _recordingError = 'Error de cámara: $e');
+      setState(() => _recordingError = tr('Error de cámara: {1}', {'1': e}));
     }
 
     _recordingTimer?.cancel();
@@ -160,7 +161,7 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
       if (mounted) {
         setState(() {
           _isUploading = false;
-          _recordingError = 'Error al subir la respuesta. Inténtalo de nuevo.';
+          _recordingError = tr('Error al subir la respuesta. Probá de nuevo.');
         });
       }
       return;
@@ -226,8 +227,8 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
     if (_errorMessage != null) {
       return CupertinoPageScaffold(
         backgroundColor: const Color(0xFFF8FAFC),
-        navigationBar: const CupertinoNavigationBar(
-          middle: Text('Entrevista IA'),
+        navigationBar: CupertinoNavigationBar(
+          middle: Text(tr('Entrevista con IA')),
         ),
         child: SafeArea(
           child: Padding(
@@ -246,7 +247,7 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
                   const SizedBox(height: 24),
                   CupertinoButton.filled(
                     onPressed: _loadInterviewData,
-                    child: const Text('Reintentar'),
+                    child: Text(tr('Reintentar')),
                   ),
                 ],
               ),
@@ -257,7 +258,7 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
     }
 
     if (_isGeneratingReport) {
-      return const CupertinoPageScaffold(
+      return CupertinoPageScaffold(
         backgroundColor: Color(0xFF0F172A), // Premium Dark
         child: Center(
           child: Padding(
@@ -268,12 +269,12 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
                 CupertinoActivityIndicator(radius: 20, color: Colors.white),
                 SizedBox(height: 24),
                 Text(
-                  'Procesando respuestas...',
+                  tr('Procesando respuestas…'),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'La Inteligencia Artificial está evaluando tus competencias e historial para generar tu informe final de RRHH.',
+                  tr('La Inteligencia Artificial está evaluando tus competencias e historial para generar tu informe final de RRHH.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
                 ),
@@ -303,20 +304,20 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
                     child: const Icon(CupertinoIcons.checkmark_seal_fill, size: 48, color: Color(0xFF15803D)),
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    '¡Entrevista Completada!',
+                  Text(
+                    tr('¡Entrevista Completada!'),
                     style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Tus respuestas en video han sido analizadas con éxito. El equipo de reclutamiento ha sido notificado y revisará tu reporte IA en las próximas horas.',
+                  Text(
+                    tr('Tus respuestas en video fueron analizadas. El equipo de selección ya fue avisado y va a revisar tu informe en las próximas horas.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 14, color: Color(0xFF64748B), height: 1.4),
                   ),
                   const SizedBox(height: 32),
                   CupertinoButton.filled(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Volver al Inicio'),
+                    child: Text(tr('Volver al inicio')),
                   ),
                 ],
               ),
@@ -341,11 +342,11 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
             showCupertinoDialog(
               context: context,
               builder: (context) => CupertinoAlertDialog(
-                title: const Text('¿Abandonar entrevista?'),
-                content: const Text('Si sales ahora perderás las respuestas no guardadas de este intento.'),
+                title: Text(tr('¿Abandonar entrevista?')),
+                content: Text(tr('Si salís ahora vas a perder las respuestas no guardadas de este intento.')),
                 actions: [
                   CupertinoDialogAction(
-                    child: const Text('Continuar'),
+                    child: Text(tr('Continuar')),
                     onPressed: () => Navigator.pop(context),
                   ),
                   CupertinoDialogAction(
@@ -443,21 +444,21 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
                       const CupertinoActivityIndicator(radius: 12),
                       const SizedBox(height: 8),
                       Text(
-                        'Grabando respuesta... $_formattedRecordingTime / 01:00',
+                        tr('Grabando respuesta… {1} / 01:00', {'1': _formattedRecordingTime}),
                         style: const TextStyle(color: CupertinoColors.destructiveRed, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
                 )
               else if (_isUploading)
-                const Center(
+                Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       CupertinoActivityIndicator(radius: 12),
                       SizedBox(height: 8),
                       Text(
-                        'Subiendo video a Supabase...',
+                        tr('Subiendo video…'),
                         style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600),
                       ),
                     ],
@@ -486,15 +487,15 @@ class _InterviewFlowScreenState extends State<InterviewFlowScreen> {
                       const Icon(CupertinoIcons.videocam_fill, size: 20, color: Colors.white),
                       const SizedBox(width: 10),
                       Text(
-                        _currentQuestionIndex == 0 ? 'Iniciar Entrevista' : 'Responder Pregunta',
+                        _currentQuestionIndex == 0 ? tr('Iniciar entrevista') : tr('Responder pregunta'),
                         style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
                       ),
                     ],
                   ),
                 ),
               const SizedBox(height: 12),
-              const Text(
-                'Nota: Tienes un límite de 60 segundos por respuesta.',
+              Text(
+                tr('Nota: tenés un límite de 60 segundos por respuesta.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8)),
               ),

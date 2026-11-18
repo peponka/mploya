@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../../theme/mploya_tokens.dart';
+import '../../l10n/tr.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// KIT VISUAL PRODUCTIVO DE CANDIDATO — TANDA 1
@@ -1184,7 +1185,7 @@ class CandError extends StatelessWidget {
             if (onReintentar != null) ...[
               const SizedBox(height: 18),
               CandBoton(
-                'Reintentar',
+                tr('Reintentar'),
                 icono: CupertinoIcons.refresh,
                 onTap: onReintentar,
               ),

@@ -6,6 +6,7 @@ import '../services/safe_profile_query_service.dart';
 import '../widgets/candidato/cand_ui.dart';
 import '../widgets/ds/mploya_ds.dart';
 import 'oferta_detalle_candidato_screen.dart';
+import '../l10n/tr.dart';
 
 /// OFERTAS RECIBIDAS (candidato).
 ///
@@ -158,7 +159,7 @@ class _OfertasRecibidasScreenState extends State<OfertasRecibidasScreen> {
       navigationBar: CupertinoNavigationBar(
         backgroundColor: MpSurfaceStyle.light.bg,
         border: null,
-        middle: const Text('Ofertas recibidas'),
+        middle: Text(tr('Ofertas recibidas')),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.of(context).maybePop(),
@@ -173,16 +174,16 @@ class _OfertasRecibidasScreenState extends State<OfertasRecibidasScreen> {
     if (_cargando) return const CandCargandoLista();
     if (_error != null) {
       return CandError(
-        titulo: 'No pudimos cargar tus ofertas',
+        titulo: tr('No pudimos cargar tus ofertas'),
         detalle: _error!,
         onReintentar: _cargar,
       );
     }
     if (_ofertas.isEmpty) {
-      return const CandVacio(
+      return CandVacio(
         icono: CupertinoIcons.star,
-        titulo: 'Todavía no tenés ofertas.',
-        detalle: 'Cuando una empresa te haga una oferta, la vas a ver acá.',
+        titulo: tr('Todavía no tenés ofertas.'),
+        detalle: tr('Cuando una empresa te haga una oferta, la vas a ver acá.'),
       );
     }
     return ListView(
@@ -218,7 +219,7 @@ class _OfertasRecibidasScreenState extends State<OfertasRecibidasScreen> {
               ),
               const SizedBox(width: MpTokens.space8),
               Text(
-                abierta ? 'Oferta activa' : offerStatusLabel(o.oferta.status),
+                abierta ? tr('Oferta activa') : offerStatusLabel(o.oferta.status),
                 style: MpTokens.micro
                     .copyWith(color: color, fontWeight: FontWeight.w700),
               ),
@@ -272,7 +273,7 @@ class _OfertasRecibidasScreenState extends State<OfertasRecibidasScreen> {
     final dias = DateTime.now().difference(fecha).inDays;
     if (dias <= 0) return 'hoy';
     if (dias == 1) return 'ayer';
-    if (dias < 30) return 'hace $dias días';
+    if (dias < 30) return tr('hace {1} días', {'1': dias});
     return 'el ${fecha.day}/${fecha.month}/${fecha.year.toString().substring(2)}';
   }
 }

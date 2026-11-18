@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../services/ia_coach_service.dart';
 import '../theme/mploya_tokens.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // IACoachResultScreen — Pantalla de resultados del IA Coach
@@ -141,13 +142,13 @@ class _IACoachResultScreenState extends State<IACoachResultScreen>
                           color: MpTokens.primary.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(CupertinoIcons.wand_stars, size: 14, color: MpTokens.primary),
                             SizedBox(width: 6),
                             Text(
-                              'IA Coach',
+                              tr('Coach de IA'),
                               style: TextStyle(
                                 color: MpTokens.primary,
                                 fontWeight: FontWeight.w700,
@@ -212,7 +213,7 @@ class _IACoachResultScreenState extends State<IACoachResultScreen>
                                         ),
                                       ),
                                       Text(
-                                        'de 100',
+                                        tr('de 100'),
                                         style: TextStyle(
                                           color: Colors.white.withValues(alpha: 0.4),
                                           fontSize: 14,
@@ -277,17 +278,17 @@ class _IACoachResultScreenState extends State<IACoachResultScreen>
                                 _StatPill(
                                   icon: CupertinoIcons.clock,
                                   label: '${a.durationSeconds}s',
-                                  subtitle: 'Duración',
+                                  subtitle: tr('Duración'),
                                 ),
                                 _StatPill(
                                   icon: CupertinoIcons.textformat_size,
                                   label: '${a.wordCount}',
-                                  subtitle: 'Palabras',
+                                  subtitle: tr('Palabras'),
                                 ),
                                 _StatPill(
                                   icon: CupertinoIcons.speedometer,
                                   label: '${a.estimatedWPM}',
-                                  subtitle: 'Pal/min',
+                                  subtitle: tr('Pal/min'),
                                 ),
                               ],
                             ),
@@ -358,12 +359,12 @@ class _IACoachResultScreenState extends State<IACoachResultScreen>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Row(
+                                  Row(
                                     children: [
                                       Text('💡', style: TextStyle(fontSize: 18)),
                                       SizedBox(width: 8),
                                       Text(
-                                        'Top Tips para Mejorar',
+                                        tr('Consejos para mejorar'),
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w700,
@@ -463,13 +464,13 @@ class _IACoachResultScreenState extends State<IACoachResultScreen>
                             Navigator.of(context).pop();
                             widget.onReRecord();
                           },
-                          child: const Row(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(CupertinoIcons.arrow_counterclockwise, color: Colors.white70, size: 18),
                               SizedBox(width: 8),
                               Text(
-                                'Re-grabar',
+                                tr('Regrabar'),
                                 style: TextStyle(
                                   color: Colors.white70,
                                   fontWeight: FontWeight.w600,
@@ -498,7 +499,7 @@ class _IACoachResultScreenState extends State<IACoachResultScreen>
                               const Icon(CupertinoIcons.arrow_up_circle_fill, color: Colors.white, size: 20),
                               const SizedBox(width: 8),
                               Text(
-                                a.overallScore >= 70 ? 'Publicar Pitch 🚀' : 'Publicar Así',
+                                a.overallScore >= 70 ? tr('Publicar video 🚀') : tr('Publicar así'),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w700,
@@ -521,10 +522,10 @@ class _IACoachResultScreenState extends State<IACoachResultScreen>
   }
 
   String _scoreLabelFull(int score) {
-    if (score >= 85) return '¡Pitch Excelente!';
-    if (score >= 70) return 'Buen Pitch';
-    if (score >= 50) return 'Pitch Mejorable';
-    return 'Necesita Más Trabajo';
+    if (score >= 85) return tr('¡Video excelente!');
+    if (score >= 70) return tr('Buen video');
+    if (score >= 50) return tr('Video mejorable');
+    return tr('Necesita más trabajo');
   }
 }
 

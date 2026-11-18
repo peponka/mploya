@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ConnectivityService — Detección de conectividad + Cola offline
@@ -165,13 +166,13 @@ class OfflineBanner extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   color: const Color(0xFFFF3B30),
-                  child: const Row(
+                  child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(CupertinoIcons.wifi_slash, size: 14, color: CupertinoColors.white),
                       SizedBox(width: 6),
                       Text(
-                        'Sin conexión a internet',
+                        tr('Sin conexión a internet'),
                         style: TextStyle(
                           color: CupertinoColors.white,
                           fontSize: 13,

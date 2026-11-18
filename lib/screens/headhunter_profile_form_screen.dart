@@ -5,6 +5,7 @@ import '../widgets/ds/mploya_ds.dart';
 import 'onboarding_pitch_screen.dart';
 import '../widgets/unsaved_changes_guard.dart';
 import '../widgets/web_centered.dart';
+import '../l10n/tr.dart';
 
 /// Onboarding del Headhunter (reclutador independiente / comisionista).
 ///
@@ -54,13 +55,13 @@ class _HeadhunterProfileFormScreenState extends State<HeadhunterProfileFormScree
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Faltan datos'),
-          content: const Text('Ingresá tu nombre (o el de tu agencia) y tu especialidad.'),
+          title: Text(tr('Faltan datos')),
+          content: Text(tr('Ingresá tu nombre (o el de tu agencia) y tu especialidad.')),
           actions: [
             CupertinoDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Completar'),
+              child: Text(tr('Completar')),
             ),
           ],
         ),
@@ -140,7 +141,7 @@ class _HeadhunterProfileFormScreenState extends State<HeadhunterProfileFormScree
                 backgroundColor: s.card,
                 border: null,
                 middle: Text(
-                  'Perfil de Headhunter',
+                  tr('Perfil de headhunter'),
                   style: TextStyle(color: s.text, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -167,41 +168,41 @@ class _HeadhunterProfileFormScreenState extends State<HeadhunterProfileFormScree
                             const SizedBox(height: MpTokens.space8),
                             Center(
                               child: Text(
-                                'Reclutá talento y cobrá por cada contratación.',
+                                tr('Reclutá talento y cobrá por cada contratación.'),
                                 textAlign: TextAlign.center,
                                 style: MpTokens.body.copyWith(color: s.textTertiary),
                               ),
                             ),
                             const SizedBox(height: MpTokens.space24),
 
-                            const MpFieldLabel('Tu nombre o el de tu agencia'),
+                            MpFieldLabel(tr('Tu nombre o el de tu agencia')),
                             MpTextField(
                               controller: _nombreController,
-                              placeholder: 'Ej: Laura Méndez · TalentLab',
+                              placeholder: tr('Ej: Laura Méndez · TalentLab'),
                             ),
                             const SizedBox(height: MpTokens.space20),
 
-                            const MpFieldLabel('¿En qué te especializás?'),
+                            MpFieldLabel(tr('¿En qué te especializás?')),
                             MpTextField(
                               controller: _especialidadController,
-                              placeholder: 'Ej: Headhunter IT & Tech, perfiles senior',
+                              placeholder: tr('Ej: Headhunter IT & Tech, perfiles senior'),
                             ),
                             const SizedBox(height: MpTokens.space20),
 
-                            const MpFieldLabel('Ciudad (opcional)'),
-                            MpTextField(controller: _ciudadController, placeholder: 'Ej: Buenos Aires'),
+                            MpFieldLabel(tr('Ciudad (opcional)')),
+                            MpTextField(controller: _ciudadController, placeholder: tr('Ej: Buenos Aires')),
                             const SizedBox(height: MpTokens.space20),
 
-                            const MpFieldLabel('Sectores que cubrís (separados por coma)'),
+                            MpFieldLabel(tr('Sectores que cubrís (separados por coma)')),
                             MpTextField(
                               controller: _sectoresController,
-                              placeholder: 'Ej: #tech, #fintech, #ventas, marketing',
+                              placeholder: tr('Ej: #tech, #fintech, #ventas, marketing'),
                               maxLines: 2,
                             ),
                             const SizedBox(height: MpTokens.space40),
 
                             MpButton(
-                              label: 'Siguiente paso: Video presentación',
+                              label: tr('Siguiente paso: video de presentación'),
                               variant: MpButtonVariant.primary,
                               size: MpButtonSize.large,
                               expand: true,

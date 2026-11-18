@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/safe_profile_query_service.dart';
 import '../widgets/candidato/cand_ui.dart';
 import '../widgets/ds/mploya_ds.dart';
+import '../l10n/tr.dart';
 
 /// MIS POSTULACIONES (candidato) — Tanda 2, polish visual en Tanda 4.
 ///
@@ -63,7 +64,7 @@ extension on _Estado {
     _Estado.pending => 'Enviada',
     _Estado.viewed => 'Vista',
     _Estado.accepted => 'Aceptada',
-    _Estado.rejected => 'No seleccionada',
+    _Estado.rejected => tr('No seleccionada'),
   };
 
   IconData get icono => switch (this) {
@@ -243,16 +244,16 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
     if (_cargando) return const CandCargandoLista();
     if (_error != null) {
       return CandError(
-        titulo: 'No pudimos cargar tus postulaciones',
+        titulo: tr('No pudimos cargar tus postulaciones'),
         detalle: _error!,
         onReintentar: _cargar,
       );
     }
     if (_postulaciones.isEmpty) {
-      return const CandVacio(
+      return CandVacio(
         icono: CupertinoIcons.tray,
-        titulo: 'Todavía no te postulaste a ninguna vacante.',
-        detalle: 'Cuando te postules a una oferta, la vas a ver acá con su estado real.',
+        titulo: tr('Todavía no te postulaste a ninguna vacante.'),
+        detalle: tr('Cuando te postules a una oferta, la vas a ver acá con su estado.'),
       );
     }
 
@@ -267,10 +268,10 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Mis Postulaciones', style: MpTokens.h1.copyWith(fontSize: 28, color: s.text)),
+              Text(tr('Mis postulaciones'), style: MpTokens.h1.copyWith(fontSize: 28, color: s.text)),
               const SizedBox(height: MpTokens.space4),
               Text(
-                'Seguimiento de tus postulaciones reales',
+                tr('Seguimiento de tus postulaciones'),
                 style: MpTokens.body.copyWith(color: s.textTertiary),
               ),
             ],
@@ -284,7 +285,7 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
           child: MpTextField(
             controller: _busquedaController,
             icon: CupertinoIcons.search,
-            placeholder: 'Buscar por empresa o cargo',
+            placeholder: tr('Buscar por empresa o cargo'),
           ),
         ),
         const SizedBox(height: MpTokens.space12),
@@ -306,12 +307,12 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
         ),
         const SizedBox(height: MpTokens.space16),
         if (filtradas.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: CandVacio(
               icono: CupertinoIcons.slider_horizontal_3,
-              titulo: 'Nada con este filtro',
-              detalle: 'Probá con otro estado, otra búsqueda o volvé a "Todas".',
+              titulo: tr('Nada con este filtro'),
+              detalle: tr('Probá con otro estado, otra búsqueda o volvé a "Todas".'),
             ),
           )
         else
@@ -336,7 +337,7 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
   // en 390px). Ícono en círculo de color + número + etiqueta COMPLETA.
   Widget _buildResumen(Map<_Estado, int> conteos) {
     final tiles = <(String, int, IconData, Color)>[
-      ('Total', _postulaciones.length, CupertinoIcons.doc_text_fill, MpTokens.primary),
+      (tr('Total'), _postulaciones.length, CupertinoIcons.doc_text_fill, MpTokens.primary),
       for (final estado in _Estado.values)
         (estado.etiqueta, conteos[estado] ?? 0, estado.icono, estado.color),
     ];
@@ -473,7 +474,7 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
       children: [
         Container(width: 7, height: 7, decoration: const BoxDecoration(color: MpTokens.lightTextTertiary, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Text('Enviada ${_fechaRelativa(p.creada!)}', style: MpTokens.micro.copyWith(color: MpTokens.lightTextTertiary)),
+        Text(tr('Enviada {1}', {'1': _fechaRelativa(p.creada!)}), style: MpTokens.micro.copyWith(color: MpTokens.lightTextTertiary)),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -483,7 +484,7 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
         Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 6),
         Text(
-          p.estado?.etiqueta ?? 'Sin estado',
+          p.estado?.etiqueta ?? tr('Sin estado'),
           style: MpTokens.micro.copyWith(color: color, fontWeight: FontWeight.w700),
         ),
       ],
@@ -494,7 +495,7 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
     final dias = DateTime.now().difference(fecha).inDays;
     if (dias <= 0) return 'hoy';
     if (dias == 1) return 'ayer';
-    if (dias < 30) return 'hace $dias días';
+    if (dias < 30) return tr('hace {1} días', {'1': dias});
     // Numérico a propósito, sin nombres de mes: `DateFormat('d MMM', 'es')`
     // requiere `initializeDateFormatting()`, que esta app nunca llama en
     // `main.dart` — con locale explícito revienta con `LocaleDataException`

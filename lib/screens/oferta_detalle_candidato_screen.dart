@@ -8,6 +8,7 @@ import '../widgets/candidato/cand_ui.dart';
 import '../widgets/candidato/responder_oferta_sheet.dart';
 import '../widgets/ds/mploya_ds.dart';
 import 'chat_inmail_screen.dart';
+import '../l10n/tr.dart';
 
 /// Detalle de una oferta recibida, con Aceptar / Rechazar / Pedir cambios
 /// reales (migración 051, bloque E2).
@@ -86,7 +87,7 @@ class _OfertaDetalleCandidatoScreenState
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'No pudimos cargar esta oferta.';
+        _error = tr('No pudimos cargar esta oferta.');
         _cargando = false;
       });
     }
@@ -115,7 +116,7 @@ class _OfertaDetalleCandidatoScreenState
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Listo'),
+              child: Text(tr('Listo')),
             ),
           ],
         ),
@@ -127,23 +128,23 @@ class _OfertaDetalleCandidatoScreenState
       _avisar(e.mensaje);
     } catch (_) {
       if (!mounted) return;
-      _avisar('No pudimos enviar tu respuesta. Probá de nuevo.');
+      _avisar(tr('No pudimos enviar tu respuesta. Probá de nuevo.'));
     } finally {
       if (mounted) setState(() => _respondiendo = false);
     }
   }
 
   String _tituloConfirmacion(String decision) => switch (decision) {
-        'accepted' => '¡Felicitaciones!',
-        'declined' => 'Oferta rechazada',
-        _ => 'Cambios enviados',
+        'accepted' => tr('¡Felicitaciones!'),
+        'declined' => tr('Oferta rechazada'),
+        _ => tr('Cambios enviados'),
       };
 
   String _mensajeConfirmacion(String decision) => switch (decision) {
         'accepted' =>
-          'Aceptaste la oferta. La empresa ya te ve como contratado.',
-        'declined' => 'Le avisamos a la empresa que rechazaste la oferta.',
-        _ => 'Le enviamos tu pedido de cambios a la empresa.',
+          tr('Aceptaste la oferta. La empresa ya te ve como contratado.'),
+        'declined' => tr('Le avisamos a la empresa que rechazaste la oferta.'),
+        _ => tr('Le enviamos tu pedido de cambios a la empresa.'),
       };
 
   void _avisar(String mensaje) {
@@ -154,7 +155,7 @@ class _OfertaDetalleCandidatoScreenState
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),
@@ -185,7 +186,7 @@ class _OfertaDetalleCandidatoScreenState
       navigationBar: CupertinoNavigationBar(
         backgroundColor: MpSurfaceStyle.light.bg,
         border: null,
-        middle: const Text('Oferta'),
+        middle: Text(tr('Oferta')),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.of(context).maybePop(),
@@ -198,7 +199,7 @@ class _OfertaDetalleCandidatoScreenState
             ? const CandCargandoLista()
             : _error != null
                 ? CandError(
-                    titulo: 'No pudimos cargar la oferta',
+                    titulo: tr('No pudimos cargar la oferta'),
                     detalle: _error!,
                     onReintentar: _cargar,
                   )
@@ -210,10 +211,10 @@ class _OfertaDetalleCandidatoScreenState
   Widget _cuerpo() {
     final oferta = _oferta;
     if (oferta == null) {
-      return const CandVacio(
+      return CandVacio(
         icono: CupertinoIcons.doc_text,
-        titulo: 'Esta oferta ya no está disponible.',
-        detalle: 'Puede que la empresa la haya retirado.',
+        titulo: tr('Esta oferta ya no está disponible.'),
+        detalle: tr('Puede que la empresa la haya retirado.'),
       );
     }
 
@@ -259,10 +260,10 @@ class _OfertaDetalleCandidatoScreenState
               ],
               const SizedBox(height: MpTokens.space12),
               if (oferta.startDate != null)
-                _dato('Fecha de inicio',
+                _dato(tr('Fecha de inicio'),
                     '${oferta.startDate!.day}/${oferta.startDate!.month}/${oferta.startDate!.year}'),
               if (oferta.expiresAt != null)
-                _dato('Vence el',
+                _dato(tr('Vence el'),
                     '${oferta.expiresAt!.day}/${oferta.expiresAt!.month}/${oferta.expiresAt!.year}'),
               if (oferta.benefits.isNotEmpty) ...[
                 const SizedBox(height: MpTokens.space12),
@@ -287,7 +288,7 @@ class _OfertaDetalleCandidatoScreenState
 
         if (oferta.abierta) ...[
           MpButton(
-            label: 'Responder oferta',
+            label: tr('Responder oferta'),
             expand: true,
             loading: _respondiendo,
             onPressed: _respondiendo ? null : _responder,
@@ -299,10 +300,10 @@ class _OfertaDetalleCandidatoScreenState
                 : CupertinoIcons.info,
             title: 'Estado: ${offerStatusLabel(oferta.status)}',
             message: oferta.status == 'accepted'
-                ? 'Ya aceptaste esta oferta.'
+                ? tr('Ya aceptaste esta oferta.')
                 : oferta.status == 'declined'
-                    ? 'Rechazaste esta oferta.'
-                    : 'Esta oferta ya no está abierta.',
+                    ? tr('Rechazaste esta oferta.')
+                    : tr('Esta oferta ya no está abierta.'),
             color: oferta.status == 'accepted'
                 ? MpTokens.success
                 : MpTokens.lightTextTertiary,
@@ -310,7 +311,7 @@ class _OfertaDetalleCandidatoScreenState
 
         const SizedBox(height: MpTokens.space12),
         MpButton(
-          label: 'Escribirle a la empresa',
+          label: tr('Escribirle a la empresa'),
           icon: CupertinoIcons.chat_bubble_2_fill,
           variant: MpButtonVariant.outline,
           expand: true,

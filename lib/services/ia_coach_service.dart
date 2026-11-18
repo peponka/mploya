@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // IACoachService — Motor de coaching IA para Video-Pitches
@@ -116,7 +117,7 @@ class IACoachService {
         overallScore: (data['overall_score'] as num?)?.toInt() ?? 70,
         communication: _parseCategoryFromServer(
           data['communication'],
-          'Comunicación',
+          tr('Comunicación'),
           '🗣️',
         ),
         content: _parseCategoryFromServer(
@@ -157,7 +158,7 @@ class IACoachService {
         emoji: emoji,
         score: 70,
         label: 'Bueno',
-        tips: ['Análisis no disponible para esta categoría.'],
+        tips: [tr('Análisis no disponible para esta categoría.')],
       );
     }
     final score = (raw['score'] as num?)?.toInt() ?? 70;
@@ -190,17 +191,17 @@ class IACoachService {
 
     if (wordCount == 0) {
       commScore = 50;
-      commTips.add('No pudimos detectar audio. Asegúrate de hablar claro y cerca del micrófono.');
+      commTips.add(tr('No pudimos detectar audio. Hablá claro y cerca del micrófono.'));
     } else {
       if (wpm > 170) {
         commScore -= 15;
-        commTips.add('Hablaste a ~$wpm palabras/min. Intentá bajar a 130-150 para mayor claridad.');
+        commTips.add(tr('Hablaste a ~{1} palabras/min. Probá bajar a 130-150 para más claridad.', {'1': wpm}));
       } else if (wpm < 90) {
         commScore -= 10;
-        commTips.add('Tu ritmo fue de ~$wpm palabras/min. Podés ser un poco más dinámico sin perder claridad.');
+        commTips.add(tr('Tu ritmo fue de ~{1} palabras/min. Podés ser un poco más dinámico sin perder claridad.', {'1': wpm}));
       } else {
         commScore += 10;
-        commTips.add('Buen ritmo de habla (~$wpm palabras/min). Perfecto para transmitir confianza.');
+        commTips.add(tr('Buen ritmo (~{1} palabras/min). Perfecto para transmitir confianza.', {'1': wpm}));
       }
 
       // Detectar muletillas comunes
@@ -213,7 +214,7 @@ class IACoachService {
       }
       if (foundFillers.isNotEmpty) {
         commScore -= 10;
-        commTips.add('Detectamos muletillas: ${foundFillers.join(", ")}. Intentá reemplazarlas con pausas breves.');
+        commTips.add(tr('Detectamos muletillas: {1}. Probá reemplazarlas con pausas breves.', {'1': foundFillers.join(", ")}));
       }
     }
     commScore = commScore.clamp(0, 100);
@@ -230,9 +231,9 @@ class IACoachService {
           lower.contains('mi nombre es') || lower.contains('hola');
       if (hasIntro) {
         contentScore += 10;
-        contentTips.add('✓ Buena presentación inicial.');
+        contentTips.add(tr('✓ Buena presentación inicial.'));
       } else {
-        contentTips.add('No detectamos una presentación. Arrancá con "Hola, soy [tu nombre]..."');
+        contentTips.add(tr('No detectamos una presentación. Arrancá con "Hola, soy [tu nombre]..."'));
       }
 
       // ¿Mencionó experiencia?
@@ -242,9 +243,9 @@ class IACoachService {
           lower.contains('empresa') || lower.contains('equipo');
       if (hasExperience) {
         contentScore += 10;
-        contentTips.add('✓ Mencionaste experiencia concreta. Eso genera confianza.');
+        contentTips.add(tr('✓ Mencionaste experiencia concreta. Eso genera confianza.'));
       } else {
-        contentTips.add('Agregá un dato concreto de tu experiencia (años, logros, proyectos).');
+        contentTips.add(tr('Agregá un dato concreto de tu experiencia (años, logros, proyectos).'));
       }
 
       // ¿Propuesta de valor?
@@ -253,9 +254,9 @@ class IACoachService {
           lower.contains('diferencia') || lower.contains('pasión');
       if (hasProposal) {
         contentScore += 10;
-        contentTips.add('✓ Tu propuesta de valor es clara.');
+        contentTips.add(tr('✓ Tu propuesta de valor es clara.'));
       } else {
-        contentTips.add('Cerrá con tu propuesta de valor: ¿qué te hace diferente?');
+        contentTips.add(tr('Cerrá con tu propuesta de valor: ¿qué te hace diferente?'));
       }
 
       // ¿Call to action / cierre?
@@ -264,10 +265,10 @@ class IACoachService {
       if (hasCTA) {
         contentScore += 5;
       } else {
-        contentTips.add('Agregá un cierre accionable: "Hablemos" o "Estoy disponible para..."');
+        contentTips.add(tr('Agregá un cierre accionable: "Hablemos" o "Estoy disponible para..."'));
       }
     } else {
-      contentTips.add('Grabá tu pitch mencionando: quién sos, qué hiciste, y qué podés aportar.');
+      contentTips.add(tr('Grabá tu video mencionando quién sos, qué hiciste y qué podés aportar.'));
     }
     contentScore = contentScore.clamp(0, 100);
 
@@ -277,16 +278,16 @@ class IACoachService {
 
     if (duration < 15) {
       techScore -= 15;
-      techTips.add('Tu video dura solo $duration seg. Apuntá a 30-60 segundos para un pitch completo.');
+      techTips.add(tr('Tu video dura solo {1} seg. Apuntá a 30-60 segundos para un video completo.', {'1': duration}));
     } else if (duration > 90) {
       techScore -= 10;
-      techTips.add('Tu video dura ${duration}s. Intentá mantenerlo en 60 seg máx para retener atención.');
+      techTips.add(tr('Tu video dura {1} s. Tratá de mantenerlo en 60 s como máximo para no perder atención.', {'1': duration}));
     } else {
       techScore += 5;
-      techTips.add('✓ Buena duración ($duration seg). Ideal para un pitch.');
+      techTips.add(tr('✓ Buena duración ({1} seg). Ideal para tu video.', {'1': duration}));
     }
 
-    techTips.add('Tip: Grabá con buena iluminación (luz natural frente a vos), fondo limpio y audio sin ruido.');
+    techTips.add(tr('Consejo: grabá con buena luz (luz natural de frente), fondo limpio y audio sin ruido.'));
     techScore = techScore.clamp(0, 100);
 
     // ── Impacto ──
@@ -299,7 +300,7 @@ class IACoachService {
       final questions = '?'.allMatches(transcript).length;
       if (exclamations > 0 || questions > 0) {
         impactScore += 8;
-        impactTips.add('✓ Buen uso de preguntas o énfasis. Eso conecta con el reclutador.');
+        impactTips.add(tr('✓ Buen uso de preguntas o énfasis. Eso conecta con el reclutador.'));
       }
 
       // Palabras de acción/logro
@@ -308,17 +309,17 @@ class IACoachService {
       final foundActions = actionWords.where((w) => transcript.toLowerCase().contains(w)).toList();
       if (foundActions.isNotEmpty) {
         impactScore += 12;
-        impactTips.add('✓ Usaste verbos de impacto (${foundActions.take(3).join(", ")}). Excelente.');
+        impactTips.add(tr('✓ Usaste verbos de impacto ({1}). Excelente.', {'1': foundActions.take(3).join(", ")}));
       } else {
-        impactTips.add('Usá verbos de acción: "Logré...", "Lideré...", "Construí..." para mayor impacto.');
+        impactTips.add(tr('Usá verbos de acción: "Logré...", "Lideré...", "Construí..." para mayor impacto.'));
       }
     }
 
     if (duration >= 20 && duration <= 60 && wordCount >= 50) {
       impactScore += 5;
-      impactTips.add('✓ Tu pitch tiene buen balance entre duración y contenido.');
+      impactTips.add(tr('✓ Tu video tiene buen balance entre duración y contenido.'));
     } else if (wordCount < 30 && wordCount > 0) {
-      impactTips.add('Tu mensaje es muy breve. Un pitch convincente tiene al menos 50-80 palabras.');
+      impactTips.add(tr('Tu mensaje es muy breve. Un buen video tiene al menos 50-80 palabras.'));
     }
     impactScore = impactScore.clamp(0, 100);
 
@@ -334,25 +335,25 @@ class IACoachService {
     ];
     final topTips = allTips.take(3).toList();
     if (topTips.isEmpty) {
-      topTips.add('¡Excelente pitch! Está listo para publicar.');
+      topTips.add(tr('¡Excelente video! Está listo para publicar.'));
     }
 
     // ── Summary ──
     String summary;
     if (overall >= 85) {
-      summary = '¡Pitch excelente! Tenés un video muy completo que va a captar la atención de los reclutadores.';
+      summary = tr('¡Video excelente! Es muy completo y va a captar la atención de los reclutadores.');
     } else if (overall >= 70) {
-      summary = 'Buen pitch. Con algunos ajustes menores podés llevar tu presentación al siguiente nivel.';
+      summary = tr('Buen video. Con algunos ajustes podés llevar tu presentación al siguiente nivel.');
     } else if (overall >= 50) {
-      summary = 'Tu pitch tiene potencial. Revisá los tips para mejorar tu comunicación y contenido.';
+      summary = tr('Tu video tiene potencial. Revisá los consejos para mejorar tu comunicación y contenido.');
     } else {
-      summary = 'Te recomendamos re-grabar teniendo en cuenta los tips. ¡Cada intento es una mejora!';
+      summary = tr('Te recomendamos regrabar teniendo en cuenta los consejos. ¡Cada intento suma!');
     }
 
     return PitchAnalysis(
       overallScore: overall.clamp(0, 100),
       communication: CategoryScore(
-        name: 'Comunicación',
+        name: tr('Comunicación'),
         emoji: '🗣️',
         score: commScore,
         label: _scoreLabel(commScore),

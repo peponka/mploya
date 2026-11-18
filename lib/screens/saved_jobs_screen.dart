@@ -15,6 +15,7 @@ import '../providers/user_provider.dart';
 import 'job_detail_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'profile_screen.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SavedJobsScreen — Pantalla unificada de Guardados (Perfiles + Vacantes)
@@ -40,7 +41,7 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
   bool _roleLoaded = false;
 
   /// Label for the first tab based on role
-  String get _profilesTabLabel => _isCompany ? 'Candidatos' : 'Empresas';
+  String get _profilesTabLabel => _isCompany ? tr('Candidatos') : 'Empresas';
 
   // ── Perfiles guardados ──
   bool _loadingProfiles = true;
@@ -238,7 +239,7 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
           .eq('user_id', uid)
           .eq('saved_user_id', userId);
       if (mounted)
-        MployaToast.removed(context, 'Perfil eliminado de guardados');
+        MployaToast.removed(context, tr('Perfil eliminado de guardados'));
     } catch (e) {
       debugPrint('Error removing saved profile: $e');
       _loadSavedProfiles(); // Reload on error
@@ -249,7 +250,7 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
   Future<void> _removeSavedJob(String jobId, int index) async {
     setState(() => _savedJobs.removeAt(index));
     await SavedJobsService.instance.toggleSave(jobId);
-    if (mounted) MployaToast.removed(context, 'Vacante eliminada de guardados');
+    if (mounted) MployaToast.removed(context, tr('Vacante eliminada de guardados'));
   }
 
   @override
@@ -258,7 +259,7 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
       return CupertinoPageScaffold(
         navigationBar: CupertinoNavigationBar(
           backgroundColor: context.bgColor.withValues(alpha: 0.9),
-          middle: const Text('Guardados'),
+          middle: Text(tr('Guardados')),
         ),
         child: SafeArea(child: MployaShimmer.listTile(count: 4)),
       );
@@ -267,7 +268,7 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         backgroundColor: context.bgColor.withValues(alpha: 0.9),
-        middle: Text(_isCompany ? 'Candidatos Guardados' : 'Guardados'),
+        middle: Text(_isCompany ? tr('Candidatos guardados') : tr('Guardados')),
       ),
       child: SafeArea(
         child: _isCompany
@@ -391,10 +392,10 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
     if (_savedProfiles.isEmpty) {
       return _buildEmptyState(
         icon: CupertinoIcons.person_2,
-        title: 'Sin perfiles guardados',
+        title: tr('Sin perfiles guardados'),
         subtitle:
-            'Tocá el ícono 🔖 en los videos del feed para guardar candidatos o empresas.',
-        actionLabel: 'Ir al Feed',
+            tr('Tocá el ícono 🔖 en los videos del feed para guardar candidatos o empresas.'),
+        actionLabel: tr('Ir al feed'),
       );
     }
 
@@ -439,10 +440,10 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
     if (_savedJobs.isEmpty) {
       return _buildEmptyState(
         icon: CupertinoIcons.briefcase,
-        title: 'Sin vacantes guardadas',
+        title: tr('Sin vacantes guardadas'),
         subtitle:
-            'Guardá vacantes desde la sección de empleos para verlas aquí.',
-        actionLabel: 'Explorar vacantes',
+            tr('Guardá vacantes desde la sección de empleos para verlas acá.'),
+        actionLabel: tr('Explorar vacantes'),
       );
     }
 

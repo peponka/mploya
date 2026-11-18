@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../services/headhunter_clients_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_client_form_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Mis clientes (Headhunter).
 ///
@@ -105,9 +106,8 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Mis clientes',
-                  subtitle: 'Gestioná las empresas para las que reclutás y '
-                      'sus búsquedas activas.',
+                  title: tr('Mis clientes'),
+                  subtitle: tr('Gestioná las empresas para las que reclutás y sus búsquedas activas.'),
                   actions: [
                     MpIconButton(icon: CupertinoIcons.add, solid: true, onPressed: _agregarCliente),
                   ],
@@ -146,10 +146,9 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
         const SizedBox(height: MpTokens.space32),
         MpEmptyState(
           icon: CupertinoIcons.building_2_fill,
-          title: 'Sin clientes todavía',
-          message: 'Agregá las empresas para las que reclutás y empezá a '
-              'crear búsquedas para ellas.',
-          actionLabel: 'Agregar cliente',
+          title: tr('Sin clientes todavía'),
+          message: tr('Agregá las empresas para las que reclutás y empezá a crear búsquedas para ellas.'),
+          actionLabel: tr('Agregar cliente'),
           onAction: _agregarCliente,
         ),
       ];
@@ -159,9 +158,9 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
       MpSegmentedFilter(
         options: [
           MpFilterOption('Todos', count: _count(null)),
-          MpFilterOption('Activos', count: _count('active')),
-          MpFilterOption('En pausa', count: _count('paused')),
-          MpFilterOption('Finalizados', count: _count('finished')),
+          MpFilterOption(tr('Activos'), count: _count('active')),
+          MpFilterOption(tr('En pausa'), count: _count('paused')),
+          MpFilterOption(tr('Finalizados'), count: _count('finished')),
         ],
         selectedIndex: _filter,
         onChanged: (i) => setState(() => _filter = i),
@@ -174,10 +173,9 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
       const SizedBox(height: MpTokens.space8),
       MpBanner(
         icon: CupertinoIcons.person_2_fill,
-        title: 'Sumá nuevos clientes',
-        message: 'Agregá empresas y empezá a crear búsquedas para encontrar '
-            'el mejor talento.',
-        actionLabel: 'Agregar cliente',
+        title: tr('Sumá nuevos clientes'),
+        message: tr('Agregá empresas y empezá a crear búsquedas para encontrar el mejor talento.'),
+        actionLabel: tr('Agregar cliente'),
         onAction: _agregarCliente,
       ),
     ];
@@ -215,7 +213,7 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  name.isEmpty ? 'Cliente sin nombre' : name,
+                  name.isEmpty ? tr('Cliente sin nombre') : name,
                   style: MpTokens.title.copyWith(color: s.text),
                 ),
                 if (metaParts.isNotEmpty) ...[
@@ -243,9 +241,9 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
               const SizedBox(height: MpTokens.space16),
               Row(
                 children: [
-                  _statNumero('$searchCount', searchCount == 1 ? 'Búsqueda' : 'Búsquedas'),
+                  _statNumero('$searchCount', searchCount == 1 ? tr('Búsqueda') : tr('Búsquedas')),
                   const SizedBox(width: MpTokens.space16),
-                  _statNumero('$inProcess', 'En proceso'),
+                  _statNumero('$inProcess', tr('En proceso')),
                 ],
               ),
             ],
@@ -267,7 +265,7 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
   }
 
   String _statusLabel(String status) => switch (status) {
-        'paused' => 'En pausa',
+        'paused' => tr('En pausa'),
         'finished' => 'Finalizado',
         _ => 'Activo',
       };

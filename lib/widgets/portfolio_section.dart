@@ -6,6 +6,7 @@ import '../theme/mploya_tokens.dart';
 import '../widgets/ds/mp_surface.dart';
 import '../widgets/spring_interaction.dart';
 import 'profile_video_widgets.dart';
+import '../l10n/tr.dart';
 // Grabador web (getUserMedia + MediaRecorder). En móvil resuelve al stub que usa
 // ImagePicker. Mismo patrón que micro_pitch_camera.dart.
 import '../screens/micro_pitch_web_stub.dart'
@@ -130,7 +131,7 @@ class _PortfolioSectionState extends State<PortfolioSection> {
                           Icon(CupertinoIcons.plus, size: 14, color: s.accent),
                           const SizedBox(width: 4),
                           Text(
-                            'Agregar',
+                            tr('Agregar'),
                             style: MpTokens.label.copyWith(color: s.accent, fontWeight: FontWeight.w600),
                           ),
                         ],
@@ -166,12 +167,12 @@ class _PortfolioSectionState extends State<PortfolioSection> {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'Mostrá tu trabajo en acción',
+                      tr('Mostrá tu trabajo en acción'),
                       style: MpTokens.title.copyWith(fontSize: 15.5, color: s.text),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Subí hasta 3 vídeos de 60s con proyectos,\nhabilidades o resultados.',
+                      tr('Subí hasta 3 videos de 60 segundos con proyectos,\nhabilidades o resultados.'),
                       textAlign: TextAlign.center,
                       style: MpTokens.caption.copyWith(color: s.textSecondary, height: 1.4),
                     ),
@@ -185,10 +186,10 @@ class _PortfolioSectionState extends State<PortfolioSection> {
                             gradient: s.accentGradient,
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
                             Icon(CupertinoIcons.plus, size: 15, color: CupertinoColors.white),
                             SizedBox(width: 6),
-                            Text('Agregar video', style: TextStyle(color: CupertinoColors.white, fontSize: 13.5, fontWeight: FontWeight.w700)),
+                            Text(tr('Agregar video'), style: TextStyle(color: CupertinoColors.white, fontSize: 13.5, fontWeight: FontWeight.w700)),
                           ]),
                         ),
                       ),
@@ -353,18 +354,18 @@ class _PortfolioSectionState extends State<PortfolioSection> {
     showCupertinoModalPopup(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Agregar Video de Portfolio'),
-        message: const Text('Grabá un video nuevo o seleccioná uno de tu galería (máx 60s)'),
+        title: Text(tr('Agregar video al portfolio')),
+        message: Text(tr('Grabá un video nuevo o elegí uno de tu galería (máx. 60 s)')),
         actions: [
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(ctx);
               _pickVideo(fromCamera: true);
             },
-            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(CupertinoIcons.videocam_fill, color: CupertinoColors.activeBlue),
               SizedBox(width: 10),
-              Text('Grabar Video'),
+              Text(tr('Grabar video')),
             ]),
           ),
           CupertinoActionSheetAction(
@@ -372,17 +373,17 @@ class _PortfolioSectionState extends State<PortfolioSection> {
               Navigator.pop(ctx);
               _pickVideo(fromCamera: false);
             },
-            child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(CupertinoIcons.photo_fill, color: CupertinoColors.activeOrange),
               SizedBox(width: 10),
-              Text('Elegir de Galería'),
+              Text(tr('Elegir de la galería')),
             ]),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
           isDestructiveAction: true,
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -412,19 +413,19 @@ class _PortfolioSectionState extends State<PortfolioSection> {
       final title = await showCupertinoDialog<String>(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Título del video'),
+          title: Text(tr('Título del video')),
           content: Padding(
             padding: const EdgeInsets.only(top: 12),
             child: _TitleDialogTextField(
               controller: titleController,
-              placeholder: 'Ej: Mi proyecto de diseño',
+              placeholder: tr('Ej: Mi proyecto de diseño'),
             ),
           ),
           actions: [
-            CupertinoDialogAction(child: const Text('Cancelar'), onPressed: () => Navigator.pop(ctx)),
+            CupertinoDialogAction(child: Text(tr('Cancelar')), onPressed: () => Navigator.pop(ctx)),
             CupertinoDialogAction(
               isDefaultAction: true,
-              child: const Text('Subir'),
+              child: Text(tr('Subir')),
               onPressed: () => Navigator.pop(ctx, titleController.text.trim()),
             ),
           ],
@@ -448,8 +449,8 @@ class _PortfolioSectionState extends State<PortfolioSection> {
         await _loadPortfolio();
         if (mounted) {
           showCupertinoDialog(context: context, builder: (c) => CupertinoAlertDialog(
-            title: const Text('Video subido ✓'),
-            content: const Text('Tu video fue agregado al portfolio.'),
+            title: Text(tr('Video subido ✓')),
+            content: Text(tr('Tu video fue agregado al portfolio.')),
             actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
           ));
         }
@@ -457,7 +458,7 @@ class _PortfolioSectionState extends State<PortfolioSection> {
         if (mounted) {
           showCupertinoDialog(context: context, builder: (c) => CupertinoAlertDialog(
             title: const Text('Error'),
-            content: const Text('No se pudo subir el video. Verificá tu conexión e intentá de nuevo.'),
+            content: Text(tr('No se pudo subir el video. Revisá tu conexión y probá de nuevo.')),
             actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
           ));
         }
@@ -467,7 +468,7 @@ class _PortfolioSectionState extends State<PortfolioSection> {
       if (mounted) {
         showCupertinoDialog(context: context, builder: (c) => CupertinoAlertDialog(
           title: const Text('Error'),
-          content: Text('No se pudo acceder a la cámara/galería: $e'),
+          content: Text(tr('No se pudo acceder a la cámara o la galería: {1}', {'1': e})),
           actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
         ));
       }
@@ -478,16 +479,16 @@ class _PortfolioSectionState extends State<PortfolioSection> {
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Eliminar video'),
-        content: Text('¿Eliminar "${video.title}" del portfolio?'),
+        title: Text(tr('Eliminar video')),
+        content: Text(tr('¿Eliminar "{1}" del portfolio?', {'1': video.title})),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
             onPressed: () => Navigator.pop(ctx),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
-            child: const Text('Eliminar'),
+            child: Text(tr('Eliminar')),
             onPressed: () async {
               Navigator.pop(ctx);
               await PortfolioService.instance.deleteVideo(video.id);

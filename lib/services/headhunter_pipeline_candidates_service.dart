@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../utils/headhunter_candidate_privacy.dart';
 import '../utils/user_columns.dart';
+import '../l10n/tr.dart';
 
 /// Sourcing de candidatos por búsqueda (`public.headhunter_pipeline_candidates`,
 /// migración 043) — las 7 etapas de `_Headhunter_Pipeline_Busqueda.png`
@@ -19,13 +20,13 @@ const kPipelineStages = [
 ];
 
 String pipelineStageLabel(String stage) => switch (stage) {
-      'descubierto' => 'Descubiertos',
-      'contactado' => 'Contactados',
-      'interesado' => 'Interesados',
-      'presentado' => 'Presentados',
+      'descubierto' => tr('Descubiertos'),
+      'contactado' => tr('Contactados'),
+      'interesado' => tr('Interesados'),
+      'presentado' => tr('Presentados'),
       'entrevista' => 'Entrevista',
-      'oferta' => 'Oferta',
-      'colocado' => 'Colocado',
+      'oferta' => tr('Oferta'),
+      'colocado' => tr('Colocado'),
       _ => stage,
     };
 

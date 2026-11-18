@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../services/profile_analytics_service.dart';
+import '../l10n/tr.dart';
 
 class ProfileAnalyticsDashboardScreen extends StatefulWidget {
   const ProfileAnalyticsDashboardScreen({super.key});
@@ -27,7 +28,7 @@ class _ProfileAnalyticsDashboardScreenState extends State<ProfileAnalyticsDashbo
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: const CupertinoNavigationBar(middle: Text('Analytics'), previousPageTitle: 'Perfil'),
+      navigationBar: CupertinoNavigationBar(middle: Text(tr('Métricas')), previousPageTitle: 'Perfil'),
       child: _loading ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : SafeArea(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.all(16), children: [
               // Header
@@ -36,10 +37,10 @@ class _ProfileAnalyticsDashboardScreenState extends State<ProfileAnalyticsDashbo
                 borderRadius: BorderRadius.circular(MployaTheme.radiusLG),
                 boxShadow: [BoxShadow(color: const Color(0xFF004E99).withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 8))]),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Row(children: [
+                  Row(children: [
                     Icon(CupertinoIcons.chart_bar_alt_fill, color: Colors.white, size: 22),
                     SizedBox(width: 10),
-                    Text('Resumen Semanal', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+                    Text(tr('Resumen semanal'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
                   ]),
                   const SizedBox(height: 16),
                   Row(children: [
@@ -47,27 +48,27 @@ class _ProfileAnalyticsDashboardScreenState extends State<ProfileAnalyticsDashbo
                     const SizedBox(width: 10),
                     _kpiCard('Matches', '${_week?.totalMatches ?? 0}', CupertinoIcons.heart_fill),
                     const SizedBox(width: 10),
-                    _kpiCard('Videos', '${_week?.totalVideoPlays ?? 0}', CupertinoIcons.play_fill),
+                    _kpiCard(tr('Videos'), '${_week?.totalVideoPlays ?? 0}', CupertinoIcons.play_fill),
                   ]),
                 ])),
               const SizedBox(height: 20),
 
               // Stats cards
               Row(children: [
-                Expanded(child: _statCard('Búsquedas', '${_week?.totalSearchAppearances ?? 0}', const Color(0xFF34C759), CupertinoIcons.search)),
+                Expanded(child: _statCard(tr('Búsquedas'), '${_week?.totalSearchAppearances ?? 0}', const Color(0xFF34C759), CupertinoIcons.search)),
                 const SizedBox(width: 12),
                 Expanded(child: _statCard('Mensajes', '${_week?.totalMessages ?? 0}', const Color(0xFF1F5ED9), CupertinoIcons.chat_bubble_fill)),
               ]),
               const SizedBox(height: 20),
 
               // Mini chart (simple bar visualization)
-              const Text('Últimos 30 días', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
+              Text(tr('Últimos 30 días'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
               const SizedBox(height: 12),
               Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: CupertinoColors.white, borderRadius: BorderRadius.circular(14),
                 boxShadow: const [BoxShadow(color: Color(0x08000000), blurRadius: 12, offset: Offset(0, 4))]),
                 child: Column(children: [
                   SizedBox(height: 120, child: _month.isEmpty
-                      ? const Center(child: Text('Sin datos aún', style: TextStyle(color: Color(0xFF8E8E93))))
+                      ? Center(child: Text(tr('Sin datos todavía'), style: TextStyle(color: Color(0xFF8E8E93))))
                       : Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(_month.length.clamp(0, 30), (i) {
                           final d = _month[i];
                           final maxV = _month.map((x) => x.views).reduce((a, b) => a > b ? a : b);

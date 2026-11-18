@@ -23,6 +23,7 @@ import 'saved_jobs_screen.dart';
 import 'create_job_screen.dart';
 import 'job_detail_screen.dart';
 import 'explore_screen.dart';
+import '../l10n/tr.dart';
 
 /// Datos ya resueltos para el modo preview local. Mismo patrón que usan las
 /// pantallas de Empresa: si llega, la pantalla NO consulta Supabase.
@@ -179,7 +180,7 @@ class _VacanteFeedReel extends StatelessWidget {
                           children: [
                             Text(
                               v.empresa.isEmpty
-                                  ? 'Empresa en Mploya'
+                                  ? tr('Empresa en Mploya')
                                   : v.empresa,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -190,8 +191,8 @@ class _VacanteFeedReel extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 3),
-                            const Text(
-                              'Vacante publicada en Mploya',
+                            Text(
+                              tr('Vacante publicada en Mploya'),
                               style: TextStyle(
                                 color: Color(0xFF6C6C70),
                                 fontSize: 12.5,
@@ -207,7 +208,7 @@ class _VacanteFeedReel extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    v.nueva ? 'NUEVA OPORTUNIDAD' : 'OPORTUNIDAD PARA VOS',
+                    v.nueva ? tr('Nueva oportunidad') : tr('Oportunidad para vos'),
                     style: TextStyle(
                       color: accent,
                       fontSize: 12,
@@ -295,13 +296,13 @@ class _VacanteFeedReel extends StatelessWidget {
                         icon: guardada
                             ? CupertinoIcons.bookmark_fill
                             : CupertinoIcons.bookmark,
-                        label: guardada ? 'Guardada' : 'Guardar',
+                        label: guardada ? tr('Guardada') : tr('Guardar'),
                         onTap: onGuardar,
                       ),
                       const SizedBox(width: 10),
                       _ReelAction(
                         icon: CupertinoIcons.doc_text_search,
-                        label: 'Ver más',
+                        label: tr('Ver más'),
                         onTap: onDetalle,
                       ),
                       const SizedBox(width: 10),
@@ -335,7 +336,7 @@ class _VacanteFeedReel extends StatelessWidget {
                   const SizedBox(height: 12),
                   Center(
                     child: Text(
-                      '${indice + 1} de $total · deslizá para continuar',
+                      tr('{1} de {2} · deslizá para continuar', {'1': indice + 1, '2': total}),
                       style: const TextStyle(
                         color: Color(0xFF9797A5),
                         fontSize: 11.5,
@@ -450,7 +451,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
   late final _supabase = Supabase.instance.client;
   bool _isLoading = true;
   List<Map<String, dynamic>> _jobs = [];
-  String _selectedFilter = 'Para Ti';
+  String _selectedFilter = tr('Para vos');
   Map<String, int> _matchScores = {};
   final Set<String> _appliedJobIds = {};
 
@@ -670,9 +671,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     await SavedJobsService.instance.toggleSave(jobId);
     if (!mounted) return;
     if (estaba) {
-      MployaToast.removed(context, 'Vacante eliminada de guardados');
+      MployaToast.removed(context, tr('Vacante eliminada de guardados'));
     } else {
-      MployaToast.saved(context, 'Vacante guardada');
+      MployaToast.saved(context, tr('Vacante guardada'));
     }
   }
 
@@ -849,8 +850,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       debugPrint('jobs · postulación: $e');
       if (mounted) {
         _aviso(
-          'No pudimos continuar',
-          'Algo salió mal. Probá de nuevo en un momento.',
+          tr('No pudimos continuar'),
+          tr('Algo salió mal. Probá de nuevo en un momento.'),
         );
       }
     } finally {
@@ -864,8 +865,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     if (uid == null) {
       if (!mounted) return;
       _aviso(
-        'Iniciá sesión',
-        'Necesitás iniciar sesión para postularte a esta vacante.',
+        tr('Iniciá sesión'),
+        tr('Necesitás iniciar sesión para postularte a esta vacante.'),
       );
       return;
     }
@@ -879,8 +880,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       debugPrint('jobs · perfil del candidato: $e');
       if (!mounted) return;
       _aviso(
-        'No pudimos continuar',
-        'No pudimos leer tu perfil. Revisá tu conexión y probá de nuevo.',
+        tr('No pudimos continuar'),
+        tr('No pudimos leer tu perfil. Revisá tu conexión y probá de nuevo.'),
       );
       return;
     }
@@ -902,24 +903,24 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       final reuse = await showCupertinoDialog<bool>(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('¿Cómo quieres aplicar?'),
-          content: const Text(
-            'Ya cuentas con un Video-Pitch en tu perfil. ¿Deseas enviarlo o prefieres grabar uno nuevo específico para destacar en esta vacante?',
+          title: Text(tr('¿Cómo querés postularte?')),
+          content: Text(
+            tr('Ya tenés un video en tu perfil. ¿Querés enviarlo o preferís grabar uno nuevo para esta vacante?'),
           ),
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.pop(ctx, false), // Grabar Nuevo
-              child: const Text('Grabar Nuevo'),
+              child: Text(tr('Grabar nuevo')),
             ),
             CupertinoDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.pop(ctx, true), // Usar Guardado
-              child: const Text('Usar Guardado'),
+              child: Text(tr('Usar el guardado')),
             ),
             CupertinoDialogAction(
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(ctx, null), // Cancelar
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
           ],
         ),
@@ -937,18 +938,18 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       final ghostChoice = await showCupertinoModalPopup<String>(
         context: context,
         builder: (ctx) => CupertinoActionSheet(
-          title: const Text('Modo de Aplicación'),
-          message: const Text(
-            'Como candidato confidencial, podés aplicar de forma anónima.',
+          title: Text(tr('Cómo postularte')),
+          message: Text(
+            tr('Como candidato confidencial, podés aplicar de forma anónima.'),
           ),
           actions: [
             CupertinoActionSheetAction(
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text('👻 '),
                   Text(
-                    'Aplicar como Ghost',
+                    tr('Postularme en anónimo'),
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ],
@@ -956,14 +957,14 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               onPressed: () => Navigator.pop(ctx, 'ghost'),
             ),
             CupertinoActionSheetAction(
-              child: const Text('Aplicar con Identidad'),
+              child: Text(tr('Postularme con mi identidad')),
               onPressed: () => Navigator.pop(ctx, 'normal'),
             ),
           ],
           cancelButton: CupertinoActionSheetAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(ctx, null),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
         ),
       );
@@ -989,11 +990,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           showCupertinoDialog(
             context: context,
             builder: (ctx) => CupertinoAlertDialog(
-              title: Text(error == null ? '👻 Ghost Apply Enviado' : 'Aviso'),
+              title: Text(error == null ? tr('👻 Postulación anónima enviada') : tr('Aviso')),
               content: Text(
                 error ??
-                    'Tu CV ciego fue enviado a la empresa. '
-                        'Solo podrán ver tu identidad si pagan un token.',
+                    tr('Tu perfil anónimo fue enviado a la empresa. Solo van a ver tu identidad si la desbloquean.'),
               ),
               actions: [
                 CupertinoDialogAction(
@@ -1042,9 +1042,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('¡Aplicación enviada!'),
+          title: Text(tr('¡Postulación enviada!')),
           content: Text(
-            'Tu perfil fue enviado para "$jobTitle". La empresa recibirá tu Video-Pitch.',
+            tr('Tu perfil fue enviado para "{1}". La empresa va a recibir tu video.', {'1': jobTitle}),
           ),
           actions: [
             CupertinoDialogAction(
@@ -1062,20 +1062,20 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       // aparece de forma perfectamente normal al reintentar.
       if (e.code == '23505') {
         setState(() => _appliedJobIds.add(jobId));
-        _aviso('Ya te postulaste', 'Ya te postulaste a esta vacante.');
+        _aviso(tr('Ya te postulaste'), tr('Ya te postulaste a esta vacante.'));
       } else {
         debugPrint('jobs · insert postulación: ${e.code} ${e.message}');
         _aviso(
-          'No pudimos enviar tu postulación',
-          'Algo salió mal al enviarla. Probá de nuevo en un momento.',
+          tr('No pudimos enviar tu postulación'),
+          tr('Algo salió mal al enviarla. Probá de nuevo en un momento.'),
         );
       }
     } catch (e) {
       debugPrint('jobs · insert postulación: $e');
       if (!mounted) return;
       _aviso(
-        'No pudimos enviar tu postulación',
-        'Algo salió mal al enviarla. Probá de nuevo en un momento.',
+        tr('No pudimos enviar tu postulación'),
+        tr('Algo salió mal al enviarla. Probá de nuevo en un momento.'),
       );
     }
   }
@@ -1127,7 +1127,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     final d = DateTime.now().toUtc().difference(fecha.toUtc());
     if (d.inMinutes < 60) return 'Hace ${d.inMinutes.clamp(1, 59)} min';
     if (d.inHours < 24) return 'Hace ${d.inHours} h';
-    if (d.inDays == 1) return 'Ayer';
+    if (d.inDays == 1) return tr('Ayer');
     if (d.inDays < 30) return 'Hace ${d.inDays} días';
     final meses = (d.inDays / 30).floor();
     return 'Hace $meses ${meses == 1 ? 'mes' : 'meses'}';
@@ -1207,8 +1207,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         CandChip(texto, activo: activo, onTap: onTap);
 
     return [
-      chip('Para vos', _selectedFilter == 'Para Ti', () {
-        setState(() => _selectedFilter = 'Para Ti');
+      chip(tr('Para vos'), _selectedFilter == 'Para Ti', () {
+        setState(() => _selectedFilter = tr('Para vos'));
         if (widget.previewData == null) _fetchJobs();
       }),
       chip('Remoto', _modalityFilter == 'remote', () {
@@ -1288,7 +1288,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         .toList();
 
     return [
-      CandGrupoFiltro(titulo: 'Modalidad', opciones: modalidades),
+      CandGrupoFiltro(titulo: tr('Modalidad'), opciones: modalidades),
       CandGrupoFiltro(titulo: 'Experiencia', opciones: seniorities),
       CandGrupoFiltro(titulo: 'Skills', opciones: skills),
     ];
@@ -1357,9 +1357,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               .trim();
       if (nombre.isNotEmpty) empresas.add(nombre);
     }
-    if (empresas.isEmpty) return 'Explorá el mapa de empresas';
+    if (empresas.isEmpty) return tr('Explorá el mapa de empresas');
     return '${empresas.length} '
-        '${empresas.length == 1 ? 'empresa contratando' : 'empresas contratando'}';
+        '${empresas.length == 1 ? 'empresa contratando' : tr('empresas contratando')}';
   }
 
   Widget _buildCandidato(BuildContext context) {
@@ -1385,7 +1385,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!formato.esDesktop) SizedBox(height: candTopInset(context)),
-        const CandEncabezado(titulo: 'Vacantes', subtitulo: 'Buscando…'),
+        CandEncabezado(titulo: 'Vacantes', subtitulo: tr('Buscando…')),
         const Expanded(child: CandCargandoLista(cantidad: 3)),
       ],
     );
@@ -1441,7 +1441,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1455,7 +1455,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                               ),
                             ),
                             Text(
-                              'Deslizá para descubrir oportunidades',
+                              tr('Deslizá para descubrir oportunidades'),
                               style: TextStyle(
                                 color: Color(0xFF6C6C70),
                                 fontSize: 12.5,
@@ -1467,7 +1467,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                       ),
                       _FeedTopAction(
                         icon: CupertinoIcons.bookmark,
-                        label: 'Guardados',
+                        label: tr('Guardados'),
                         onTap: _abrirGuardados,
                       ),
                       const SizedBox(width: 8),
@@ -1603,7 +1603,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   ),
                   const SizedBox(width: 10),
                   CandBoton(
-                    'Guardados',
+                    tr('Guardados'),
                     icono: CupertinoIcons.bookmark_fill,
                     secundario: true,
                     onTap: _abrirGuardados,
@@ -1652,9 +1652,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
   }
 
   String _subtitulo(int cantidad) {
-    if (cantidad == 0) return 'Sin resultados con estos filtros';
+    if (cantidad == 0) return tr('Sin resultados con estos filtros');
     return '$cantidad ${cantidad == 1 ? 'oportunidad' : 'oportunidades'} '
-        'para vos';
+        tr('para vos');
   }
 
   Widget _vacioCandidato() {
@@ -1663,12 +1663,12 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       child: CandVacio(
         icono: CupertinoIcons.briefcase,
         titulo: _hayFiltrosActivos
-            ? 'Ninguna vacante coincide'
-            : 'Todavía no hay vacantes',
+            ? tr('Ninguna vacante coincide')
+            : tr('Todavía no hay vacantes'),
         detalle: _hayFiltrosActivos
-            ? 'Probá quitando algún filtro para ver más oportunidades.'
-            : 'Cuando las empresas publiquen, las vas a ver acá.',
-        accion: _hayFiltrosActivos ? 'Limpiar filtros' : 'Actualizar',
+            ? tr('Probá quitando algún filtro para ver más oportunidades.')
+            : tr('Cuando las empresas publiquen, las vas a ver acá.'),
+        accion: _hayFiltrosActivos ? tr('Limpiar filtros') : tr('Actualizar'),
         onAccion: _hayFiltrosActivos ? _limpiarFiltros : _fetchJobs,
       ),
     );
@@ -1750,7 +1750,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1765,7 +1765,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                         ),
                         SizedBox(height: 3),
                         Text(
-                          'Posiciones publicadas en Mploya',
+                          tr('Posiciones publicadas en Mploya'),
                           style: TextStyle(
                             fontSize: 13.5,
                             color: Color(0xFF6B778C),
@@ -1800,7 +1800,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
               child: CandBuscador(
                 controller: _searchController,
-                placeholder: 'Buscar por puesto',
+                placeholder: tr('Buscar por puesto'),
                 onChanged: (value) => setState(() => _titleSearch = value),
               ),
             ),
@@ -1824,7 +1824,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
   }
 
   Widget _headhunterJobsEmpty() {
-    return const Center(
+    return Center(
       child: Padding(
         padding: EdgeInsets.all(36),
         child: Column(
@@ -1833,7 +1833,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             Icon(CupertinoIcons.briefcase, size: 48, color: Color(0xFF9AA7B8)),
             SizedBox(height: 14),
             Text(
-              'No hay vacantes disponibles',
+              tr('No hay vacantes disponibles'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
@@ -1843,7 +1843,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             ),
             SizedBox(height: 7),
             Text(
-              'Cuando existan posiciones publicadas, aparecerán acá.',
+              tr('Cuando haya puestos publicados, van a aparecer acá.'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13.5, color: Color(0xFF738095)),
             ),
@@ -1915,7 +1915,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title.isEmpty ? 'Vacante sin título' : title,
+                        title.isEmpty ? tr('Vacante sin título') : title,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
@@ -2042,7 +2042,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 children:
-                    ['Para Ti', 'Todos', 'Remoto', 'Presencial', 'C-Level']
+                    [tr('Para vos'), 'Todos', 'Remoto', 'Presencial', 'C-Level']
                         .map(
                           (f) => Padding(
                             padding: const EdgeInsets.only(right: 8),
@@ -2094,9 +2094,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           child: CoachBanner(
             id: 'jobs_intro',
             icon: CupertinoIcons.bookmark_fill,
-            title: 'Guardá vacantes',
+            title: tr('Guardá vacantes'),
             message:
-                'Tocá el ícono 🔖 en cada tarjeta para guardar las vacantes que te interesan.',
+                tr('Tocá el ícono 🔖 en cada tarjeta para guardar las vacantes que te interesan.'),
           ),
         ),
 
@@ -2163,7 +2163,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         children: [
           _dropdownChip(
             context,
-            label: 'Ubicación',
+            label: tr('Ubicación'),
             value: _locationFilter,
             options: _availableLocations,
             onSelect: (v) => setState(() => _locationFilter = v),
@@ -2183,7 +2183,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           ),
           _dropdownChip(
             context,
-            label: 'Seniority',
+            label: tr('Seniority'),
             value: _seniorityFilter != null
                 ? _seniorityLabels[_seniorityFilter]
                 : null,
@@ -2199,7 +2199,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           SizedBox(
             width: 220,
             child: CupertinoTextField(
-              placeholder: 'Buscar vacante...',
+              placeholder: tr('Buscar vacante…'),
               prefix: Padding(
                 padding: const EdgeInsets.only(left: 10),
                 child: Icon(
@@ -2253,7 +2253,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             cancelButton: CupertinoActionSheetAction(
               onPressed: () => Navigator.pop(ctx),
               isDefaultAction: true,
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
           ),
         );
@@ -2301,9 +2301,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const WebSectionLabel('Refiná tu búsqueda'),
+            WebSectionLabel(tr('Refiná tu búsqueda')),
             Text(
-              'Por Empresa',
+              tr('Por empresa'),
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
@@ -2312,7 +2312,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             ),
             const SizedBox(height: 8),
             CupertinoTextField(
-              placeholder: 'Ej. Globant, MercadoLibre...',
+              placeholder: tr('Ej: Globant, Mercado Libre…'),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
                 color: context.isDark
@@ -2377,7 +2377,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             const SizedBox(height: 8),
             if (skills.isEmpty)
               Text(
-                'Sin datos todavía',
+                tr('Sin datos todavía'),
                 style: TextStyle(fontSize: 12.5, color: context.textTertiary),
               )
             else
@@ -2421,7 +2421,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               ),
             const SizedBox(height: 18),
             Text(
-              'Rango Salarial',
+              tr('Rango salarial'),
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
@@ -2433,7 +2433,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    'Con salario informado',
+                    tr('Con salario informado'),
                     style: TextStyle(
                       fontSize: 12.5,
                       color: context.textSecondary,
@@ -2466,7 +2466,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   _titleSearch = '';
                 }),
                 child: Text(
-                  'Limpiar filtros',
+                  tr('Limpiar filtros'),
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
@@ -2501,8 +2501,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             const SizedBox(height: 20),
             Text(
               isCompany
-                  ? 'No tienes vacantes activas'
-                  : 'No hay vacantes disponibles',
+                  ? tr('No tenés vacantes activas')
+                  : tr('No hay vacantes disponibles'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -2512,8 +2512,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             const SizedBox(height: 8),
             Text(
               isCompany
-                  ? 'Publicá tu primera posición para recibir video-pitches de los mejores perfiles.'
-                  : 'Las empresas publicarán oportunidades pronto. ¡Mantené tu perfil actualizado!',
+                  ? tr('Publicá tu primera vacante para recibir videos de los mejores perfiles.')
+                  : tr('Las empresas publicarán oportunidades pronto. ¡Mantené tu perfil actualizado!'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 14,
@@ -2542,7 +2542,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 ),
                 decoration: NexTheme.gradientButtonDecoration(borderRadius: 24),
                 child: Text(
-                  isCompany ? 'Publicar vacante' : 'Actualizar',
+                  isCompany ? tr('Publicar vacante') : tr('Actualizar'),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w700,
@@ -2846,11 +2846,11 @@ class _JobListCardState extends State<_JobListCard> {
                   if (mounted) {
                     setState(() => _saved = !_saved);
                     if (_saved) {
-                      MployaToast.saved(context, 'Vacante guardada');
+                      MployaToast.saved(context, tr('Vacante guardada'));
                     } else {
                       MployaToast.removed(
                         context,
-                        'Vacante eliminada de guardados',
+                        tr('Vacante eliminada de guardados'),
                       );
                     }
                   }
@@ -2981,7 +2981,7 @@ class _JobListCardState extends State<_JobListCard> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      isApplied ? 'Aplicación enviada' : 'Aplicar con Video',
+                      isApplied ? tr('Postulación enviada') : tr('Postularme con video'),
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15,

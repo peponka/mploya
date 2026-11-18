@@ -5,6 +5,7 @@ import '../../widgets/ds/mploya_ds.dart';
 import '../../services/my_profile_service.dart';
 import 'headhunter_analytics_screen.dart';
 import 'headhunter_interviews_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Dashboard de Headhunter.
 ///
@@ -215,11 +216,11 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
         SizedBox(height: wide ? MpTokens.space24 : MpTokens.space20),
         _heroBand(),
         SizedBox(height: wide ? MpTokens.space32 : MpTokens.space24),
-        const MpSectionHeader(title: 'Resumen general'),
+        MpSectionHeader(title: tr('Resumen general')),
         const SizedBox(height: MpTokens.space12),
         _statGrid(wide),
         SizedBox(height: wide ? MpTokens.space32 : MpTokens.space24),
-        const MpSectionHeader(title: 'Vacantes recientes'),
+        MpSectionHeader(title: tr('Vacantes recientes')),
         const SizedBox(height: MpTokens.space12),
         _recentJobs(),
       ],
@@ -234,12 +235,12 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          _name.trim().isEmpty ? 'Hola 👋' : 'Hola, ${_name.trim()} 👋',
+          _name.trim().isEmpty ? tr('Hola 👋') : tr('Hola, {1} 👋', {'1': _name.trim()}),
           style: MpTokens.h1.copyWith(color: s.text, letterSpacing: -1.0),
         ),
         const SizedBox(height: MpTokens.space4),
         Text(
-          'Bienvenido a tu dashboard Headhunter',
+          tr('Bienvenido a tu panel de headhunter'),
           style: MpTokens.body.copyWith(color: s.textSecondary),
         ),
       ],
@@ -253,17 +254,17 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
       metrics: [
         MpHeroMetric(
           icon: CupertinoIcons.briefcase,
-          label: 'Búsquedas\nactivas',
+          label: tr('Búsquedas\nactivas'),
           value: '$_activeJobs',
         ),
         MpHeroMetric(
           icon: CupertinoIcons.person_2,
-          label: 'Candidatos\npresentados',
+          label: tr('Candidatos\npresentados'),
           value: '${_applications.length}',
         ),
         MpHeroMetric(
           icon: CupertinoIcons.checkmark_alt_circle,
-          label: 'Colocaciones',
+          label: tr('Colocaciones'),
           value: '$_hired',
         ),
       ],
@@ -282,7 +283,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
               icon: CupertinoIcons.briefcase_fill,
               color: MpTokens.primary,
               value: '${_jobs.length}',
-              label: 'Vacantes\npublicadas',
+              label: tr('Vacantes\npublicadas'),
               compact: !wide,
             ),
           ),
@@ -298,8 +299,8 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
               // significado detrás.
               color: MpTokens.primary,
               value: '${_interviews.length}',
-              label: 'Entrevistas',
-              linkLabel: 'Ver agenda',
+              label: tr('Entrevistas'),
+              linkLabel: tr('Ver agenda'),
               onLinkTap: () => _push(const HeadhunterInterviewsScreen()),
               compact: !wide,
             ),
@@ -310,8 +311,8 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
               icon: CupertinoIcons.checkmark_alt_circle,
               color: MpTokens.primary,
               value: '$_hired',
-              label: 'Colocaciones',
-              linkLabel: 'Ver analytics',
+              label: tr('Colocaciones'),
+              linkLabel: tr('Ver métricas'),
               onLinkTap: () => _push(const HeadhunterAnalyticsScreen()),
               compact: !wide,
             ),
@@ -337,7 +338,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
             ),
             title: job['title']?.toString().trim().isNotEmpty == true
                 ? job['title'].toString()
-                : 'Vacante sin título',
+                : tr('Vacante sin título'),
             showChevron: false,
           ),
       ],
@@ -361,7 +362,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
           ),
           const SizedBox(height: MpTokens.space12),
           Text(
-            'Todavía no publicaste vacantes',
+            tr('Todavía no publicaste vacantes'),
             style: MpTokens.title.copyWith(color: s.text),
           ),
         ],

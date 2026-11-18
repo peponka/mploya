@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../screens/camera_screen.dart';
 import 'ghost_apply_service.dart';
 import 'my_profile_service.dart';
+import '../l10n/tr.dart';
 
 /// Flujo único de postulación para cualquier entrada a una vacante.
 ///
@@ -23,9 +24,9 @@ class JobApplicationFlow {
     if (jobId.trim().isEmpty) {
       await _notice(
         context,
-        title: 'Vacante no disponible',
+        title: tr('Vacante no disponible'),
         message:
-            'No pudimos identificar esta vacante. Volvé a intentar desde Vacantes.',
+            tr('No pudimos identificar esta vacante. Volvé a intentar desde Vacantes.'),
       );
       return false;
     }
@@ -33,8 +34,8 @@ class JobApplicationFlow {
     if (userId == null) {
       await _notice(
         context,
-        title: 'Iniciá sesión',
-        message: 'Necesitás iniciar sesión para postularte a esta vacante.',
+        title: tr('Iniciá sesión'),
+        message: tr('Necesitás iniciar sesión para postularte a esta vacante.'),
       );
       return false;
     }
@@ -46,8 +47,8 @@ class JobApplicationFlow {
       if (context.mounted) {
         await _notice(
           context,
-          title: 'No pudimos continuar',
-          message: 'Revisá tu conexión e intentá de nuevo.',
+          title: tr('No pudimos continuar'),
+          message: tr('Revisá tu conexión y probá de nuevo.'),
         );
       }
       return false;
@@ -58,8 +59,8 @@ class JobApplicationFlow {
     if (accountType == 'empresa' || accountType == 'headhunter') {
       await _notice(
         context,
-        title: 'Esta vacante es para candidatos',
-        message: 'Cambiá a una cuenta de candidato para poder postularte.',
+        title: tr('Esta vacante es para candidatos'),
+        message: tr('Cambiá a una cuenta de candidato para poder postularte.'),
       );
       return false;
     }
@@ -71,24 +72,24 @@ class JobApplicationFlow {
       final choice = await showCupertinoDialog<String>(
         context: context,
         builder: (dialogContext) => CupertinoAlertDialog(
-          title: const Text('¿Cómo querés postularte?'),
-          content: const Text(
-            'Podés usar tu Video Pitch actual o grabar uno nuevo para esta vacante.',
+          title: Text(tr('¿Cómo querés postularte?')),
+          content: Text(
+            tr('Podés usar tu video actual o grabar uno nuevo para esta vacante.'),
           ),
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.pop(dialogContext, 'new'),
-              child: const Text('Grabar uno nuevo'),
+              child: Text(tr('Grabar uno nuevo')),
             ),
             CupertinoDialogAction(
               isDefaultAction: true,
               onPressed: () => Navigator.pop(dialogContext, 'saved'),
-              child: const Text('Usar mi pitch'),
+              child: Text(tr('Usar mi video')),
             ),
             CupertinoDialogAction(
               isDestructiveAction: true,
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
           ],
         ),
@@ -104,22 +105,22 @@ class JobApplicationFlow {
       final mode = await showCupertinoModalPopup<String>(
         context: context,
         builder: (sheetContext) => CupertinoActionSheet(
-          title: const Text('Modo de postulación'),
-          message: const Text('Podés postularte de forma confidencial.'),
+          title: Text(tr('Modo de postulación')),
+          message: Text(tr('Podés postularte de forma confidencial.')),
           actions: [
             CupertinoActionSheetAction(
               onPressed: () => Navigator.pop(sheetContext, 'ghost'),
-              child: const Text('Postularme como Ghost'),
+              child: Text(tr('Postularme en anónimo')),
             ),
             CupertinoActionSheetAction(
               onPressed: () => Navigator.pop(sheetContext, 'normal'),
-              child: const Text('Postularme con identidad'),
+              child: Text(tr('Postularme con identidad')),
             ),
           ],
           cancelButton: CupertinoActionSheetAction(
             isDestructiveAction: true,
             onPressed: () => Navigator.pop(sheetContext),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
         ),
       );
@@ -132,8 +133,8 @@ class JobApplicationFlow {
         if (!context.mounted) return error == null;
         await _notice(
           context,
-          title: error == null ? 'Postulación confidencial enviada' : 'Aviso',
-          message: error ?? 'Tu perfil se envió de forma confidencial.',
+          title: error == null ? tr('Postulación confidencial enviada') : tr('Aviso'),
+          message: error ?? tr('Tu perfil se envió de forma confidencial.'),
         );
         return error == null;
       }
@@ -155,7 +156,7 @@ class JobApplicationFlow {
         await _notice(
           context,
           title: 'Postulación enviada',
-          message: 'Tu perfil fue enviado para “$jobTitle”.',
+          message: tr('Tu perfil fue enviado para “{1}”.', {'1': jobTitle}),
         );
       }
       return true;
@@ -164,11 +165,11 @@ class JobApplicationFlow {
         await _notice(
           context,
           title: error.code == '23505'
-              ? 'Ya te postulaste'
-              : 'No pudimos enviarla',
+              ? tr('Ya te postulaste')
+              : tr('No pudimos enviarla'),
           message: error.code == '23505'
-              ? 'Ya existe una postulación para esta vacante.'
-              : 'Probá de nuevo en un momento.',
+              ? tr('Ya existe una postulación para esta vacante.')
+              : tr('Probá de nuevo en un momento.'),
         );
       }
       return error.code == '23505';
@@ -176,8 +177,8 @@ class JobApplicationFlow {
       if (context.mounted) {
         await _notice(
           context,
-          title: 'No pudimos enviarla',
-          message: 'Probá de nuevo en un momento.',
+          title: tr('No pudimos enviarla'),
+          message: tr('Probá de nuevo en un momento.'),
         );
       }
       return false;
@@ -198,7 +199,7 @@ class JobApplicationFlow {
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),

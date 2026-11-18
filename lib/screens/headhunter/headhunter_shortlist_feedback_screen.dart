@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../services/headhunter_shortlist_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/headhunter/headhunter_candidate_thumb.dart';
+import '../../l10n/tr.dart';
 
 /// Feedback del cliente sobre una shortlist ya enviada.
 ///
@@ -74,15 +75,15 @@ class _HeadhunterShortlistFeedbackScreenState
           padding: const EdgeInsets.only(top: MpTokens.space8),
           child: CupertinoTextField(
             controller: controller,
-            placeholder: 'Comentario (opcional)',
+            placeholder: tr('Comentario (opcional)'),
             maxLines: 3,
           ),
         ),
         actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('Guardar'),
+            child: Text(tr('Guardar')),
           ),
         ],
       ),
@@ -97,9 +98,9 @@ class _HeadhunterShortlistFeedbackScreenState
   }
 
   String _decisionLabel(String decision) => switch (decision) {
-        'avanzar' => 'Avanzar a siguiente etapa',
-        'entrevistar' => 'Agendar entrevista',
-        'rechazar' => 'Rechazar candidato',
+        'avanzar' => tr('Avanzar a la siguiente etapa'),
+        'entrevistar' => tr('Agendar entrevista'),
+        'rechazar' => tr('Rechazar candidato'),
         _ => decision,
       };
 
@@ -119,8 +120,8 @@ class _HeadhunterShortlistFeedbackScreenState
                   MpTokens.screenPadding, MpTokens.space8, MpTokens.screenPadding, 0,
                 ),
                 child: MpHeader(
-                  title: 'Feedback del cliente',
-                  subtitle: 'Registrá la decisión sobre cada candidato.',
+                  title: tr('Feedback del cliente'),
+                  subtitle: tr('Registrá la decisión sobre cada candidato.'),
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
               ),
@@ -132,7 +133,7 @@ class _HeadhunterShortlistFeedbackScreenState
                   options: [
                     MpFilterOption('Pendiente', count: _count('pendiente')),
                     MpFilterOption('Entrevista', count: _count('entrevista')),
-                    MpFilterOption('Rechazados', count: _count('rechazado')),
+                    MpFilterOption(tr('Rechazados'), count: _count('rechazado')),
                     MpFilterOption('Contratado', count: _count('contratado')),
                   ],
                   selectedIndex: _tab,
@@ -145,7 +146,7 @@ class _HeadhunterShortlistFeedbackScreenState
                     : _filtrados.isEmpty
                         ? Center(
                             child: Text(
-                              'Nadie en esta categoría todavía.',
+                              tr('Nadie en esta categoría todavía.'),
                               style: MpTokens.body.copyWith(color: s.textSecondary),
                             ),
                           )
@@ -215,13 +216,13 @@ class _HeadhunterShortlistFeedbackScreenState
             ],
             if (decidible) ...[
               const SizedBox(height: MpTokens.space12),
-              Text('Tu decisión', style: MpTokens.label.copyWith(color: s.textTertiary)),
+              Text(tr('Tu decisión'), style: MpTokens.label.copyWith(color: s.textTertiary)),
               const SizedBox(height: MpTokens.space8),
               Row(
                 children: [
                   Expanded(
                     child: MpButton(
-                      label: 'Avanzar',
+                      label: tr('Avanzar'),
                       icon: CupertinoIcons.checkmark_circle,
                       size: MpButtonSize.small,
                       color: MpTokens.success,
@@ -232,7 +233,7 @@ class _HeadhunterShortlistFeedbackScreenState
                   const SizedBox(width: MpTokens.space8),
                   Expanded(
                     child: MpButton(
-                      label: 'Entrevistar',
+                      label: tr('Entrevistar'),
                       icon: CupertinoIcons.calendar,
                       size: MpButtonSize.small,
                       color: MpTokens.premium,
@@ -243,7 +244,7 @@ class _HeadhunterShortlistFeedbackScreenState
                   const SizedBox(width: MpTokens.space8),
                   Expanded(
                     child: MpButton(
-                      label: 'Rechazar',
+                      label: tr('Rechazar'),
                       icon: CupertinoIcons.xmark_circle,
                       size: MpButtonSize.small,
                       color: MpTokens.danger,

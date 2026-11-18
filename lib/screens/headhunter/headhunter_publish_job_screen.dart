@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../services/ai_match_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// Publicar vacante de Headhunter.
 ///
@@ -131,7 +132,7 @@ class _HeadhunterPublishJobScreenState
     if (title.isEmpty || _generating) {
       setState(() {
         _success = false;
-        _message = 'Ingresá primero el título del puesto.';
+        _message = tr('Ingresá primero el título del puesto.');
       });
       return;
     }
@@ -146,7 +147,7 @@ class _HeadhunterPublishJobScreenState
         _generating = false;
         _success = false;
         _message =
-            'No se pudo generar el contenido. Podés completar el formulario manualmente.';
+            tr('No se pudo generar el contenido. Podés completar el formulario manualmente.');
       });
       return;
     }
@@ -167,7 +168,7 @@ class _HeadhunterPublishJobScreenState
       if (tags.isNotEmpty) _tags.text = tags;
       _generating = false;
       _success = true;
-      _message = 'Contenido generado. Revisalo antes de publicar.';
+      _message = tr('Contenido generado. Revisalo antes de publicar.');
     });
   }
 
@@ -176,7 +177,7 @@ class _HeadhunterPublishJobScreenState
     if (_title.text.trim().isEmpty) {
       setState(() {
         _success = false;
-        _message = 'El título del puesto es obligatorio.';
+        _message = tr('El título del puesto es obligatorio.');
       });
       return;
     }
@@ -212,7 +213,7 @@ class _HeadhunterPublishJobScreenState
         setState(() {
           _publishing = false;
           _success = true;
-          _message = 'Vacante publicada correctamente.';
+          _message = tr('Vacante publicada.');
         });
       }
     } catch (error) {
@@ -222,7 +223,7 @@ class _HeadhunterPublishJobScreenState
         _publishing = false;
         _success = false;
         _message =
-            'No se pudo publicar la vacante. Tus datos siguen en el formulario.';
+            tr('No se pudo publicar la vacante. Tus datos siguen en el formulario.');
       });
     }
   }
@@ -237,7 +238,7 @@ class _HeadhunterPublishJobScreenState
           return CupertinoPageScaffold(
             backgroundColor: s.bg,
             navigationBar: CupertinoNavigationBar(
-              middle: const Text('Publicar vacante'),
+              middle: Text(tr('Publicar vacante')),
               backgroundColor: s.card,
               border: null,
               trailing: CupertinoButton(
@@ -245,7 +246,7 @@ class _HeadhunterPublishJobScreenState
                 onPressed: _publishing ? null : _publish,
                 child: _publishing
                     ? const CupertinoActivityIndicator(radius: 8)
-                    : const Text('Publicar'),
+                    : Text(tr('Publicar')),
               ),
             ),
             child: SafeArea(child: _content(context)),
@@ -265,17 +266,17 @@ class _HeadhunterPublishJobScreenState
         MpTokens.space40,
       ),
       children: [
-        Text('Creá una vacante', style: MpTokens.h1.copyWith(color: s.text, fontSize: 26)),
+        Text(tr('Creá una vacante'), style: MpTokens.h1.copyWith(color: s.text, fontSize: 26)),
         const SizedBox(height: MpTokens.space4),
         Text(
-          'La vacante quedará asociada a tu cuenta Headhunter.',
+          tr('La vacante quedará asociada a tu cuenta Headhunter.'),
           style: MpTokens.body.copyWith(color: s.textSecondary),
         ),
         if (_message != null) ...[
           const SizedBox(height: MpTokens.space16),
           MpBanner(
             icon: _success ? CupertinoIcons.checkmark_circle : CupertinoIcons.exclamationmark_circle,
-            title: _success ? 'Listo' : 'Revisá esto',
+            title: _success ? tr('Listo') : tr('Revisá esto'),
             message: _message!,
             color: _success ? MpTokens.success : MpTokens.danger,
           ),
@@ -285,11 +286,11 @@ class _HeadhunterPublishJobScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const MpFieldLabel('Título del puesto *'),
-              MpTextField(controller: _title, placeholder: 'Ej. Flutter Developer'),
+              MpFieldLabel(tr('Título del puesto *')),
+              MpTextField(controller: _title, placeholder: tr('Ej: Flutter Developer')),
               const SizedBox(height: MpTokens.space12),
               MpButton(
-                label: 'Completar con IA',
+                label: tr('Completar con IA'),
                 icon: CupertinoIcons.sparkles,
                 variant: MpButtonVariant.primary,
                 expand: true,
@@ -298,7 +299,7 @@ class _HeadhunterPublishJobScreenState
               ),
               const SizedBox(height: MpTokens.space8),
               Text(
-                'Usa la función existente y deja todo editable antes de guardar.',
+                tr('La IA completa los campos y podés editar todo antes de guardar.'),
                 style: MpTokens.micro.copyWith(color: s.textTertiary),
               ),
             ],
@@ -309,24 +310,24 @@ class _HeadhunterPublishJobScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const MpFieldLabel('Descripción'),
+              MpFieldLabel(tr('Descripción')),
               MpTextField(
                 controller: _description,
-                placeholder: 'Responsabilidades y requisitos reales del puesto',
+                placeholder: tr('Responsabilidades y requisitos del puesto'),
                 maxLines: 5,
               ),
               const SizedBox(height: MpTokens.space12),
-              const MpFieldLabel('Rango salarial'),
-              MpTextField(controller: _salary, placeholder: 'Opcional'),
+              MpFieldLabel(tr('Rango salarial')),
+              MpTextField(controller: _salary, placeholder: tr('Opcional')),
               const SizedBox(height: MpTokens.space12),
-              const MpFieldLabel('Horario'),
-              MpTextField(controller: _schedule, placeholder: 'Opcional'),
+              MpFieldLabel(tr('Horario')),
+              MpTextField(controller: _schedule, placeholder: tr('Opcional')),
               const SizedBox(height: MpTokens.space12),
               const MpFieldLabel('Skills'),
-              MpTextField(controller: _tags, placeholder: 'Separadas por coma'),
+              MpTextField(controller: _tags, placeholder: tr('Separadas por coma')),
               const SizedBox(height: MpTokens.space12),
-              const MpFieldLabel('Extras'),
-              MpTextField(controller: _extras, placeholder: 'Opcional', maxLines: 2),
+              MpFieldLabel(tr('Extras')),
+              MpTextField(controller: _extras, placeholder: tr('Opcional'), maxLines: 2),
             ],
           ),
         ),
@@ -337,7 +338,7 @@ class _HeadhunterPublishJobScreenState
             children: [
               _picker(
                 s,
-                'Jornada',
+                tr('Jornada'),
                 const ['Completa', 'Parcial', 'Por horas'],
                 _employmentType,
                 (value) => setState(() => _employmentType = value),
@@ -358,12 +359,12 @@ class _HeadhunterPublishJobScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Vacante confidencial',
+                          tr('Vacante confidencial'),
                           style: TextStyle(color: s.text, fontSize: 15, fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: MpTokens.space2),
                         Text(
-                          'Oculta la identidad del publicador mediante is_stealth.',
+                          tr('Oculta quién publica la vacante.'),
                           style: MpTokens.micro.copyWith(color: s.textTertiary),
                         ),
                       ],
@@ -380,7 +381,7 @@ class _HeadhunterPublishJobScreenState
         ),
         const SizedBox(height: MpTokens.space20),
         MpButton(
-          label: 'Publicar vacante',
+          label: tr('Publicar vacante'),
           variant: MpButtonVariant.primary,
           expand: true,
           size: MpButtonSize.large,
@@ -389,7 +390,7 @@ class _HeadhunterPublishJobScreenState
         ),
         const SizedBox(height: MpTokens.space8),
         Text(
-          'No se crean clientes, mandatos, promociones ni canales externos.',
+          tr('No se crean clientes, mandatos, promociones ni canales externos.'),
           textAlign: TextAlign.center,
           style: MpTokens.micro.copyWith(color: s.textTertiary),
         ),

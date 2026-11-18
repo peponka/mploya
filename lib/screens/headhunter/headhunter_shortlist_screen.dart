@@ -7,6 +7,7 @@ import '../../services/headhunter_shortlist_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/headhunter/headhunter_candidate_thumb.dart';
 import 'headhunter_shortlist_feedback_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Shortlist (Headhunter) — dos modos sobre la misma pantalla.
 ///
@@ -136,7 +137,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
   Future<void> _enviarRecordatorio() async {
     final clientId = _shortlist?['client_id']?.toString();
     if (clientId == null) {
-      _mostrarAviso('Esta shortlist no tiene un cliente vinculado.');
+      _mostrarAviso(tr('Esta shortlist no tiene un cliente vinculado.'));
       return;
     }
     setState(() => _enviandoRecordatorio = true);
@@ -144,7 +145,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
     if (!mounted) return;
     setState(() => _enviandoRecordatorio = false);
     if (cliente == null) {
-      _mostrarAviso('No pudimos encontrar los datos de contacto del cliente.');
+      _mostrarAviso(tr('No pudimos encontrar los datos de contacto del cliente.'));
       return;
     }
 
@@ -213,8 +214,8 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
             MpTokens.screenPadding, MpTokens.space8, MpTokens.screenPadding, 0,
           ),
           child: MpHeader(
-            title: 'Crear shortlist',
-            subtitle: 'Seleccioná los mejores candidatos para presentar a tu cliente.',
+            title: tr('Crear shortlist'),
+            subtitle: tr('Seleccioná los mejores candidatos para presentar a tu cliente.'),
             onBack: () => Navigator.of(context).maybePop(),
           ),
         ),
@@ -236,8 +237,8 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
           child: candidates.isEmpty
               ? MpEmptyState(
                   icon: CupertinoIcons.person_3,
-                  title: 'Sin candidatos en el pipeline',
-                  message: 'Agregá candidatos a esta búsqueda antes de armar una shortlist.',
+                  title: tr('Sin candidatos en el pipeline'),
+                  message: tr('Agregá candidatos a esta búsqueda antes de armar una shortlist.'),
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(
@@ -294,7 +295,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
                 children: [
                   Text('${(matchScore * 100).round()}%',
                       style: MpTokens.bodyStrong.copyWith(color: MpTokens.successDeep)),
-                  Text('Match IA', style: MpTokens.micro.copyWith(color: s.textTertiary)),
+                  Text(tr('Match IA'), style: MpTokens.micro.copyWith(color: s.textTertiary)),
                 ],
               ),
           ],
@@ -315,7 +316,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
         children: [
           Expanded(
             child: MpButton(
-              label: 'Cancelar',
+              label: tr('Cancelar'),
               variant: MpButtonVariant.neutral,
               expand: true,
               onPressed: () => Navigator.of(context).maybePop(),
@@ -325,7 +326,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
           Expanded(
             flex: 2,
             child: MpButton(
-              label: 'Continuar',
+              label: tr('Continuar'),
               trailingArrow: true,
               expand: true,
               loading: _guardando,
@@ -346,7 +347,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
     final s = context.mp;
     final shortlist = _shortlist;
     if (shortlist == null) {
-      return const Center(child: Text('No se encontró la shortlist.'));
+      return Center(child: Text(tr('No se encontró la shortlist.')));
     }
     final status = shortlist['status'] as String? ?? 'draft';
     final isSent = status == 'sent';
@@ -358,7 +359,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
             MpTokens.screenPadding, MpTokens.space8, MpTokens.screenPadding, 0,
           ),
           child: MpHeader(
-            title: 'Shortlist',
+            title: tr('Shortlist'),
             subtitle: '${_shortlistCandidates.length} candidatos',
             onBack: () => Navigator.of(context).maybePop(),
             actions: [
@@ -378,9 +379,9 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
               if (isSent) ...[
                 MpBanner(
                   icon: CupertinoIcons.paperplane_fill,
-                  title: 'Enviada al cliente',
-                  message: 'Registrá el feedback una vez que tengas la respuesta del cliente.',
-                  actionLabel: 'Ver feedback',
+                  title: tr('Enviada al cliente'),
+                  message: tr('Registrá el feedback una vez que tengas la respuesta del cliente.'),
+                  actionLabel: tr('Ver feedback'),
                   onAction: () => Navigator.of(context).push(
                     CupertinoPageRoute(
                       builder: (_) => HeadhunterShortlistFeedbackScreen(shortlistId: widget.shortlistId!),
@@ -389,7 +390,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
                 ),
                 const SizedBox(height: MpTokens.space12),
                 MpButton(
-                  label: 'Enviar recordatorio',
+                  label: tr('Enviar recordatorio'),
                   icon: CupertinoIcons.bell,
                   variant: MpButtonVariant.outline,
                   expand: true,
@@ -413,7 +414,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
             ),
             decoration: BoxDecoration(color: s.card, border: Border(top: BorderSide(color: s.border))),
             child: MpButton(
-              label: 'Marcar como enviada',
+              label: tr('Marcar como enviada'),
               icon: CupertinoIcons.paperplane_fill,
               expand: true,
               size: MpButtonSize.large,
@@ -476,7 +477,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
           GestureDetector(
             onTap: () => _editarNota(c),
             child: Text(
-              note == null || note.isEmpty ? '+ Agregar nota' : 'Editar nota',
+              note == null || note.isEmpty ? tr('+ Agregar nota') : tr('Editar nota'),
               style: MpTokens.label.copyWith(color: s.accent),
             ),
           ),
@@ -490,16 +491,16 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
     final result = await showCupertinoDialog<String>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Nota del candidato'),
+        title: Text(tr('Nota del candidato')),
         content: Padding(
           padding: const EdgeInsets.only(top: MpTokens.space8),
           child: CupertinoTextField(controller: controller, maxLines: 3),
         ),
         actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: Text(tr('Cancelar'))),
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('Guardar'),
+            child: Text(tr('Guardar')),
           ),
         ],
       ),

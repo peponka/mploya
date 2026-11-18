@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// Shell de Empresa: barra inferior en móvil, barra lateral oscura en ancho.
 ///
@@ -70,14 +71,14 @@ class EmpresaShell extends StatelessWidget {
   /// en "Tu empresa".
   static const _sidebarSlots = <int>[0, 6, 1, 5, 7, 2, 8];
 
-  static const _sidebarItems = <MpSidebarItem>[
+  static List<MpSidebarItem> get _sidebarItems => <MpSidebarItem>[
     MpSidebarItem(icon: CupertinoIcons.play_rectangle, label: 'Talento'),
     MpSidebarItem(icon: CupertinoIcons.briefcase, label: 'Vacantes'),
-    MpSidebarItem(icon: CupertinoIcons.person_2, label: 'Candidatos'),
+    MpSidebarItem(icon: CupertinoIcons.person_2, label: tr('Candidatos')),
     MpSidebarItem(icon: CupertinoIcons.chat_bubble_2, label: 'Mensajes'),
-    MpSidebarItem(icon: CupertinoIcons.chart_bar, label: 'Panel'),
+    MpSidebarItem(icon: CupertinoIcons.chart_bar, label: tr('Panel')),
     MpSidebarItem(icon: CupertinoIcons.placemark, label: 'Mapa'),
-    MpSidebarItem(icon: CupertinoIcons.square_grid_2x2, label: 'Herramientas'),
+    MpSidebarItem(icon: CupertinoIcons.square_grid_2x2, label: tr('Herramientas')),
   ];
 
   @override
@@ -193,7 +194,7 @@ class _SidebarFooter extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         MpButton(
-          label: 'Publicar vacante',
+          label: tr('Publicar vacante'),
           icon: CupertinoIcons.add,
           expand: true,
           onPressed: onPrimaryAction,
@@ -213,7 +214,7 @@ class _SidebarFooter extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    companyName.isEmpty ? 'Tu empresa' : companyName,
+                    companyName.isEmpty ? tr('Tu empresa') : companyName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: MpTokens.label.copyWith(color: MpTokens.darkText),

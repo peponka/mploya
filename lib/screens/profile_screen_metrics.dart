@@ -168,7 +168,7 @@ class _PortfolioProjectCard extends StatelessWidget {
                                     Navigator.pop(sheetContext);
                                     onEdit?.call();
                                   },
-                                  child: const Text('Editar proyecto'),
+                                  child: Text(tr('Editar proyecto')),
                                 ),
                                 CupertinoActionSheetAction(
                                   isDestructiveAction: true,
@@ -176,12 +176,12 @@ class _PortfolioProjectCard extends StatelessWidget {
                                     Navigator.pop(sheetContext);
                                     onDelete?.call();
                                   },
-                                  child: const Text('Eliminar proyecto'),
+                                  child: Text(tr('Eliminar proyecto')),
                                 ),
                               ],
                               cancelButton: CupertinoActionSheetAction(
                                 onPressed: () => Navigator.pop(sheetContext),
-                                child: const Text('Cerrar'),
+                                child: Text(tr('Cerrar')),
                               ),
                             ),
                           );
@@ -220,7 +220,7 @@ class _PortfolioProjectCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     (video.description ??
-                            'Proyecto profesional presentado en formato visual.')
+                            tr('Proyecto profesional presentado en formato visual.'))
                         .trim(),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
@@ -360,7 +360,7 @@ class _ScoreRing extends StatelessWidget {
             Text(
               score >= 85
                   ? 'Muy alto'
-                  : (score >= 70 ? 'Fuerte' : 'En progreso'),
+                  : (score >= 70 ? tr('Fuerte') : tr('En progreso')),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
@@ -656,7 +656,7 @@ class _ProfileLoadingScaffold extends StatelessWidget {
                 const SizedBox(height: 18),
                 CupertinoButton(
                   onPressed: onCancel,
-                  child: const Text('Cerrar sesión si quedó colgado'),
+                  child: Text(tr('Cerrar sesión si quedó trabado')),
                 ),
               ],
             ],
@@ -713,7 +713,7 @@ class _ProfileErrorScaffold extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              MployaPrimaryButton(label: 'Reintentar', onPressed: onRetry),
+              MployaPrimaryButton(label: tr('Reintentar'), onPressed: onRetry),
             ],
           ),
         ),
@@ -741,11 +741,11 @@ Widget profileImageOrFallback({NexUser? profile}) {
 String _connectionLabel(String status) {
   switch (status) {
     case 'accepted':
-      return 'Conectados';
+      return tr('Conectados');
     case 'pending':
-      return 'Invitación enviada';
+      return tr('Invitación enviada');
     default:
-      return 'Invitar a entrevista';
+      return tr('Invitar a entrevista');
   }
 }
 
@@ -887,7 +887,7 @@ class _ProfileFacts {
             item.toLowerCase().contains('remoto') ||
             item.toLowerCase().contains('hibrido') ||
             item.toLowerCase().contains('híbrido'),
-        orElse: () => 'Modalidad no informada',
+        orElse: () => tr('Modalidad no informada'),
       ),
     );
 
@@ -905,23 +905,23 @@ class _ProfileFacts {
 
     return _ProfileFacts(
       aboutText: narrativeLines.isEmpty
-          ? 'Este perfil todavía no tiene una descripción larga, pero ya conserva sus datos reales de video, experiencia y skills.'
+          ? tr('Este perfil todavía no tiene una descripción larga.')
           : narrativeLines.join(' '),
       aboutVacio: narrativeLines.isEmpty,
       locationLabel: profile.location?.trim().isNotEmpty == true
           ? profile.location!.trim()
-          : 'Ubicación por definir',
+          : tr('Ubicación por definir'),
       modalityLabel: modality,
       salaryLabel: profile.salaryExpectation?.trim().isNotEmpty == true
           ? profile.salaryExpectation!.trim()
-          : 'No informado',
-      availabilityShort: profile.isOpenToWork ? 'Disponible' : 'No informada',
+          : tr('No informado'),
+      availabilityShort: profile.isOpenToWork ? tr('Disponible') : tr('No informada'),
       availabilityLine: profile.isOpenToWork
-          ? 'Disponible para trabajar'
-          : 'Disponibilidad no informada',
+          ? tr('Disponible para trabajar')
+          : tr('Disponibilidad no informada'),
       specialtyLabel: profile.headline.isNotEmpty
           ? profile.headline.split(' ').take(2).join(' ')
-          : 'Especialidad',
+          : tr('Especialidad'),
       experienceYearsLabel: profile.experience.isEmpty
           ? 'Sin datos'
           : '${profile.experience.length} ${profile.experience.length == 1 ? 'registro' : 'registros'}',
@@ -929,8 +929,8 @@ class _ProfileFacts {
           ? 'Activo'
           : 'Pendiente',
       connectionsSummary: profile.connections > 0
-          ? 'Tiene ${profile.connections} conexiones visibles dentro de Mploya.'
-          : 'Todavía no hay conexiones visibles en común.',
+          ? tr('Tiene {1} conexiones visibles en Mploya.', {'1': profile.connections})
+          : tr('Todavía no hay conexiones visibles en común.'),
       viewCount: bundle.viewCount,
       contextualScore: contextualScore,
       profileStrengthScore: profileScoreBase.clamp(0, 100),

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'my_profile_service.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GhostApplyService — Aplicar de forma anónima a vacantes
@@ -90,7 +91,7 @@ class GhostApplyService {
           userData['account_type'] == 'stealth';
 
       if (!isConfidential) {
-        return 'Ghost Apply solo está disponible para candidatos confidenciales.';
+        return tr('La postulación anónima solo está disponible para candidatos confidenciales.');
       }
 
       // 2. Generar perfil ciego
@@ -129,7 +130,7 @@ class GhostApplyService {
           .maybeSingle();
 
       if (existing != null) {
-        return 'Ya aplicaste de forma anónima a esta vacante.';
+        return tr('Ya te postulaste de forma anónima a esta vacante.');
       }
 
       // 5. Insertar ghost application
@@ -159,8 +160,7 @@ class GhostApplyService {
           await _supabase.rpc('create_system_notification', params: {
             'p_user_id': job['company_id'],
             'p_type': 'jobAlert',
-            'p_description': '👻 Un candidato senior aplicó en modo Ghost a "$jobTitle". '
-                'Desbloqueá su identidad para ver su perfil completo.',
+            'p_description': tr('👻 Un candidato senior se postuló en anónimo a "{1}". Desbloqueá su identidad para ver su perfil completo.', {'1': jobTitle}),
             'p_actor_id': uid,
           });
         }
@@ -171,7 +171,7 @@ class GhostApplyService {
       return null; // éxito
     } catch (e) {
       debugPrint('Ghost apply error: $e');
-      return 'Error al aplicar: $e';
+      return tr('Error al postularte: {1}', {'1': e});
     }
   }
 
@@ -203,7 +203,7 @@ class GhostApplyService {
       final user = await loadMyProfile(client: _supabase);
 
       if (user == null || user['is_premium'] != true) {
-        return 'Necesitás una cuenta Premium para desbloquear candidatos Ghost.';
+        return tr('Necesitás créditos para desbloquear candidatos anónimos.');
       }
 
       // Desbloquear
@@ -218,7 +218,7 @@ class GhostApplyService {
 
       return null;
     } catch (e) {
-      return 'Error al desbloquear: $e';
+      return tr('Error al desbloquear: {1}', {'1': e});
     }
   }
 

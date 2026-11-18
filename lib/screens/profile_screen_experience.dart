@@ -31,14 +31,14 @@ class _ExperienceColumn extends StatelessWidget {
               CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: onOpenTimeline,
-                child: const Text('Ver toda mi experiencia'),
+                child: Text(tr('Ver toda mi experiencia')),
               ),
             ],
           ),
           const SizedBox(height: 12),
           if (profile.experience.isEmpty)
             Text(
-              'No hay experiencia visible todavía.',
+              tr('No hay experiencia visible todavía.'),
               style: TextStyle(fontSize: 14.5, color: context.textSecondary),
             )
           else
@@ -52,7 +52,7 @@ class _ExperienceColumn extends StatelessWidget {
                     meta: experience.duration,
                     description:
                         experience.description ??
-                        'Experiencia real cargada en el perfil.',
+                        tr('Experiencia cargada en el perfil.'),
                     tags: _extractTags(
                       experience.description,
                       fallback: facts.primarySkills.take(3).toList(),
@@ -77,7 +77,7 @@ class _ExperienceSideColumn extends StatelessWidget {
     return Column(
       children: [
         _SkillsSection(
-          title: 'Skills principales',
+          title: tr('Habilidades principales'),
           skills: facts.primarySkills,
           extra: facts.secondarySkills,
           metricMode: true,
@@ -88,7 +88,7 @@ class _ExperienceSideColumn extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Intereses profesionales',
+                tr('Intereses profesionales'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -117,7 +117,7 @@ class _ExperienceSideColumn extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Conexiones en común',
+                tr('Conexiones en común'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -161,7 +161,7 @@ class _ProjectShowcase extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Proyectos destacados',
+                tr('Proyectos destacados'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -172,14 +172,14 @@ class _ProjectShowcase extends StatelessWidget {
               CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: onOpenPortfolio,
-                child: const Text('Ver todos'),
+                child: Text(tr('Ver todos')),
               ),
             ],
           ),
           const SizedBox(height: 16),
           if (portfolio.isEmpty)
             Text(
-              'Todavía no hay piezas visuales publicadas en este portfolio.',
+              tr('Todavía no hay piezas visuales publicadas en este portfolio.'),
               style: TextStyle(fontSize: 14.5, color: context.textSecondary),
             )
           else
@@ -258,7 +258,7 @@ class _CompactProjectCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  (video.description ?? 'Proyecto profesional visual').trim(),
+                  (video.description ?? tr('Proyecto profesional visual')).trim(),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -418,7 +418,7 @@ class _DarkSummaryHero extends StatelessWidget {
                 Text(
                   profile.headline.isNotEmpty
                       ? profile.headline
-                      : 'Perfil profesional',
+                      : tr('Perfil profesional'),
                   style: TextStyle(
                     fontSize: 18,
                     color: Colors.white.withValues(alpha: 0.88),
@@ -426,7 +426,7 @@ class _DarkSummaryHero extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '${profile.location ?? 'Ubicación por definir'} • ${profile.isOpenToWork ? 'Disponible para trabajar' : 'Perfil activo'}',
+                  '${profile.location ?? 'Ubicación por definir'} • ${profile.isOpenToWork ? tr('Disponible para trabajar') : 'Perfil activo'}',
                   style: TextStyle(
                     fontSize: 14.5,
                     color: Colors.white.withValues(alpha: 0.74),
@@ -501,7 +501,7 @@ class _LightSummaryHero extends StatelessWidget {
                 Text(
                   profile.headline.isNotEmpty
                       ? profile.headline
-                      : 'Perfil profesional',
+                      : tr('Perfil profesional'),
                   style: TextStyle(fontSize: 18, color: context.textPrimary),
                 ),
                 const SizedBox(height: 12),
@@ -546,7 +546,7 @@ class _TimelineRail extends StatelessWidget {
             subtitle: item.company,
           description:
               item.description ??
-              'Experiencia profesional activa dentro del perfil.',
+              tr('Experiencia profesional en el perfil.'),
           tags: _extractTags(
             item.description,
             fallback: facts.primarySkills.take(4).toList(),
@@ -560,7 +560,7 @@ class _TimelineRail extends StatelessWidget {
             subtitle: item.school,
           description:
               item.field ??
-              'Formación conectada con la trayectoria profesional.',
+              tr('Formación.'),
             tags: _extractTags(item.field, fallback: const ['Educación']),
             accent: const Color(0xFF2563EB),
         ),
@@ -597,7 +597,7 @@ class _TimelineSidebar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Vista rápida',
+                tr('Vista rápida'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -620,7 +620,7 @@ class _TimelineSidebar extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               _SignalRow(
-                label: 'Industrias',
+                label: tr('Industrias'),
                 value: '${math.max(1, facts.preferences.length)}',
                 foreground: context.textPrimary,
                 subtitle: context.textSecondary,
@@ -641,7 +641,7 @@ class _TimelineSidebar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Industrias',
+                tr('Industrias'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -669,7 +669,7 @@ class _TimelineSidebar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Logros destacados',
+                tr('Logros destacados'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -678,19 +678,19 @@ class _TimelineSidebar extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               _AchievementLine(
-                title: 'Perfil video-first',
-                subtitle: 'Conecta pitch, skills y experiencia',
+                title: tr('Perfil con video'),
+                subtitle: tr('Conecta video, habilidades y experiencia'),
               ),
               const SizedBox(height: 12),
               _AchievementLine(
-                title: 'Portfolio activo',
+                title: tr('Portfolio activo'),
                 subtitle:
-                    '${facts.portfolio.length} piezas listas para revisión',
+                    tr('{1} piezas listas para revisión', {'1': facts.portfolio.length}),
               ),
               const SizedBox(height: 12),
               _AchievementLine(
-                title: 'Señal profesional',
-                subtitle: '${facts.contextualScore}% de lectura contextual',
+                title: tr('Señal profesional'),
+                subtitle: tr('{1}% de lectura contextual', {'1': facts.contextualScore}),
               ),
             ],
           ),
@@ -720,7 +720,7 @@ class _ReferenceSidebar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Estado de verificaciones',
+                tr('Estado de verificaciones'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -729,7 +729,7 @@ class _ReferenceSidebar extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                'Todavía no hay referencias verificadas conectadas. Dejamos esta vista lista para mostrar quien respondió, su relación profesional y la validación real apenas el backend esté disponible.',
+                tr('Todavía no hay referencias verificadas.'),
                 style: TextStyle(
                   fontSize: 14.5,
                   height: 1.55,
@@ -745,7 +745,7 @@ class _ReferenceSidebar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'IA Insights',
+                tr('Lo que ve la IA'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -770,7 +770,7 @@ class _ReferenceSidebar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Solicitudes de referencia',
+                tr('Solicitudes de referencia'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -786,7 +786,7 @@ class _ReferenceSidebar extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               _SignalRow(
-                label: 'Expiradas',
+                label: tr('Expiradas'),
                 value: '0',
                 foreground: context.textPrimary,
                 subtitle: context.textSecondary,
@@ -794,8 +794,8 @@ class _ReferenceSidebar extends StatelessWidget {
               const SizedBox(height: 14),
               Text(
                 isOwnProfile
-                    ? 'La UI ya está lista para que puedas pedir referencias reales sin inventar registros.'
-                    : 'La experiencia pública mostrará respuestas verificadas cuando esa capa exista en backend.',
+                    ? tr('Pronto vas a poder pedir referencias.')
+                    : tr('Las respuestas verificadas van a aparecer acá cuando estén disponibles.'),
                 style: TextStyle(
                   fontSize: 14.5,
                   height: 1.55,
@@ -864,7 +864,7 @@ class _ReferencesHero extends StatelessWidget {
                 Text(
                   profile.headline.isNotEmpty
                       ? profile.headline
-                      : 'Perfil profesional',
+                      : tr('Perfil profesional'),
                   style: TextStyle(fontSize: 16.5, color: context.textPrimary),
                 ),
                 const SizedBox(height: 12),
@@ -880,7 +880,7 @@ class _ReferencesHero extends StatelessWidget {
           ),
           _ScoreRing(
             score: math.max(0, (profile.ratingStars * 20).round()),
-            label: 'Reputación',
+            label: tr('Reputación'),
           ),
         ],
       ),

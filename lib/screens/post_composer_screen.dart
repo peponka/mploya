@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../models/models.dart';
 import '../widgets/nex_avatar.dart';
 import '../services/my_profile_service.dart';
+import '../l10n/tr.dart';
 
 class PostComposerScreen extends StatefulWidget {
   const PostComposerScreen({super.key});
@@ -15,7 +16,7 @@ class PostComposerScreen extends StatefulWidget {
 
 class _PostComposerScreenState extends State<PostComposerScreen> {
   final TextEditingController _controller = TextEditingController();
-  String _audience = 'Público General';
+  String _audience = tr('Público general');
   int _charCount = 0;
   bool _isPublishing = false;
   late final Stream<List<Map<String, dynamic>>> _profileStream;
@@ -55,7 +56,7 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
         showCupertinoDialog(
           context: context,
           builder: (ctx) => CupertinoAlertDialog(
-            title: const Text('Error DB'),
+            title: Text(tr('No se pudo enviar')),
             content: Text(e.toString()),
             actions: [
               CupertinoDialogAction(
@@ -145,8 +146,8 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
                     onPressed: (_charCount > 0 && !_isPublishing) ? _publishPost : null,
                     child: _isPublishing 
                       ? const CupertinoActivityIndicator(color: CupertinoColors.white, radius: 10)
-                      : const Text(
-                          'Publicar',
+                      : Text(
+                          tr('Publicar'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -168,7 +169,7 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
               builder: (context, snapshot) {
                 final user = (snapshot.hasData && snapshot.data!.isNotEmpty)
                     ? NexUser.fromJson(snapshot.data!.first)
-                    : const NexUser(id: 'guest', name: 'Usuario', headline: '');
+                    : NexUser(id: 'guest', name: tr('Usuario'), headline: '');
                 return Row(
                   children: [
                     NexAvatar(user: user, size: 44),
@@ -238,7 +239,7 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: CupertinoTextField(
                 controller: _controller,
-                placeholder: 'Graba tu Pitch o escribe una actualización...',
+                placeholder: tr('Grabá tu video o escribí una novedad…'),
                 placeholderStyle: TextStyle(
                   fontSize: 18,
                   color: context.textTertiary,
@@ -296,14 +297,14 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
               top: false,
               child: Row(
                 children: [
-                  const _MediaButton(
+                  _MediaButton(
                     icon: CupertinoIcons.photo,
-                    label: 'Foto',
+                    label: tr('Foto'),
                     color: Color(0xFF057642),
                   ),
                   _MediaButton(
                     icon: CupertinoIcons.videocam,
-                    label: 'Pitch',
+                    label: tr('Video'),
                     color: const Color(0xFFC2185B),
                     onTap: () {
                       Navigator.of(context).push(
@@ -316,14 +317,14 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
                     label: 'Portfolio',
                     color: MployaTheme.brandAccent,
                   ),
-                  const _MediaButton(
+                  _MediaButton(
                     icon: CupertinoIcons.calendar,
-                    label: 'Evento',
+                    label: tr('Evento'),
                     color: Color(0xFF1F5ED9),
                   ),
-                  const _MediaButton(
+                  _MediaButton(
                     icon: CupertinoIcons.text_quote,
-                    label: 'Artículo',
+                    label: tr('Artículo'),
                     color: MployaTheme.brandAccent,
                   ),
                 ],
@@ -339,27 +340,27 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
     showCupertinoModalPopup(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: const Text('¿Quién puede ver esto?'),
+        title: Text(tr('¿Quién puede ver esto?')),
         actions: [
           CupertinoActionSheetAction(
             onPressed: () {
-              setState(() => _audience = 'Público General');
+              setState(() => _audience = tr('Público general'));
               Navigator.pop(ctx);
             },
-            child: const Text('Público General'),
+            child: Text(tr('Público general')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
-              setState(() => _audience = 'Solo Mis Matches');
+              setState(() => _audience = tr('Solo mis matches'));
               Navigator.pop(ctx);
             },
-            child: const Text('Solo Mis Matches'),
+            child: Text(tr('Solo mis matches')),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
           isDestructiveAction: true,
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );

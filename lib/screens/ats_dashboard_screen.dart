@@ -11,6 +11,7 @@ import '../services/ai_interview_service.dart';
 import 'interview_flow_screen.dart';
 import 'interview_report_screen.dart';
 import 'premium_paywall_screen.dart';
+import '../l10n/tr.dart';
 
 // ═══════════════════════════════════════════════════════════════
 // DEMO DATA
@@ -25,7 +26,7 @@ final _demoCandidates = [
   _C(name: 'Camila Duarte', role: 'Data Analyst', match: 87, skills: ['SQL', 'Power BI', 'Python'], photo: 'https://randomuser.me/api/portraits/women/68.jpg', stage: 'pendiente', hasVideo: false, pitchTitle: 'PITCH · DATA ANALYST'),
   // ── Revisión Inicial ──
   _C(name: 'Sebastián Vega', role: 'Backend Engineer', match: 89, skills: ['Go', 'AWS', 'PostgreSQL'], photo: 'https://randomuser.me/api/portraits/men/45.jpg', stage: 'revision', hasVideo: true, pitchTitle: 'PITCH · BACKEND ENGINEER'),
-  _C(name: 'Martina Ortiz', role: 'Product Manager', match: 85, skills: ['Agile', 'Analytics', 'Roadmap'], photo: 'https://randomuser.me/api/portraits/women/12.jpg', stage: 'revision', hasVideo: true, pitchTitle: 'PITCH · PRODUCT MANAGER'),
+  _C(name: 'Martina Ortiz', role: 'Product Manager', match: 85, skills: ['Agile', tr('Métricas'), 'Roadmap'], photo: 'https://randomuser.me/api/portraits/women/12.jpg', stage: 'revision', hasVideo: true, pitchTitle: 'PITCH · PRODUCT MANAGER'),
   _C(name: 'Tomás Aguirre', role: 'DevOps Engineer', match: 83, skills: ['Docker', 'K8s', 'Terraform'], photo: 'https://randomuser.me/api/portraits/men/60.jpg', stage: 'revision', hasVideo: false, pitchTitle: 'PITCH · DEVOPS ENGINEER'),
   // ── Listo para Entrevista ──
   _C(name: 'Lucía Fernández', role: 'Data Scientist', match: 96, skills: ['Python', 'ML', 'TensorFlow'], photo: 'https://randomuser.me/api/portraits/women/25.jpg', stage: 'entrevista', hasVideo: true, pitchTitle: 'PITCH · DATA SCIENTIST'),
@@ -59,7 +60,7 @@ class AtsDashboardScreen extends StatefulWidget {
 class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
   int _tabIdx = 0; // 0=Pendientes, 1=Contactos, 2=Confidencial
   bool _confidencialUnlocked = false;
-  final _tabs = ['Pendientes', 'Contactos', 'Confidencial'];
+  final _tabs = ['Pendientes', tr('Contactos'), 'Confidencial'];
   // Nombres de candidatos ya aceptados/rechazados en esta sesión (Modo Demo,
   // no persiste) — se sacan de las columnas del Kanban al actuar sobre ellos.
   final Set<String> _actedOn = {};
@@ -94,13 +95,13 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF8F9FB),
       child: WebPage(
-        title: 'Candidatos',
+        title: tr('Candidatos'),
         actions: [
-          _filterDropdown('Rol'),
+          _filterDropdown(tr('Rol')),
           const SizedBox(width: 6),
-          _filterDropdown('Ubicación'),
+          _filterDropdown(tr('Ubicación')),
           const SizedBox(width: 6),
-          _filterDropdown('Coincidencia'),
+          _filterDropdown(tr('Coincidencia')),
           const SizedBox(width: 6),
           _filterDropdown('Experiencia'),
         ],
@@ -157,9 +158,9 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
         _demoCandidates.where((c) => c.stage == stage && !_actedOn.contains(c.name)).toList();
     final cols = [
       ('Pendientes', byStage('pendiente'), const Color(0xFF185FA5)),
-      ('Revisión Inicial', byStage('revision'), const Color(0xFF3B82F6)),
-      ('Listo para Entrevista', byStage('entrevista'), const Color(0xFF10B981)),
-      ('Listo para Contratar', byStage('contratar'), const Color(0xFF3D84EA)),
+      (tr('Revisión inicial'), byStage('revision'), const Color(0xFF3B82F6)),
+      (tr('Listo para entrevista'), byStage('entrevista'), const Color(0xFF10B981)),
+      (tr('Listo para contratar'), byStage('contratar'), const Color(0xFF3D84EA)),
     ];
 
     return Column(
@@ -221,7 +222,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
         Container(
           padding: const EdgeInsets.all(20),
           alignment: Alignment.center,
-          child: const Text('Sin candidatos', style: TextStyle(fontSize: 12.5, color: Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
+          child: Text(tr('Sin candidatos'), style: TextStyle(fontSize: 12.5, color: Color(0xFF94A3B8), fontWeight: FontWeight.w600)),
         )
       else
         ...candidates.map((c) => _kanbanCard(context, c, color)),
@@ -246,7 +247,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(c.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
             const SizedBox(height: 3),
-            Text('Coincidencia ${c.match}%', style: TextStyle(fontSize: 13, color: stageColor, fontWeight: FontWeight.w700)),
+            Text(tr('Coincidencia {1}%', {'1': c.match}), style: TextStyle(fontSize: 13, color: stageColor, fontWeight: FontWeight.w700)),
           ])),
           if (c.hasVideo) const Icon(CupertinoIcons.play_circle_fill, size: 24, color: Color(0xFF3B82F6)),
         ]),
@@ -268,7 +269,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
               color: (c.hasVideo ? const Color(0xFF185FA5) : const Color(0xFF64748B)).withValues(alpha: c.hasVideo ? 0.1 : 0.08),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Center(child: Text(c.hasVideo ? 'Revisar Pitch' : 'Ver Perfil',
+            child: Center(child: Text(c.hasVideo ? tr('Ver video') : tr('Ver perfil'),
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: c.hasVideo ? const Color(0xFF185FA5) : const Color(0xFF64748B)))),
           ),
         ),
@@ -283,9 +284,9 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
               color: const Color(0xFF1F5ED9).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Center(
+            child: Center(
               child: Text(
-                'Entrevista IA ✨',
+                tr('Entrevista con IA ✨'),
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
@@ -313,7 +314,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(color: const Color(0xFFEF4444).withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
-              child: const Center(child: Text('Rechazar', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFEF4444)))),
+              child: Center(child: Text(tr('Rechazar'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFFEF4444)))),
             ),
           )),
         ]),
@@ -324,13 +325,13 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
   void _acceptCandidate(BuildContext context, _C c) {
     HapticFeedback.mediumImpact();
     setState(() => _actedOn.add(c.name));
-    MployaToast.success(context, '${c.name} aceptado — pasa a la siguiente etapa');
+    MployaToast.success(context, tr('{1} aceptado — pasa a la siguiente etapa', {'1': c.name}));
   }
 
   void _rejectCandidate(BuildContext context, _C c) {
     HapticFeedback.lightImpact();
     setState(() => _actedOn.add(c.name));
-    MployaToast.removed(context, '${c.name} fue rechazado');
+    MployaToast.removed(context, tr('{1} fue rechazado', {'1': c.name}));
   }
 
   void _showCandidatePreview(BuildContext context, _C c) {
@@ -355,7 +356,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
               ]),
             ),
             const SizedBox(height: 12),
-            Text('${c.role} · Coincidencia ${c.match}%', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            Text(tr('{1} · Coincidencia {2}%', {'1': c.role, '2': c.match}), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: c.skills.map((s) => Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -364,23 +365,23 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
             )).toList()),
             if (!c.hasVideo) ...[
               const SizedBox(height: 10),
-              const Text('Este candidato todavía no subió un video-pitch.', style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
+              Text(tr('Este candidato todavía no subió su video.'), style: TextStyle(fontSize: 12, color: Color(0xFF94A3B8))),
             ],
           ],
         ),
         actions: [
           if (c.hasVideo)
             CupertinoActionSheetAction(
-              child: const Text('Reproducir video-pitch (demo)'),
+              child: Text(tr('Reproducir video (demo)')),
               onPressed: () {
                 Navigator.pop(ctx);
-                MployaToast.info(context, 'Reproduciendo pitch de ${c.name} (demo)');
+                MployaToast.info(context, tr('Reproduciendo el video de {1} (demo)', {'1': c.name}));
               },
             ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cerrar'),
+          child: Text(tr('Cerrar')),
         ),
       ),
     );
@@ -399,26 +400,26 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
           Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF185FA5), Color(0xFF0C447C)]), borderRadius: BorderRadius.circular(8)),
             child: const Icon(CupertinoIcons.sparkles, color: Colors.white, size: 14)),
           const SizedBox(width: 8),
-          const Text('Búsqueda con IA', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+          Text(tr('Búsqueda con IA'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
         ]),
         const SizedBox(height: 6),
-        const Text('Encontrá candidatos automáticamente según el perfil que buscás. La IA prioriza a los que mejor coinciden con tu vacante.', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+        Text(tr('Encontrá candidatos automáticamente según el perfil que buscás. La IA prioriza a los que mejor coinciden con tu vacante.'), style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
         const SizedBox(height: 16),
-        _aiFilterField('Rol'),
+        _aiFilterField(tr('Rol')),
         const SizedBox(height: 8),
-        _aiFilterField('Ubicación'),
+        _aiFilterField(tr('Ubicación')),
         const SizedBox(height: 8),
-        _aiFilterField('Coincidencia'),
+        _aiFilterField(tr('Coincidencia')),
         const SizedBox(height: 8),
-        _aiFilterField('Estado del candidato'),
+        _aiFilterField(tr('Estado del candidato')),
         const SizedBox(height: 16),
         Container(
           width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1E293B), Color(0xFF334155)]), borderRadius: BorderRadius.circular(10)),
-          child: const Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
+          child: Center(child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(CupertinoIcons.lock_fill, color: Colors.white, size: 14),
             SizedBox(width: 6),
-            Text('Buscar talento', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+            Text(tr('Buscar talento'), style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
           ])),
         ),
         const SizedBox(height: 8),
@@ -447,7 +448,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
   // ── Contactos tab ──
   Widget _contactosWeb(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Contactos', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+      Text(tr('Contactos'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
       const SizedBox(height: 12),
       Wrap(
         spacing: 12,
@@ -520,8 +521,8 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
             )).toList(),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Perfil completo con historial detallado de experiencia y evaluación de habilidades técnicas.',
+          Text(
+            tr('Perfil completo con historial detallado de experiencia y evaluación de habilidades técnicas.'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 12, color: Color(0xFF64748B), height: 1.3),
@@ -531,8 +532,8 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Text(
-                'Coincidencia General',
+              Text(
+                tr('Coincidencia general'),
                 style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
               ),
               const Spacer(),
@@ -554,9 +555,9 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
                 color: const Color(0xFF1E293B),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
-                  'Agendar entrevista',
+                  tr('Agendar entrevista'),
                   style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -573,9 +574,9 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
                 color: const Color(0xFF1F5ED9).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
-                  'Entrevista IA ✨',
+                  tr('Entrevista con IA ✨'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -591,23 +592,23 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
   }
 
   void _showScheduleInterview(BuildContext context, _C c) {
-    const slots = ['Mañana 10:00', 'Mañana 15:30', 'Pasado mañana 09:00'];
+    final slots = [tr('Mañana 10:00'), tr('Mañana 15:30'), tr('Pasado mañana 09:00')];
     showCupertinoModalPopup(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: Text('Agendar entrevista con ${c.name}'),
-        message: const Text('Elegí un horario (Modo Demo, no se envía ninguna invitación real).'),
+        title: Text(tr('Agendar entrevista con {1}', {'1': c.name})),
+        message: Text(tr('Elegí un horario (Modo Demo, no se envía ninguna invitación real).')),
         actions: slots.map((slot) => CupertinoActionSheetAction(
           onPressed: () {
             Navigator.pop(ctx);
             HapticFeedback.mediumImpact();
-            MployaToast.success(context, 'Entrevista con ${c.name} agendada para $slot');
+            MployaToast.success(context, tr('Entrevista con {1} agendada para {2}', {'1': c.name, '2': slot}));
           },
           child: Text(slot),
         )).toList(),
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -639,9 +640,9 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
                 child: const Icon(CupertinoIcons.lock_shield_fill, size: 28, color: Color(0xFF64748B)),
               ),
               const SizedBox(height: 16),
-              const Text('Base de datos confidencial', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+              Text(tr('Base de datos confidencial'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
               const SizedBox(height: 6),
-              const Text('Accedé a candidatos que mantienen su perfil en modo confidencial. Requiere plan premium.', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: Color(0xFF94A3B8))),
+              Text(tr('Accedé a candidatos que mantienen su perfil en modo confidencial. Requiere plan premium.'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: Color(0xFF94A3B8))),
               const SizedBox(height: 20),
               CupertinoButton(
                 padding: EdgeInsets.zero,
@@ -656,7 +657,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF185FA5), Color(0xFF0C447C)]), borderRadius: BorderRadius.circular(12)),
-                  child: const Center(child: Text('Desbloquear acceso', style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700))),
+                  child: Center(child: Text(tr('Desbloquear acceso'), style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700))),
                 ),
               ),
             ],
@@ -669,8 +670,8 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Candidatos Confidenciales',
+        Text(
+          tr('Candidatos confidenciales'),
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
         ),
         const SizedBox(height: 12),
@@ -725,7 +726,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Talento Confidencial #$confidentialId',
+                      tr('Talento confidencial #{1}', {'1': confidentialId}),
                       style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
                     ),
                     const SizedBox(height: 3),
@@ -765,8 +766,8 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
             )).toList(),
           ),
           const SizedBox(height: 14),
-          const Text(
-            'Este candidato prefiere mantener su perfil en modo confidencial. Revisa su video pitch o solicita contacto directo.',
+          Text(
+            tr('Este candidato prefiere mantener su perfil en modo confidencial. Mirá su video o pedí contacto directo.'),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 12, color: Color(0xFF64748B), height: 1.3),
@@ -776,8 +777,8 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Text(
-                'Coincidencia por IA',
+              Text(
+                tr('Coincidencia por IA'),
                 style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF1E293B)),
               ),
               const Spacer(),
@@ -801,9 +802,9 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
                 gradient: const LinearGradient(colors: [Color(0xFF185FA5), Color(0xFF0C447C)]),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
-                  'Solicitar Identidad (Match)',
+                  tr('Pedir identidad (Match)'),
                   style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
                 ),
               ),
@@ -820,9 +821,9 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
                 color: const Color(0xFF1F5ED9).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Center(
+              child: Center(
                 child: Text(
-                  'Entrevista IA ✨',
+                  tr('Entrevista con IA ✨'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
@@ -852,7 +853,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
         slivers: [
           CupertinoSliverNavigationBar(
             transitionBetweenRoutes: false,
-            largeTitle: Text('Candidatos', style: TextStyle(color: context.textPrimary, fontSize: 26, letterSpacing: -0.4, fontWeight: FontWeight.w800)),
+            largeTitle: Text(tr('Candidatos'), style: TextStyle(color: context.textPrimary, fontSize: 26, letterSpacing: -0.4, fontWeight: FontWeight.w800)),
             backgroundColor: context.bgColor,
             border: null,
           ),
@@ -878,11 +879,11 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
     showCupertinoModalPopup(
       context: context,
       builder: (context) => CupertinoActionSheet(
-        title: const Text('Entrevistas por IA'),
-        message: const Text('Selecciona una opción. El Modo Demo funciona instantáneamente de forma local.'),
+        title: Text(tr('Entrevistas con IA')),
+        message: Text(tr('Elegí una opción. El modo demo funciona al instante en tu dispositivo.')),
         actions: [
           CupertinoActionSheetAction(
-            child: const Text('Simular Entrevista (Candidato) - Modo Demo 🚀'),
+            child: Text(tr('Simular entrevista (candidato) - Modo demo 🚀')),
             onPressed: () {
               Navigator.pop(context);
               Navigator.of(context).push(
@@ -893,7 +894,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
             },
           ),
           CupertinoActionSheetAction(
-            child: const Text('Ver Reporte IA (Reclutador) - Modo Demo 📊'),
+            child: Text(tr('Ver informe de IA (reclutador) - Modo demo 📊')),
             onPressed: () {
               Navigator.pop(context);
               Navigator.of(context).push(
@@ -904,14 +905,14 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
             },
           ),
           CupertinoActionSheetAction(
-            child: const Text('Simular Entrevista (Base de Datos Real)'),
+            child: Text(tr('Simular entrevista (datos reales)')),
             onPressed: () {
               Navigator.pop(context);
               _launchDemoInterview(context, isCandidate: true);
             },
           ),
           CupertinoActionSheetAction(
-            child: const Text('Ver Reporte IA (Base de Datos Real)'),
+            child: Text(tr('Ver informe de IA (datos reales)')),
             onPressed: () {
               Navigator.pop(context);
               _launchDemoInterview(context, isCandidate: false);
@@ -921,7 +922,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
         cancelButton: CupertinoActionSheetAction(
           isDefaultAction: true,
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -996,19 +997,18 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
     showCupertinoDialog(
       context: context,
       builder: (context) => CupertinoAlertDialog(
-        title: const Text('Conexión Supabase'),
+        title: Text(tr('Conexión')),
         content: Text(
-          'No se pudo conectar a la base de datos de Supabase ($reason).\n\n'
-          '¿Deseas probar el flujo usando el Modo de Demostración Local?',
+          tr('No se pudo conectar a la base de datos ({1}).\n\n¿Querés probar el flujo en modo demo?', {'1': reason}),
         ),
         actions: [
           CupertinoDialogAction(
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
             onPressed: () => Navigator.pop(context),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
-            child: const Text('Modo Demo'),
+            child: Text(tr('Modo demo')),
             onPressed: () {
               Navigator.pop(context);
               final demoId = isCandidate ? 'demo-pending' : 'demo-completed';

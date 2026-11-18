@@ -20,6 +20,7 @@ import '../services/social_service.dart';
 import '../services/video_preload_manager.dart';
 import 'reel_card_video.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../l10n/tr.dart';
 
 class PremiumFeedReelCard extends ConsumerStatefulWidget {
   final Post post;
@@ -74,7 +75,7 @@ class _IdentityInitials extends StatelessWidget {
 /// `ReelVideoBackground` —compartido con el feed de talento de Empresa— no
 /// se tocan.
 Widget _fondoVideoIdle() {
-  return const DecoratedBox(
+  return DecoratedBox(
     decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
@@ -89,7 +90,7 @@ Widget _fondoVideoIdle() {
           _CirculoPlayIdle(),
           SizedBox(height: 14),
           Text(
-            'Video pitch',
+            tr('Video de presentación'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -408,8 +409,8 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     showCupertinoDialog<void>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Enlace copiado'),
-        content: const Text('Ya podes compartir este perfil o vacante.'),
+        title: Text(tr('Enlace copiado')),
+        content: Text(tr('Ya podés compartir este perfil o vacante.')),
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(ctx),
@@ -455,11 +456,11 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     final salary = (author.salaryExpectation ?? '').trim();
     final title = author.headline.isNotEmpty
         ? author.headline
-        : (author.isCompanyAct ? 'Oportunidad destacada' : author.name);
+        : (author.isCompanyAct ? tr('Oportunidad destacada') : author.name);
     final subtitle = author.isCompanyAct ? author.name : author.headline;
     // El CTA describe el destino, no el rol del espectador: un candidato
     // puede ver empresas y headhunters en el mismo feed.
-    final detailActionLabel = isCompany ? 'Ver vacante' : 'Ver perfil';
+    final detailActionLabel = isCompany ? 'Ver vacante' : tr('Ver perfil');
     final roleLabel = isCompany
         ? 'Empresa'
         : (isHeadhunter ? 'Headhunter' : 'Profesional');
@@ -562,7 +563,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
           behavior: HitTestBehavior.opaque,
           onTap: _onVideoTap,
           child: protectedForHeadhunter
-              ? const DecoratedBox(
+              ? DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
@@ -581,7 +582,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                         ),
                         SizedBox(height: 12),
                         Text(
-                          'Identidad protegida',
+                          tr('Identidad protegida'),
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 15,
@@ -621,7 +622,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                 icon: _isBookmarked
                     ? CupertinoIcons.bookmark_fill
                     : CupertinoIcons.bookmark,
-                label: 'Guardar',
+                label: tr('Guardar'),
                 onTap: _toggleBookmark,
               ),
               const SizedBox(height: 16),
@@ -629,7 +630,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                 icon: _isMatched
                     ? CupertinoIcons.heart_fill
                     : CupertinoIcons.heart,
-                label: 'Match',
+                label: tr('Match'),
                 value: '${_matchCount < 0 ? 0 : _matchCount}',
                 onTap: _toggleMatch,
                 activo: true,
@@ -637,7 +638,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
               const SizedBox(height: 16),
               sideAction(
                 icon: CupertinoIcons.arrowshape_turn_up_right,
-                label: 'Compartir',
+                label: tr('Compartir'),
                 onTap: _shareProfile,
               ),
             ],
@@ -837,7 +838,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        '$matchScore% match',
+                        tr('{1}% match', {'1': matchScore}),
                         style: const TextStyle(
                           color: MpTokens.ink,
                           fontSize: 12.5,

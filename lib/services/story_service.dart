@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'my_profile_service.dart';
 import 'safe_profile_query_service.dart';
 import '../models/models.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // StoryService — Gestión de historias efímeras (24h) de Mploya
@@ -171,8 +172,8 @@ class StoryService {
           await _db.from('notifications').insert({
             'user_id': storyOwnerId,
             'type': 'story_interest',
-            'title': '⚡ Interés en tu historia',
-            'body': '$myName está interesado/a — ¡quiere conectar contigo!',
+            'title': tr('⚡ Interés en tu historia'),
+            'body': tr('{1} está interesado/a — ¡quiere conectar con vos!', {'1': myName}),
             'data': {'story_id': storyId, 'from_user_id': uid},
           });
         }

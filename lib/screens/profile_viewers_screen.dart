@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import 'profile_screen.dart';
 import '../models/models.dart';
 import '../utils/time_utils.dart';
+import '../l10n/tr.dart';
 
 class ProfileViewersScreen extends StatefulWidget {
   const ProfileViewersScreen({super.key});
@@ -27,8 +28,8 @@ class _ProfileViewersScreenState extends State<ProfileViewersScreen> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Quién vio tu perfil'),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(tr('Quién vio tu perfil')),
       ),
       child: FutureBuilder<List<Map<String, dynamic>>>(
         future: _viewersFuture,
@@ -47,8 +48,8 @@ class _ProfileViewersScreenState extends State<ProfileViewersScreen> {
                   Icon(CupertinoIcons.eye_slash,
                       size: 64, color: Colors.grey.withValues(alpha: 0.5)),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Aún nadie vio tu perfil',
+                  Text(
+                    tr('Todavía nadie vio tu perfil'),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
@@ -56,8 +57,8 @@ class _ProfileViewersScreenState extends State<ProfileViewersScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Graba un Video-Pitch increíble\npara atraer más vistas 🎬',
+                  Text(
+                    tr('Grabá un gran video\npara atraer más vistas 🎬'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -101,8 +102,8 @@ class _ProfileViewersScreenState extends State<ProfileViewersScreen> {
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
-                            const Text(
-                              'personas vieron tu perfil',
+                            Text(
+                              tr('personas vieron tu perfil'),
                               style: TextStyle(
                                 color: Colors.white70,
                                 fontSize: 14,
@@ -118,7 +119,7 @@ class _ProfileViewersScreenState extends State<ProfileViewersScreen> {
               }
 
               final viewer = viewers[index - 1];
-              final name = viewer['name']?.toString() ?? 'Usuario';
+              final name = viewer['name']?.toString() ?? tr('Usuario');
               final headline = viewer['headline']?.toString() ?? '';
               final avatarUrl = viewer['avatar_url']?.toString();
               final viewedAt = timeAgo(viewer['viewed_at'], prefix: 'Hace ');

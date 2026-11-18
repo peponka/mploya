@@ -20,6 +20,7 @@ import 'ats_dashboard_screen.dart';
 import 'interview_flow_screen.dart';
 import 'headhunter/headhunter_interview_flow_screen.dart';
 import 'scheduling_screen.dart';
+import '../l10n/tr.dart';
 
 /// Id de la entrevista con IA a la que invita una notificación
 /// `interview_request`.
@@ -144,15 +145,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       showCupertinoDialog<void>(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('No pudimos abrir la entrevista'),
-          content: const Text(
-            'Esta invitación no tiene la entrevista asociada. Escribile a la '
-            'empresa para que te la vuelva a enviar.',
+          title: Text(tr('No pudimos abrir la entrevista')),
+          content: Text(
+            tr('Esta invitación no tiene la entrevista asociada. Escribile a la empresa para que te la vuelva a enviar.'),
           ),
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Entendido'),
+              child: Text(tr('Entendido')),
             ),
           ],
         ),
@@ -193,8 +193,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     final result = await MployaErrorHandler.instance.wrapAsync(
       context,
       () => SocialService.instance.respondConnection(requesterId, 'accept'),
-      successMessage: 'Conexión aceptada ✅',
-      errorMessage: 'No se pudo aceptar la solicitud',
+      successMessage: tr('Conexión aceptada ✅'),
+      errorMessage: tr('No se pudo aceptar la solicitud'),
     );
     if (result != null) _markAsRead(n);
   }
@@ -208,8 +208,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     final result = await MployaErrorHandler.instance.wrapAsync(
       context,
       () => SocialService.instance.respondConnection(requesterId, 'reject'),
-      successMessage: 'Solicitud rechazada',
-      errorMessage: 'No se pudo rechazar la solicitud',
+      successMessage: tr('Solicitud rechazada'),
+      errorMessage: tr('No se pudo rechazar la solicitud'),
     );
     if (result != null) _markAsRead(n);
   }
@@ -397,7 +397,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
           return <String, dynamic>{
             ...notification,
             'title': headhunterProtectedCandidateName,
-            'body': 'La identidad de este talento está protegida.',
+            'body': tr('La identidad de este talento está protegida.'),
           };
         })
         .toList(growable: false);
@@ -473,8 +473,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (!webMode)
-                  const Text(
-                    'Novedades',
+                  Text(
+                    tr('Novedades'),
                       style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
@@ -482,7 +482,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                     ),
                   ),
                 Text(
-                  unread > 0 ? 'Tenés $unread sin leer' : 'Estás al día',
+                  unread > 0 ? tr('Tenés {1} sin leer', {'1': unread}) : tr('Estás al día'),
                     style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -505,7 +505,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: const Color(0xFFCFE0F2)),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
@@ -515,7 +515,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                     ),
                     SizedBox(width: 4),
                     Text(
-                      'Marcar leídas',
+                      tr('Marcar leídas'),
                         style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -532,10 +532,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   }
 
   Widget _panelFilters() {
-    const filters = <String, String>{
+    final filters = <String, String>{
       'all': 'Todas',
-      'candidates': 'Candidatos',
-      'interviews': 'Entrevistas',
+      'candidates': tr('Candidatos'),
+      'interviews': tr('Entrevistas'),
       'connections': 'Conexiones',
     };
     return Container(
@@ -593,11 +593,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         .toList();
     if (visible.isEmpty) {
       return [
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: 44),
           child: Center(
             child: Text(
-              'Nada por acá con este filtro.',
+              tr('Nada por acá con este filtro.'),
               style: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
             ),
           ),
@@ -791,7 +791,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   List<({String group, String cat, Widget row})> _demoRows() {
     return [
       (
-        group: 'Hoy',
+        group: tr('Hoy'),
         cat: 'candidates',
         row: _glamRow(
           color: const Color(0xFF639922),
@@ -808,14 +808,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             // Perfil. Nunca navegó —MainNavigation no escucha ese notifier— y
             // además el índice 2 hoy es Red, no Perfil. Ahora abre el perfil
             // propio por `push`.
-            _miniBtn('Ver perfil', const Color(0xFF1C1C1E), Colors.white, () {
+            _miniBtn(tr('Ver perfil'), const Color(0xFF1C1C1E), Colors.white, () {
               Navigator.of(
                 context,
               ).push(CupertinoPageRoute(builder: (_) => const ProfileScreen()));
             }),
             const SizedBox(width: 8),
             _miniBtn(
-              'Guardar',
+              tr('Guardar'),
               const Color(0xFFF1F5F9),
               const Color(0xFF64748B),
               () {},
@@ -824,19 +824,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         ),
       ),
       (
-        group: 'Hoy',
+        group: tr('Hoy'),
         cat: 'interviews',
         row: _glamRow(
           color: const Color(0xFF534AB7),
           icon: CupertinoIcons.calendar,
-          title: 'Entrevista confirmada',
+          title: tr('Entrevista confirmada'),
           subtitle: 'Carlos M. · mañana 15:00 · videollamada',
           time: 'Hace 2 h',
           unread: true,
         ),
       ),
       (
-        group: 'Hoy',
+        group: tr('Hoy'),
         cat: 'candidates',
         row: _glamRow(
           color: const Color(0xFFBA7517),
@@ -848,7 +848,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         ),
       ),
       (
-        group: 'Esta semana',
+        group: tr('Esta semana'),
         cat: 'connections',
         row: _glamRow(
           color: const Color(0xFF1F5ED9),
@@ -862,7 +862,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             _miniBtn('Aceptar', const Color(0xFF1C1C1E), Colors.white, () {}),
             const SizedBox(width: 8),
             _miniBtn(
-              'Rechazar',
+              tr('Rechazar'),
               const Color(0xFFF1F5F9),
               const Color(0xFF64748B),
               () {},
@@ -891,12 +891,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
 
     String groupOf(String? iso) {
       final dt = DateTime.tryParse(iso ?? '')?.toLocal();
-      if (dt == null) return 'Antes';
+      if (dt == null) return tr('Antes');
       final now = DateTime.now();
       if (dt.year == now.year && dt.month == now.month && dt.day == now.day)
-        return 'Hoy';
-      if (now.difference(dt).inDays < 7) return 'Esta semana';
-      return 'Antes';
+        return tr('Hoy');
+      if (now.difference(dt).inDays < 7) return tr('Esta semana');
+      return tr('Antes');
     }
 
     // Ordena por grupo (Hoy → Esta semana → Antes) para que _renderGrouped agrupe bien.
@@ -945,7 +945,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                   ),
                   const SizedBox(width: 8),
                   _miniBtn(
-                    'Rechazar',
+                    tr('Rechazar'),
                     const Color(0xFFF1F5F9),
                     const Color(0xFF64748B),
                     () => _handleReject(n),
@@ -965,30 +965,30 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       case 'connection_request':
         return 'Nueva solicitud de conexión';
       case 'connection_accepted':
-        return 'Conexión aceptada';
+        return tr('Conexión aceptada');
       case 'message':
-        return 'Mensaje nuevo';
+        return tr('Mensaje nuevo');
       case 'like':
-        return 'Le interesó tu perfil';
+        return tr('Le interesó tu perfil');
       case 'comment':
-        return 'Nuevo comentario';
+        return tr('Nuevo comentario');
       case 'mention':
-        return 'Te mencionaron';
+        return tr('Te mencionaron');
       case 'profileView':
-        return 'Vieron tu perfil';
+        return tr('Vieron tu perfil');
       case 'jobAlert':
         return 'Vacante que te puede interesar';
       case 'job_application':
-        return 'Nueva postulación';
+        return tr('Nueva postulación');
       case 'interview':
       case 'interview_scheduled':
-        return 'Entrevista agendada';
+        return tr('Entrevista agendada');
       case 'interview_request':
-        return 'Entrevista con IA';
+        return tr('Entrevista con IA');
       case 'nexus':
-        return 'Sugerencia de Nexus';
+        return tr('Sugerencia de Nexus');
       default:
-        return 'Novedad';
+        return tr('Novedad');
     }
   }
 
@@ -1058,7 +1058,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     final dt = DateTime.tryParse(iso);
     if (dt == null) return '';
     final diff = DateTime.now().difference(dt.toLocal());
-    if (diff.inMinutes < 1) return 'Ahora';
+    if (diff.inMinutes < 1) return tr('Ahora');
     if (diff.inMinutes < 60) return 'Hace ${diff.inMinutes} min';
     if (diff.inHours < 24) return 'Hace ${diff.inHours} h';
     if (diff.inDays < 7) return 'Hace ${diff.inDays} d';
@@ -1077,8 +1077,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
           appBar: AppBar(
             backgroundColor: const Color(0xFF1E293B),
             elevation: 0,
-            title: const Text(
-              'Notificaciones',
+            title: Text(
+              tr('Notificaciones'),
               style: TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 18,
@@ -1533,8 +1533,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     // Columna centrada (maxWidth 620) — misma lección de ancho que Perfil/Feed:
     // en web ancha una lista tipo "columna" no se debe estirar a 1400px.
     return WebPage(
-      title: 'Novedades',
-      subtitle: 'Alertas y actividad de tu cuenta',
+      title: tr('Novedades'),
+      subtitle: tr('Alertas y actividad de tu cuenta'),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
@@ -1627,8 +1627,8 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
   @override
   Widget build(BuildContext context) {
     return WebPage(
-      title: 'Panel de alertas de candidatos',
-      subtitle: 'Novedades reales de tus vacantes, en un solo lugar.',
+      title: tr('Panel de alertas de candidatos'),
+      subtitle: tr('Novedades de tus vacantes, en un solo lugar.'),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1657,9 +1657,9 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
               padding: const EdgeInsets.symmetric(vertical: 40),
               child: WebEmptyState(
                 icon: CupertinoIcons.bell,
-                title: '¡Estás al día!',
+                title: tr('¡Estás al día!'),
                 subtitle:
-                    'Sin alertas nuevas.\n(Tip: revisá tus vacantes activas.)',
+                    tr('Sin alertas nuevas.\n(Tip: revisá tus vacantes activas.)'),
               ),
             );
           }
@@ -1730,7 +1730,7 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
                             ),
                           ),
                       ),
-                      const WebBadge(label: 'Nuevo'),
+                      WebBadge(label: tr('Nuevo')),
                     ],
                   ),
                   if (headline.isNotEmpty)
@@ -1746,7 +1746,7 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
                     ),
                   const SizedBox(height: 8),
                     Text(
-                      'Postuló a "$jobTitle"',
+                      tr('Se postuló a "{1}"', {'1': jobTitle}),
                       style: TextStyle(
                         fontSize: 12.5,
                         color: context.textSecondary,
@@ -1825,8 +1825,8 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const WebSectionLabel(
-                  'Próximas entrevistas',
+                WebSectionLabel(
+                  tr('Próximas entrevistas'),
                   color: kMployaBlue,
                 ),
                 FutureBuilder<List<ScheduledInterview>>(
@@ -1840,7 +1840,7 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
                     final list = snap.data!;
                     if (list.isEmpty) {
                       return Text(
-                        'Sin entrevistas agendadas.\n(Tip: programá una nueva entrevista.)',
+                        tr('Sin entrevistas agendadas.\n(Tip: programá una nueva entrevista.)'),
                         style: TextStyle(
                           fontSize: 12.5,
                           color: context.textTertiary,
@@ -1895,7 +1895,7 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
                   width: double.infinity,
                   child: WebButton(
                     icon: CupertinoIcons.add,
-                    label: 'Agregar Entrevista',
+                    label: tr('Agregar entrevista'),
                     onTap: () => Navigator.of(context).push(
                       CupertinoPageRoute(
                         builder: (_) => const SchedulingScreen(isCompany: true),
@@ -1911,8 +1911,8 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const WebSectionLabel(
-                  'Conexiones recientes',
+                WebSectionLabel(
+                  tr('Conexiones recientes'),
                   color: kMployaPurple,
                 ),
                 FutureBuilder<List<Map<String, dynamic>>>(
@@ -1951,7 +1951,7 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Todavía no tenés conexiones.\n(Tip: conectá con candidatos destacados.)',
+                            tr('Todavía no tenés conexiones.\n(Tip: conectá con candidatos destacados.)'),
                             style: TextStyle(
                               fontSize: 12.5,
                               color: context.textTertiary,
@@ -2014,7 +2014,7 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
                 SizedBox(
                   width: double.infinity,
                   child: WebButton(
-                    label: 'Ver Candidatos',
+                    label: tr('Ver candidatos'),
                     onTap: () => Navigator.of(context).push(
                       CupertinoPageRoute(
                         builder: (_) => const AtsDashboardScreen(),

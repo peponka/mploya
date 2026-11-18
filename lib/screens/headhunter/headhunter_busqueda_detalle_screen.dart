@@ -10,6 +10,7 @@ import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/headhunter/headhunter_candidate_thumb.dart';
 import '../profile_screen.dart';
 import 'headhunter_shortlist_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Detalle de una búsqueda (Headhunter) — tabs Candidatos y Pipeline.
 ///
@@ -115,8 +116,8 @@ class _HeadhunterBusquedaDetalleScreenState
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Sin shortlists'),
-          content: const Text('Todavía no creaste una shortlist para esta búsqueda.'),
+          title: Text(tr('Sin shortlists')),
+          content: Text(tr('Todavía no creaste una shortlist para esta búsqueda.')),
           actions: [
             CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
           ],
@@ -154,7 +155,7 @@ class _HeadhunterBusquedaDetalleScreenState
                   0,
                 ),
                 child: MpHeader(
-                  title: title.isEmpty ? 'Búsqueda' : title,
+                  title: title.isEmpty ? tr('Búsqueda') : title,
                   subtitle: clientName,
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
@@ -174,7 +175,7 @@ class _HeadhunterBusquedaDetalleScreenState
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: MpTokens.screenPadding),
                 child: MpSegmentedFilter(
-                  options: const [MpFilterOption('Candidatos'), MpFilterOption('Pipeline')],
+                  options: [MpFilterOption(tr('Candidatos')), MpFilterOption('Pipeline')],
                   selectedIndex: _tab,
                   onChanged: (i) => setState(() => _tab = i),
                 ),
@@ -227,7 +228,7 @@ class _HeadhunterBusquedaDetalleScreenState
             delegate: SliverChildListDelegate([
               MpTextField(
                 controller: _search,
-                placeholder: 'Buscar candidato por nombre...',
+                placeholder: tr('Buscar candidato por nombre…'),
                 icon: CupertinoIcons.search,
                 onChanged: (_) => setState(() {}),
               ),
@@ -252,7 +253,7 @@ class _HeadhunterBusquedaDetalleScreenState
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
                   child: Center(
-                    child: Text('Sin candidatos en este filtro.',
+                    child: Text(tr('Sin candidatos en este filtro.'),
                         style: MpTokens.body.copyWith(color: s.textSecondary)),
                   ),
                 )
@@ -354,10 +355,9 @@ class _HeadhunterBusquedaDetalleScreenState
   Widget _emptyPipeline() {
     return MpEmptyState(
       icon: CupertinoIcons.person_3,
-      title: 'Sin candidatos todavía',
-      message: 'Descubrí matches reales o agregá candidatos desde el Talent '
-          'Pool para armar el pipeline de esta búsqueda.',
-      actionLabel: 'Descubrir matches',
+      title: tr('Sin candidatos todavía'),
+      message: tr('Descubrí matches reales o agregá candidatos desde el Talent Pool para armar el pipeline de esta búsqueda.'),
+      actionLabel: tr('Descubrir matches'),
       onAction: _descubrirMatches,
     );
   }
@@ -457,7 +457,7 @@ class _HeadhunterBusquedaDetalleScreenState
               style: MpTokens.label.copyWith(color: s.text)),
           if (matchScore != null) ...[
             const SizedBox(height: 2),
-            Text('${(matchScore * 100).round()}% match',
+            Text(tr('{1}% match', {'1': (matchScore * 100).round()}),
                 style: MpTokens.micro.copyWith(color: MpTokens.successDeep)),
           ],
         ],
@@ -469,7 +469,7 @@ class _HeadhunterBusquedaDetalleScreenState
     final stage = await showCupertinoModalPopup<String>(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Mover a etapa'),
+        title: Text(tr('Mover a etapa')),
         actions: [
           for (final st in kPipelineStages)
             CupertinoActionSheetAction(
@@ -480,7 +480,7 @@ class _HeadhunterBusquedaDetalleScreenState
         cancelButton: CupertinoActionSheetAction(
           isDefaultAction: true,
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -504,15 +504,15 @@ class _HeadhunterBusquedaDetalleScreenState
     final feeText = await showCupertinoDialog<String>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Registrar colocación'),
+        title: Text(tr('Registrar colocación')),
         content: Column(
           children: [
             const SizedBox(height: MpTokens.space8),
-            const Text('Fee acordado (opcional, se puede cargar después)'),
+            Text(tr('Fee acordado (opcional, se puede cargar después)')),
             const SizedBox(height: MpTokens.space8),
             CupertinoTextField(
               controller: feeController,
-              placeholder: 'Monto en USD',
+              placeholder: tr('Monto en USD'),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               autofocus: true,
             ),
@@ -521,12 +521,12 @@ class _HeadhunterBusquedaDetalleScreenState
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Omitir'),
+            child: Text(tr('Omitir')),
           ),
           CupertinoDialogAction(
             isDefaultAction: true,
             onPressed: () => Navigator.pop(ctx, feeController.text),
-            child: const Text('Guardar'),
+            child: Text(tr('Guardar')),
           ),
         ],
       ),
@@ -555,7 +555,7 @@ class _HeadhunterBusquedaDetalleScreenState
             children: [
               Expanded(
                 child: MpButton(
-                  label: 'Agregar candidato',
+                  label: tr('Agregar candidato'),
                   icon: CupertinoIcons.person_add,
                   variant: MpButtonVariant.neutral,
                   expand: true,
@@ -565,7 +565,7 @@ class _HeadhunterBusquedaDetalleScreenState
               const SizedBox(width: MpTokens.space8),
               Expanded(
                 child: MpButton(
-                  label: 'Descubrir matches',
+                  label: tr('Descubrir matches'),
                   icon: CupertinoIcons.sparkles,
                   variant: MpButtonVariant.neutral,
                   expand: true,
@@ -579,7 +579,7 @@ class _HeadhunterBusquedaDetalleScreenState
             children: [
               Expanded(
                 child: MpButton(
-                  label: 'Crear shortlist',
+                  label: tr('Crear shortlist'),
                   icon: CupertinoIcons.star,
                   variant: MpButtonVariant.outline,
                   expand: true,
@@ -589,7 +589,7 @@ class _HeadhunterBusquedaDetalleScreenState
               const SizedBox(width: MpTokens.space8),
               Expanded(
                 child: MpButton(
-                  label: 'Ver shortlist',
+                  label: tr('Ver shortlist'),
                   icon: CupertinoIcons.list_bullet,
                   expand: true,
                   onPressed: _verShortlists,
@@ -603,10 +603,10 @@ class _HeadhunterBusquedaDetalleScreenState
   }
 
   String _statusLabel(String status) => switch (status) {
-        'en_proceso' => 'En proceso',
-        'en_pausa' => 'En pausa',
-        'cerrada' => 'Cerrada',
-        _ => 'Abierta',
+        'en_proceso' => tr('En proceso'),
+        'en_pausa' => tr('En pausa'),
+        'cerrada' => tr('Cerrada'),
+        _ => tr('Abierta'),
       };
 
   MpStatus _statusToMpStatus(String status) => switch (status) {
@@ -694,8 +694,8 @@ class _AgregarCandidatoScreenState extends State<_AgregarCandidatoScreen> {
                   MpTokens.screenPadding, MpTokens.space8, MpTokens.screenPadding, 0,
                 ),
                 child: MpHeader(
-                  title: 'Agregar candidato',
-                  subtitle: 'Del Talent Pool público',
+                  title: tr('Agregar candidato'),
+                  subtitle: tr('Del Talent Pool público'),
                   onBack: () => Navigator.of(context).pop(true),
                 ),
               ),
@@ -705,7 +705,7 @@ class _AgregarCandidatoScreenState extends State<_AgregarCandidatoScreen> {
                 ),
                 child: CupertinoSearchTextField(
                   controller: _search,
-                  placeholder: 'Buscar por nombre',
+                  placeholder: tr('Buscar por nombre'),
                   onChanged: (_) => setState(() {}),
                 ),
               ),
@@ -740,7 +740,7 @@ class _AgregarCandidatoScreenState extends State<_AgregarCandidatoScreen> {
       subtitle: headline.isEmpty ? null : headline,
       showChevron: false,
       trailing: MpButton(
-        label: adding ? '' : 'Agregar',
+        label: adding ? '' : tr('Agregar'),
         icon: adding ? null : CupertinoIcons.add,
         size: MpButtonSize.small,
         loading: adding,

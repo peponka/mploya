@@ -26,6 +26,7 @@ import 'headhunter/headhunter_interviews_screen.dart';
 import 'profile_screen.dart';
 import 'scheduling_screen.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MessagingScreen — inbox & matches reales (Premium "No-Line" Theme)
@@ -82,21 +83,21 @@ class _MessagingScreenState extends State<MessagingScreen> {
       {'text': '¡Sí! Me encanta. ¿Grabamos hoy?', 'isMe': false, 'time': '09:25'},
     ],
     'demo_alex': [
-      {'text': 'Hola Alex, ¿cómo va el diseño de la app?', 'isMe': true, 'time': 'Ayer'},
-      {'text': 'Hola! Muy bien, ya tengo listos los wireframes de la sección de vacantes.', 'isMe': false, 'time': 'Ayer'},
-      {'text': 'Buenísimo, los revisamos en la reunión del lunes.', 'isMe': true, 'time': 'Ayer'},
+      {'text': 'Hola Alex, ¿cómo va el diseño de la app?', 'isMe': true, 'time': tr('Ayer')},
+      {'text': 'Hola! Muy bien, ya tengo listos los wireframes de la sección de vacantes.', 'isMe': false, 'time': tr('Ayer')},
+      {'text': 'Buenísimo, los revisamos en la reunión del lunes.', 'isMe': true, 'time': tr('Ayer')},
     ],
     'demo_martin': [
       {'text': 'Hola Martín, te envío el brief del proyecto.', 'isMe': false, 'time': '08:30'},
       {'text': 'Recibido, lo reviso con el equipo de diseño y te comento.', 'isMe': true, 'time': '08:45'},
     ],
     'demo_camila': [
-      {'text': 'Hola Camila, ¿pudiste ver los resultados del test de usuario?', 'isMe': true, 'time': 'Ayer'},
-      {'text': '¡Sí! El video de la entrevista quedó increíble, el feedback es super positivo.', 'isMe': false, 'time': 'Ayer'},
+      {'text': 'Hola Camila, ¿pudiste ver los resultados del test de usuario?', 'isMe': true, 'time': tr('Ayer')},
+      {'text': '¡Sí! El video de la entrevista quedó increíble, el feedback es super positivo.', 'isMe': false, 'time': tr('Ayer')},
     ],
     'demo_lucas': [
-      {'text': 'Hola Lucas, ¿cuándo agendamos la sesión de feedback?', 'isMe': false, 'time': 'Ayer'},
-      {'text': 'Dale, agendamos para el jueves por la mañana.', 'isMe': true, 'time': 'Ayer'},
+      {'text': 'Hola Lucas, ¿cuándo agendamos la sesión de feedback?', 'isMe': false, 'time': tr('Ayer')},
+      {'text': 'Dale, agendamos para el jueves por la mañana.', 'isMe': true, 'time': tr('Ayer')},
     ],
     'demo_valentina': [
       {'text': 'Hola Valentina, muchas gracias por la oportunidad.', 'isMe': false, 'time': 'Lun'},
@@ -314,7 +315,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
             const SizedBox(height: 12),
             Container(width: 36, height: 4, decoration: BoxDecoration(color: ctx.dividerColor, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 16),
-            Text('Nuevo Mensaje', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: ctx.textPrimary)),
+            Text(tr('Nuevo mensaje'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: ctx.textPrimary)),
             const SizedBox(height: 16),
             Expanded(
               child: StreamBuilder<List<Map<String, dynamic>>>(
@@ -326,7 +327,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                     (c['requester_id'] == _currentUserId || c['addressee_id'] == _currentUserId)
                   ).toList();
                   if (accepted.isEmpty) {
-                    return Center(child: Text('No tenés conexiones aún', style: TextStyle(color: ctx.textSecondary)));
+                    return Center(child: Text(tr('No tenés conexiones todavía'), style: TextStyle(color: ctx.textSecondary)));
                   }
                   return StreamBuilder<List<Map<String, dynamic>>>(
                     stream: _usuariosStream,
@@ -461,7 +462,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 : (ultimo['content']?.toString() ??
                       ultimo['text']?.toString() ??
                       ''))
-          : 'Todavía no se escribieron.',
+          : tr('Todavía no se escribieron.'),
       hora: ultimo != null ? timeAgo(ultimo['created_at']) : '',
       sinLeer: _sinLeerDe(u),
     );
@@ -495,9 +496,9 @@ class _MessagingScreenState extends State<MessagingScreen> {
         );
 
     return [
-      chip('Todos · $total', 'todos'),
-      chip('Sin leer · $sinLeer', 'noleidos'),
-      chip('Empresas · $empresas', 'empresas'),
+      chip(tr('Todos · {1}', {'1': total}), 'todos'),
+      chip(tr('Sin leer · {1}', {'1': sinLeer}), 'noleidos'),
+      chip(tr('Empresas · {1}', {'1': empresas}), 'empresas'),
     ];
   }
 
@@ -530,7 +531,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
   List<CandAccionContexto> _accionesDe(NexUser u) => [
         CandAccionContexto(
           icono: CupertinoIcons.person_fill,
-          etiqueta: 'Ver perfil',
+          etiqueta: tr('Ver perfil'),
           onTap: () => Navigator.of(context).push(
             CupertinoPageRoute(builder: (_) => _profileFor(u)),
           ),
@@ -538,8 +539,8 @@ class _MessagingScreenState extends State<MessagingScreen> {
         CandAccionContexto(
           icono: CupertinoIcons.calendar,
           etiqueta: _viewerAccountType == 'headhunter'
-              ? 'Ver entrevistas'
-              : 'Agendar entrevista',
+              ? tr('Ver entrevistas')
+              : tr('Agendar entrevista'),
           onTap: () => Navigator.of(context).push(
             CupertinoPageRoute(
               builder: (_) => _viewerAccountType == 'headhunter'
@@ -596,7 +597,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(height: candTopInset(context)),
-          const CandEncabezado(titulo: 'Mensajes', subtitulo: 'Cargando…'),
+          CandEncabezado(titulo: 'Mensajes', subtitulo: tr('Cargando…')),
           const Expanded(child: CandCargandoLista(cantidad: 4)),
         ],
       );
@@ -758,9 +759,9 @@ class _MessagingScreenState extends State<MessagingScreen> {
 
   String _subtitulo() {
     final sinLeer = _contactos.fold<int>(0, (t, u) => t + _sinLeerDe(u));
-    if (sinLeer > 0) return '$sinLeer sin leer';
+    if (sinLeer > 0) return tr('{1} sin leer', {'1': sinLeer});
     final n = _contactos.length;
-    return n == 0 ? 'Sin conversaciones' : '$n ${n == 1 ? 'contacto' : 'contactos'}';
+    return n == 0 ? tr('Sin conversaciones') : '$n ${n == 1 ? 'contacto' : 'contactos'}';
   }
 
   /// Bandeja sin conversaciones.
@@ -773,29 +774,29 @@ class _MessagingScreenState extends State<MessagingScreen> {
     if (_searchQuery.trim().isNotEmpty) {
       return CandVacio(
         icono: CupertinoIcons.search,
-        titulo: 'Sin resultados',
-        detalle: 'Nadie de tu red coincide con "$_searchQuery".',
+        titulo: tr('Sin resultados'),
+        detalle: tr('Nadie de tu red coincide con "{1}".', {'1': _searchQuery}),
       );
     }
     if (_convFilter == 'noleidos') {
-      return const CandVacio(
+      return CandVacio(
         icono: CupertinoIcons.checkmark_circle,
-        titulo: 'No tenés mensajes sin leer',
-        detalle: 'Estás al día con toda tu bandeja.',
+        titulo: tr('No tenés mensajes sin leer'),
+        detalle: tr('Estás al día con toda tu bandeja.'),
       );
     }
     if (_convFilter == 'empresas') {
-      return const CandVacio(
+      return CandVacio(
         icono: CupertinoIcons.building_2_fill,
-        titulo: 'Todavía no hablaste con empresas',
-        detalle: 'Cuando una empresa te escriba, la vas a ver acá.',
+        titulo: tr('Todavía no hablaste con empresas'),
+        detalle: tr('Cuando una empresa te escriba, la vas a ver acá.'),
       );
     }
-    return const CandVacio(
+    return CandVacio(
       icono: CupertinoIcons.chat_bubble_2,
-      titulo: 'Todavía no tenés mensajes',
+      titulo: tr('Todavía no tenés mensajes'),
       detalle:
-          'Cuando conectes con alguien vas a poder escribirle desde acá.',
+          tr('Cuando conectes con alguien vas a poder escribirle desde acá.'),
     );
   }
 }
@@ -841,7 +842,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
   bool _otherIsTyping = false;
   RealtimeChannel? _typingChannel;
   DateTime? _lastTypingEvent;
-  String _myDisplayName = 'Usuario';
+  String _myDisplayName = tr('Usuario');
 
   NexUser get _visibleOtherUser => protectCandidateForHeadhunter(
         widget.otherUser,
@@ -910,7 +911,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
     try {
       final row = await loadMyProfile();
       if (row != null && mounted) {
-        setState(() => _myDisplayName = row['name']?.toString() ?? 'Usuario');
+        setState(() => _myDisplayName = row['name']?.toString() ?? tr('Usuario'));
       }
     } catch (e, stackTrace) {
       FirebaseCrashlytics.instance.recordError(
@@ -988,14 +989,13 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
         showCupertinoDialog(
           context: context,
           builder: (ctx) => CupertinoAlertDialog(
-            title: const Text('Datos protegidos'),
-            content: const Text(
-              'No podés compartir emails ni teléfonos por chat. '
-              'Usá las herramientas de Mploya para coordinar entrevistas.',
+            title: Text(tr('Datos protegidos')),
+            content: Text(
+              tr('No podés compartir emails ni teléfonos por chat. Usá las herramientas de Mploya para coordinar entrevistas.'),
             ),
             actions: [
               CupertinoDialogAction(
-                child: const Text('Entendido'),
+                child: Text(tr('Entendido')),
                 onPressed: () => Navigator.pop(ctx),
               ),
             ],
@@ -1015,13 +1015,13 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
         showCupertinoDialog(
           context: context,
           builder: (ctx) => CupertinoAlertDialog(
-            title: const Text('Contenido no permitido'),
+            title: Text(tr('Contenido no permitido')),
             content: Text(
-              moderation.reason ?? 'Este mensaje no cumple con las normas de la comunidad.',
+              moderation.reason ?? tr('Este mensaje no cumple con las normas de la comunidad.'),
             ),
             actions: [
               CupertinoDialogAction(
-                child: const Text('Entendido'),
+                child: Text(tr('Entendido')),
                 onPressed: () => Navigator.pop(ctx),
               ),
             ],
@@ -1068,7 +1068,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
             showCupertinoDialog(
               context: context,
               builder: (context) => CupertinoAlertDialog(
-                title: const Text('Error DB'),
+                title: Text(tr('No se pudo enviar')),
                 content: Text(e.toString()),
                 actions: [
                   CupertinoDialogAction(
@@ -1126,14 +1126,13 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
           showCupertinoDialog(
             context: context,
             builder: (ctx) => CupertinoAlertDialog(
-              title: const Text('Permisos Necesarios'),
-              content: const Text(
-                'Para iniciar una videollamada necesitás permitir '
-                'acceso a la cámara y al micrófono en Ajustes.',
+              title: Text(tr('Permisos necesarios')),
+              content: Text(
+                tr('Para iniciar una videollamada necesitás permitir acceso a la cámara y al micrófono en Ajustes.'),
               ),
               actions: [
                 CupertinoDialogAction(
-                  child: const Text('Abrir Ajustes'),
+                  child: Text(tr('Abrir ajustes')),
                   onPressed: () {
                     Navigator.pop(ctx);
                     openAppSettings();
@@ -1141,7 +1140,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                 ),
                 CupertinoDialogAction(
                   isDestructiveAction: true,
-                  child: const Text('Cancelar'),
+                  child: Text(tr('Cancelar')),
                   onPressed: () => Navigator.pop(ctx),
                 ),
               ],
@@ -1182,8 +1181,8 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
     try {
       await Supabase.instance.client.functions.invoke('send-fcm', body: {
         'target_user_id': _otherId,
-        'title': '📹 Videollamada entrante',
-        'body': '$myName te está llamando. Abrí el chat para unirte.',
+        'title': tr('📹 Videollamada entrante'),
+        'body': tr('{1} te está llamando. Abrí el chat para unirte.', {'1': myName}),
         'data': {'type': 'call', 'channel_name': roomId, 'caller_name': myName},
       });
     } catch (e) {
@@ -1214,19 +1213,19 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
     showCupertinoModalPopup(
       context: context,
       builder: (ctx) => CupertinoActionSheet(
-        title: const Text('Enviar archivo'),
+        title: Text(tr('Enviar archivo')),
         actions: [
           CupertinoActionSheetAction(
             onPressed: () async {
               Navigator.pop(ctx);
               await _pickAndSendImage();
             },
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(CupertinoIcons.photo_fill, color: Color(0xFF34C759), size: 22),
                 SizedBox(width: 10),
-                Text('Foto / Imagen'),
+                Text(tr('Foto / Imagen')),
               ],
             ),
           ),
@@ -1235,12 +1234,12 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
               Navigator.pop(ctx);
               await _pickAndSendFile();
             },
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(CupertinoIcons.doc_fill, color: Color(0xFF007AFF), size: 22),
                 SizedBox(width: 10),
-                Text('Documento / PDF'),
+                Text(tr('Documento / PDF')),
               ],
             ),
           ),
@@ -1248,7 +1247,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
         cancelButton: CupertinoActionSheetAction(
           isDestructiveAction: true,
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -1368,7 +1367,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                         child: Text(
                           otherUser.headline.isNotEmpty
                               ? otherUser.headline
-                              : 'Conexión activa',
+                              : tr('Conexión activa'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1398,7 +1397,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
             ],
             _headerAction(
               icon: CupertinoIcons.person_fill,
-              label: 'Ver Perfil',
+              label: tr('Ver perfil'),
               onTap: () => Navigator.of(context).push(
                 CupertinoPageRoute(builder: (_) => ProfileScreen(
                   user: widget.otherUser,
@@ -1577,7 +1576,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                       Expanded(
                         child: CupertinoTextField(
                           controller: _controller,
-                          placeholder: 'Escribe un mensaje...',
+                          placeholder: tr('Escribí un mensaje…'),
                           placeholderStyle: TextStyle(color: context.textTertiary, fontFamily: 'DM Sans'),
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                           style: TextStyle(fontSize: 16, color: context.textPrimary),
@@ -1595,7 +1594,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                       CupertinoButton(
                         padding: EdgeInsets.zero,
                         minimumSize: Size.zero,
-                        onPressed: () => MployaToast.info(context, 'Los mensajes de voz estarán disponibles muy pronto'),
+                        onPressed: () => MployaToast.info(context, tr('Los mensajes de voz estarán disponibles muy pronto')),
                         child: Icon(CupertinoIcons.mic_fill, size: 22, color: context.textTertiary),
                       ),
                       const SizedBox(width: 10),
@@ -1655,21 +1654,21 @@ class _EmptyChat extends StatelessWidget {
     final icebreakers = <String>[];
 
     if (isCompany) {
-      icebreakers.add('¡Hola! Me interesa mucho la propuesta de $name. ¿Podemos charlar?');
+      icebreakers.add(tr('¡Hola! Me interesa mucho la propuesta de {1}. ¿Podemos charlar?', {'1': name}));
       if (tags.isNotEmpty) {
-        icebreakers.add('Vi que buscan perfil ${tags.first}. Tengo experiencia en eso. ¿Coordinamos?');
+        icebreakers.add(tr('Vi que buscan perfil {1}. Tengo experiencia en eso. ¿Coordinamos?', {'1': tags.first}));
       }
-      icebreakers.add('¡Buenas! Me encantaría conocer más sobre las oportunidades en $name.');
+      icebreakers.add(tr('¡Buenas! Me encantaría conocer más sobre las oportunidades en {1}.', {'1': name}));
     } else {
       if (headline.isNotEmpty) {
-        icebreakers.add('Hola $name, vi tu perfil de "$headline". ¡Muy interesante!');
+        icebreakers.add(tr('Hola {1}, vi tu perfil de "{2}". ¡Muy interesante!', {'1': name, '2': headline}));
       } else {
-        icebreakers.add('¡Hola $name! Me encantó tu video pitch.');
+        icebreakers.add(tr('¡Hola {1}! Me encantó tu video.', {'1': name}));
       }
       if (tags.isNotEmpty) {
         icebreakers.add('Vi que trabajás con ${tags.take(2).join(' y ')}. ¡Tenemos mucho en común!');
       }
-      icebreakers.add('Hola $name, me gustaría conectar y explorar sinergias. ¿Cómo estás?');
+      icebreakers.add(tr('Hola {1}, me gustaría conectar y ver cómo podemos colaborar. ¿Cómo estás?', {'1': name}));
     }
 
     return icebreakers.take(3).toList();
@@ -1735,13 +1734,13 @@ class _EmptyChat extends StatelessWidget {
                 ),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(CupertinoIcons.sparkles, color: Colors.white, size: 14),
                   SizedBox(width: 6),
                   Text(
-                    'IA sugiere empezar con...',
+                    tr('La IA sugiere empezar con…'),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 12,
@@ -1844,7 +1843,7 @@ class _MessageBubble extends StatelessWidget {
   bool get _isCallMessage => text.startsWith('📹 CALL:');
   String get _callChannel => text.split('\n').first.replaceFirst('📹 CALL:', '').trim();
   String get _callCallerName => text.contains('\n') ? text.split('\n').last.replaceAll(' te está llamando.', '').trim() : '';
-  bool get _isVideoReply => text.contains('Video Reply') && text.contains('https://');
+  bool get _isVideoReply => text.contains(tr('Responder con video')) && text.contains('https://');
   String get _extractVideoUrl {
     final lines = text.split('\n');
     for (final line in lines) {
@@ -1946,7 +1945,7 @@ class _MessageBubble extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        fileName ?? 'Archivo',
+                                        fileName ?? tr('Archivo'),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
@@ -2082,7 +2081,7 @@ class _CallMessageBubble extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Videollamada',
+                  Text(tr('Videollamada'),
                       style: TextStyle(
                         fontSize: 15, fontWeight: FontWeight.w600,
                         color: isMe ? Colors.white : context.textPrimary,
@@ -2107,12 +2106,12 @@ class _CallMessageBubble extends StatelessWidget {
                   color: const Color(0xFF34C759),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(CupertinoIcons.video_camera_solid, size: 16, color: Colors.white),
                     SizedBox(width: 6),
-                    Text('Unirse', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                    Text(tr('Unirse'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                   ],
                 ),
               ),
@@ -2188,7 +2187,7 @@ class _VideoReplyBubble extends StatelessWidget {
                   const Icon(CupertinoIcons.videocam_fill, color: Colors.white70, size: 16),
                   const SizedBox(width: 6),
                   Text(
-                    'Video Reply',
+                    tr('Responder con video'),
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 12,
@@ -2272,8 +2271,8 @@ class _FullScreenVideoPlayerState extends State<_FullScreenVideoPlayer> {
                   ),
                 ),
                 const Spacer(),
-                const Text(
-                  'Video Reply',
+                Text(
+                  tr('Responder con video'),
                   style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700),
                 ),
                 const Spacer(),

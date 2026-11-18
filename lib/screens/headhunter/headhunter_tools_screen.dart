@@ -7,6 +7,7 @@ import '../saved_profiles_screen.dart';
 import 'headhunter_interviews_screen.dart';
 import 'headhunter_publish_job_screen.dart';
 import 'headhunter_talent_pool_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Herramientas de Headhunter.
 ///
@@ -35,7 +36,7 @@ class HeadhunterToolsScreen extends StatelessWidget {
           return CupertinoPageScaffold(
             backgroundColor: s.bg,
             navigationBar: CupertinoNavigationBar(
-              middle: const Text('Mis herramientas'),
+              middle: Text(tr('Mis herramientas')),
               backgroundColor: s.card,
               border: null,
             ),
@@ -48,10 +49,10 @@ class HeadhunterToolsScreen extends StatelessWidget {
                   MpTokens.space40,
                 ),
                 children: [
-                  Text('Gestiona tu reclutamiento', style: MpTokens.h1.copyWith(color: s.text)),
+                  Text(tr('Gestioná tu reclutamiento'), style: MpTokens.h1.copyWith(color: s.text)),
                   const SizedBox(height: MpTokens.space4),
                   Text(
-                    'Accesos conectados a funciones reales de tu cuenta',
+                    tr('Accesos directos a las funciones de tu cuenta'),
                     style: MpTokens.body.copyWith(color: s.textSecondary),
                   ),
                   const SizedBox(height: MpTokens.space24),
@@ -61,7 +62,7 @@ class HeadhunterToolsScreen extends StatelessWidget {
                         child: _quick(
                           context,
                           CupertinoIcons.calendar,
-                          'Entrevistas',
+                          tr('Entrevistas'),
                           MpTokens.catOrange,
                           const HeadhunterInterviewsScreen(),
                         ),
@@ -71,7 +72,7 @@ class HeadhunterToolsScreen extends StatelessWidget {
                         child: _quick(
                           context,
                           CupertinoIcons.bookmark_fill,
-                          'Guardados',
+                          tr('Guardados'),
                           MpTokens.success,
                           const SavedProfilesScreen(),
                         ),
@@ -79,46 +80,46 @@ class HeadhunterToolsScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: MpTokens.space24),
-                  MpSectionHeader(title: 'Talento y búsquedas'),
+                  MpSectionHeader(title: tr('Talento y búsquedas')),
                   const SizedBox(height: MpTokens.space12),
                   MpRowGroup(
                     rows: [
                       MpListRow(
                         leading: const MpIconTile(icon: CupertinoIcons.person_2_fill, color: MpTokens.primary),
-                        title: 'Talent Pool',
-                        subtitle: 'Talento público disponible',
+                        title: tr('Talent Pool'),
+                        subtitle: tr('Talento público disponible'),
                         onTap: () => _push(context, const HeadhunterTalentPoolScreen()),
                       ),
                       MpListRow(
                         leading: const MpIconTile(icon: CupertinoIcons.briefcase_fill, color: MpTokens.catBlue),
-                        title: 'Mis vacantes',
-                        subtitle: 'Posiciones publicadas desde tu cuenta',
+                        title: tr('Mis vacantes'),
+                        subtitle: tr('Posiciones publicadas desde tu cuenta'),
                         onTap: () => _push(context, const JobsScreen()),
                       ),
                       MpListRow(
                         leading: const MpIconTile(icon: CupertinoIcons.add_circled_solid, color: MpTokens.catPurple),
-                        title: 'Publicar vacante',
-                        subtitle: 'Crea una posición con campos reales',
+                        title: tr('Publicar vacante'),
+                        subtitle: tr('Creá un puesto nuevo'),
                         onTap: () => _push(context, const HeadhunterPublishJobScreen()),
                       ),
                     ],
                   ),
                   const SizedBox(height: MpTokens.space24),
-                  MpSectionHeader(title: 'Comunicación'),
+                  MpSectionHeader(title: tr('Comunicación')),
                   const SizedBox(height: MpTokens.space12),
                   MpRowGroup(
                     rows: [
                       MpListRow(
                         leading: const MpIconTile(icon: CupertinoIcons.chat_bubble_2_fill, color: MpTokens.catGreen),
                         title: 'Mensajes',
-                        subtitle: 'Conversaciones activas',
+                        subtitle: tr('Conversaciones activas'),
                         onTap: () => _push(context, const MessagingScreen()),
                       ),
                     ],
                   ),
                   const SizedBox(height: MpTokens.space20),
                   Text(
-                    'Las herramientas de IA, clientes, evaluaciones y plantillas se habilitarán solo cuando exista soporte real.',
+                    tr('Más herramientas van a estar disponibles pronto.'),
                     textAlign: TextAlign.center,
                     style: MpTokens.caption.copyWith(color: s.textTertiary, height: 1.4),
                   ),

@@ -25,6 +25,7 @@ import 'admin_dashboard_screen.dart';
 import '../widgets/web_ui.dart';
 import '../services/my_profile_service.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../l10n/tr.dart';
 
 /// Pantalla privada del usuario: todas las herramientas que usa él mismo,
 /// separadas de su perfil público. Agrupadas por los mismos 4 pilares que la
@@ -38,8 +39,8 @@ class MisHerramientasScreen extends StatelessWidget {
   bool get _isCompany =>
       profile.accountType == 'empresa' || profile.accountType == 'headhunter';
 
-  static const _subtitle = 'Todo lo que usás vos para mostrarte y crecer, en un solo lugar.';
-  static const _subtitleCompany = 'Todo lo que usás para reclutar y crecer, en un solo lugar.';
+  static String get _subtitle => tr('Todo lo que usás vos para mostrarte y crecer, en un solo lugar.');
+  static String get _subtitleCompany => tr('Todo lo que usás para reclutar y crecer, en un solo lugar.');
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +66,7 @@ class MisHerramientasScreen extends StatelessWidget {
 
     if (wide) {
       return WebPage(
-        title: 'Mis herramientas',
+        title: tr('Mis herramientas'),
         subtitle: _isCompany ? _subtitleCompany : _subtitle,
         child: body,
       );
@@ -74,7 +75,7 @@ class MisHerramientasScreen extends StatelessWidget {
     return CupertinoPageScaffold(
       backgroundColor: context.isDark ? NexTheme.darkBg : const Color(0xFFF7F8FA),
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Mis herramientas'),
+        middle: Text(tr('Mis herramientas')),
         backgroundColor: context.isDark ? NexTheme.darkBg : CupertinoColors.white,
         border: null,
       ),
@@ -85,73 +86,73 @@ class MisHerramientasScreen extends StatelessWidget {
   // ── Candidato / Confidencial ───────────────────────────────────────────────
   List<Widget> _candidateSections(BuildContext context) => [
         _PillarSection(
-          title: 'Mostrate',
-          subtitle: 'Tu carta de presentación',
+          title: tr('Mostrate'),
+          subtitle: tr('Tu carta de presentación'),
           tiles: [
             _ToolTile(
               icon: CupertinoIcons.videocam_fill,
               color: const Color(0xFF185FA5),
-              title: 'Actualizar mi pitch',
-              subtitle: 'Grabá o reemplazá tu video de 60s',
+              title: tr('Actualizar mi video'),
+              subtitle: tr('Grabá o reemplazá tu video de 60 segundos'),
               onTap: () => _push(context, const OnboardingPitchScreen(isCompany: false)),
             ),
             _ToolTile(
               icon: CupertinoIcons.doc_text_fill,
               color: const Color(0xFFD97706),
-              title: 'CV con IA',
-              subtitle: 'Generá un CV de respaldo automático',
+              title: tr('CV con IA'),
+              subtitle: tr('Generá un CV de respaldo automático'),
               onTap: () => _push(context, const ResumeBuilderScreen()),
             ),
           ],
         ),
         _PillarSection(
-          title: 'Que te descubran',
-          subtitle: 'Aparecé ante más empresas',
+          title: tr('Que te descubran'),
+          subtitle: tr('Aparecé ante más empresas'),
           tiles: [
             _ToolTile(
               icon: CupertinoIcons.rocket_fill,
               color: MployaTheme.brandAccent,
-              title: 'Impulsar mi perfil',
-              subtitle: 'Multiplicá tu alcance en el feed',
+              title: tr('Impulsar mi perfil'),
+              subtitle: tr('Multiplicá tu alcance en el feed'),
               onTap: () => _push(context, const BoostProfileScreen(isCompany: false)),
             ),
             _ToolTile(
               icon: CupertinoIcons.eye_fill,
               color: const Color(0xFF0EA5E9),
-              title: 'Quién vio mi perfil',
+              title: tr('Quién vio mi perfil'),
               onTap: () => _push(context, const ProfileViewersScreen()),
             ),
             _ToolTile(
               icon: CupertinoIcons.chart_bar_fill,
               color: const Color(0xFF3D84EA),
-              title: 'Estadísticas de mi perfil',
+              title: tr('Estadísticas de mi perfil'),
               onTap: () => _push(context, const ProfileAnalyticsDashboardScreen()),
             ),
             _ToolTile(
               icon: CupertinoIcons.bookmark_fill,
               color: const Color(0xFFEAB308),
-              title: 'Guardados',
-              subtitle: 'Empresas y ofertas que marcaste',
+              title: tr('Guardados'),
+              subtitle: tr('Empresas y ofertas que marcaste'),
               onTap: () => _push(context, const SavedProfilesScreen()),
             ),
           ],
         ),
         _PillarSection(
-          title: 'Preparate y crecé',
-          subtitle: 'Llegá listo a la entrevista',
+          title: tr('Preparate y crecé'),
+          subtitle: tr('Llegá listo a la entrevista'),
           tiles: [
             _ToolTile(
               icon: CupertinoIcons.checkmark_seal_fill,
               color: const Color(0xFF059669),
-              title: 'Validá tus skills',
-              subtitle: 'Certificá tus habilidades con IA',
+              title: tr('Validá tus habilidades'),
+              subtitle: tr('Certificá tus habilidades con IA'),
               onTap: () => _push(context, const SkillAssessmentScreen()),
             ),
             _ToolTile(
               icon: CupertinoIcons.lightbulb_fill,
               color: const Color(0xFF2563EB),
-              title: 'Practicá entrevistas',
-              subtitle: 'Simulá una entrevista con IA',
+              title: tr('Practicá entrevistas'),
+              subtitle: tr('Simulá una entrevista con IA'),
               onTap: () => _push(
                 context,
                 InterviewPrepScreen(
@@ -163,21 +164,21 @@ class MisHerramientasScreen extends StatelessWidget {
             _ToolTile(
               icon: CupertinoIcons.flame_fill,
               color: const Color(0xFF1F5ED9),
-              title: 'Reto de pitch',
-              subtitle: 'Mejorá tu pitch con desafíos',
+              title: tr('Desafío de video'),
+              subtitle: tr('Mejorá tu video con desafíos'),
               onTap: () => _push(context, const PitchChallengeScreen()),
             ),
           ],
         ),
         _PillarSection(
-          title: 'Conectá',
-          subtitle: 'Hacé crecer tu red',
+          title: tr('Conectá'),
+          subtitle: tr('Hacé crecer tu red'),
           tiles: [
             _ToolTile(
               icon: CupertinoIcons.person_2_fill,
               color: const Color(0xFF14B8A6),
-              title: 'Invitá y sumá contactos',
-              subtitle: 'Compartí Mploya con tu red',
+              title: tr('Invitá y sumá contactos'),
+              subtitle: tr('Compartí Mploya con tu red'),
               onTap: () => _push(context, const ReferralScreen()),
             ),
           ],
@@ -187,40 +188,40 @@ class MisHerramientasScreen extends StatelessWidget {
   // ── Empresa / Headhunter ───────────────────────────────────────────────────
   List<Widget> _companySections(BuildContext context) => [
         _PillarSection(
-          title: 'Descubrí talento',
-          subtitle: 'Encontrá a la persona indicada',
+          title: tr('Descubrí talento'),
+          subtitle: tr('Encontrá a la persona indicada'),
           tiles: [
             _ToolTile(
               icon: CupertinoIcons.bookmark_fill,
               color: const Color(0xFFEAB308),
-              title: 'Candidatos guardados',
-              subtitle: 'Perfiles que marcaste para revisar',
+              title: tr('Candidatos guardados'),
+              subtitle: tr('Perfiles que marcaste para revisar'),
               onTap: () => _push(context, const SavedProfilesScreen()),
             ),
           ],
         ),
         _PillarSection(
-          title: 'Publicá y atraé',
-          subtitle: 'Aumentá tu visibilidad',
+          title: tr('Publicá y atraé'),
+          subtitle: tr('Aumentá tu visibilidad'),
           tiles: [
             _ToolTile(
               icon: CupertinoIcons.rocket_fill,
               color: MployaTheme.brandAccent,
-              title: 'Impulsar mi presencia',
-              subtitle: 'Que más candidatos te vean',
+              title: tr('Impulsar mi presencia'),
+              subtitle: tr('Que más candidatos te vean'),
               onTap: () => _push(context, const BoostProfileScreen(isCompany: true)),
             ),
           ],
         ),
         _PillarSection(
-          title: 'Gestioná el proceso',
-          subtitle: 'Seguí a cada candidato',
+          title: tr('Gestioná el proceso'),
+          subtitle: tr('Seguí a cada candidato'),
           tiles: [
             _ToolTile(
               icon: CupertinoIcons.briefcase_fill,
               color: const Color(0xFF2563EB),
-              title: 'Tablero de contratación',
-              subtitle: 'Seguí tus candidatos por etapa',
+              title: tr('Tablero de contratación'),
+              subtitle: tr('Seguí tus candidatos por etapa'),
               onTap: () => _push(context, const AtsDashboardScreen()),
             ),
             _ToolTile(
@@ -233,13 +234,13 @@ class MisHerramientasScreen extends StatelessWidget {
         ),
         _PillarSection(
           title: 'Datos',
-          subtitle: 'Medí tus resultados',
+          subtitle: tr('Medí tus resultados'),
           tiles: [
             _ToolTile(
               icon: CupertinoIcons.chart_bar_fill,
               color: const Color(0xFF3D84EA),
-              title: 'Estadísticas',
-              subtitle: 'Vistas, engagement y conversión',
+              title: tr('Estadísticas'),
+              subtitle: tr('Vistas, engagement y conversión'),
               onTap: () => _push(context, const ProfileAnalyticsDashboardScreen()),
             ),
           ],
@@ -247,8 +248,8 @@ class MisHerramientasScreen extends StatelessWidget {
       ];
 
   Widget _accountSection(BuildContext context) => _PillarSection(
-        title: 'Cuenta',
-        subtitle: 'Ajustes y sesión',
+        title: tr('Cuenta'),
+        subtitle: tr('Ajustes y sesión'),
         tiles: [
           // ADENDA 10/9/2026, con OK explícito de Pedro (idea tomada de
           // JobToday, adaptada): antes cambiar de experiencia sólo se
@@ -261,25 +262,25 @@ class MisHerramientasScreen extends StatelessWidget {
           _ToolTile(
             icon: CupertinoIcons.arrow_2_squarepath,
             color: MpTokens.primary,
-            title: 'Cambiar experiencia',
+            title: tr('Cambiar experiencia'),
             subtitle: _isCompany
-                ? 'Volvé a modo Talento o probá Headhunter'
-                : '¿Buscás talento? Probá Mploya como Empresa',
+                ? tr('Volvé a modo Talento o probá Headhunter')
+                : tr('¿Buscás talento? Probá Mploya como Empresa'),
             onTap: () => requestRoleSwitchNotifier.value++,
           ),
           _ToolTile(
             icon: CupertinoIcons.gear_solid,
             color: const Color(0xFF6B7280),
-            title: 'Configuración',
-            subtitle: 'Privacidad, notificaciones y más',
+            title: tr('Configuración'),
+            subtitle: tr('Privacidad, notificaciones y más'),
             onTap: () => _push(context, const SettingsScreen()),
           ),
           if (isAdmin)
             _ToolTile(
               icon: CupertinoIcons.shield_lefthalf_fill,
               color: const Color(0xFF6B7280),
-              title: 'Panel de administración',
-              subtitle: 'Usuarios, ofertas, reportes y métricas',
+              title: tr('Panel de administración'),
+              subtitle: tr('Usuarios, ofertas, reportes y métricas'),
               onTap: () => _push(context, const AdminDashboardScreen()),
             ),
         ],
@@ -465,7 +466,7 @@ class ConfidentialModeCardState extends State<ConfidentialModeCard> {
           Text(widget.profile.name, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: context.textPrimary)),
           const SizedBox(height: 2),
           Text(
-            widget.profile.headline.isNotEmpty ? widget.profile.headline : 'Tu perfil',
+            widget.profile.headline.isNotEmpty ? widget.profile.headline : tr('Tu perfil'),
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 13, color: context.textTertiary),
           ),
@@ -481,7 +482,7 @@ class ConfidentialModeCardState extends State<ConfidentialModeCard> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('Perfil Confidencial (Modo Oculto)',
+                child: Text(tr('Perfil confidencial (modo oculto)'),
                     style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: context.textPrimary)),
               ),
             ],
@@ -494,7 +495,7 @@ class ConfidentialModeCardState extends State<ConfidentialModeCard> {
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Normal',
+                      Text(tr('Normal'),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: !_isConfidential ? FontWeight.w800 : FontWeight.w500,
@@ -503,7 +504,7 @@ class ConfidentialModeCardState extends State<ConfidentialModeCard> {
                       const SizedBox(width: 12),
                       CupertinoSwitch(value: _isConfidential, activeTrackColor: MployaTheme.brandAccent, onChanged: _toggle),
                       const SizedBox(width: 12),
-                      Text('Confidential',
+                      Text(tr('Confidencial'),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: _isConfidential ? FontWeight.w800 : FontWeight.w500,
@@ -519,7 +520,7 @@ class ConfidentialModeCardState extends State<ConfidentialModeCard> {
           // entienda de un vistazo el efecto del modo confidencial.
           Row(
             children: [
-              Text('Empresa actual', style: TextStyle(fontSize: 12, color: context.textTertiary)),
+              Text(tr('Empresa actual'), style: TextStyle(fontSize: 12, color: context.textTertiary)),
               const Spacer(),
               _isConfidential
                   ? ClipRRect(
@@ -541,8 +542,8 @@ class ConfidentialModeCardState extends State<ConfidentialModeCard> {
           const SizedBox(height: 10),
           Text(
             _isConfidential
-                ? 'Tu identidad está oculta. Solo empresas premium pueden desbloquearte.'
-                : 'Activá el modo oculto para aparecer solo ante empresas verificadas, sin revelar tu identidad.',
+                ? tr('Tu identidad está oculta. Solo las empresas que te desbloqueen pueden verla.')
+                : tr('Activá el modo oculto para aparecer solo ante empresas verificadas, sin revelar tu identidad.'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: context.textTertiary, height: 1.4),
           ),

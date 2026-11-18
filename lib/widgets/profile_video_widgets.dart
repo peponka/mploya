@@ -4,6 +4,7 @@ import 'package:video_player/video_player.dart';
 import '../theme/app_theme.dart';
 import '../models/models.dart';
 import '../widgets/spring_interaction.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Profile Video Widgets — Sub-widgets de video extraídos de profile_screen.dart
@@ -590,14 +591,14 @@ class _ErrorPlaceholder extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
       ),
-      child: const Center(
+      child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(CupertinoIcons.wifi_slash, color: Color(0xFF8E8E93), size: 36),
             SizedBox(height: 8),
             Text(
-              'Video no disponible',
+              tr('Video no disponible'),
               style: TextStyle(
                 color: Color(0xFF8E8E93),
                 fontSize: 13,

@@ -27,6 +27,7 @@ import '../widgets/premium_feed_reel_card.dart';
 import 'jobs_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
+import '../l10n/tr.dart';
 
 /// Datos ya resueltos para el render aislado. Mismo patrón que
 /// `JobsPreviewData`: si llega, la pantalla NO consulta Supabase ni abre video.
@@ -69,15 +70,15 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   int _currentPage = 0;
   String _selectedCategory = 'todos';
 
-  static const Map<String, String> _categoryLabels = {
-    'todos': 'Para vos',
+  static Map<String, String> get _categoryLabels => {
+    'todos': tr('Para vos'),
     'empresas': 'Empresas',
     'headhunter': 'Headhunters',
     'tecnologia': 'Tecnología',
     'finanzas': 'Finanzas',
     'marketing': 'Marketing',
     'ventas': 'Ventas',
-    'administracion': 'Administración',
+    'administracion': tr('Administración'),
     'diseno': 'Diseño',
   };
 
@@ -382,9 +383,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
 
     if (feedState.error != null && allItems.isEmpty) {
       return _FeedEmptyState(
-        title: 'No pudimos abrir el feed',
+        title: tr('No pudimos abrir el feed'),
         body: feedState.error!,
-        primaryLabel: 'Reintentar',
+        primaryLabel: tr('Reintentar'),
         onPrimaryTap: () => ref.read(feedProvider.notifier).refreshFeed(),
       );
     }
@@ -395,12 +396,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           _viewerAccountType?.toLowerCase() != 'headhunter';
       return _FeedEmptyState(
         title: isCandidate
-            ? 'Todavía no hay empresas para mostrarte'
-            : 'Todavía no hay perfiles para mostrarte',
+            ? tr('Todavía no hay empresas para mostrarte')
+            : tr('Todavía no hay perfiles para mostrarte'),
         body: isCandidate
-            ? 'Completá tu perfil y preferencias para que el matching te acerque mejores oportunidades.'
-            : 'Publicá una vacante o ajustá tus filtros para empezar a descubrir perfiles relevantes.',
-        primaryLabel: isCandidate ? 'Completar mi perfil' : 'Actualizar feed',
+            ? tr('Completá tu perfil y preferencias para recibir mejores oportunidades.')
+            : tr('Publicá una vacante o ajustá tus filtros para empezar a descubrir perfiles relevantes.'),
+        primaryLabel: isCandidate ? tr('Completar mi perfil') : tr('Actualizar feed'),
         onPrimaryTap: isCandidate
             ? () => Navigator.of(
                 context,
@@ -411,8 +412,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
 
     if (rows.isEmpty) {
       return _FeedEmptyState(
-        title: 'Sin resultados en ${_categoryLabels[_selectedCategory]}',
-        body: 'Proba otra categoria o volve a Para vos para ver todo el feed.',
+        title: tr('Sin resultados en {1}', {'1': _categoryLabels[_selectedCategory]}),
+        body: tr('Probá otra categoría o volvé a Para vos para ver todo el feed.'),
         primaryLabel: 'Ver todo',
         onPrimaryTap: () => setState(() => _selectedCategory = 'todos'),
       );
@@ -519,8 +520,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       // acá lo duplicaba en la misma pantalla.
       tip: esDesktop
           ? null
-          : 'Completá tu video pitch: los perfiles con video reciben más '
-                'visitas de empresas.',
+          : tr('Completá tu video: los perfiles con video reciben más visitas de empresas.'),
       onPerfil: () => Navigator.of(
         context,
       ).push(CupertinoPageRoute<void>(builder: (_) => const ProfileScreen())),
@@ -780,7 +780,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                     ref.read(feedProvider.notifier).refreshFeed().then((_) {
                       if (mounted) {
                         setState(() => _isRefreshing = false);
-                        MployaToast.success(context, 'Feed actualizado');
+                        MployaToast.success(context, tr('Feed actualizado'));
                       }
                     });
                   }
@@ -1045,13 +1045,13 @@ class _FeedLoadingState extends StatelessWidget {
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
-        child: const Column(
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CupertinoActivityIndicator(radius: 14, color: MpTokens.primary),
             SizedBox(height: 18),
             Text(
-              'Preparando el feed en video...',
+              tr('Preparando el feed…'),
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 18,
@@ -1060,7 +1060,7 @@ class _FeedLoadingState extends StatelessWidget {
             ),
             SizedBox(height: 8),
             Text(
-              'Cargando videos, match y contexto para el siguiente swipe.',
+              tr('Cargando videos para el próximo deslizamiento.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Color(0xFFB7C2D4),

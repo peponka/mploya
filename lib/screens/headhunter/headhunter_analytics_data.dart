@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../utils/headhunter_candidate_privacy.dart';
+import '../../l10n/tr.dart';
 
 /// Métricas reales de Colocaciones y Analytics (Headhunter).
 ///
@@ -111,7 +112,7 @@ class HeadhunterAnalytics {
       ..sort((a, b) => b.value.compareTo(a.value));
     return [
       for (final e in entradas.take(5))
-        (clientId: e.key, nombre: clientNameById[e.key] ?? 'Cliente', colocaciones: e.value),
+        (clientId: e.key, nombre: clientNameById[e.key] ?? tr('Cliente'), colocaciones: e.value),
     ];
   }
 }

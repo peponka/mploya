@@ -6,6 +6,7 @@ import '../services/my_profile_service.dart';
 import 'empresa/empresa_herramientas_screen.dart';
 import 'headhunter/headhunter_tools_screen.dart';
 import 'mis_herramientas_screen.dart';
+import '../l10n/tr.dart';
 
 class ToolsHubEntryScreen extends StatefulWidget {
   const ToolsHubEntryScreen({super.key});
@@ -59,8 +60,8 @@ class _ToolsHubEntryScreenState extends State<ToolsHubEntryScreen> {
 
         final data = snapshot.data;
         if (data == null) {
-          return const CupertinoPageScaffold(
-            child: Center(child: Text('No se pudo cargar Mis herramientas.')),
+          return CupertinoPageScaffold(
+            child: Center(child: Text(tr('No se pudo cargar Mis herramientas.'))),
           );
         }
 

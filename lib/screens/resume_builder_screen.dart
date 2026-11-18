@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import '../theme/app_theme.dart';
 import '../models/models.dart';
 import '../services/skill_assessment_service.dart';
+import '../l10n/tr.dart';
 
 /// AI Resume Builder — genera un CV profesional con IA desde los datos del perfil.
 /// Si el perfil está incompleto, la IA sugiere contenido profesional.
@@ -66,13 +67,13 @@ class _ResumeBuilderScreenState extends State<ResumeBuilderScreen> with TickerPr
     const geminiKey = String.fromEnvironment('GEMINI_API_KEY', defaultValue: '');
 
     // Build context from profile
-    final skillsList = profile.skills.isNotEmpty ? profile.skills.join(', ') : 'No especificadas';
+    final skillsList = profile.skills.isNotEmpty ? profile.skills.join(', ') : tr('No especificadas');
     final expList = profile.experience.isNotEmpty
         ? profile.experience.map((e) => '${e.role} en ${e.company} (${e.duration})').join('; ')
-        : 'Sin experiencia registrada';
+        : tr('Sin experiencia registrada');
     final eduList = profile.education.isNotEmpty
         ? profile.education.map((e) => '${e.degree} en ${e.school}').join('; ')
-        : 'Sin educación registrada';
+        : tr('Sin educación registrada');
 
     if (geminiKey.isEmpty) {
       // Fallback sin API key — generar contenido local inteligente
@@ -233,7 +234,7 @@ Responde SOLO en JSON válido:
     
     // Add real profile based strengths
     if (p.experience.isNotEmpty) {
-      strengths.add('${p.experience.length} posiciones de experiencia profesional');
+      strengths.add(tr('{1} puestos de experiencia profesional', {'1': p.experience.length}));
     }
     if (p.skills.isNotEmpty) {
       strengths.add('Dominio en ${p.skills.take(3).join(", ")}');
@@ -242,7 +243,7 @@ Responde SOLO en JSON válido:
       strengths.add('Formación en ${p.education.first.degree}');
     }
     if (_badges.isNotEmpty) {
-      strengths.add('${_badges.length} certificaciones verificadas');
+      strengths.add(tr('{1} certificaciones verificadas', {'1': _badges.length}));
     }
 
     // Role-specific strengths pool based on variant rotation
@@ -286,7 +287,7 @@ Responde SOLO en JSON válido:
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF2F2F7),
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('AI Resume'),
+        middle: Text(tr('CV con IA')),
         previousPageTitle: 'Perfil',
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
@@ -322,9 +323,9 @@ Responde SOLO en JSON válido:
     Container(width: 80, height: 80, decoration: BoxDecoration(color: MployaTheme.brandAccent.withValues(alpha: 0.1), shape: BoxShape.circle),
       child: const Icon(CupertinoIcons.doc_text, size: 36, color: MployaTheme.brandAccent)),
     const SizedBox(height: 16),
-    const Text('No se pudo cargar tu perfil', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
+    Text(tr('No se pudo cargar tu perfil'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
     const SizedBox(height: 8),
-    const Text('Completá tu perfil para generar tu CV con IA', style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93))),
+    Text(tr('Completá tu perfil para generar tu CV con IA'), style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93))),
   ]));
 
   Widget _headerCard() {
@@ -363,7 +364,7 @@ Responde SOLO en JSON válido:
             gradient: const LinearGradient(colors: [Color(0xFF1F5ED9), Color(0xFFAE3EC9)]), borderRadius: BorderRadius.circular(8)),
             child: const Icon(CupertinoIcons.sparkles, size: 14, color: Colors.white)),
           const SizedBox(width: 10),
-          const Text('Resumen Profesional', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
+          Text(tr('Resumen profesional'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
           const Spacer(),
           Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(
             color: const Color(0xFF1F5ED9).withValues(alpha: 0.08), borderRadius: BorderRadius.circular(8)),
@@ -379,7 +380,7 @@ Responde SOLO en JSON válido:
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(CupertinoIcons.arrow_2_circlepath, size: 13, color: MployaTheme.brandAccent.withValues(alpha: 0.7)),
               const SizedBox(width: 6),
-              Text('Regenerar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: MployaTheme.brandAccent.withValues(alpha: 0.7))),
+              Text(tr('Regenerar'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: MployaTheme.brandAccent.withValues(alpha: 0.7))),
             ]))],
       ]),
     );
@@ -448,7 +449,7 @@ Responde SOLO en JSON válido:
       child: Text(s, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1C1C1E))))).toList()),
   ]);
 
-  Widget _badgesCard() => _sectionCard('Certificaciones Verificadas', CupertinoIcons.checkmark_seal_fill, const Color(0xFFFFD700),
+  Widget _badgesCard() => _sectionCard(tr('Certificaciones verificadas'), CupertinoIcons.checkmark_seal_fill, const Color(0xFFFFD700),
     _badges.map((b) {
       final c = b.badgeLevel == 'gold' ? const Color(0xFFFFD700) : b.badgeLevel == 'silver' ? const Color(0xFFC0C0C0) : const Color(0xFFCD7F32);
       return Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(children: [
@@ -463,7 +464,7 @@ Responde SOLO en JSON válido:
 
   Widget _strengthsCard() {
     final items = _aiStrengths!.split(';').where((s) => s.trim().isNotEmpty).toList();
-    return _sectionCard('Fortalezas Clave', CupertinoIcons.bolt_fill, const Color(0xFF3D84EA),
+    return _sectionCard(tr('Fortalezas clave'), CupertinoIcons.bolt_fill, const Color(0xFF3D84EA),
       items.map((s) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Icon(CupertinoIcons.checkmark_alt, size: 14, color: Color(0xFF3D84EA)),
         const SizedBox(width: 10),
@@ -474,17 +475,17 @@ Responde SOLO en JSON válido:
   Widget _actionButtons() => Column(children: [
     SizedBox(width: double.infinity, child: CupertinoButton(color: MployaTheme.brandAccent, borderRadius: BorderRadius.circular(14),
       onPressed: _copyResume,
-      child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(CupertinoIcons.doc_on_clipboard, color: Colors.white, size: 18), SizedBox(width: 8),
-        Text('Copiar CV completo', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+        Text(tr('Copiar CV completo'), style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
       ]))),
     const SizedBox(height: 10),
     SizedBox(width: double.infinity, child: CupertinoButton(
       color: const Color(0xFFF2F2F7), borderRadius: BorderRadius.circular(14),
       onPressed: () { HapticFeedback.lightImpact(); _generateAISummary(_profile!); },
-      child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(CupertinoIcons.sparkles, color: Color(0xFF1F5ED9), size: 18), SizedBox(width: 8),
-        Text('Regenerar con IA', style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1F5ED9))),
+        Text(tr('Regenerar con IA'), style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1F5ED9))),
       ]))),
   ]);
 
@@ -511,7 +512,7 @@ Responde SOLO en JSON válido:
     Clipboard.setData(ClipboardData(text: buf.toString()));
     HapticFeedback.heavyImpact();
     if (mounted) showCupertinoDialog(context: context, builder: (c) => CupertinoAlertDialog(
-      title: const Text('CV Copiado ✓'), content: const Text('Tu CV profesional fue copiado al portapapeles. Podés pegarlo en cualquier app.'),
+      title: Text(tr('CV copiado ✓')), content: Text(tr('Tu CV profesional fue copiado al portapapeles. Podés pegarlo en cualquier app.')),
       actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const Text('OK'))]));
   }
 }

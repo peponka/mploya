@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import '../services/skill_assessment_service.dart';
 import '../services/claude_ai_service.dart';
+import '../l10n/tr.dart';
 
 class SkillAssessmentScreen extends StatefulWidget {
   const SkillAssessmentScreen({super.key});
@@ -33,7 +34,7 @@ class _SkillAssessmentScreenState extends State<SkillAssessmentScreen> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: const CupertinoNavigationBar(middle: Text('Evaluación de habilidades'), previousPageTitle: 'Perfil'),
+      navigationBar: CupertinoNavigationBar(middle: Text(tr('Evaluación de habilidades')), previousPageTitle: 'Perfil'),
       child: _isLoading
           ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : SafeArea(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.all(16), children: [
@@ -42,16 +43,16 @@ class _SkillAssessmentScreenState extends State<SkillAssessmentScreen> {
               _howItWorksCard(),
               const SizedBox(height: 20),
               if (_myBadges.isNotEmpty) ...[
-                _section('Mis insignias'), const SizedBox(height: 8), _badgesRow(), const SizedBox(height: 24),
+                _section(tr('Mis insignias')), const SizedBox(height: 8), _badgesRow(), const SizedBox(height: 24),
               ],
-              _section('Tus Skills'), const SizedBox(height: 4),
-              const Padding(padding: EdgeInsets.only(left: 4, bottom: 10),
-                child: Text('Basadas en tu perfil. Completá un quiz de 5 preguntas para verificar cada una.',
+              _section(tr('Tus habilidades')), const SizedBox(height: 4),
+              Padding(padding: EdgeInsets.only(left: 4, bottom: 10),
+                child: Text(tr('Basadas en tu perfil. Completá un quiz de 5 preguntas para verificar cada una.'),
                   style: TextStyle(fontSize: 13, color: Color(0xFF8E8E93)))),
               ..._catalog.where((s) => s.category == 'technical').map(_skillCard),
               if (_catalog.any((s) => s.category == 'soft')) ...[
                 const SizedBox(height: 20),
-                _section('Soft Skills'), const SizedBox(height: 8),
+                _section(tr('Habilidades blandas')), const SizedBox(height: 8),
                 ..._catalog.where((s) => s.category == 'soft').map(_skillCard),
               ],
               const SizedBox(height: 100),
@@ -71,15 +72,15 @@ class _SkillAssessmentScreenState extends State<SkillAssessmentScreen> {
         Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),
           child: const Icon(CupertinoIcons.checkmark_seal_fill, color: Color(0xFFFFD700), size: 24)),
         const SizedBox(width: 14),
-        const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Evaluación de habilidades', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.5)),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(tr('Evaluación de habilidades'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.5)),
           SizedBox(height: 2),
-          Text('Verificá tus skills y destacá ante reclutadores', style: TextStyle(fontSize: 13, color: Colors.white70)),
+          Text(tr('Verificá tus habilidades y destacate ante reclutadores'), style: TextStyle(fontSize: 13, color: Colors.white70)),
         ])),
       ]),
       const SizedBox(height: 16),
       Row(children: [
-        _chip('${_myBadges.length}', 'Insignias', const Color(0xFFFFD700)),
+        _chip('${_myBadges.length}', tr('Insignias'), const Color(0xFFFFD700)),
         const SizedBox(width: 10),
         _chip('${_myBadges.where((b) => b.badgeLevel == 'gold').length}', 'Oro', const Color(0xFFFFD700)),
         const SizedBox(width: 10),
@@ -93,17 +94,17 @@ class _SkillAssessmentScreenState extends State<SkillAssessmentScreen> {
     decoration: BoxDecoration(color: CupertinoColors.white, borderRadius: BorderRadius.circular(14),
       boxShadow: const [BoxShadow(color: Color(0x08000000), blurRadius: 12, offset: Offset(0, 4))]),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Row(children: [
+      Row(children: [
         Icon(CupertinoIcons.lightbulb_fill, size: 16, color: Color(0xFFFF9500)),
         SizedBox(width: 8),
-        Text('¿Cómo funciona?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
+        Text(tr('¿Cómo funciona?'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
       ]),
       const SizedBox(height: 12),
-      _step('1', 'Elegí un skill', 'Seleccioná una habilidad de tu perfil'),
+      _step('1', tr('Elegí una habilidad'), tr('Seleccioná una habilidad de tu perfil')),
       const SizedBox(height: 8),
-      _step('2', 'Respondé 5 preguntas', 'Quiz generado con IA según tu nivel'),
+      _step('2', tr('Respondé 5 preguntas'), tr('Quiz generado con IA según tu nivel')),
       const SizedBox(height: 8),
-      _step('3', 'Ganá un badge', 'Los reclutadores ven tus badges verificados'),
+      _step('3', tr('Ganá una insignia'), tr('Los reclutadores ven tus insignias verificadas')),
     ]),
   );
 
@@ -174,9 +175,9 @@ class _SkillAssessmentScreenState extends State<SkillAssessmentScreen> {
     final can = await SkillAssessmentService.instance.canRetake(skill.skillName);
     if (!can && mounted) {
       showCupertinoDialog(context: context, builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Cooldown Activo'),
-        content: const Text('Ya tomaste este assessment hoy. Podés volver a intentarlo mañana.'),
-        actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: const Text('Entendido'))],
+        title: Text(tr('Espera activa')),
+        content: Text(tr('Ya hiciste esta evaluación hoy. Podés volver a intentarlo mañana.')),
+        actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: Text(tr('Entendido')))],
       ));
       return;
     }
@@ -246,9 +247,9 @@ class _QuizScreenState extends State<_QuizScreen> {
       backgroundColor: const Color(0xFFF2F2F7),
       navigationBar: CupertinoNavigationBar(middle: Text(widget.skill.skillName),
         trailing: Text(_fmt(_secs), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: MployaTheme.brandAccent))),
-      child: _loading ? const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      child: _loading ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         CupertinoActivityIndicator(radius: 16), SizedBox(height: 16),
-        Text('Generando quiz con IA...', style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93)))]))
+        Text(tr('Generando el quiz con IA…'), style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93)))]))
           : SafeArea(child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
               _progress(),
               const SizedBox(height: 24),
@@ -257,7 +258,7 @@ class _QuizScreenState extends State<_QuizScreen> {
                 color: _sel != null ? MployaTheme.brandAccent : const Color(0xFFE5E5EA),
                 borderRadius: BorderRadius.circular(14),
                 onPressed: _sel != null ? _next : null,
-                child: Text(_qi < (_quiz!.questions.length - 1) ? 'Siguiente' : 'Finalizar',
+                child: Text(_qi < (_quiz!.questions.length - 1) ? tr('Siguiente') : tr('Finalizar'),
                   style: TextStyle(fontWeight: FontWeight.w700, color: _sel != null ? Colors.white : const Color(0xFFAEAEB2))))),
             ]))),
     );
@@ -267,7 +268,7 @@ class _QuizScreenState extends State<_QuizScreen> {
     final p = (_qi + 1) / (_quiz?.questions.length ?? 5);
     return Column(children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('Pregunta ${_qi + 1} de ${_quiz?.questions.length ?? 5}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF8E8E93))),
+        Text(tr('Pregunta {1} de {2}', {'1': _qi + 1, '2': _quiz?.questions.length ?? 5}), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF8E8E93))),
         Text('${(p * 100).round()}%', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: MployaTheme.brandAccent)),
       ]),
       const SizedBox(height: 8),
@@ -312,23 +313,23 @@ class _QuizScreenState extends State<_QuizScreen> {
       Container(width: 100, height: 100, decoration: BoxDecoration(color: c.withValues(alpha: 0.15), shape: BoxShape.circle, boxShadow: [BoxShadow(color: c.withValues(alpha: 0.3), blurRadius: 30)]),
         child: Icon(r.passed ? CupertinoIcons.checkmark_seal_fill : CupertinoIcons.xmark_circle_fill, size: 48, color: c)),
       const SizedBox(height: 24),
-      Text(r.passed ? '¡Badge Obtenido!' : 'Seguí practicando', style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Color(0xFF1C1C1E), letterSpacing: -0.5)),
+      Text(r.passed ? tr('¡Insignia obtenida!') : tr('Seguí practicando'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Color(0xFF1C1C1E), letterSpacing: -0.5)),
       const SizedBox(height: 8),
-      Text(r.passed ? '${r.badgeLevel?.toUpperCase() ?? ''} Badge en ${r.skillName}' : 'Necesitás 60% para obtener el badge', style: const TextStyle(fontSize: 15, color: Color(0xFF8E8E93))),
+      Text(r.passed ? '${r.badgeLevel?.toUpperCase() ?? ''} Badge en ${r.skillName}' : tr('Necesitás 60% para obtener la insignia'), style: const TextStyle(fontSize: 15, color: Color(0xFF8E8E93))),
       const SizedBox(height: 32),
       Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: CupertinoColors.white, borderRadius: BorderRadius.circular(MployaTheme.radiusLG),
         boxShadow: const [BoxShadow(color: Color(0x08000000), blurRadius: 12, offset: Offset(0, 4))]),
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          _stat('${r.score}%', 'Puntaje', c),
+          _stat('${r.score}%', tr('Puntaje'), c),
           Container(width: 0.5, height: 40, color: const Color(0xFFE5E5EA)),
-          _stat('${r.questionsCorrect}/${r.questionsTotal}', 'Correctas', const Color(0xFF34C759)),
+          _stat('${r.questionsCorrect}/${r.questionsTotal}', tr('Correctas'), const Color(0xFF34C759)),
           Container(width: 0.5, height: 40, color: const Color(0xFFE5E5EA)),
-          _stat(_fmt(r.timeTakenSeconds), 'Tiempo', const Color(0xFF007AFF)),
+          _stat(_fmt(r.timeTakenSeconds), tr('Tiempo'), const Color(0xFF007AFF)),
         ])),
       const Spacer(),
       SizedBox(width: double.infinity, child: CupertinoButton(color: MployaTheme.brandAccent, borderRadius: BorderRadius.circular(14),
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Volver', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)))),
+        child: Text(tr('Volver'), style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)))),
     ]))));
   }
 

@@ -7,6 +7,7 @@ import '../widgets/web_centered.dart';
 import '../widgets/spring_interaction.dart';
 import '../screens/onboarding_pitch_screen.dart';
 import '../services/my_profile_service.dart';
+import '../l10n/tr.dart';
 
 class StealthProfileFormScreen extends StatefulWidget {
   const StealthProfileFormScreen({super.key});
@@ -66,10 +67,10 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
         if (logros.isNotEmpty) aboutParts.add('\n🏆 Logros destacados:\n$logros');
 
         await updateMyConfidentialProfile(
-          name: seudonimo.isEmpty ? 'Talento Oculto' : seudonimo,
+          name: seudonimo.isEmpty ? tr('Talento oculto') : seudonimo,
           company: empresa,
           updateCompany: true,
-          headline: titular.isEmpty ? 'Directivo Stealth' : titular,
+          headline: titular.isEmpty ? tr('Directivo confidencial') : titular,
           tags: tagsList.isNotEmpty ? tagsList : null,
           updateTags: true,
           about: aboutParts.join('\n'),
@@ -108,11 +109,11 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: MployaTheme.lightBg,
-      navigationBar: const CupertinoNavigationBar(
+      navigationBar: CupertinoNavigationBar(
         backgroundColor: MployaTheme.lightNavBar,
         border: null,
         middle: Text(
-          'Tráiler Confidencial',
+          tr('Video confidencial'),
           style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w700),
         ),
       ),
@@ -136,7 +137,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
                   border: Border.all(color: MployaTheme.brandAccent.withValues(alpha: 0.3)),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(CupertinoIcons.lock_shield_fill, color: MployaTheme.brandAccent, size: 28),
                     SizedBox(width: 12),
@@ -144,9 +145,9 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Modo Stealth Activado', style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w700, fontSize: 16)),
+                          Text(tr('Modo confidencial activado'), style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w700, fontSize: 16)),
                           SizedBox(height: 4),
-                          Text('Tu identidad permanece en bóveda. Cuanto más completes, mejores serán tus matches IA.', style: TextStyle(color: MployaTheme.lightSecondary, fontSize: 13, height: 1.3)),
+                          Text(tr('Tu identidad queda protegida. Cuanto más completes, mejores oportunidades vas a recibir.'), style: TextStyle(color: MployaTheme.lightSecondary, fontSize: 13, height: 1.3)),
                         ],
                       ),
                     ),
@@ -156,45 +157,45 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
               const SizedBox(height: 24),
 
               // ── Sección 1: Identidad ──
-              _sectionHeader('🎭', 'Identidad Blind'),
+              _sectionHeader('🎭', tr('Identidad anónima')),
               const SizedBox(height: 12),
               _buildField(
                 controller: _seudonimoController,
-                label: 'Seudónimo o Nombre Real',
-                placeholder: 'Ej: Martín (o un alias creativo)',
+                label: tr('Seudónimo o nombre real'),
+                placeholder: tr('Ej: Martín (o un alias creativo)'),
                 icon: CupertinoIcons.person_fill,
               ),
               const SizedBox(height: 16),
               _buildField(
                 controller: _titularController,
-                label: 'Titular Blind (tu puesto objetivo)',
-                placeholder: 'Ej: VP Engineering, CTO Fintech',
+                label: tr('Titular anónimo (tu puesto objetivo)'),
+                placeholder: tr('Ej: VP Engineering, CTO Fintech'),
                 icon: CupertinoIcons.briefcase_fill,
               ),
               const SizedBox(height: 16),
               _buildField(
                 controller: _empresaController,
-                label: 'Empresa Referencia (Opcional)',
-                placeholder: 'Ej: Ex-MercadoLibre / Actual Globant',
+                label: tr('Empresa de referencia (opcional)'),
+                placeholder: tr('Ej: Ex-Mercado Libre / Actual Globant'),
                 icon: CupertinoIcons.building_2_fill,
               ),
 
               const SizedBox(height: 28),
               // ── Sección 2: Experiencia ──
-              _sectionHeader('📊', 'Trayectoria'),
+              _sectionHeader('📊', tr('Trayectoria')),
               const SizedBox(height: 12),
               _buildField(
                 controller: _experienciaController,
-                label: 'Años de Experiencia',
-                placeholder: 'Ej: 12',
+                label: tr('Años de experiencia'),
+                placeholder: tr('Ej: 12'),
                 icon: CupertinoIcons.chart_bar_fill,
                 keyboardType: TextInputType.number,
               ),
               const SizedBox(height: 16),
               _buildField(
                 controller: _logrosController,
-                label: 'Logros Clave (tus hitos más importantes)',
-                placeholder: 'Ej: Escalé equipo de 5 a 80 devs, Exit de USD 20M',
+                label: tr('Logros clave (tus hitos más importantes)'),
+                placeholder: tr('Ej: Escalé equipo de 5 a 80 devs, Exit de USD 20M'),
                 icon: CupertinoIcons.star_fill,
                 maxLines: 3,
               ),
@@ -202,23 +203,23 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
               _buildField(
                 controller: _idiomasController,
                 label: 'Idiomas',
-                placeholder: 'Ej: Español nativo, Inglés avanzado, Portugués',
+                placeholder: tr('Ej: Español nativo, inglés avanzado, portugués'),
                 icon: CupertinoIcons.globe,
               ),
 
               const SizedBox(height: 28),
               // ── Sección 3: Condiciones ──
-              _sectionHeader('💼', 'Preferencias Laborales'),
+              _sectionHeader('💼', tr('Preferencias laborales')),
               const SizedBox(height: 12),
               _buildField(
                 controller: _salarioController,
-                label: 'Expectativa Salarial (USD/año)',
-                placeholder: 'Ej: 80K-120K USD',
+                label: tr('Expectativa salarial (USD/año)'),
+                placeholder: tr('Ej: 80K-120K USD'),
                 icon: CupertinoIcons.money_dollar_circle_fill,
               ),
               const SizedBox(height: 16),
               // Modalidad con selector visual
-              const Text('Modalidad Preferida', style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w600, fontSize: 15)),
+              Text(tr('Modalidad preferida'), style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w600, fontSize: 15)),
               const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
@@ -250,19 +251,19 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
               const SizedBox(height: 16),
               _buildField(
                 controller: _ubicacionController,
-                label: 'Zona / Ciudad (para matches locales)',
-                placeholder: 'Ej: Buenos Aires, Miami, Remote LatAm',
+                label: tr('Zona / Ciudad (para matches locales)'),
+                placeholder: tr('Ej: Buenos Aires, Miami, Remote LatAm'),
                 icon: CupertinoIcons.location_fill,
               ),
 
               const SizedBox(height: 28),
               // ── Sección 4: Skills ──
-              _sectionHeader('🏷️', 'Keywords para IA'),
+              _sectionHeader('🏷️', tr('Palabras clave')),
               const SizedBox(height: 12),
               _buildField(
                 controller: _hashtagsController,
-                label: 'Skills y Keywords (separadas por coma)',
-                placeholder: 'Ej: leadership, fintech, agile, python, aws',
+                label: tr('Habilidades y palabras clave (separadas por coma)'),
+                placeholder: tr('Ej: leadership, fintech, agile, python, aws'),
                 icon: CupertinoIcons.tag_fill,
               ),
 
@@ -286,8 +287,8 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
                   alignment: Alignment.center,
                   child: _isLoading 
                     ? const CupertinoActivityIndicator(color: CupertinoColors.white)
-                    : const Text(
-                        'Activar Modo Stealth →',
+                    : Text(
+                        tr('Activar modo confidencial →'),
                         style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
                       ),
                 ),

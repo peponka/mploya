@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../theme/mploya_tokens.dart';
 import 'mp_nav.dart';
 import 'mp_surface.dart';
+import '../../l10n/tr.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// PATRONES POR ROL
@@ -35,17 +36,17 @@ enum MpRole { candidato, confidencial, empresa, headhunter }
 extension MpRolePattern on MpRole {
   /// Etiqueta tal como aparece en la pantalla de bienvenida.
   String get title => switch (this) {
-    MpRole.candidato => 'Soy Candidato',
-    MpRole.confidencial => 'Candidato Confidencial',
-    MpRole.empresa => 'Soy Empresa',
-    MpRole.headhunter => 'Soy Headhunter',
+    MpRole.candidato => tr('Busco trabajo'),
+    MpRole.confidencial => tr('Busco trabajo en privado'),
+    MpRole.empresa => tr('Busco talento'),
+    MpRole.headhunter => tr('Soy headhunter'),
   };
 
   String get tagline => switch (this) {
-    MpRole.candidato => 'Busco oportunidades',
-    MpRole.confidencial => 'Exploro en privado',
-    MpRole.empresa => 'Publico vacantes',
-    MpRole.headhunter => 'Busco talento',
+    MpRole.candidato => tr('Busco oportunidades'),
+    MpRole.confidencial => tr('Exploro en privado'),
+    MpRole.empresa => tr('Publico vacantes'),
+    MpRole.headhunter => tr('Busco talento'),
   };
 
   IconData get icon => switch (this) {
@@ -77,9 +78,9 @@ extension MpRolePattern on MpRole {
         label: 'Mensajes',
         badge: unreadMessages,
       ),
-      const MpNavItem(
+      MpNavItem(
         icon: CupertinoIcons.square_grid_2x2,
-        label: 'Herramientas',
+        label: tr('Herramientas'),
       ),
     ],
     // Navegación nueva (nov 2026), igual que mploya.ai:
@@ -89,7 +90,7 @@ extension MpRolePattern on MpRole {
     MpRole.empresa => [
       const MpNavItem(icon: CupertinoIcons.play_rectangle, label: 'Talento'),
       const MpNavItem(icon: CupertinoIcons.briefcase, label: 'Vacantes'),
-      const MpNavItem(icon: CupertinoIcons.person_2, label: 'Candidatos'),
+      MpNavItem(icon: CupertinoIcons.person_2, label: tr('Candidatos')),
       MpNavItem(
         icon: CupertinoIcons.chat_bubble_2,
         label: 'Mensajes',
@@ -97,12 +98,12 @@ extension MpRolePattern on MpRole {
       ),
     ],
     MpRole.headhunter => [
-      const MpNavItem(icon: CupertinoIcons.house_fill, label: 'Dashboard'),
-      const MpNavItem(icon: CupertinoIcons.building_2_fill, label: 'Clientes'),
-      const MpNavItem(icon: CupertinoIcons.scope, label: 'Búsquedas'),
-      const MpNavItem(
+      MpNavItem(icon: CupertinoIcons.house_fill, label: tr('Panel')),
+      MpNavItem(icon: CupertinoIcons.building_2_fill, label: tr('Clientes')),
+      MpNavItem(icon: CupertinoIcons.scope, label: tr('Búsquedas')),
+      MpNavItem(
         icon: CupertinoIcons.square_grid_2x2,
-        label: 'Herramientas',
+        label: tr('Herramientas'),
       ),
     ],
   };
@@ -112,9 +113,9 @@ extension MpRolePattern on MpRole {
   /// práctica abre el menú principal de esos roles, no solo "crear" — así
   /// que lleva etiqueta para no leerse como un simple botón de publicar.
   String? get centerLabel => switch (this) {
-    MpRole.candidato || MpRole.confidencial => 'Publicar',
+    MpRole.candidato || MpRole.confidencial => tr('Publicar'),
     // Empresa: el "+" crea (Publicar vacante), ya no abre un menú.
-    MpRole.empresa => 'Publicar',
-    MpRole.headhunter => 'Accesos',
+    MpRole.empresa => tr('Publicar'),
+    MpRole.headhunter => tr('Accesos'),
   };
 }

@@ -6,6 +6,7 @@ import '../services/revenuecat_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/my_profile_service.dart';
 import '../theme/app_theme.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PremiumPaywallScreen — Paywall unificado para Candidatos y Empresas
@@ -60,14 +61,13 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
       showCupertinoDialog(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('Próximamente 🚀'),
-          content: const Text(
-            'La suscripción Premium estará disponible muy pronto. '
-            'Te notificaremos cuando esté activa.',
+          title: Text(tr('Próximamente 🚀')),
+          content: Text(
+            tr('La suscripción Premium va a estar disponible muy pronto. Te avisamos cuando esté activa.'),
           ),
           actions: [
             CupertinoDialogAction(
-              child: const Text('Entendido'),
+              child: Text(tr('Entendido')),
               onPressed: () => Navigator.pop(ctx),
             )
           ],
@@ -80,38 +80,38 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
   List<_FeatureConfig> get _features {
     if (_accountType == 'empresa') {
       return [
-        const _FeatureConfig(
+        _FeatureConfig(
           icon: CupertinoIcons.lock_open_fill,
-          title: 'Revelar perfiles confidenciales',
-          subtitle: 'Desbloquea la identidad completa del talento confidencial.',
+          title: tr('Revelar perfiles confidenciales'),
+          subtitle: tr('Desbloqueá la identidad completa del talento confidencial.'),
         ),
-        const _FeatureConfig(
+        _FeatureConfig(
           icon: CupertinoIcons.graph_square_fill,
-          title: 'Analytics de reclutamiento',
-          subtitle: 'Métricas de views, engagement y conversión de tus vacantes.',
+          title: tr('Métricas de reclutamiento'),
+          subtitle: tr('Vistas, interacción y conversión de tus vacantes.'),
         ),
-        const _FeatureConfig(
+        _FeatureConfig(
           icon: CupertinoIcons.chat_bubble_2_fill,
-          title: 'Mensajes VIP ilimitados',
-          subtitle: 'Contacta candidatos C-Level con 85% de tasa de respuesta.',
+          title: tr('Mensajes VIP ilimitados'),
+          subtitle: tr('Contactá candidatos de nivel directivo con 85% de tasa de respuesta.'),
         ),
       ];
     }
     return [
-      const _FeatureConfig(
+      _FeatureConfig(
         icon: CupertinoIcons.eye_fill,
-        title: 'Saber quién ve tu perfil',
-        subtitle: 'Acceso total al listado de empresas interesadas en tu Video-Pitch.',
+        title: tr('Saber quién ve tu perfil'),
+        subtitle: tr('Acceso total a la lista de empresas interesadas en tu video.'),
       ),
-      const _FeatureConfig(
+      _FeatureConfig(
         icon: CupertinoIcons.rocket_fill,
-        title: 'Boost de Visibilidad IA',
-        subtitle: 'El algoritmo te pondrá primero en el feed de las empresas de tu sector.',
+        title: tr('Más visibilidad con IA'),
+        subtitle: tr('Te ponemos primero en el feed de las empresas de tu sector.'),
       ),
-      const _FeatureConfig(
+      _FeatureConfig(
         icon: CupertinoIcons.envelope_badge_fill,
-        title: 'Mensajes directos ilimitados',
-        subtitle: 'Enviá mensajes directos a reclutadores sin esperar a hacer Match.',
+        title: tr('Mensajes directos ilimitados'),
+        subtitle: tr('Enviá mensajes directos a reclutadores sin esperar a hacer Match.'),
       ),
     ];
   }
@@ -181,7 +181,7 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
                       GestureDetector(
                         onTap: _processPurchase,
                         child: Text(
-                          'Restaurar compras',
+                          tr('Restaurar compras'),
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 13, fontWeight: FontWeight.w500),
                         ),
                       ),
@@ -249,8 +249,8 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
                         const SizedBox(height: 16),
                         Text(
                           isB2B
-                              ? 'Desbloquea identidades confidenciales. Contrata talento Top Tier y ahorrá meses de reclutamiento.'
-                              : 'Desbloquea el algoritmo de IA, visualiza quién vio tu perfil y multiplicá tus matches un 400%.',
+                              ? tr('Desbloqueá identidades confidenciales. Contratá talento de primer nivel y ahorrá meses de búsqueda.')
+                              : tr('Desbloqueá quién vio tu perfil y multiplicá tus matches.'),
                           style: TextStyle(
                             fontSize: 16,
                             color: Colors.white.withValues(alpha: 0.50),
@@ -317,15 +317,15 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
                           ),
                           child: _isLoading
                               ? const CupertinoActivityIndicator(color: Colors.white)
-                              : const Column(
+                              : Column(
                                   children: [
                                     Text(
-                                      'Comenzar prueba gratis de 7 días',
+                                      tr('Empezar prueba gratis de 7 días'),
                                       style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.3),
                                     ),
                                     SizedBox(height: 3),
                                     Text(
-                                      'Luego \$14.99 / mes · Cancela cuando quieras',
+                                      tr('Luego \$14.99 / mes · Cancelá cuando quieras', {}),
                                       style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500),
                                     ),
                                   ],
@@ -334,7 +334,7 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Al suscribirte, aceptas nuestros Términos de Servicio. Facturación vía App Store o Google Play.',
+                        tr('Al suscribirte, aceptás nuestros Términos de servicio. Se cobra por App Store o Google Play.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.white.withValues(alpha: 0.20), fontSize: 10, height: 1.4),
                       ),
@@ -358,8 +358,8 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
       price: _accountType == 'empresa' ? r'$99' : r'$14.99',
       period: '/mes',
       description: _accountType == 'empresa'
-          ? '20 Tokens de Reclutamiento mensuales.'
-          : 'Prueba gratis de 7 días incluida.',
+          ? tr('20 créditos de reclutamiento por mes.')
+          : tr('Prueba gratis de 7 días incluida.'),
       isRecommended: false,
       isSelected: true,
     );
@@ -422,7 +422,7 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
                   color: _green,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text('Recomendado', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                child: Text(tr('Recomendado'), style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
               ),
             ),
           Padding(

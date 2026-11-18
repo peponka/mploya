@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../services/headhunter_clients_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// Alta de cliente de Headhunter — wizard de 4 pasos.
 ///
@@ -105,10 +106,10 @@ class _HeadhunterClientFormScreenState
   bool _guardando = false;
   String? _error;
 
-  static const _pasos = [
-    MpStep('Información\nbásica', icon: CupertinoIcons.building_2_fill),
-    MpStep('Contacto\nprincipal', icon: CupertinoIcons.person_fill),
-    MpStep('Preferencias\nde trabajo', icon: CupertinoIcons.slider_horizontal_3),
+  static List<MpStep> get _pasos => [
+    MpStep(tr('Información\nbásica'), icon: CupertinoIcons.building_2_fill),
+    MpStep(tr('Contacto\nprincipal'), icon: CupertinoIcons.person_fill),
+    MpStep(tr('Preferencias\nde trabajo'), icon: CupertinoIcons.slider_horizontal_3),
     MpStep('Resumen', icon: CupertinoIcons.doc_text_fill),
   ];
 
@@ -249,8 +250,7 @@ class _HeadhunterClientFormScreenState
       if (!mounted) return;
       setState(() {
         _guardando = false;
-        _error = 'No pudimos guardar el cliente. Revisá tu conexión y volvé '
-            'a intentar.';
+        _error = tr('No pudimos guardar el cliente. Revisá tu conexión y volvé a intentar.');
       });
     }
   }
@@ -275,7 +275,7 @@ class _HeadhunterClientFormScreenState
         cancelButton: CupertinoActionSheetAction(
           isDefaultAction: true,
           onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
       ),
     );
@@ -302,7 +302,7 @@ class _HeadhunterClientFormScreenState
                   0,
                 ),
                 child: MpHeader(
-                  title: widget._isEdit ? 'Editar cliente' : 'Agregar nuevo cliente',
+                  title: widget._isEdit ? tr('Editar cliente') : tr('Agregar nuevo cliente'),
                   subtitle: _subtitulo,
                   onBack: _retroceder,
                 ),
@@ -355,13 +355,13 @@ class _HeadhunterClientFormScreenState
 
   String get _subtitulo => switch (_paso) {
         0 => widget._isEdit
-            ? 'Actualizá los datos de la empresa.'
-            : 'Registrá una empresa para la que vas a reclutar talento.',
-        1 => 'Completá la información del contacto principal en la empresa.',
-        2 => 'Definí las preferencias generales de trabajo y colaboración.',
+            ? tr('Actualizá los datos de la empresa.')
+            : tr('Registrá una empresa para la que vas a reclutar talento.'),
+        1 => tr('Completá la información del contacto principal en la empresa.'),
+        2 => tr('Definí las preferencias generales de trabajo y colaboración.'),
         _ => widget._isEdit
-            ? 'Revisá los cambios antes de guardar.'
-            : 'Revisá la información antes de guardar el cliente.',
+            ? tr('Revisá los cambios antes de guardar.')
+            : tr('Revisá la información antes de guardar el cliente.'),
       };
 
   List<Widget> _pasoActual() => switch (_paso) {
@@ -381,13 +381,13 @@ class _HeadhunterClientFormScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Información de la empresa',
+            Text(tr('Información de la empresa'),
                 style: MpTokens.title.copyWith(color: s.text)),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Nombre de la empresa'),
+            MpFieldLabel(tr('Nombre de la empresa')),
             MpTextField(
               controller: _companyName,
-              placeholder: 'Ej: TechPro',
+              placeholder: tr('Ej: TechPro'),
               icon: CupertinoIcons.building_2_fill,
               onChanged: (_) => setState(() {}),
             ),
@@ -399,12 +399,12 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const MpFieldLabel('Industria'),
+                      MpFieldLabel(tr('Industria')),
                       MpSelectField(
-                        value: _industry ?? 'Seleccionar industria',
+                        value: _industry ?? tr('Seleccionar industria'),
                         isPlaceholder: _industry == null,
                         onTap: () => _elegir(
-                          'Industria',
+                          tr('Industria'),
                           _kIndustrias,
                           (v) => setState(() => _industry = v),
                         ),
@@ -417,12 +417,12 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const MpFieldLabel('Tamaño de la empresa'),
+                      MpFieldLabel(tr('Tamaño de la empresa')),
                       MpSelectField(
-                        value: _companySize ?? 'Seleccionar tamaño',
+                        value: _companySize ?? tr('Seleccionar tamaño'),
                         isPlaceholder: _companySize == null,
                         onTap: () => _elegir(
-                          'Tamaño de la empresa',
+                          tr('Tamaño de la empresa'),
                           _kTamanios,
                           (v) => setState(() => _companySize = v),
                         ),
@@ -433,7 +433,7 @@ class _HeadhunterClientFormScreenState
               ],
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Sitio web', helper: 'Opcional'),
+            MpFieldLabel(tr('Sitio web'), helper: tr('Opcional')),
             MpTextField(
               controller: _website,
               placeholder: 'www.ejemplo.com',
@@ -448,12 +448,12 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const MpFieldLabel('País'),
+                      MpFieldLabel(tr('País')),
                       MpSelectField(
-                        value: _country ?? 'Seleccionar país',
+                        value: _country ?? tr('Seleccionar país'),
                         isPlaceholder: _country == null,
                         onTap: () => _elegir(
-                          'País',
+                          tr('País'),
                           _kPaises,
                           (v) => setState(() => _country = v),
                         ),
@@ -466,10 +466,10 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const MpFieldLabel('Ciudad'),
+                      MpFieldLabel(tr('Ciudad')),
                       MpTextField(
                         controller: _city,
-                        placeholder: 'Ej: Asunción',
+                        placeholder: tr('Ej: Asunción'),
                         icon: CupertinoIcons.location_solid,
                         onChanged: (_) => setState(() {}),
                       ),
@@ -479,11 +479,10 @@ class _HeadhunterClientFormScreenState
               ],
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Descripción de la empresa', helper: 'Opcional'),
+            MpFieldLabel(tr('Descripción de la empresa'), helper: tr('Opcional')),
             MpTextField(
               controller: _description,
-              placeholder: 'Contá brevemente a qué se dedica la empresa, su '
-                  'cultura y lo que la hace especial.',
+              placeholder: tr('Contá brevemente a qué se dedica la empresa, su cultura y lo que la hace especial.'),
               maxLines: 3,
               counter: '${_description.text.characters.length}/300',
               onChanged: (_) => setState(() {}),
@@ -496,29 +495,28 @@ class _HeadhunterClientFormScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Tipo de relación', style: MpTokens.title.copyWith(color: s.text)),
+            Text(tr('Tipo de relación'), style: MpTokens.title.copyWith(color: s.text)),
             const SizedBox(height: MpTokens.space12),
             MpOptionCard(
               icon: CupertinoIcons.hand_thumbsup_fill,
-              label: 'Cliente activo',
-              subtitle: 'Ya tengo búsquedas abiertas o próximas a iniciar.',
+              label: tr('Cliente activo'),
+              subtitle: tr('Ya tengo búsquedas abiertas o próximas a iniciar.'),
               selected: _relationshipType == 'cliente_activo',
               onTap: () => setState(() => _relationshipType = 'cliente_activo'),
             ),
             const SizedBox(height: MpTokens.space8),
             MpOptionCard(
               icon: CupertinoIcons.time,
-              label: 'Prospecto',
-              subtitle: 'Aún no tiene búsquedas, pero hay interés en trabajar '
-                  'juntos.',
+              label: tr('Prospecto'),
+              subtitle: tr('Todavía no tiene búsquedas, pero hay interés en trabajar juntos.'),
               selected: _relationshipType == 'prospecto',
               onTap: () => setState(() => _relationshipType = 'prospecto'),
             ),
             const SizedBox(height: MpTokens.space8),
             MpOptionCard(
               icon: CupertinoIcons.person_2_fill,
-              label: 'Red / Referido',
-              subtitle: 'Contacto estratégico para futuras oportunidades.',
+              label: tr('Red / Referido'),
+              subtitle: tr('Contacto estratégico para futuras oportunidades.'),
               selected: _relationshipType == 'red_referido',
               onTap: () => setState(() => _relationshipType = 'red_referido'),
             ),
@@ -528,15 +526,14 @@ class _HeadhunterClientFormScreenState
       const SizedBox(height: MpTokens.space16),
       MpBanner(
         icon: CupertinoIcons.shield_fill,
-        title: 'Confidencialidad garantizada',
-        message: 'Toda la información de tus clientes está protegida y solo '
-            'la podés compartir según tus acuerdos.',
+        title: tr('Confidencialidad garantizada'),
+        message: tr('Toda la información de tus clientes está protegida y solo la podés compartir según tus acuerdos.'),
       ),
       if (_error != null) ...[
         const SizedBox(height: MpTokens.space16),
         MpBanner(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No se pudo guardar',
+          title: tr('No se pudo guardar'),
           message: _error!,
           color: MpTokens.danger,
         ),
@@ -554,7 +551,7 @@ class _HeadhunterClientFormScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Información del contacto principal',
+            Text(tr('Información del contacto principal'),
                 style: MpTokens.title.copyWith(color: s.text)),
             const SizedBox(height: MpTokens.space16),
             Row(
@@ -564,10 +561,10 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const MpFieldLabel('Nombre completo'),
+                      MpFieldLabel(tr('Nombre completo')),
                       MpTextField(
                         controller: _contactFirstName,
-                        placeholder: 'Ej: María Fernanda',
+                        placeholder: tr('Ej: María Fernanda'),
                         icon: CupertinoIcons.person,
                         onChanged: (_) => setState(() {}),
                       ),
@@ -579,10 +576,10 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const MpFieldLabel('Apellido'),
+                      MpFieldLabel(tr('Apellido')),
                       MpTextField(
                         controller: _contactLastName,
-                        placeholder: 'Ej: Rodríguez',
+                        placeholder: tr('Ej: Rodríguez'),
                         icon: CupertinoIcons.person,
                         onChanged: (_) => setState(() {}),
                       ),
@@ -592,10 +589,10 @@ class _HeadhunterClientFormScreenState
               ],
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Cargo / Puesto'),
+            MpFieldLabel(tr('Cargo / Puesto')),
             MpTextField(
               controller: _contactRole,
-              placeholder: 'Ej: Gerente de Talento Humano',
+              placeholder: tr('Ej: Gerente de Talento Humano'),
               icon: CupertinoIcons.briefcase,
               onChanged: (_) => setState(() {}),
             ),
@@ -607,10 +604,10 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const MpFieldLabel('Email laboral'),
+                      MpFieldLabel(tr('Email laboral')),
                       MpTextField(
                         controller: _contactEmail,
-                        placeholder: 'nombre@empresa.com',
+                        placeholder: tr('nombre@empresa.com'),
                         icon: CupertinoIcons.mail,
                         keyboardType: TextInputType.emailAddress,
                         onChanged: (_) => setState(() {}),
@@ -623,7 +620,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const MpFieldLabel('Teléfono / WhatsApp'),
+                      MpFieldLabel(tr('Teléfono / WhatsApp')),
                       MpTextField(
                         controller: _contactPhone,
                         placeholder: '+595 981 123 456',
@@ -637,42 +634,41 @@ class _HeadhunterClientFormScreenState
               ],
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Canal de comunicación preferido'),
+            MpFieldLabel(tr('Canal de comunicación preferido')),
             _pildoras(
-              const {'email': 'Email', 'whatsapp': 'WhatsApp', 'llamada': 'Llamada'},
+              {'email': 'Email', 'whatsapp': 'WhatsApp', 'llamada': tr('Llamada')},
               _contactChannel,
               (v) => setState(() => _contactChannel = v),
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Nivel de decisión'),
+            MpFieldLabel(tr('Nivel de decisión')),
             MpSelectField(
-              value: _decisionLevel ?? 'Seleccionar nivel',
+              value: _decisionLevel ?? tr('Seleccionar nivel'),
               isPlaceholder: _decisionLevel == null,
               icon: CupertinoIcons.rosette,
               onTap: () => _elegir(
-                'Nivel de decisión',
+                tr('Nivel de decisión'),
                 _kNivelesDecision,
                 (v) => setState(() => _decisionLevel = v),
               ),
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('¿Cómo nos conocimos?', helper: 'Opcional'),
+            MpFieldLabel(tr('¿Cómo nos conocimos?'), helper: tr('Opcional')),
             MpSelectField(
-              value: _howWeMet ?? 'Seleccionar',
+              value: _howWeMet ?? tr('Seleccionar'),
               isPlaceholder: _howWeMet == null,
               icon: CupertinoIcons.person_2,
               onTap: () => _elegir(
-                '¿Cómo nos conocimos?',
+                tr('¿Cómo nos conocimos?'),
                 _kComoConocimos,
                 (v) => setState(() => _howWeMet = v),
               ),
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Notas sobre la relación', helper: 'Opcional'),
+            MpFieldLabel(tr('Notas sobre la relación'), helper: tr('Opcional')),
             MpTextField(
               controller: _relationshipNotes,
-              placeholder: 'Ej: Trabajamos juntos en el reclutamiento del '
-                  'equipo de desarrollo en 2024.',
+              placeholder: tr('Ej: Trabajamos juntos en el reclutamiento del equipo de desarrollo en 2024.'),
               maxLines: 3,
               counter: '${_relationshipNotes.text.characters.length}/300',
               onChanged: (_) => setState(() {}),
@@ -683,15 +679,14 @@ class _HeadhunterClientFormScreenState
       const SizedBox(height: MpTokens.space16),
       MpBanner(
         icon: CupertinoIcons.lightbulb_fill,
-        title: 'Tip Mploya',
-        message: 'Un buen contacto principal acelera los procesos y mejora '
-            'la calidad de las búsquedas.',
+        title: tr('Consejo Mploya'),
+        message: tr('Un buen contacto principal acelera los procesos y mejora la calidad de las búsquedas.'),
       ),
       if (_error != null) ...[
         const SizedBox(height: MpTokens.space16),
         MpBanner(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No se pudo guardar',
+          title: tr('No se pudo guardar'),
           message: _error!,
           color: MpTokens.danger,
         ),
@@ -704,25 +699,25 @@ class _HeadhunterClientFormScreenState
   List<Widget> _pasoPreferencias() {
     final s = context.mp;
 
-    const modalidades = {
+    final modalidades = {
       'colaboracion_continua': (
-        'Colaboración continua',
-        'Relación a largo plazo y búsquedas recurrentes.',
+        tr('Colaboración continua'),
+        tr('Relación a largo plazo y búsquedas recurrentes.'),
         CupertinoIcons.person_2_fill,
       ),
       'busquedas_puntuales': (
-        'Búsquedas puntuales',
-        'Colaboración por proyecto o búsqueda.',
+        tr('Búsquedas puntuales'),
+        tr('Colaboración por proyecto o búsqueda.'),
         CupertinoIcons.calendar,
       ),
       'mandato_exclusivo': (
-        'Por mandato exclusivo',
-        'Mandatos confidenciales y exclusivos.',
+        tr('Por mandato exclusivo'),
+        tr('Mandatos confidenciales y exclusivos.'),
         CupertinoIcons.hand_raised_fill,
       ),
       'tiempo_determinado': (
-        'Por tiempo determinado',
-        'Colaboración por un período específico.',
+        tr('Por tiempo determinado'),
+        tr('Colaboración por un período específico.'),
         CupertinoIcons.time,
       ),
     };
@@ -732,10 +727,10 @@ class _HeadhunterClientFormScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Preferencias de colaboración',
+            Text(tr('Preferencias de colaboración'),
                 style: MpTokens.title.copyWith(color: s.text)),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Modalidad de trabajo preferida'),
+            MpFieldLabel(tr('Modalidad de trabajo preferida')),
             Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -774,19 +769,19 @@ class _HeadhunterClientFormScreenState
               ],
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Frecuencia estimada de búsquedas'),
+            MpFieldLabel(tr('Frecuencia estimada de búsquedas')),
             MpSelectField(
-              value: _searchFrequency ?? 'Seleccionar frecuencia',
+              value: _searchFrequency ?? tr('Seleccionar frecuencia'),
               isPlaceholder: _searchFrequency == null,
               icon: CupertinoIcons.graph_square,
               onTap: () => _elegir(
-                'Frecuencia estimada de búsquedas',
+                tr('Frecuencia estimada de búsquedas'),
                 _kFrecuenciaBusquedas,
                 (v) => setState(() => _searchFrequency = v),
               ),
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Tiempo de respuesta esperado'),
+            MpFieldLabel(tr('Tiempo de respuesta esperado')),
             _pildoras(
               const {
                 '24_48h': '24-48 hs',
@@ -798,8 +793,8 @@ class _HeadhunterClientFormScreenState
               (v) => setState(() => _responseTime = v),
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('Confidencialidad',
-                helper: 'Nivel de confidencialidad requerido en las búsquedas'),
+            MpFieldLabel(tr('Confidencialidad'),
+                helper: tr('Nivel de confidencialidad requerido en las búsquedas')),
             _pildoras(
               const {'basico': 'Básico', 'alto': 'Alto', 'muy_alto': 'Muy alto'},
               _confidentialityLevel,
@@ -813,38 +808,37 @@ class _HeadhunterClientFormScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Estilo y comunicación', style: MpTokens.title.copyWith(color: s.text)),
+            Text(tr('Estilo y comunicación'), style: MpTokens.title.copyWith(color: s.text)),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('¿Cómo preferís que lo mantengamos informado?'),
+            MpFieldLabel(tr('¿Cómo preferís que te mantengamos informado?')),
             _pildoras(
-              const {
+              {
                 'email': 'Email',
                 'whatsapp': 'WhatsApp',
-                'llamada': 'Llamada',
-                'reuniones': 'Reuniones',
+                'llamada': tr('Llamada'),
+                'reuniones': tr('Reuniones'),
               },
               _updateChannel,
               (v) => setState(() => _updateChannel = v),
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('¿Con qué frecuencia?'),
+            MpFieldLabel(tr('¿Con qué frecuencia?')),
             MpSelectField(
-              value: _contactFrequency ?? 'Seleccionar frecuencia',
+              value: _contactFrequency ?? tr('Seleccionar frecuencia'),
               isPlaceholder: _contactFrequency == null,
               icon: CupertinoIcons.bell,
               onTap: () => _elegir(
-                '¿Con qué frecuencia?',
+                tr('¿Con qué frecuencia?'),
                 _kFrecuenciaContacto,
                 (v) => setState(() => _contactFrequency = v),
               ),
             ),
             const SizedBox(height: MpTokens.space16),
-            const MpFieldLabel('¿Hay algo importante que deberíamos saber?',
-                helper: 'Opcional'),
+            MpFieldLabel(tr('¿Hay algo importante que deberíamos saber?'),
+                helper: tr('Opcional')),
             MpTextField(
               controller: _importantNotes,
-              placeholder: 'Ej: Prefieren candidatos con inglés avanzado y '
-                  'experiencia comprobable en empresas internacionales.',
+              placeholder: tr('Ej: Prefieren candidatos con inglés avanzado y experiencia comprobable en empresas internacionales.'),
               maxLines: 3,
               counter: '${_importantNotes.text.characters.length}/300',
               onChanged: (_) => setState(() {}),
@@ -855,9 +849,8 @@ class _HeadhunterClientFormScreenState
       const SizedBox(height: MpTokens.space16),
       MpBanner(
         icon: CupertinoIcons.lightbulb_fill,
-        title: 'Tip Mploya',
-        message: 'Cuanta más claridad tengamos sobre sus preferencias, '
-            'mejores candidatos y resultados lograremos juntos.',
+        title: tr('Consejo Mploya'),
+        message: tr('Cuanta más claridad tengamos sobre sus preferencias, mejores candidatos y resultados lograremos juntos.'),
       ),
     ];
   }
@@ -915,12 +908,12 @@ class _HeadhunterClientFormScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const MpFieldLabel('Estado del cliente'),
+              MpFieldLabel(tr('Estado del cliente')),
               Row(
                 children: [
-                  for (final entry in const {
+                  for (final entry in {
                     'active': ('Activo', MpStatus.active),
-                    'paused': ('En pausa', MpStatus.paused),
+                    'paused': (tr('En pausa'), MpStatus.paused),
                     'finished': ('Finalizado', MpStatus.finished),
                   }.entries) ...[
                     if (entry.key != 'active') const SizedBox(width: MpTokens.space8),
@@ -945,7 +938,7 @@ class _HeadhunterClientFormScreenState
       ],
       _resumenSeccion(
         icon: CupertinoIcons.building_2_fill,
-        title: 'Información de la empresa',
+        title: tr('Información de la empresa'),
         onEdit: () => setState(() => _paso = 0),
         rows: {
           'Nombre': _companyName.text.trim(),
@@ -961,7 +954,7 @@ class _HeadhunterClientFormScreenState
       const SizedBox(height: MpTokens.space16),
       _resumenSeccion(
         icon: CupertinoIcons.person_fill,
-        title: 'Contacto principal',
+        title: tr('Contacto principal'),
         onEdit: () => setState(() => _paso = 1),
         rows: {
           'Nombre': '${_contactFirstName.text.trim()} ${_contactLastName.text.trim()}',
@@ -973,12 +966,12 @@ class _HeadhunterClientFormScreenState
         },
         note: _relationshipNotes.text.trim().isEmpty
             ? null
-            : ('Notas sobre la relación', _relationshipNotes.text.trim()),
+            : (tr('Notas sobre la relación'), _relationshipNotes.text.trim()),
       ),
       const SizedBox(height: MpTokens.space16),
       _resumenSeccion(
         icon: CupertinoIcons.slider_horizontal_3,
-        title: 'Preferencias de trabajo',
+        title: tr('Preferencias de trabajo'),
         onEdit: () => setState(() => _paso = 2),
         rows: {
           'Modalidad preferida': _modalidadLabel(_workMode),
@@ -990,21 +983,20 @@ class _HeadhunterClientFormScreenState
         },
         note: _importantNotes.text.trim().isEmpty
             ? null
-            : ('Importante', _importantNotes.text.trim()),
+            : (tr('Importante'), _importantNotes.text.trim()),
       ),
       const SizedBox(height: MpTokens.space16),
       MpBanner(
         icon: CupertinoIcons.checkmark_circle_fill,
         title: 'Todo listo para agregar a ${_companyName.text.trim().isEmpty ? 'tu cliente' : _companyName.text.trim()}',
-        message: 'Una vez guardado, podrás crear búsquedas y empezar a '
-            'encontrar el mejor talento para tu cliente.',
+        message: tr('Una vez guardado, podrás crear búsquedas y empezar a encontrar el mejor talento para tu cliente.'),
         color: MpTokens.success,
       ),
       if (_error != null) ...[
         const SizedBox(height: MpTokens.space16),
         MpBanner(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No se pudo guardar',
+          title: tr('No se pudo guardar'),
           message: _error!,
           color: MpTokens.danger,
         ),
@@ -1015,16 +1007,16 @@ class _HeadhunterClientFormScreenState
   String _canalLabel(String? key) => switch (key) {
         'email' => 'Email',
         'whatsapp' => 'WhatsApp',
-        'llamada' => 'Llamada',
-        'reuniones' => 'Reuniones',
+        'llamada' => tr('Llamada'),
+        'reuniones' => tr('Reuniones'),
         _ => '—',
       };
 
   String _modalidadLabel(String? key) => switch (key) {
-        'colaboracion_continua' => 'Colaboración continua',
-        'busquedas_puntuales' => 'Búsquedas puntuales',
-        'mandato_exclusivo' => 'Por mandato exclusivo',
-        'tiempo_determinado' => 'Por tiempo determinado',
+        'colaboracion_continua' => tr('Colaboración continua'),
+        'busquedas_puntuales' => tr('Búsquedas puntuales'),
+        'mandato_exclusivo' => tr('Por mandato exclusivo'),
+        'tiempo_determinado' => tr('Por tiempo determinado'),
         _ => '—',
       };
 
@@ -1069,7 +1061,7 @@ class _HeadhunterClientFormScreenState
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Editar', style: MpTokens.label.copyWith(color: s.accent)),
+                    Text(tr('Editar'), style: MpTokens.label.copyWith(color: s.accent)),
                     const SizedBox(width: 4),
                     Icon(CupertinoIcons.pencil, size: 13, color: s.accent),
                   ],
@@ -1157,7 +1149,7 @@ class _HeadhunterClientFormScreenState
         children: [
           Expanded(
             child: MpButton(
-              label: _paso == 0 ? 'Cancelar' : 'Anterior',
+              label: _paso == 0 ? tr('Cancelar') : tr('Anterior'),
               variant: MpButtonVariant.neutral,
               expand: true,
               onPressed: _retroceder,
@@ -1168,14 +1160,14 @@ class _HeadhunterClientFormScreenState
             flex: 2,
             child: ultimo
                 ? MpButton(
-                    label: widget._isEdit ? 'Guardar cambios' : 'Guardar cliente',
+                    label: widget._isEdit ? tr('Guardar cambios') : tr('Guardar cliente'),
                     icon: CupertinoIcons.floppy_disk,
                     expand: true,
                     loading: _guardando,
                     onPressed: (_paso1Listo && _paso2Listo) ? _guardar : null,
                   )
                 : MpButton(
-                    label: 'Siguiente',
+                    label: tr('Siguiente'),
                     trailingArrow: true,
                     expand: true,
                     onPressed: _puedeAvanzar ? _avanzar : null,

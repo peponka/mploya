@@ -4,6 +4,7 @@ import '../../services/headhunter_searches_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_busqueda_detalle_screen.dart';
 import 'headhunter_publish_job_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Búsquedas activas (Headhunter).
 ///
@@ -122,10 +123,9 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
                   0,
                 ),
                 child: MpHeader(
-                  title: 'Búsquedas activas',
+                  title: tr('Búsquedas activas'),
                   subtitle:
-                      'Gestioná todas tus búsquedas, seguí su progreso '
-                      'y encontrá al mejor talento.',
+                      tr('Gestioná todas tus búsquedas, seguí su progreso y encontrá al mejor talento.'),
                   actions: [
                     MpIconButton(
                       icon: CupertinoIcons.add,
@@ -170,9 +170,9 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
         const SizedBox(height: MpTokens.space32),
         MpEmptyState(
           icon: CupertinoIcons.exclamationmark_triangle,
-          title: 'No pudimos cargar tus búsquedas',
-          message: 'Revisá tu conexión y volvé a intentarlo.',
-          actionLabel: 'Reintentar',
+          title: tr('No pudimos cargar tus búsquedas'),
+          message: tr('Revisá tu conexión y volvé a intentarlo.'),
+          actionLabel: tr('Reintentar'),
           onAction: _load,
         ),
       ];
@@ -182,11 +182,10 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
         const SizedBox(height: MpTokens.space32),
         MpEmptyState(
           icon: CupertinoIcons.scope,
-          title: 'Sin búsquedas todavía',
+          title: tr('Sin búsquedas todavía'),
           message:
-              'Creá una búsqueda y empezá a encontrar el mejor talento '
-              'para tus clientes.',
-          actionLabel: 'Nueva búsqueda',
+              tr('Creá una búsqueda y empezá a encontrar el mejor talento para tus clientes.'),
+          actionLabel: tr('Nueva búsqueda'),
           onAction: _nuevaBusqueda,
         ),
       ];
@@ -197,7 +196,7 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
     return [
       MpTextField(
         controller: _search,
-        placeholder: 'Buscar por cliente o puesto...',
+        placeholder: tr('Buscar por cliente o puesto…'),
         icon: CupertinoIcons.search,
         onChanged: (_) => setState(() {}),
       ),
@@ -207,19 +206,19 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
         options: [
           MpFilterOption('Todas', count: countBySearchStatus(_searches, null)),
           MpFilterOption(
-            'Abiertas',
+            tr('Abiertas'),
             count: countBySearchStatus(_searches, 'abierta'),
           ),
           MpFilterOption(
-            'En proceso',
+            tr('En proceso'),
             count: countBySearchStatus(_searches, 'en_proceso'),
           ),
           MpFilterOption(
-            'En pausa',
+            tr('En pausa'),
             count: countBySearchStatus(_searches, 'en_pausa'),
           ),
           MpFilterOption(
-            'Cerradas',
+            tr('Cerradas'),
             count: countBySearchStatus(_searches, 'cerrada'),
           ),
         ],
@@ -240,7 +239,7 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
               icon: CupertinoIcons.briefcase_fill,
               color: MpTokens.primary,
               value: '${_searches.length}',
-              label: 'Totales',
+              label: tr('Totales'),
               compact: true,
             ),
           ),
@@ -250,7 +249,7 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
               icon: CupertinoIcons.play_circle_fill,
               color: MpTokens.primary,
               value: '${countBySearchStatus(_searches, 'abierta')}',
-              label: 'Abiertas',
+              label: tr('Abiertas'),
               compact: true,
             ),
           ),
@@ -260,7 +259,7 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
               icon: CupertinoIcons.person_2_fill,
               color: MpTokens.primary,
               value: '${countBySearchStatus(_searches, 'en_proceso')}',
-              label: 'En proceso',
+              label: tr('En proceso'),
               compact: true,
             ),
           ),
@@ -270,21 +269,21 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
               icon: CupertinoIcons.pause_circle_fill,
               color: MpTokens.primary,
               value: '${countBySearchStatus(_searches, 'en_pausa')}',
-              label: 'En pausa',
+              label: tr('En pausa'),
               compact: true,
             ),
           ),
         ],
       ),
       const SizedBox(height: MpTokens.space20),
-      Text('Todas las búsquedas', style: MpTokens.h2.copyWith(color: s.text)),
+      Text(tr('Todas las búsquedas'), style: MpTokens.h2.copyWith(color: s.text)),
       const SizedBox(height: MpTokens.space12),
       if (_filtrados.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: MpTokens.space24),
           child: Center(
             child: Text(
-              'Ninguna búsqueda coincide con este filtro.',
+              tr('Ninguna búsqueda coincide con este filtro.'),
               style: MpTokens.body.copyWith(color: s.textSecondary),
             ),
           ),
@@ -329,7 +328,7 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        title.isEmpty ? 'Búsqueda sin título' : title,
+                        title.isEmpty ? tr('Búsqueda sin título') : title,
                         style: MpTokens.title.copyWith(color: s.text),
                       ),
                     ),
@@ -358,7 +357,7 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
                       _metaChip(CupertinoIcons.clock, daysAgo),
                     _metaChip(
                       CupertinoIcons.person_2,
-                      '$candidateCount candidatos',
+                      tr('{1} candidatos', {'1': candidateCount}),
                     ),
                   ],
                 ),
@@ -366,7 +365,7 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
                 MpProgressBar(value: progress),
                 const SizedBox(height: 4),
                 Text(
-                  '${(progress * 100).round()}% evaluado',
+                  tr('{1}% evaluado', {'1': (progress * 100).round()}),
                   style: MpTokens.micro.copyWith(color: s.textTertiary),
                 ),
               ],
@@ -394,16 +393,16 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
     final date = DateTime.tryParse(iso);
     if (date == null) return null;
     final days = DateTime.now().difference(date).inDays;
-    if (days <= 0) return 'Hoy';
-    if (days == 1) return 'Hace 1 día';
-    return 'Hace $days días';
+    if (days <= 0) return tr('Hoy');
+    if (days == 1) return tr('Hace 1 día');
+    return tr('Hace {1} días', {'1': days});
   }
 
   String _statusLabel(String status) => switch (status) {
-    'en_proceso' => 'En proceso',
-    'en_pausa' => 'En pausa',
-    'cerrada' => 'Cerrada',
-    _ => 'Abierta',
+    'en_proceso' => tr('En proceso'),
+    'en_pausa' => tr('En pausa'),
+    'cerrada' => tr('Cerrada'),
+    _ => tr('Abierta'),
   };
 
   MpStatus _statusToMpStatus(String status) => switch (status) {

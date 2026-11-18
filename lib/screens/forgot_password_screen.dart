@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' show Colors;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ForgotPasswordScreen — Flujo completo de recuperación de contraseña
@@ -55,7 +56,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   Future<void> _sendResetEmail() async {
     final email = _emailController.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      _showError('Ingresá un email válido.');
+      _showError(tr('Ingresá un email válido.'));
       return;
     }
 
@@ -80,7 +81,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
       final msg = e.toString().toLowerCase();
       if (msg.contains('rate') || msg.contains('limit')) {
-        _showError('Demasiados intentos. Esperá unos minutos.');
+        _showError(tr('Demasiados intentos. Esperá unos minutos.'));
       } else {
         // Supabase no revela si el email existe o no (seguridad)
         // Mostramos éxito de todas formas
@@ -109,8 +110,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Recuperar Contraseña'),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(tr('Recuperar contraseña')),
       ),
       child: SafeArea(
         child: FadeTransition(
@@ -147,8 +148,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
         const SizedBox(height: 28),
 
-        const Text(
-          'Olvidé mi contraseña',
+        Text(
+          tr('Olvidé mi contraseña'),
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
@@ -160,7 +161,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         const SizedBox(height: 12),
 
         Text(
-          'Ingresá el email con el que te registraste y te enviaremos un link para restablecer tu contraseña.',
+          tr('Ingresá el email con el que te registraste y te enviaremos un link para restablecer tu contraseña.'),
           style: TextStyle(
             fontSize: 15,
             color: CupertinoColors.systemGrey.resolveFrom(context),
@@ -176,7 +177,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
           autocorrect: false,
-          placeholder: 'tu@email.com',
+          placeholder: tr('tu@email.com'),
           autofocus: true,
           style: const TextStyle(fontSize: 17),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -199,8 +200,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           onPressed: _loading ? null : _sendResetEmail,
           child: _loading
               ? const CupertinoActivityIndicator(color: CupertinoColors.white)
-              : const Text(
-                  'Enviar link de recuperación',
+              : Text(
+                  tr('Enviar link de recuperación'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -214,8 +215,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.pop(context),
-          child: const Text(
-            'Volver al login',
+          child: Text(
+            tr('Volver a iniciar sesión'),
             style: TextStyle(
               fontSize: 15,
               color: MployaTheme.brandAccent,
@@ -246,8 +247,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
         const SizedBox(height: 28),
 
-        const Text(
-          '¡Correo enviado!',
+        Text(
+          tr('¡Correo enviado!'),
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
@@ -288,8 +289,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           borderRadius: BorderRadius.circular(14),
           color: MployaTheme.brandAccent,
           onPressed: () => Navigator.pop(context),
-          child: const Text(
-            'Volver al login',
+          child: Text(
+            tr('Volver a iniciar sesión'),
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -305,8 +306,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           onPressed: () {
             setState(() => _sent = false);
           },
-          child: const Text(
-            'Reenviar correo',
+          child: Text(
+            tr('Reenviar correo'),
             style: TextStyle(
               fontSize: 15,
               color: MployaTheme.brandAccent,

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'safe_profile_query_service.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // BlockUserService — Gestión de bloqueos entre usuarios
@@ -69,7 +70,7 @@ class BlockUserService {
       return null;
     } catch (e) {
       debugPrint('❌ BlockUserService.blockUser: $e');
-      return 'Error al bloquear usuario: $e';
+      return tr('Error al bloquear al usuario: {1}', {'1': e});
     }
   }
 
@@ -83,7 +84,7 @@ class BlockUserService {
       _blockedIds.remove(blockedId);
       return null;
     } catch (e) {
-      return 'Error al desbloquear: $e';
+      return tr('Error al desbloquear: {1}', {'1': e});
     }
   }
 

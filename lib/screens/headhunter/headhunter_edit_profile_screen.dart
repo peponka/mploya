@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/my_profile_service.dart';
+import '../../l10n/tr.dart';
 
 class HeadhunterEditableProfile {
   const HeadhunterEditableProfile({
@@ -147,7 +148,7 @@ class _HeadhunterEditProfileScreenState
     if (_name.text.trim().isEmpty || _headline.text.trim().isEmpty) {
       setState(() {
         _success = false;
-        _message = 'Nombre y especialidad son obligatorios.';
+        _message = tr('Nombre y especialidad son obligatorios.');
       });
       return;
     }
@@ -182,7 +183,7 @@ class _HeadhunterEditProfileScreenState
       setState(() {
         _saving = false;
         _success = true;
-        _message = 'Perfil actualizado correctamente.';
+        _message = tr('Perfil actualizado.');
       });
     } catch (error) {
       debugPrint('Headhunter profile save: $error');
@@ -190,7 +191,7 @@ class _HeadhunterEditProfileScreenState
       setState(() {
         _saving = false;
         _success = false;
-        _message = 'No se pudo guardar. Los cambios siguen en el formulario.';
+        _message = tr('No se pudo guardar. Los cambios siguen en el formulario.');
       });
     }
   }
@@ -200,7 +201,7 @@ class _HeadhunterEditProfileScreenState
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF6F8FB),
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Editar perfil'),
+        middle: Text(tr('Editar perfil')),
         backgroundColor: CupertinoColors.white,
         border: null,
         trailing: CupertinoButton(
@@ -208,7 +209,7 @@ class _HeadhunterEditProfileScreenState
           onPressed: _saving || _loading ? null : _save,
           child: _saving
               ? const CupertinoActivityIndicator(radius: 8)
-              : const Text('Guardar'),
+              : Text(tr('Guardar')),
         ),
       ),
       child: SafeArea(child: _body()),
@@ -228,12 +229,12 @@ class _HeadhunterEditProfileScreenState
               color: Color(0xFF8D98AA),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'No pudimos cargar tu perfil',
+            Text(
+              tr('No pudimos cargar tu perfil'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 12),
-            CupertinoButton(onPressed: _load, child: const Text('Reintentar')),
+            CupertinoButton(onPressed: _load, child: Text(tr('Reintentar'))),
           ],
         ),
       );
@@ -243,8 +244,8 @@ class _HeadhunterEditProfileScreenState
       children: [
         Center(child: _avatar()),
         const SizedBox(height: 10),
-        const Text(
-          'La foto se cambia desde tu Perfil público.',
+        Text(
+          tr('La foto se cambia desde tu perfil público.'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: Color(0xFF7C879A)),
         ),
@@ -271,26 +272,26 @@ class _HeadhunterEditProfileScreenState
         ],
         const SizedBox(height: 18),
         _card([
-          _field('Nombre *', _name, 'Tu nombre profesional'),
+          _field(tr('Nombre *'), _name, tr('Tu nombre profesional')),
           const SizedBox(height: 14),
-          _field('Especialidad *', _headline, 'Ej. Recruiter Tech'),
+          _field(tr('Especialidad *'), _headline, tr('Ej: Recruiter Tech')),
           const SizedBox(height: 14),
-          _field('Sobre vos', _about, 'Tu enfoque profesional', maxLines: 4),
+          _field(tr('Sobre vos'), _about, tr('Tu enfoque profesional'), maxLines: 4),
         ]),
         const SizedBox(height: 14),
         _card([
-          _field('Ubicación', _location, 'Ciudad o región'),
+          _field(tr('Ubicación'), _location, tr('Ciudad o región')),
           const SizedBox(height: 14),
-          _field('Consultora o empresa', _company, 'Opcional'),
+          _field(tr('Consultora o empresa'), _company, tr('Opcional')),
           const SizedBox(height: 14),
-          _field('Especialidades', _tags, 'Separadas por coma'),
+          _field(tr('Especialidades'), _tags, tr('Separadas por coma')),
         ]),
         const SizedBox(height: 20),
         CupertinoButton.filled(
           onPressed: _saving ? null : _save,
           child: _saving
               ? const CupertinoActivityIndicator(color: CupertinoColors.white)
-              : const Text('Guardar cambios'),
+              : Text(tr('Guardar cambios')),
         ),
         const SizedBox(height: 10),
         const Text(

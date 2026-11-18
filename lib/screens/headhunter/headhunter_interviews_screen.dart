@@ -6,6 +6,7 @@ import '../../utils/headhunter_candidate_privacy.dart';
 import '../../utils/user_columns.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_interview_flow_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Lista de entrevistas de Headhunter.
 ///
@@ -190,8 +191,8 @@ class _HeadhunterInterviewsScreenState
       style: MpSurfaceStyle.light,
       child: CupertinoPageScaffold(
         backgroundColor: const Color(0x00000000),
-        navigationBar: const CupertinoNavigationBar(
-          middle: Text('Entrevistas'),
+        navigationBar: CupertinoNavigationBar(
+          middle: Text(tr('Entrevistas')),
           border: null,
         ),
         child: SafeArea(
@@ -229,10 +230,10 @@ class _HeadhunterInterviewsScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Entrevistas', style: MpTokens.h2.copyWith(color: s.text, fontSize: 24)),
+        Text(tr('Entrevistas'), style: MpTokens.h2.copyWith(color: s.text, fontSize: 24)),
         const SizedBox(height: MpTokens.space4),
         Text(
-          'Seguimiento real de entrevistas por vacante',
+          tr('Seguimiento de entrevistas por vacante'),
           style: MpTokens.body.copyWith(color: s.textSecondary),
         ),
       ],
@@ -272,7 +273,7 @@ class _HeadhunterInterviewsScreenState
               icon: CupertinoIcons.calendar,
               color: MpTokens.primary,
               value: '$completed',
-              label: 'Completadas',
+              label: tr('Completadas'),
               compact: true,
             ),
           ),
@@ -286,15 +287,15 @@ class _HeadhunterInterviewsScreenState
     if (_data.error) {
       return _empty(
         CupertinoIcons.exclamationmark_triangle,
-        'No pudimos cargar las entrevistas',
-        'Revisa tu conexion y proba de nuevo.',
+        tr('No pudimos cargar las entrevistas'),
+        tr('Revisá tu conexión y probá de nuevo.'),
       );
     }
     if (_data.items.isEmpty) {
       return _empty(
         CupertinoIcons.calendar_badge_plus,
-        'Todavia no hay entrevistas',
-        'Las entrevistas reales de tus vacantes apareceran aca.',
+        tr('Todavía no hay entrevistas'),
+        tr('Las entrevistas de tus vacantes van a aparecer acá.'),
       );
     }
     return ListView(
@@ -323,7 +324,7 @@ class _HeadhunterInterviewsScreenState
         circular: true,
       ),
       title: confidential ? headhunterProtectedCandidateName : item.candidate.name,
-      subtitle: confidential ? 'Perfil protegido' : item.jobTitle,
+      subtitle: confidential ? tr('Perfil protegido') : item.jobTitle,
       badge: MpTypeChip(
         label: _statusLabel(item.status),
         color: _statusColor(item.status),
@@ -399,6 +400,6 @@ class _HeadhunterInterviewsScreenState
     final day = local.day.toString().padLeft(2, '0');
     final month = local.month.toString().padLeft(2, '0');
     final year = local.year.toString();
-    return '${completed ? 'Completada' : 'Creada'} el $day/$month/$year';
+    return '${completed ? 'Completada' : tr('Creada')} el $day/$month/$year';
   }
 }

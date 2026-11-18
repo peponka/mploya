@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../theme/mploya_tokens.dart';
 import 'cand_ui.dart';
+import '../../l10n/tr.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// MENSAJES — piezas productivas de la composición aprobada.
@@ -298,8 +299,8 @@ class CandPanelContexto extends StatelessWidget {
             ],
             if (acciones.isNotEmpty) ...[
               const SizedBox(height: 18),
-              const Text(
-                'Acciones rápidas',
+              Text(
+                tr('Acciones rápidas'),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -364,10 +365,10 @@ class CandChatSinElegir extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const CandVacio(
+    return CandVacio(
       icono: CupertinoIcons.chat_bubble_2_fill,
-      titulo: 'Elegí una conversación',
-      detalle: 'Seleccioná un chat de la lista para ver los mensajes.',
+      titulo: tr('Elegí una conversación'),
+      detalle: tr('Seleccioná un chat de la lista para ver los mensajes.'),
     );
   }
 }

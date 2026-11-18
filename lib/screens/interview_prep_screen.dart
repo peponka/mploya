@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import '../services/interview_prep_service.dart';
+import '../l10n/tr.dart';
 
 class InterviewPrepScreen extends StatefulWidget {
   final String jobTitle;
@@ -32,11 +33,11 @@ class _InterviewPrepScreenState extends State<InterviewPrepScreen> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(middle: Text('Prep. Entrevistas'), previousPageTitle: 'Atrás'),
+      navigationBar: CupertinoNavigationBar(middle: Text(tr('Preparar entrevistas')), previousPageTitle: tr('Atrás')),
       child: _loading
-          ? const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               CupertinoActivityIndicator(radius: 16), SizedBox(height: 16),
-              Text('Generando preguntas con IA...', style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93)))]))
+              Text(tr('Generando preguntas con IA…'), style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93)))]))
           : SafeArea(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.all(16), children: [
               // Header
               Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(
@@ -49,12 +50,12 @@ class _InterviewPrepScreenState extends State<InterviewPrepScreen> {
                       child: const Icon(CupertinoIcons.lightbulb_fill, color: Color(0xFFFFD700), size: 24)),
                     const SizedBox(width: 14),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Prep. Entrevistas', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+                      Text(tr('Preparar entrevistas'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
                       Text(widget.jobTitle, style: const TextStyle(fontSize: 14, color: Colors.white70)),
                     ])),
                   ]),
                   const SizedBox(height: 12),
-                  Text('${_result?.questions.length ?? 0} preguntas personalizadas', style: const TextStyle(fontSize: 13, color: Colors.white60)),
+                  Text(tr('{1} preguntas personalizadas', {'1': _result?.questions.length ?? 0}), style: const TextStyle(fontSize: 13, color: Colors.white60)),
                 ])),
               const SizedBox(height: 20),
 
@@ -92,7 +93,7 @@ class _InterviewPrepScreenState extends State<InterviewPrepScreen> {
                       ],
                       const SizedBox(height: 8),
                       Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                        Text(expanded ? 'Ocultar tip' : 'Ver tip', style: TextStyle(fontSize: 12, color: catColor, fontWeight: FontWeight.w600)),
+                        Text(expanded ? tr('Ocultar consejo') : tr('Ver consejo'), style: TextStyle(fontSize: 12, color: catColor, fontWeight: FontWeight.w600)),
                         Icon(expanded ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down, size: 14, color: catColor),
                       ]),
                     ])),
@@ -102,7 +103,7 @@ class _InterviewPrepScreenState extends State<InterviewPrepScreen> {
               // General Tips
               if (_result?.generalTips.isNotEmpty == true) ...[
                 const SizedBox(height: 16),
-                const Text('Tips Generales', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
+                Text(tr('Consejos generales'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
                 const SizedBox(height: 8),
                 Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: CupertinoColors.white, borderRadius: BorderRadius.circular(14),
                   boxShadow: const [BoxShadow(color: Color(0x08000000), blurRadius: 12, offset: Offset(0, 4))]),

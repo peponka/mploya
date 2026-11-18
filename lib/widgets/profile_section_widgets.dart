@@ -5,6 +5,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../theme/app_theme.dart';
 import '../models/models.dart';
 import '../screens/trending_hashtags_screen.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Profile Section Widgets — Sub-widgets extraídos de profile_screen.dart
@@ -222,7 +223,7 @@ class _SkillPillState extends State<SkillPill> with SingleTickerProviderStateMix
           Supabase.instance.client.rpc('create_system_notification', params: {
             'p_user_id': widget.targetUserId,
             'p_type': 'endorsement',
-            'p_description': '⭐ Alguien validó tu habilidad "${widget.skill}"',
+            'p_description': tr('⭐ Alguien validó tu habilidad "{1}"', {'1': widget.skill}),
             'p_actor_id': uid,
           }).catchError((e, stackTrace) {
             FirebaseCrashlytics.instance.recordError(
@@ -343,7 +344,7 @@ class ProfileCompletionBar extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Perfil completo',
+                tr('Perfil completo'),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.textPrimary),
               ),
               const Spacer(),
@@ -357,7 +358,7 @@ class ProfileCompletionBar extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                '$filled de $total',
+                tr('{1} de {2}', {'1': filled, '2': total}),
                 style: TextStyle(fontSize: 13, color: context.textTertiary),
               ),
             ],
@@ -428,12 +429,12 @@ class ProfileViewersCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Row(
+                  Row(
                     children: [
                       Icon(CupertinoIcons.eye_fill, size: 16, color: Color(0xFF00838F)),
                       SizedBox(width: 8),
                       Text(
-                        'Quién vio tu perfil',
+                        tr('Quién vio tu perfil'),
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E)),
                       ),
                     ],
@@ -467,7 +468,7 @@ class ProfileViewersCard extends StatelessWidget {
                     } else if (diff.inMinutes > 0) {
                       timeAgo = '${diff.inMinutes}m';
                     } else {
-                      timeAgo = 'Ahora';
+                      timeAgo = tr('Ahora');
                     }
                   }
                 }
@@ -520,19 +521,19 @@ class AiCoachCard extends StatelessWidget {
     final tips = <Map<String, dynamic>>[];
 
     if (profile.avatarUrl == null || profile.avatarUrl!.isEmpty) {
-      tips.add({'tip': 'Agregá foto de perfil', 'mult': '+7×'});
+      tips.add({'tip': tr('Agregá foto de perfil'), 'mult': '+7×'});
     }
     if (profile.tags.length < 3) {
-      tips.add({'tip': 'Sumá 2 skills clave', 'mult': '+2×'});
+      tips.add({'tip': tr('Sumá 2 habilidades clave'), 'mult': '+2×'});
     }
     if (profile.videoUrl == null || profile.videoUrl!.isEmpty) {
-      tips.add({'tip': 'Grabá tu Video Pitch', 'mult': '+5×'});
+      tips.add({'tip': tr('Grabá tu video'), 'mult': '+5×'});
     }
     if (profile.about == null || profile.about!.isEmpty) {
-      tips.add({'tip': 'Actualizá disponibilidad', 'mult': '+1.2×'});
+      tips.add({'tip': tr('Actualizá disponibilidad'), 'mult': '+1.2×'});
     }
     if (profile.headline.isEmpty) {
-      tips.add({'tip': 'Escribí un headline fuerte', 'mult': '+3×'});
+      tips.add({'tip': tr('Escribí un titular fuerte'), 'mult': '+3×'});
     }
 
     if (tips.isEmpty) return const SizedBox.shrink();
@@ -565,7 +566,7 @@ class AiCoachCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Text(
                       '+',
@@ -573,7 +574,7 @@ class AiCoachCard extends StatelessWidget {
                     ),
                     SizedBox(width: 4),
                     Text(
-                      'COACH IA',
+                      tr('Coach de IA'),
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
@@ -585,7 +586,7 @@ class AiCoachCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Tres pasos para duplicar tu alcance.',
+                  tr('Tres pasos para duplicar tu alcance.'),
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,

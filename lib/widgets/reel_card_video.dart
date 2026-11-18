@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 import '../models/models.dart';
 import '../screens/onboarding_pitch_screen.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ReelVideoBackground — Video layer del TikTokReelCard
@@ -80,16 +81,16 @@ class ReelVideoBackground extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               isOwnProfile
-                  ? 'Tu perfil está silencioso 🙈'
-                  : 'Este perfil es silencioso 🙈',
+                  ? tr('Tu perfil está silencioso 🙈')
+                  : tr('Este perfil es silencioso 🙈'),
               style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold, decoration: TextDecoration.none),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 10),
             Text(
               isOwnProfile
-                  ? 'Para aparecer en el Feed de Mploya, debes grabar tu Video-Pitch obligatoriamente.'
-                  : 'Este usuario aún no ha grabado su Pitch.',
+                  ? tr('Para aparecer en el feed de Mploya, tenés que grabar tu video.')
+                  : tr('Este usuario todavía no grabó su video.'),
               style: const TextStyle(color: Colors.white70, fontSize: 15, height: 1.4, decoration: TextDecoration.none),
               textAlign: TextAlign.center,
             ),
@@ -109,8 +110,8 @@ class ReelVideoBackground extends StatelessWidget {
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: [BoxShadow(color: MployaTheme.brandAccent.withValues(alpha: 0.4), blurRadius: 10, offset: const Offset(0, 4))],
                   ),
-                  child: const Text(
-                    'Grabar mi Video-Pitch',
+                  child: Text(
+                    tr('Grabar mi video'),
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16, decoration: TextDecoration.none),
                   ),
                 ),
@@ -122,15 +123,15 @@ class ReelVideoBackground extends StatelessWidget {
   }
 
   Widget _buildErrorState() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(CupertinoIcons.exclamationmark_triangle_fill, color: Colors.yellow, size: 48),
           SizedBox(height: 16),
-          Text('Error de reproducción', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, decoration: TextDecoration.none)),
+          Text(tr('Error de reproducción'), style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold, decoration: TextDecoration.none)),
           SizedBox(height: 8),
-          Text('El video fue cargado pero tu navegador (CORS) bloqueó\nla reproducción del simulador externo.', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 13, decoration: TextDecoration.none)),
+          Text(tr('El video se cargó pero tu navegador bloqueó\nla reproducción.'), textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 13, decoration: TextDecoration.none)),
         ],
       ),
     );

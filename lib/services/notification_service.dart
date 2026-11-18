@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // NotificationService — Centraliza operaciones de notificaciones.
@@ -141,21 +142,21 @@ class NotificationService {
     if (diff.inDays > 0) return '${diff.inDays}d';
     if (diff.inHours > 0) return '${diff.inHours}h';
     if (diff.inMinutes > 0) return '${diff.inMinutes}m';
-    return 'Ahora';
+    return tr('Ahora');
   }
 
   /// Genera un tip contextual basado en las métricas del usuario.
   String getInsightTip(int pitches, int matches, int views) {
     if (pitches > 0) {
-      return 'Tenés $pitches video replies. Revisalos en tu perfil para ver oportunidades.';
+      return tr('Tenés {1} respuestas en video. Revisalas en tu perfil para ver oportunidades.', {'1': pitches});
     }
     if (matches > 0) {
-      return 'Ya hiciste $matches matches. Iniciar conversación aumenta 3x las chances de entrevista.';
+      return tr('Ya hiciste {1} matches. Iniciar una conversación triplica las chances de entrevista.', {'1': matches});
     }
     if (views > 3) {
-      return 'Tu perfil tuvo $views vistas. Completar tu pitch mejora la conversión un 40%.';
+      return tr('Tu perfil tuvo {1} vistas. Completar tu video mejora la conversión un 40%.', {'1': views});
     }
-    return 'Completá tu perfil y grabá un video pitch para aumentar tu visibilidad.';
+    return tr('Completá tu perfil y grabá un video para aumentar tu visibilidad.');
   }
 
   /// Genera un tip contextual para usuarios stealth/confidencial.
@@ -167,16 +168,16 @@ class NotificationService {
     final hasTags = user.tags != null && (user.tags as List).isNotEmpty;
 
     if (!hasVideo) {
-      return '👁️ Empresas están buscando perfiles como el tuyo. Grabá un video-pitch para multiplicar tu visibilidad stealth.';
+      return tr('👁️ Hay empresas buscando perfiles como el tuyo. Grabá un video para multiplicar tu visibilidad confidencial.');
     }
     if (!hasAbout) {
-      return '👁️ Tu perfil ciego necesita una descripción anónima. Completala para mejorar tu match con reclutadores.';
+      return tr('👁️ Tu perfil anónimo necesita una descripción. Completala para mejorar tu match con reclutadores.');
     }
     if (!hasTags) {
-      return '👁️ Agregá habilidades a tu perfil para que el algoritmo te conecte con las empresas correctas.';
+      return tr('👁️ Agregá habilidades a tu perfil para que te conectemos con las empresas correctas.');
     }
     // Tip genérico de engagement
-    return '👁️ Tu perfil stealth está activo. Las empresas ven tu CV ciego — seguí completando logros para mejorar el match.';
+    return tr('👁️ Tu perfil confidencial está activo. Las empresas ven tu perfil anónimo — seguí completando logros para mejorar el match.');
   }
 
   /// Invalida el cache de insights.
@@ -230,7 +231,7 @@ class NotificationService {
         .join(', ');
 
     final description = count == 1
-        ? '📍 $firstNames está cerca tuyo. ¡Explorá su perfil!'
+        ? tr('📍 {1} está cerca tuyo. ¡Mirá su perfil!', {'1': firstNames})
         : '📍 $count empresas cerca tuyo: $firstNames${count > 2 ? ' y más' : ''}';
 
     try {

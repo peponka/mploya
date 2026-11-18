@@ -4,6 +4,7 @@ import 'package:video_player/video_player.dart';
 import '../models/models.dart';
 import '../services/ai_interview_service.dart';
 import '../theme/app_theme.dart';
+import '../l10n/tr.dart';
 
 class InterviewReportScreen extends StatefulWidget {
   final String interviewId;
@@ -53,7 +54,7 @@ class _InterviewReportScreenState extends State<InterviewReportScreen> {
     } catch (e) {
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Error al cargar el reporte: $e';
+        _errorMessage = tr('Error al cargar el informe: {1}', {'1': e});
       });
     }
   }
@@ -84,8 +85,8 @@ class _InterviewReportScreenState extends State<InterviewReportScreen> {
     if (_errorMessage != null || _report == null) {
       return CupertinoPageScaffold(
         backgroundColor: const Color(0xFFF8FAFC),
-        navigationBar: const CupertinoNavigationBar(
-          middle: Text('Reporte de Entrevista'),
+        navigationBar: CupertinoNavigationBar(
+          middle: Text(tr('Informe de entrevista')),
         ),
         child: SafeArea(
           child: Padding(
@@ -97,14 +98,14 @@ class _InterviewReportScreenState extends State<InterviewReportScreen> {
                   const Icon(CupertinoIcons.doc_text_viewfinder, size: 48, color: Color(0xFF94A3B8)),
                   const SizedBox(height: 16),
                   Text(
-                    _errorMessage ?? 'El reporte aún no ha sido generado o no se encuentra disponible.',
+                    _errorMessage ?? tr('El informe todavía no se generó o no está disponible.'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 16, color: Color(0xFF0F172A)),
                   ),
                   const SizedBox(height: 24),
                   CupertinoButton.filled(
                     onPressed: _loadReportData,
-                    child: const Text('Recargar'),
+                    child: Text(tr('Recargar')),
                   ),
                 ],
               ),
@@ -119,8 +120,8 @@ class _InterviewReportScreenState extends State<InterviewReportScreen> {
 
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Reporte IA de Selección'),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(tr('Informe de selección con IA')),
       ),
       child: SafeArea(
         child: ListView(
@@ -143,16 +144,16 @@ class _InterviewReportScreenState extends State<InterviewReportScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Column(
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Evaluación Global',
+                            tr('Evaluación global'),
                             style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
                           ),
                           SizedBox(height: 4),
                           Text(
-                            'Mploya AI Analyzer',
+                            tr('Análisis de Mploya IA'),
                             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
                           ),
                         ],
@@ -191,7 +192,7 @@ class _InterviewReportScreenState extends State<InterviewReportScreen> {
 
             // ── RESUMEN EJECUTIVO ──
             if (report.summary != null) ...[
-              _sectionTitle('Resumen Ejecutivo'),
+              _sectionTitle(tr('Resumen ejecutivo')),
               _card(
                 child: Text(
                   report.summary!,
@@ -203,11 +204,11 @@ class _InterviewReportScreenState extends State<InterviewReportScreen> {
 
             // ── COMPETENCIAS EVALUADAS ──
             if (report.competencies != null && report.competencies!.isNotEmpty) ...[
-              _sectionTitle('Competencias Detectadas'),
+              _sectionTitle(tr('Competencias detectadas')),
               _card(
                 child: Column(
                   children: report.competencies!.map<Widget>((comp) {
-                    final name = comp['name']?.toString() ?? 'Competencia';
+                    final name = comp['name']?.toString() ?? tr('Competencia');
                     final compScore = (comp['score'] as num?)?.toInt() ?? 0;
                     final note = comp['note']?.toString();
                     final barColor = _getScoreColor(compScore);
@@ -260,7 +261,7 @@ class _InterviewReportScreenState extends State<InterviewReportScreen> {
 
             // ── KEYWORDS ──
             if (report.keywords != null && report.keywords!.isNotEmpty) ...[
-              _sectionTitle('Palabras Clave Identificadas'),
+              _sectionTitle(tr('Palabras clave identificadas')),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -283,7 +284,7 @@ class _InterviewReportScreenState extends State<InterviewReportScreen> {
             ],
 
             // ── RESPUESTAS EN VIDEO Y TRANSCRIPCIÓN ──
-            _sectionTitle('Respuestas y Grabaciones'),
+            _sectionTitle(tr('Respuestas y Grabaciones')),
             ..._questions.map((q) {
               final answer = _getAnswerForQuestion(q.id);
               return _QuestionAnswerCard(
@@ -377,8 +378,8 @@ class _QuestionAnswerCardState extends State<_QuestionAnswerCard> {
                           ),
                           const SizedBox(width: 8),
                           if (!hasAnswer)
-                            const Text(
-                              '• Sin responder',
+                            Text(
+                              tr('• Sin responder'),
                               style: TextStyle(fontSize: 12, color: Colors.red, fontWeight: FontWeight.bold),
                             ),
                         ],
@@ -407,8 +408,8 @@ class _QuestionAnswerCardState extends State<_QuestionAnswerCard> {
                 children: [
                   const Divider(color: Color(0xFFF1F5F9), height: 16),
                   if (transcript != null && transcript.isNotEmpty) ...[
-                    const Text(
-                      'Transcripción de respuesta:',
+                    Text(
+                      tr('Transcripción de respuesta:'),
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
                     ),
                     const SizedBox(height: 6),
@@ -426,8 +427,8 @@ class _QuestionAnswerCardState extends State<_QuestionAnswerCard> {
                     const SizedBox(height: 16),
                   ],
                   if (videoUrl != null && videoUrl.isNotEmpty) ...[
-                    const Text(
-                      'Video Respuesta:',
+                    Text(
+                      tr('Video de la respuesta:'),
                       style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
                     ),
                     const SizedBox(height: 8),
@@ -487,13 +488,13 @@ class _AnswerVideoPlayerState extends State<_AnswerVideoPlayer> {
           color: const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: const Center(
+        child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(CupertinoIcons.videocam, color: Colors.red, size: 24),
               SizedBox(height: 6),
-              Text('Error al cargar reproducción', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+              Text(tr('Error al cargar reproducción'), style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
             ],
           ),
         ),

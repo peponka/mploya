@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../models/models.dart';
 import '../services/hashtag_service.dart';
 import 'profile_screen.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TrendingHashtagsScreen — Descubrir talento por trending hashtags
@@ -75,7 +76,7 @@ class _TrendingHashtagsScreenState extends State<TrendingHashtagsScreen> {
       backgroundColor: context.isDark ? NexTheme.darkBg : CupertinoColors.white,
       navigationBar: CupertinoNavigationBar(
         middle: Text(
-          _selectedTag != null ? '#$_selectedTag' : 'Trending Hashtags',
+          _selectedTag != null ? '#$_selectedTag' : tr('Hashtags en tendencia'),
           style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.3),
         ),
         trailing: _selectedTag != null
@@ -111,9 +112,9 @@ class _TrendingHashtagsScreenState extends State<TrendingHashtagsScreen> {
           children: [
             const Text('🏷️', style: TextStyle(fontSize: 48)),
             const SizedBox(height: 12),
-            Text('Aún no hay hashtags', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.textPrimary)),
+            Text(tr('Todavía no hay hashtags'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.textPrimary)),
             const SizedBox(height: 6),
-            Text('¡Sé el primero en agregar tags a tu perfil!', style: TextStyle(fontSize: 14, color: context.textSecondary)),
+            Text(tr('¡Sé el primero en agregar tags a tu perfil!'), style: TextStyle(fontSize: 14, color: context.textSecondary)),
           ],
         ),
       );
@@ -131,7 +132,7 @@ class _TrendingHashtagsScreenState extends State<TrendingHashtagsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'DESCUBRIR TALENTO',
+                  tr('Descubrir talento'),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
@@ -141,7 +142,7 @@ class _TrendingHashtagsScreenState extends State<TrendingHashtagsScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Los hashtags más populares en la comunidad',
+                  tr('Los hashtags más populares en la comunidad'),
                   style: TextStyle(fontSize: 15, color: context.textSecondary, height: 1.4),
                 ),
               ],
@@ -280,12 +281,12 @@ class _TrendingHashtagsScreenState extends State<TrendingHashtagsScreen> {
                   const Text('🔍', style: TextStyle(fontSize: 48)),
                   const SizedBox(height: 12),
                   Text(
-                    'Nadie más tiene #$_selectedTag',
+                    tr('Nadie más tiene #{1}', {'1': _selectedTag}),
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.textPrimary),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '¡Sos pionero en esta habilidad!',
+                    tr('¡Sos pionero en esta habilidad!'),
                     style: TextStyle(fontSize: 14, color: context.textSecondary),
                   ),
                 ],

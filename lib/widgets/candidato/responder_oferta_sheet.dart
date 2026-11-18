@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../ds/mploya_ds.dart';
+import '../../l10n/tr.dart';
 
 /// Lo que el candidato eligió al responder una oferta.
 @immutable
@@ -107,7 +108,7 @@ class _RespuestaOfertaSheetState extends State<_RespuestaOfertaSheet> {
                       ),
                     ),
                     const SizedBox(height: MpTokens.space16),
-                    Text('Responder oferta',
+                    Text(tr('Responder oferta'),
                         style: MpTokens.h2.copyWith(color: s.text)),
                     const SizedBox(height: MpTokens.space4),
                     Text(
@@ -120,24 +121,24 @@ class _RespuestaOfertaSheetState extends State<_RespuestaOfertaSheet> {
                     _opcion('accepted', 'Aceptar',
                         CupertinoIcons.checkmark_circle, MpTokens.success, s),
                     const SizedBox(height: MpTokens.space8),
-                    _opcion('changes_requested', 'Pedir cambios',
+                    _opcion('changes_requested', tr('Pedir cambios'),
                         CupertinoIcons.pencil_circle, MpTokens.primary, s),
                     const SizedBox(height: MpTokens.space8),
-                    _opcion('declined', 'Rechazar',
+                    _opcion('declined', tr('Rechazar'),
                         CupertinoIcons.xmark_circle, MpTokens.danger, s),
 
                     if (_pideMensaje) ...[
                       const SizedBox(height: MpTokens.space16),
                       MpFieldLabel(
                         _decision == 'declined'
-                            ? 'Motivo (obligatorio)'
-                            : 'Qué te gustaría cambiar (obligatorio)',
+                            ? tr('Motivo (obligatorio)')
+                            : tr('Qué te gustaría cambiar (obligatorio)'),
                       ),
                       MpTextField(
                         controller: _mensaje,
                         placeholder: _decision == 'declined'
-                            ? 'Por qué no te sirve esta oferta'
-                            : 'Ej: el salario o la fecha de inicio',
+                            ? tr('Por qué no te sirve esta oferta')
+                            : tr('Ej: el salario o la fecha de inicio'),
                         maxLines: 3,
                         onChanged: (_) => setState(() {}),
                       ),
@@ -145,13 +146,13 @@ class _RespuestaOfertaSheetState extends State<_RespuestaOfertaSheet> {
 
                     const SizedBox(height: MpTokens.space20),
                     MpButton(
-                      label: 'Confirmar',
+                      label: tr('Confirmar'),
                       expand: true,
                       onPressed: _puedeConfirmar ? _confirmar : null,
                     ),
                     const SizedBox(height: MpTokens.space8),
                     MpButton(
-                      label: 'Cancelar',
+                      label: tr('Cancelar'),
                       variant: MpButtonVariant.ghost,
                       expand: true,
                       onPressed: () => Navigator.of(context).pop(),

@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../l10n/tr.dart';
 
 /// Decodifica la fila unica de `get_my_profile()`.
 ///
@@ -259,7 +260,7 @@ Future<void> updateMyConfidentialProfile({
       : const [];
 
   await updateMyCandidateProfile(
-    name: name ?? row['name']?.toString() ?? 'Talento Oculto',
+    name: name ?? row['name']?.toString() ?? tr('Talento oculto'),
     headline: headline,
     city: row['city']?.toString() ?? '',
     about: about,

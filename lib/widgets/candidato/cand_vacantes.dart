@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../theme/mploya_tokens.dart';
 import 'cand_ui.dart';
+import '../../l10n/tr.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// VACANTES — piezas productivas de la composición aprobada.
@@ -122,7 +123,7 @@ class CandTarjetaVacante extends StatelessWidget {
                         ),
                         if (v.nueva) ...[
                           const SizedBox(width: 6),
-                          const CandChip('Nuevo', compacto: true, activo: true),
+                          CandChip(tr('Nuevo'), compacto: true, activo: true),
                         ],
                       ],
                     ),
@@ -161,7 +162,7 @@ class CandTarjetaVacante extends StatelessWidget {
             Row(
               children: [
                 if (v.match != null)
-                  CandMatch(valor: v.match!, tamano: 40, etiqueta: 'Match IA'),
+                  CandMatch(valor: v.match!, tamano: 40, etiqueta: tr('Match IA')),
                 const Spacer(),
                 if (v.salario.isNotEmpty)
                   Flexible(
@@ -204,7 +205,7 @@ class CandTarjetaVacante extends StatelessWidget {
               ),
               const Spacer(),
               CandBoton(
-                postulada ? 'Postulada' : 'Postularme',
+                postulada ? tr('Postulada') : 'Postularme',
                 alto: 36,
                 secundario: postulada,
                 onTap: postulada ? null : onPostularme,
@@ -356,8 +357,8 @@ class CandPanelFiltros extends StatelessWidget {
                 GestureDetector(
                   onTap: onLimpiar,
                   behavior: HitTestBehavior.opaque,
-                  child: const Text(
-                    'Limpiar',
+                  child: Text(
+                    tr('Limpiar'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
@@ -479,11 +480,11 @@ class CandDetalleVacante extends StatelessWidget {
       child: CandTarjeta(
         padding: const EdgeInsets.all(18),
         child: v == null
-            ? const CandVacio(
+            ? CandVacio(
                 icono: CupertinoIcons.briefcase,
-                titulo: 'Elegí una vacante',
+                titulo: tr('Elegí una vacante'),
                 detalle:
-                    'Al tocar una de la lista vas a ver acá su detalle completo.',
+                    tr('Al tocar una de la lista vas a ver acá su detalle completo.'),
               )
             : ListView(
                 children: [
@@ -542,10 +543,9 @@ class CandDetalleVacante extends StatelessWidget {
                       children: [
                         CandMatch(valor: v.match!, tamano: 52, etiqueta: ''),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'Coincidencia calculada entre tus skills y lo que '
-                            'pide esta búsqueda.',
+                            tr('Coincidencia calculada entre tus habilidades y lo que pide esta búsqueda.'),
                             style: TextStyle(
                               fontSize: 12.5,
                               height: 1.35,
@@ -591,14 +591,14 @@ class CandDetalleVacante extends StatelessWidget {
                   ],
                   const SizedBox(height: 20),
                   CandBoton(
-                    postulada ? 'Ya te postulaste' : 'Postularme',
+                    postulada ? tr('Ya te postulaste') : 'Postularme',
                     ancho: double.infinity,
                     secundario: postulada,
                     onTap: postulada ? null : onPostularme,
                   ),
                   const SizedBox(height: 9),
                   CandBoton(
-                    guardada ? 'Guardada' : 'Guardar vacante',
+                    guardada ? tr('Guardada') : 'Guardar vacante',
                     icono: guardada
                         ? CupertinoIcons.bookmark_fill
                         : CupertinoIcons.bookmark,
@@ -609,7 +609,7 @@ class CandDetalleVacante extends StatelessWidget {
                   if (onAbrir != null) ...[
                     const SizedBox(height: 9),
                     CandBoton(
-                      'Ver ficha completa',
+                      tr('Ver ficha completa'),
                       secundario: true,
                       ancho: double.infinity,
                       onTap: onAbrir,

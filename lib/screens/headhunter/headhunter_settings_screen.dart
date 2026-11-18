@@ -8,6 +8,7 @@ import '../../services/my_profile_service.dart';
 import '../../services/push_notification_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../splash_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Configuración de Headhunter.
 ///
@@ -152,7 +153,7 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _message = 'Preferencia guardada.';
+        _message = tr('Preferencia guardada.');
       });
     } catch (error) {
       debugPrint('Headhunter settings save: $error');
@@ -160,7 +161,7 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
       setState(() {
         assign(previous);
         _saving = false;
-        _message = 'No se pudo guardar. Se restauró el valor anterior.';
+        _message = tr('No se pudo guardar. Se restauró el valor anterior.');
       });
     }
   }
@@ -176,12 +177,12 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
     showCupertinoDialog<void>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Cuenta Headhunter'),
-        content: Text(_accountEmail ?? 'Email no disponible'),
+        title: Text(tr('Cuenta de headhunter')),
+        content: Text(_accountEmail ?? tr('Email no disponible')),
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cerrar'),
+            child: Text(tr('Cerrar')),
           ),
         ],
       ),
@@ -193,12 +194,12 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
     showCupertinoDialog<void>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Cambiar contraseña'),
+        title: Text(tr('Cambiar contraseña')),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: CupertinoTextField(
             controller: password,
-            placeholder: 'Nueva contraseña',
+            placeholder: tr('Nueva contraseña'),
             obscureText: true,
           ),
         ),
@@ -208,7 +209,7 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
               Navigator.pop(dialogContext);
               password.dispose();
             },
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             onPressed: () async {
@@ -219,10 +220,10 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
               password.dispose();
               if (!mounted) return;
               setState(() {
-                _message = error ?? 'Contraseña actualizada.';
+                _message = error ?? tr('Contraseña actualizada.');
               });
             },
-            child: const Text('Guardar'),
+            child: Text(tr('Guardar')),
           ),
         ],
       ),
@@ -247,20 +248,20 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
     showCupertinoDialog<void>(
       context: context,
       builder: (dialogContext) => CupertinoAlertDialog(
-        title: const Text('Eliminar cuenta'),
-        content: const Text(
-          'Esta acción es permanente y elimina los datos asociados a tu cuenta.',
+        title: Text(tr('Eliminar cuenta')),
+        content: Text(
+          tr('Esta acción es permanente y elimina los datos asociados a tu cuenta.'),
         ),
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           CupertinoDialogAction(
             isDestructiveAction: true,
             onPressed: () async {
               Navigator.pop(dialogContext);
-              setState(() => _message = 'Eliminando tu cuenta…');
+              setState(() => _message = tr('Eliminando tu cuenta…'));
               final error = await AuthService.instance.deleteAccount();
               if (!mounted) return;
               if (error != null) {
@@ -272,7 +273,7 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
                 (_) => false,
               );
             },
-            child: const Text('Eliminar'),
+            child: Text(tr('Eliminar')),
           ),
         ],
       ),
@@ -289,7 +290,7 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
           return CupertinoPageScaffold(
             backgroundColor: s.bg,
             navigationBar: CupertinoNavigationBar(
-              middle: const Text('Configuración'),
+              middle: Text(tr('Configuración')),
               backgroundColor: s.card,
               border: null,
             ),
@@ -313,12 +314,12 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
               Icon(CupertinoIcons.exclamationmark_triangle, size: 42, color: s.textTertiary),
               const SizedBox(height: MpTokens.space16),
               Text(
-                'No pudimos cargar la configuración',
+                tr('No pudimos cargar la configuración'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: s.text, fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: MpTokens.space12),
-              CupertinoButton(onPressed: _load, child: const Text('Reintentar')),
+              CupertinoButton(onPressed: _load, child: Text(tr('Reintentar'))),
             ],
           ),
         ),
@@ -332,27 +333,27 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
         MpTokens.space40,
       ),
       children: [
-        Text('Tu cuenta Headhunter', style: MpTokens.h2.copyWith(color: s.text, fontSize: 24)),
+        Text(tr('Tu cuenta de headhunter'), style: MpTokens.h2.copyWith(color: s.text, fontSize: 24)),
         const SizedBox(height: MpTokens.space4),
         Text(
-          'Sólo opciones conectadas a preferencias reales.',
+          tr('Tus preferencias de cuenta.'),
           style: MpTokens.body.copyWith(color: s.textSecondary),
         ),
         if (_message != null) ...[
           const SizedBox(height: MpTokens.space12),
           MpBanner(
             icon: CupertinoIcons.info_circle_fill,
-            title: 'Aviso',
+            title: tr('Aviso'),
             message: _message!,
             color: MpTokens.primary,
           ),
         ],
         const SizedBox(height: MpTokens.space20),
-        _sectionLabel(s, 'Notificaciones'),
+        _sectionLabel(s, tr('Notificaciones')),
         MpRowGroup(
           rows: [
             MpListRow(
-              title: 'Notificaciones push',
+              title: tr('Notificaciones push'),
               subtitle: 'users.push_enabled',
               showChevron: false,
               trailing: CupertinoSwitch(
@@ -363,7 +364,7 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
               ),
             ),
             MpListRow(
-              title: 'Notificaciones por email',
+              title: tr('Notificaciones por email'),
               subtitle: 'users.email_notifications_enabled',
               showChevron: false,
               trailing: CupertinoSwitch(
@@ -381,11 +382,11 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
           ],
         ),
         const SizedBox(height: MpTokens.space16),
-        _sectionLabel(s, 'Reclutamiento'),
+        _sectionLabel(s, tr('Reclutamiento')),
         MpRowGroup(
           rows: [
             MpListRow(
-              title: 'Contratación a ciegas',
+              title: tr('Contratación a ciegas'),
               subtitle: 'users.blind_hiring_mode',
               showChevron: false,
               trailing: CupertinoSwitch(
@@ -403,15 +404,15 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
           ],
         ),
         const SizedBox(height: MpTokens.space16),
-        _sectionLabel(s, 'Apariencia'),
+        _sectionLabel(s, tr('Apariencia')),
         MpCard(
           padding: const EdgeInsets.all(MpTokens.space12),
           child: CupertinoSlidingSegmentedControl<String>(
             groupValue: _theme,
-            children: const {
-              'auto': Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('Auto')),
-              'light': Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('Claro')),
-              'dark': Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('Oscuro')),
+            children: {
+              'auto': Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text(tr('Auto'))),
+              'light': Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text(tr('Claro'))),
+              'dark': Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text(tr('Oscuro'))),
             },
             onValueChanged: (value) {
               if (value != null) _changeTheme(value);
@@ -419,25 +420,25 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
           ),
         ),
         const SizedBox(height: MpTokens.space16),
-        _sectionLabel(s, 'Cuenta y seguridad'),
+        _sectionLabel(s, tr('Cuenta y seguridad')),
         MpCard(
           padding: EdgeInsets.zero,
           child: Column(
             children: [
-              MpListRow(title: 'Información de cuenta', onTap: _showAccount),
+              MpListRow(title: tr('Información de cuenta'), onTap: _showAccount),
               _divider(s),
-              MpListRow(title: 'Cambiar contraseña', onTap: _changePassword),
+              MpListRow(title: tr('Cambiar contraseña'), onTap: _changePassword),
               _divider(s),
-              _destructiveAction('Cerrar sesión', _signOut),
+              _destructiveAction(tr('Cerrar sesión'), _signOut),
               _divider(s),
-              _destructiveAction('Eliminar cuenta', _confirmDelete),
+              _destructiveAction(tr('Eliminar cuenta'), _confirmDelete),
             ],
           ),
         ),
         const SizedBox(height: MpTokens.space16),
         MpCard(
           child: Text(
-            'Visibilidad del perfil, autenticación en dos pasos, sesiones activas y descarga de datos todavía no están disponibles. No se simulan controles.',
+            tr('Visibilidad del perfil, verificación en dos pasos, sesiones activas y descarga de datos todavía no están disponibles.'),
             style: MpTokens.caption.copyWith(color: s.textSecondary, height: 1.45),
           ),
         ),

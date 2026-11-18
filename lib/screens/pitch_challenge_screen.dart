@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../services/pitch_challenge_service.dart';
 import '../services/my_profile_service.dart';
 import 'camera_screen.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PitchChallengeScreen — Challenge semanal de Video-Pitch
@@ -81,12 +82,11 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
             showCupertinoDialog(
               context: context,
               builder: (ctx) => CupertinoAlertDialog(
-                title: const Text('¡Participación Enviada! 🎉'),
-                content: const Text('Tu video ya forma parte del challenge. '
-                    'Compartilo para conseguir más likes y ganar visibilidad.'),
+                title: Text(tr('¡Participación enviada! 🎉')),
+                content: Text(tr('Tu video ya forma parte del desafío. Compartilo para conseguir más likes y ganar visibilidad.')),
                 actions: [
                   CupertinoDialogAction(
-                    child: const Text('Genial'),
+                    child: Text(tr('Genial')),
                     onPressed: () {
                       Navigator.pop(ctx);
                       _loadChallenge(); // Refresh
@@ -99,7 +99,7 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
             showCupertinoDialog(
               context: context,
               builder: (ctx) => CupertinoAlertDialog(
-                title: const Text('Aviso'),
+                title: Text(tr('Aviso')),
                 content: Text(error),
                 actions: [
                   CupertinoDialogAction(
@@ -119,7 +119,7 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Pitch Challenge'),
+        middle: Text(tr('Desafío de video')),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _loadChallenge,
@@ -146,12 +146,12 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
             const Text('🏆', style: TextStyle(fontSize: 56)),
             const SizedBox(height: 16),
             Text(
-              'Próximamente',
+              tr('Próximamente'),
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: context.textPrimary),
             ),
             const SizedBox(height: 8),
             Text(
-              'El próximo challenge se publicará pronto. ¡Mantené tu perfil listo!',
+              tr('El próximo desafío se publica pronto. ¡Tené tu perfil listo!'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15, color: context.textSecondary, height: 1.5),
             ),
@@ -203,7 +203,7 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            'CHALLENGE SEMANAL',
+                            tr('Desafío semanal'),
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.9),
                               fontSize: 11,
@@ -266,7 +266,7 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   onPressed: _hasParticipated ? null : _participate,
                   child: Text(
-                    _hasParticipated ? '✓ Ya Participaste' : '🎬 Participar Ahora',
+                    _hasParticipated ? tr('✓ Ya participaste') : tr('🎬 Participar ahora'),
                     style: TextStyle(
                       color: _hasParticipated
                           ? const Color(0xFF1F5ED9).withValues(alpha: 0.5)
@@ -290,7 +290,7 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
               const Text('🏅', style: TextStyle(fontSize: 20)),
               const SizedBox(width: 8),
               Text(
-                'Ranking',
+                tr('Ranking'),
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
@@ -320,7 +320,7 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
                 const Text('🎤', style: TextStyle(fontSize: 48)),
                 const SizedBox(height: 12),
                 Text(
-                  '¡Sé el primero en participar!',
+                  tr('¡Sé el primero en participar!'),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -329,7 +329,7 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Grabá tu respuesta al challenge y liderá el ranking.',
+                  tr('Grabá tu respuesta al desafío y liderá el ranking.'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,

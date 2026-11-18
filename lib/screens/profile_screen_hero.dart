@@ -21,9 +21,9 @@ class _CandidateTimelineScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 26),
           children: [
             _ScreenHeader(
-              title: 'Timeline Profesional',
+              title: tr('Trayectoria profesional'),
               subtitle:
-                  'El recorrido completo de ${profile.name.split(' ').first}',
+                  tr('El recorrido completo de {1}', {'1': profile.name.split().first}),
               onShare: () => ShareService.instance.shareProfile(
                 name: profile.name,
                 headline: profile.headline,
@@ -38,7 +38,7 @@ class _CandidateTimelineScreen extends StatelessWidget {
                 final hero = _LightSummaryHero(
                   profile: profile,
                   facts: facts,
-                  ctaLabel: 'Ver perfil público',
+                  ctaLabel: tr('Ver perfil público'),
                 );
                 final summary = _SignalSummaryCard(
                   facts: facts,
@@ -61,12 +61,12 @@ class _CandidateTimelineScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             _TabStrip(
-              items: const [
+              items: [
                 'Experiencia',
                 'Educación',
-                'Certificaciones',
-                'Logros',
-                'Todo',
+                tr('Certificaciones'),
+                tr('Logros'),
+                tr('Todo'),
               ],
               selectedIndex: 4,
               onChanged: (_) {},
@@ -76,7 +76,7 @@ class _CandidateTimelineScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: _LargeMetric(
-                    label: 'Experiencia total',
+                    label: tr('Experiencia total'),
                     value: facts.experienceYearsLabel,
                   ),
                 ),
@@ -94,7 +94,7 @@ class _CandidateTimelineScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: _LargeMetric(
-                    label: 'Skills aplicados',
+                    label: tr('Habilidades aplicadas'),
                     value: '${profile.skills.length}+',
                   ),
                 ),
@@ -131,8 +131,8 @@ class _CandidateTimelineScreen extends StatelessWidget {
                       children: [
                         Text(
                           isOwnProfile
-                              ? 'Tu recorrido ya está listo para impresionar'
-                              : '¿Quieres conocer más sobre ${profile.name.split(' ').first}?',
+                              ? tr('Tu recorrido ya está listo para impresionar')
+                              : tr('¿Querés conocer más sobre {1}?', {'1': profile.name.split().first}),
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,
@@ -142,8 +142,8 @@ class _CandidateTimelineScreen extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           isOwnProfile
-                              ? 'Seguimos usando tu experiencia real, educación y señales actuales sin dejar el perfil en un formato de CV clásico.'
-                              : 'Este timeline ya está conectado con video pitch, portfolio y señales profesionales reales.',
+                              ? tr('Usamos tu experiencia, educación y datos actuales sin convertir el perfil en un CV clásico.')
+                              : tr('Esta trayectoria está conectada con tu video y tu portfolio.'),
                           style: TextStyle(
                             fontSize: 15,
                             height: 1.55,
@@ -155,7 +155,7 @@ class _CandidateTimelineScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 16),
                   MployaPrimaryButton(
-                    label: isOwnProfile ? 'Editar experiencia' : 'Abrir perfil',
+                    label: isOwnProfile ? tr('Editar experiencia') : tr('Abrir perfil'),
                     icon: isOwnProfile
                         ? CupertinoIcons.pencil
                         : CupertinoIcons.person,
@@ -186,28 +186,28 @@ class _CandidateReferencesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final referenceSignals = <_ReferenceMetric>[
       _ReferenceMetric(
-        label: 'Calificación promedio',
+        label: tr('Calificación promedio'),
         value: profile.ratingStars > 0
             ? profile.ratingStars.toStringAsFixed(1)
             : '0.0',
         helper: profile.ratingCount > 0
             ? '${profile.ratingCount} evaluaciones'
-            : 'Sin referencias verificadas',
+            : tr('Sin referencias verificadas'),
       ),
       _ReferenceMetric(
-        label: 'Referencias verificadas',
+        label: tr('Referencias verificadas'),
         value: '0',
-        helper: 'Backend pendiente',
+        helper: tr('Próximamente'),
       ),
       _ReferenceMetric(
-        label: 'Tasa de respuesta',
+        label: tr('Tasa de respuesta'),
         value: '0%',
-        helper: 'Sin solicitudes activas',
+        helper: tr('Sin solicitudes activas'),
       ),
       _ReferenceMetric(
-        label: 'Tiempo promedio',
+        label: tr('Tiempo promedio'),
         value: '--',
-        helper: 'Pendiente de datos',
+        helper: tr('Sin datos todavía'),
       ),
     ];
 
@@ -219,19 +219,19 @@ class _CandidateReferencesScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 26),
           children: [
             _ScreenHeader(
-              title: 'Referencias Laborales',
+              title: tr('Referencias laborales'),
               subtitle:
-                  'Verificá experiencia, señales y preparación del candidato',
-              primaryAction: isOwnProfile ? 'Solicitar referencia' : null,
+                  tr('Verificá experiencia, señales y preparación del candidato'),
+              primaryAction: isOwnProfile ? tr('Solicitar referencia') : null,
             ),
             const SizedBox(height: 18),
             _ReferencesHero(profile: profile, facts: facts),
             const SizedBox(height: 18),
             _TabStrip(
-              items: const [
+              items: [
                 'Resumen',
-                'Referencias',
-                'Historial',
+                tr('Referencias'),
+                tr('Historial'),
                 'Solicitudes',
               ],
               selectedIndex: 0,
@@ -293,7 +293,7 @@ class _CandidateReferencesScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Historial de referencias',
+                    tr('Historial de referencias'),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
@@ -311,7 +311,7 @@ class _CandidateReferencesScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Todavía no existen referencias verificadas conectadas desde backend.',
+                          tr('Todavía no hay referencias verificadas.'),
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
@@ -320,7 +320,7 @@ class _CandidateReferencesScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Dejamos la arquitectura y la experiencia preparadas para mostrar solicitudes, validaciones, comentarios y estados reales apenas esa fuente esté disponible.',
+                          tr('Cuando estén disponibles, acá vas a ver solicitudes, validaciones y comentarios.'),
                           style: TextStyle(
                             fontSize: 14.5,
                             height: 1.55,
@@ -389,7 +389,7 @@ class _TopBar extends StatelessWidget {
           context: context,
           icon: CupertinoIcons.back,
           onPressed: () => Navigator.of(context).maybePop(),
-          semanticLabel: 'Volver',
+          semanticLabel: tr('Volver'),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -429,7 +429,7 @@ class _TopBar extends StatelessWidget {
           context: context,
           icon: CupertinoIcons.ellipsis,
           onPressed: onMore,
-          semanticLabel: 'Más opciones',
+          semanticLabel: tr('Más opciones'),
         ),
       ],
     );
@@ -485,7 +485,7 @@ class _OwnedHero extends StatelessWidget {
                     children: [
                       MployaPill(
                         label: profile.isOpenToWork
-                            ? 'Disponible ahora'
+                            ? tr('Disponible ahora')
                             : 'Perfil activo',
                         icon: CupertinoIcons.circle_fill,
                         color: profile.isOpenToWork
@@ -506,7 +506,7 @@ class _OwnedHero extends StatelessWidget {
                       Text(
                         profile.headline.isNotEmpty
                             ? profile.headline
-                            : 'Talento en construcción',
+                            : tr('Perfil en construcción'),
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -575,7 +575,7 @@ class _OwnedHero extends StatelessWidget {
                     const SizedBox(height: 16),
                     _ScoreRing(
                       score: facts.profileStrengthScore,
-                      label: 'Perfil listo',
+                      label: tr('Perfil listo'),
                     ),
                   ],
                 ),
@@ -586,7 +586,7 @@ class _OwnedHero extends StatelessWidget {
               children: [
                 Expanded(
                   child: _GlassActionMetric(
-                    title: 'Video Pitch',
+                    title: tr('Video de presentación'),
                     value:
                         profile.videoUrl != null && profile.videoUrl!.isNotEmpty
                         ? 'Activo'
@@ -603,7 +603,7 @@ class _OwnedHero extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _GlassActionMetric(
-                    title: 'Visibilidad',
+                    title: tr('Visibilidad'),
                     value: '${facts.viewCount} vistas',
                   ),
                 ),
@@ -712,8 +712,8 @@ class _PublicHero extends StatelessWidget {
                               profile.headline.isNotEmpty
                                   ? profile.headline
                                   : (isCompany
-                                        ? 'Empresa empleadora'
-                                        : 'Perfil profesional'),
+                                        ? tr('Empresa empleadora')
+                                        : tr('Perfil profesional')),
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w700,
@@ -725,10 +725,10 @@ class _PublicHero extends StatelessWidget {
                           MployaPill(
                             label: isCompany
                                 ? (profile.isHiring
-                                      ? 'Buscando talento'
+                                      ? tr('Buscando talento')
                                       : 'Empresa')
                                 : (profile.isOpenToWork
-                                      ? 'Abierta a oportunidades'
+                                      ? tr('Abierta a oportunidades')
                                       : 'Perfil activo'),
                             color: isCompany
                                 ? NexTheme.brandAccentDark
@@ -755,9 +755,9 @@ class _PublicHero extends StatelessWidget {
                               label: facts.availabilityLine,
                             ),
                           if (isCompany && profile.isHiring)
-                            const _HeroMeta(
+                            _HeroMeta(
                               icon: CupertinoIcons.briefcase_fill,
-                              label: 'Buscando talento',
+                              label: tr('Buscando talento'),
                             )
                           else if (!isCompany &&
                               facts.modalityLabel != 'Modalidad no informada')
@@ -786,12 +786,12 @@ class _PublicHero extends StatelessWidget {
                       children: [
                         _ScoreRing(
                           score: facts.contextualScore,
-                          label: 'Afinidad estimada',
+                          label: tr('Afinidad estimada'),
                           darkMode: true,
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          'Según el match disponible para esta búsqueda',
+                          tr('Según el match disponible para esta búsqueda'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.76),
                             fontSize: 13.5,
@@ -809,7 +809,7 @@ class _PublicHero extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: _ScoreRing(
                   score: facts.contextualScore,
-                  label: 'Afinidad estimada',
+                  label: tr('Afinidad estimada'),
                   darkMode: true,
                 ),
               ),
@@ -831,14 +831,14 @@ class _PublicHero extends StatelessWidget {
                     onPressed: isLoadingConnection ? null : onInvite,
                   ),
                   MployaSecondaryButton(
-                    label: isSavedProfile ? 'Guardado' : 'Guardar',
+                    label: isSavedProfile ? tr('Guardado') : tr('Guardar'),
                     icon: isSavedProfile
                         ? CupertinoIcons.bookmark_fill
                         : CupertinoIcons.bookmark,
                     onPressed: isSavingProfile ? null : onToggleSaved,
                   ),
                   MployaSecondaryButton(
-                    label: 'Más',
+                    label: tr('Más'),
                     icon: CupertinoIcons.ellipsis,
                     onPressed: onShowMore,
                   ),
@@ -875,19 +875,19 @@ class _PublicMetricsStrip extends StatelessWidget {
             _MiniMetric(
               icon: CupertinoIcons.sparkles,
               title: facts.specialtyLabel,
-              subtitle: 'Especialidad',
+              subtitle: tr('Especialidad'),
             ),
           if (profile.isOpenToWork)
             _MiniMetric(
               icon: CupertinoIcons.time,
               title: facts.availabilityShort,
-              subtitle: 'Disponibilidad',
+              subtitle: tr('Disponibilidad'),
             ),
           if (facts.modalityLabel != 'Modalidad no informada')
             _MiniMetric(
               icon: CupertinoIcons.house_alt_fill,
               title: facts.modalityLabel,
-              subtitle: 'Modalidad',
+              subtitle: tr('Modalidad'),
             ),
           if (facts.languages.isNotEmpty)
             _MiniMetric(
@@ -921,27 +921,27 @@ class _PrivateActionDeck extends StatelessWidget {
     final items = [
       _ActionDeckItem(
         icon: CupertinoIcons.pencil,
-        label: 'Editar',
+        label: tr('Editar'),
         onTap: onOpenEdit,
       ),
       _ActionDeckItem(
         icon: CupertinoIcons.play_rectangle_fill,
-        label: 'Video pitch',
+        label: tr('Video de presentación'),
         onTap: onOpenVideoPitch,
       ),
       _ActionDeckItem(
         icon: CupertinoIcons.camera_fill,
-        label: 'Grabar',
+        label: tr('Grabar'),
         onTap: onOpenPitchCamera,
       ),
       _ActionDeckItem(
         icon: CupertinoIcons.share,
-        label: 'Compartir',
+        label: tr('Compartir'),
         onTap: onShare,
       ),
       _ActionDeckItem(
         icon: CupertinoIcons.ellipsis,
-        label: 'Más',
+        label: tr('Más'),
         onTap: onShowMore,
       ),
     ];

@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_interview_data.dart';
 import 'headhunter_interview_report_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Detalle de entrevista de Headhunter.
 ///
@@ -84,9 +85,9 @@ class _HeadhunterInterviewFlowScreenState
       style: MpSurfaceStyle.light,
       child: CupertinoPageScaffold(
         backgroundColor: const Color(0x00000000),
-        navigationBar: const CupertinoNavigationBar(
-          middle: Text('Detalle de entrevista'),
-          previousPageTitle: 'Entrevistas',
+        navigationBar: CupertinoNavigationBar(
+          middle: Text(tr('Detalle de entrevista')),
+          previousPageTitle: tr('Entrevistas'),
           border: null,
         ),
         child: SafeArea(
@@ -104,17 +105,17 @@ class _HeadhunterInterviewFlowScreenState
     if (data.error) {
       return _state(
         CupertinoIcons.exclamationmark_triangle,
-        'No pudimos cargar la entrevista',
-        'Revisá tu conexión y volvé a intentar.',
-        action: 'Reintentar',
+        tr('No pudimos cargar la entrevista'),
+        tr('Revisá tu conexión y volvé a intentar.'),
+        action: tr('Reintentar'),
         onAction: _load,
       );
     }
     if (data.notFound) {
       return _state(
         CupertinoIcons.doc_text_search,
-        'Entrevista no disponible',
-        'No existe o ya no tenés acceso a esta entrevista.',
+        tr('Entrevista no disponible'),
+        tr('No existe o ya no tenés acceso a esta entrevista.'),
       );
     }
     return ListView(
@@ -137,7 +138,7 @@ class _HeadhunterInterviewFlowScreenState
         if (data.hasReport) ...[
           const SizedBox(height: MpTokens.space20),
           MpButton(
-            label: 'Ver informe de entrevista',
+            label: tr('Ver informe de entrevista'),
             variant: MpButtonVariant.primary,
             expand: true,
             onPressed: () => Navigator.of(context).push(
@@ -150,7 +151,7 @@ class _HeadhunterInterviewFlowScreenState
         ] else ...[
           const SizedBox(height: MpTokens.space20),
           Text(
-            'El informe aparecerá cuando exista un registro real para esta entrevista.',
+            tr('El informe va a aparecer cuando esta entrevista tenga uno.'),
             textAlign: TextAlign.center,
             style: MpTokens.caption.copyWith(color: s.textSecondary, height: 1.4),
           ),
@@ -193,7 +194,7 @@ class _HeadhunterInterviewFlowScreenState
                 const SizedBox(height: MpTokens.space4),
                 Text(
                   data.isConfidential
-                      ? 'Identidad protegida'
+                      ? tr('Identidad protegida')
                       : data.candidateHeadline?.isNotEmpty == true
                       ? data.candidateHeadline!
                       : 'Candidato',
@@ -228,7 +229,7 @@ class _HeadhunterInterviewFlowScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Estado', style: MpTokens.caption.copyWith(color: s.textSecondary)),
+          Text(tr('Estado'), style: MpTokens.caption.copyWith(color: s.textSecondary)),
           const SizedBox(height: MpTokens.space8),
           Row(
             children: [
@@ -260,7 +261,7 @@ class _HeadhunterInterviewFlowScreenState
               icon: CupertinoIcons.question_circle,
               color: MpTokens.primary,
               value: '${data.questionCount}',
-              label: 'Preguntas',
+              label: tr('Preguntas'),
               compact: true,
             ),
           ),
@@ -270,7 +271,7 @@ class _HeadhunterInterviewFlowScreenState
               icon: CupertinoIcons.videocam,
               color: MpTokens.primary,
               value: '${data.answerCount}',
-              label: 'Respuestas',
+              label: tr('Respuestas'),
               compact: true,
             ),
           ),
@@ -289,7 +290,7 @@ class _HeadhunterInterviewFlowScreenState
           const SizedBox(width: MpTokens.space12),
           Expanded(
             child: Text(
-              'La identidad, imagen, ubicación, contacto y video de este talento están protegidos.',
+              tr('La identidad, imagen, ubicación, contacto y video de este talento están protegidos.'),
               style: MpTokens.body.copyWith(color: s.text, height: 1.4),
             ),
           ),

@@ -44,6 +44,7 @@ import 'stealth_profile_form_screen.dart';
 import '../services/portfolio_service.dart';
 import '../utils/headhunter_candidate_privacy.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../l10n/tr.dart';
 part 'profile_screen_bodies.dart';
 part 'profile_screen_hero.dart';
 part 'profile_screen_sections.dart';
@@ -291,15 +292,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       showCupertinoDialog<void>(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
-          title: const Text('No se pudo actualizar'),
+          title: Text(tr('No se pudo actualizar')),
           content: Text(
             StorageService.instance.lastError ??
-                'Intenta nuevamente en unos segundos.',
+                tr('Probá de nuevo en unos segundos.'),
           ),
           actions: [
             CupertinoDialogAction(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Entendido'),
+              child: Text(tr('Entendido')),
             ),
           ],
         ),
@@ -365,12 +366,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
         title: Text(
-          isOwnProfile ? 'Tu perfil profesional' : 'Acciones del perfil',
+          isOwnProfile ? tr('Tu perfil profesional') : tr('Acciones del perfil'),
         ),
         message: Text(
           isOwnProfile
-              ? 'Gestioná visibilidad, edición y distribución de tu perfil.'
-              : 'Elegí cómo querés continuar con este perfil.',
+              ? tr('Gestioná visibilidad, edición y distribución de tu perfil.')
+              : tr('Elegí cómo querés continuar con este perfil.'),
         ),
         actions: [
           CupertinoActionSheetAction(
@@ -383,7 +384,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 accountType: profile.accountType,
               );
             },
-            child: const Text('Compartir perfil'),
+            child: Text(tr('Compartir perfil')),
           ),
           if (isOwnProfile)
             CupertinoActionSheetAction(
@@ -397,7 +398,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 );
               },
-              child: const Text('Configuración y visibilidad'),
+              child: Text(tr('Configuración y visibilidad')),
             ),
           if (isOwnProfile)
             CupertinoActionSheetAction(
@@ -405,7 +406,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Navigator.pop(sheetContext);
                 _openEditProfile(context, profile);
               },
-              child: const Text('Editar perfil'),
+              child: Text(tr('Editar perfil')),
             ),
           if (isOwnProfile)
             CupertinoActionSheetAction(
@@ -417,7 +418,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 );
               },
-              child: const Text('Mis Postulaciones'),
+              child: Text(tr('Mis postulaciones')),
             ),
           if (isOwnProfile)
             CupertinoActionSheetAction(
@@ -429,7 +430,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 );
               },
-              child: const Text('Preferencias laborales'),
+              child: Text(tr('Preferencias laborales')),
             ),
           if (isOwnProfile)
             CupertinoActionSheetAction(
@@ -441,7 +442,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 );
               },
-              child: const Text('Ofertas recibidas'),
+              child: Text(tr('Ofertas recibidas')),
             ),
           // Mis Herramientas y Guardados no tenían NINGUNA entrada: el hub de
           // herramientas vivía en una ranura del IndexedStack que la barra de
@@ -458,7 +459,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 );
               },
-              child: const Text('Mis Herramientas'),
+              child: Text(tr('Mis herramientas')),
             ),
           if (isOwnProfile)
             CupertinoActionSheetAction(
@@ -468,12 +469,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   CupertinoPageRoute(builder: (_) => const SavedJobsScreen()),
                 );
               },
-              child: const Text('Guardados'),
+              child: Text(tr('Guardados')),
             ),
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),
-          child: const Text('Cerrar'),
+          child: Text(tr('Cerrar')),
         ),
       ),
     );
@@ -530,13 +531,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 size: 58,
               ),
               const SizedBox(height: 16),
-              const Text(
-                'Inicia sesión para abrir tu perfil',
+              Text(
+                tr('Iniciá sesión para abrir tu perfil'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Necesitamos una sesión activa para cargar tu identidad profesional.',
+              Text(
+                tr('Necesitamos una sesión activa para cargar tu identidad profesional.'),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
@@ -547,7 +548,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     (route) => false,
                   );
                 },
-                child: const Text('Ir al inicio'),
+                child: Text(tr('Ir al inicio')),
               ),
             ],
           ),
@@ -560,9 +561,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return _ProfileLoadingScaffold(
-            title: 'Cargando tu perfil',
+            title: tr('Cargando tu perfil'),
             subtitle:
-                'Estamos armando tu identidad profesional con video, experiencia y señales reales.',
+                tr('Estamos cargando tu perfil.'),
             onCancel: () async {
               VideoPreloadManager.instance.disposeAll();
               await Supabase.instance.client.auth.signOut();
@@ -577,7 +578,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         if (snapshot.hasError) {
           return _ProfileErrorScaffold(
-            title: 'No pudimos cargar tu perfil',
+            title: tr('No pudimos cargar tu perfil'),
             message: snapshot.error.toString(),
             onRetry: _reloadOwnProfile,
           );
@@ -585,9 +586,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         if (!snapshot.hasData || snapshot.data == null) {
           return _ProfileErrorScaffold(
-            title: 'Tu perfil todavía está vacío',
+            title: tr('Tu perfil todavía está vacío'),
             message:
-                'Completá tu identidad profesional para activar video pitch, portfolio y referencias.',
+                tr('Completá tu perfil para mostrar tu video, tu portfolio y tus referencias.'),
             onRetry: _reloadOwnProfile,
           );
         }
@@ -619,18 +620,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return _ProfileLoadingScaffold(
             title: isOwnProfile
-                ? 'Preparando tu perfil'
-                : 'Preparando perfil público',
+                ? tr('Preparando tu perfil')
+                : tr('Preparando perfil público'),
             subtitle:
-                'Estamos cargando portfolio, video pitch y señales profesionales.',
+                tr('Estamos cargando el portfolio y el video.'),
           );
         }
 
         if (snapshot.hasError) {
           return _ProfileErrorScaffold(
-            title: 'No pudimos completar la vista',
+            title: tr('No pudimos completar la vista'),
             message:
-                'El perfil base está disponible, pero falló la carga complementaria. Reintentá para ver portfolio y métricas.',
+                tr('El perfil básico está disponible, pero falló el resto. Reintentá para ver portfolio y métricas.'),
             onRetry: () {
               setState(() {
                 _bundleFutures.remove(
@@ -736,8 +737,8 @@ class _ProtectedCandidateProfile extends StatelessWidget {
 
     return CupertinoPageScaffold(
       backgroundColor: NexTheme.shellBg,
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Perfil confidencial'),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(tr('Perfil confidencial')),
         border: null,
       ),
       child: SafeArea(
@@ -800,7 +801,7 @@ class _ProtectedCandidateProfile extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Identidad protegida',
+                    tr('Identidad protegida'),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -809,7 +810,7 @@ class _ProtectedCandidateProfile extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Este candidato eligió mantener privados su nombre, foto, ubicación, video y portfolio.',
+                    tr('Este candidato eligió mantener privados su nombre, foto, ubicación, video y portfolio.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -823,7 +824,7 @@ class _ProtectedCandidateProfile extends StatelessWidget {
             if (candidate?.skills.isNotEmpty == true) ...[
               const SizedBox(height: 24),
               Text(
-                'Habilidades declaradas',
+                tr('Habilidades declaradas'),
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
@@ -842,7 +843,7 @@ class _ProtectedCandidateProfile extends StatelessWidget {
             ],
             const SizedBox(height: 24),
             Text(
-              'No hay un desbloqueo disponible en esta pantalla. No mostramos datos reales sin una autorización existente.',
+              tr('No hay un desbloqueo disponible en esta pantalla.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -1030,7 +1031,7 @@ class _ProfileShell extends StatelessWidget {
                             ? [
                                 Expanded(
                                   child: MployaSecondaryButton(
-                                    label: 'Editar perfil',
+                                    label: tr('Editar perfil'),
                                     icon: CupertinoIcons.pencil,
                                     onPressed: onOpenEdit,
                                   ),
@@ -1038,7 +1039,7 @@ class _ProfileShell extends StatelessWidget {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: MployaPrimaryButton(
-                                    label: 'Video pitch',
+                                    label: tr('Video de presentación'),
                                     icon: CupertinoIcons.play_rectangle_fill,
                                     onPressed: onOpenVideoPitch,
                                   ),
@@ -1048,8 +1049,8 @@ class _ProfileShell extends StatelessWidget {
                                 Expanded(
                                   child: MployaSecondaryButton(
                                     label: isSavedProfile
-                                        ? 'Guardado'
-                                        : 'Guardar',
+                                        ? tr('Guardado')
+                                        : tr('Guardar'),
                                     icon: isSavedProfile
                                         ? CupertinoIcons.bookmark_fill
                                         : CupertinoIcons.bookmark,

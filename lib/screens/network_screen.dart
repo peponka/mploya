@@ -11,6 +11,7 @@ import '../widgets/candidato/cand_ui.dart';
 import 'profile_screen.dart';
 import 'messaging_screen.dart';
 import 'explore_screen.dart';
+import '../l10n/tr.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// RED — la agenda del propio candidato.
@@ -227,8 +228,8 @@ class _NetworkScreenState extends State<NetworkScreen> {
       context,
       () => SocialService.instance.respondConnection(requesterId, accion),
       successMessage:
-          accion == 'accept' ? 'Conexión aceptada ✅' : 'Solicitud ignorada',
-      errorMessage: 'No se pudo procesar',
+          accion == 'accept' ? tr('Conexión aceptada ✅') : 'Solicitud ignorada',
+      errorMessage: tr('No se pudo procesar'),
     );
     if (!mounted) return;
     setState(() => _respondiendo.remove(requesterId));
@@ -250,7 +251,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
   CandPersonaVista _deFila(String id, Map<String, dynamic>? fila) =>
       CandPersonaVista(
         id: id,
-        nombre: fila?['name']?.toString() ?? 'Usuario',
+        nombre: fila?['name']?.toString() ?? tr('Usuario'),
         titulo: fila?['headline']?.toString() ?? '',
         ciudad: fila?['city']?.toString() ?? fila?['location']?.toString() ?? '',
         avatarUrl: fila?['avatar_url']?.toString(),
@@ -318,8 +319,8 @@ class _NetworkScreenState extends State<NetworkScreen> {
           onTap: () => setState(() => _seccion = s),
         );
     return [
-      chip('Conexiones · $n', _Seccion.conexiones),
-      chip('Solicitudes · $pendientes', _Seccion.solicitudes),
+      chip(tr('Conexiones · {1}', {'1': n}), _Seccion.conexiones),
+      chip(tr('Solicitudes · {1}', {'1': pendientes}), _Seccion.solicitudes),
       chip('Nexus', _Seccion.nexus),
     ];
   }
@@ -427,7 +428,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
         if (u.matchPercentage > 0)
           CandMetrica('${u.matchPercentage.round()}%', 'Afinidad')
         else
-          CandMetrica(u.isVerified ? 'Sí' : 'No', 'Verificado'),
+          CandMetrica(u.isVerified ? tr('Sí') : tr('No'), 'Verificado'),
       ];
 
   // ── Secciones ───────────────────────────────────────────────────────────
@@ -465,10 +466,10 @@ class _NetworkScreenState extends State<NetworkScreen> {
       return [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: padding),
-          child: const CandVacio(
+          child: CandVacio(
             icono: CupertinoIcons.person_badge_plus,
-            titulo: 'No tenés solicitudes',
-            detalle: 'Cuando alguien quiera conectar con vos, va a aparecer acá.',
+            titulo: tr('No tenés solicitudes'),
+            detalle: tr('Cuando alguien quiera conectar con vos, va a aparecer acá.'),
           ),
         ),
       ];
@@ -560,9 +561,9 @@ class _NetworkScreenState extends State<NetworkScreen> {
         return CandBannerNexus(
           padding: padding,
           titulo: 'Nexus encontró ${sugeridos.length} '
-              '${sugeridos.length == 1 ? 'persona afín' : 'personas afines'}',
+              '${sugeridos.length == 1 ? 'persona afín' : tr('personas afines')}',
           detalle:
-              'Sugerencias calculadas sobre tu perfil, tus skills y tu red actual.',
+              tr('Sugerencias calculadas sobre tu perfil, tus habilidades y tu red actual.'),
           avatares: avatares,
           onVer: () => setState(() => _seccion = _Seccion.nexus),
         );
@@ -588,12 +589,12 @@ class _NetworkScreenState extends State<NetworkScreen> {
           child: CandVacio(
             icono: CupertinoIcons.person_2,
             titulo: _busqueda.trim().isEmpty
-                ? 'Todavía no tenés conexiones'
-                : 'Nadie coincide con esa búsqueda',
+                ? tr('Todavía no tenés conexiones')
+                : tr('Nadie coincide con esa búsqueda'),
             detalle: _busqueda.trim().isEmpty
-                ? 'Cuando alguien acepte tu solicitud, va a aparecer acá.'
-                : 'Probá con otro nombre o con el puesto que buscás.',
-            accion: _busqueda.trim().isEmpty ? 'Descubrir gente' : null,
+                ? tr('Cuando alguien acepte tu solicitud, va a aparecer acá.')
+                : tr('Probá con otro nombre o con el puesto que buscás.'),
+            accion: _busqueda.trim().isEmpty ? tr('Descubrir gente') : null,
             onAccion: _abrirExplorar,
           ),
         ),
@@ -639,11 +640,10 @@ class _NetworkScreenState extends State<NetworkScreen> {
           padding: EdgeInsets.symmetric(horizontal: padding),
           child: CandVacio(
             icono: CupertinoIcons.bolt_fill,
-            titulo: 'Nexus todavía no tiene sugerencias',
+            titulo: tr('Nexus todavía no tiene sugerencias'),
             detalle:
-                'Completá tus skills y tu experiencia para que pueda encontrar '
-                'gente afín.',
-            accion: 'Explorar',
+                tr('Completá tus habilidades y tu experiencia para que pueda encontrar gente afín.'),
+            accion: tr('Explorar'),
             onAccion: _abrirExplorar,
           ),
         ),
@@ -697,7 +697,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
     return [
       Padding(
         padding: EdgeInsets.symmetric(horizontal: padding),
-        child: const CandTitulo('Sugerencias de Nexus'),
+        child: CandTitulo(tr('Sugerencias de Nexus')),
       ),
       const SizedBox(height: 10),
       ..._enGrilla(

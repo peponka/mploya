@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'safe_profile_query_service.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PitchChallengeService — Pitch Challenge Semanal
@@ -116,52 +117,52 @@ class PitchChallengeService {
   final _supabase = Supabase.instance.client;
 
   // ── Predefined challenges pool ──
-  static const _challengeTemplates = [
+  static List<Map<String, Object>> get _challengeTemplates => [
     {
-      'title': 'Presentate en 30 segundos',
-      'description': '¿Quién sos y qué te hace único? Contalo en 30 seg.',
+      'title': tr('Presentate en 30 segundos'),
+      'description': tr('¿Quién sos y qué te hace único? Contalo en 30 seg.'),
       'emoji': '👋',
       'max_duration_seconds': 30,
     },
     {
-      'title': '¿Cuál fue tu mayor logro?',
-      'description': 'Contanos ese momento del que estás más orgulloso/a.',
+      'title': tr('¿Cuál fue tu mayor logro?'),
+      'description': tr('Contanos ese momento del que estás más orgulloso/a.'),
       'emoji': '🏆',
       'max_duration_seconds': 45,
     },
     {
-      'title': 'Vendenos tu idea en 15 seg',
-      'description': 'Elevator pitch relámpago: ¿qué podrías aportar?',
+      'title': tr('Vendenos tu idea en 15 seg'),
+      'description': tr('Elevator pitch relámpago: ¿qué podrías aportar?'),
       'emoji': '⚡',
       'max_duration_seconds': 15,
     },
     {
-      'title': '¿Por qué deberían contratarte?',
-      'description': 'Convencé a tu próximo empleador en un minuto.',
+      'title': tr('¿Por qué deberían contratarte?'),
+      'description': tr('Convencé a tu próximo empleador en un minuto.'),
       'emoji': '🎯',
       'max_duration_seconds': 60,
     },
     {
-      'title': 'Tu superpoder profesional',
-      'description': '¿Qué habilidad te define? Demostralo en video.',
+      'title': tr('Tu superpoder profesional'),
+      'description': tr('¿Qué habilidad te define? Demostralo en video.'),
       'emoji': '💪',
       'max_duration_seconds': 30,
     },
     {
-      'title': 'El error que más te enseñó',
-      'description': 'La vulnerabilidad conecta. Compartí tu aprendizaje.',
+      'title': tr('El error que más te enseñó'),
+      'description': tr('La vulnerabilidad conecta. Compartí tu aprendizaje.'),
       'emoji': '💡',
       'max_duration_seconds': 45,
     },
     {
-      'title': '¿Cómo liderás un equipo?',
-      'description': 'Mostrá tu estilo de liderazgo con un ejemplo real.',
+      'title': tr('¿Cómo liderás un equipo?'),
+      'description': tr('Mostrá tu estilo de liderazgo con un ejemplo real.'),
       'emoji': '👥',
       'max_duration_seconds': 45,
     },
     {
-      'title': 'Tu pitch para una startup',
-      'description': '¿Podrías convencer a un founder? ¡Intentalo!',
+      'title': tr('Tu video para una startup'),
+      'description': tr('¿Podrías convencer a un founder? ¡Intentalo!'),
       'emoji': '🚀',
       'max_duration_seconds': 30,
     },
@@ -245,7 +246,7 @@ class PitchChallengeService {
           .maybeSingle();
 
       if (existing != null) {
-        return 'Ya participaste en este challenge.';
+        return tr('Ya participaste en este desafío.');
       }
 
       await _supabase.from('challenge_entries').insert({
@@ -263,7 +264,7 @@ class PitchChallengeService {
 
       return null; // éxito
     } catch (e) {
-      return 'Error al enviar: $e';
+      return tr('Error al enviar: {1}', {'1': e});
     }
   }
 

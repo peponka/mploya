@@ -18,6 +18,7 @@ import '../services/claude_ai_service.dart';
 import '../services/my_profile_service.dart';
 import 'ia_coach_result_screen.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../l10n/tr.dart';
 
 class CameraScreen extends StatefulWidget {
   const CameraScreen({super.key});
@@ -208,7 +209,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
   Future<void> _uploadAndUsePitch(XFile file) async {
     final session = AuthService.instance.currentSession;
     if (session == null) {
-      _showError('Debes iniciar sesión para subir un Pitch.');
+      _showError(tr('Tenés que iniciar sesión para subir tu video.'));
       return;
     }
     
@@ -244,11 +245,11 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
            await showCupertinoDialog(
               context: context,
               builder: (ctx) => CupertinoAlertDialog(
-                title: const Text('Excelente. Aplicando encriptación...'),
-                content: const Text('Ninguna empresa podrá ver tu rostro ni este video sin tu permiso y sin desbloquear su acceso previamente.'),
+                title: Text(tr('Excelente. Protegiendo tu video…')),
+                content: Text(tr('Ninguna empresa podrá ver tu rostro ni este video sin tu permiso y sin desbloquear su acceso previamente.')),
                 actions: [
                   CupertinoDialogAction(
-                    child: const Text('Entendido'),
+                    child: Text(tr('Entendido')),
                     onPressed: () => Navigator.pop(ctx),
                   )
                 ],
@@ -263,7 +264,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
       }
     } else {
       setState(() => _isUploading = false);
-      _showError(StorageService.instance.lastError ?? 'Error desconocido');
+      _showError(StorageService.instance.lastError ?? tr('Error desconocido'));
     }
   }
 
@@ -311,12 +312,12 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          '¡Pitch Grabado!',
+                        Text(
+                          tr('¡Video grabado!'),
                           style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
                         ),
                         Text(
-                          'Video de $recordedSeconds segundos listo',
+                          tr('Video de {1} segundos listo', {'1': recordedSeconds}),
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
                         ),
                       ],
@@ -340,8 +341,8 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                 // ── IA Coach Button (primary) ──
                 _SheetActionButton(
                   icon: CupertinoIcons.wand_stars,
-                  label: 'Analizar con IA',
-                  subtitle: 'Obtené feedback para mejorar tu pitch',
+                  label: tr('Analizar con IA'),
+                  subtitle: tr('Recibí sugerencias para mejorar tu video'),
                   gradient: MpTokens.primaryGradient,
                   onTap: () {
                     Navigator.pop(ctx);
@@ -355,8 +356,8 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                 // ── Claude AI Coach ──
                 _SheetActionButton(
                   icon: CupertinoIcons.sparkles,
-                  label: 'Analizar con Claude AI',
-                  subtitle: 'Feedback profundo con IA avanzada',
+                  label: tr('Analizar con IA avanzada'),
+                  subtitle: tr('Análisis más profundo con IA avanzada'),
                   gradient: const LinearGradient(
                     colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)],
                   ),
@@ -372,8 +373,8 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                 // ── Subir sin analizar ──
                 _SheetActionButton(
                   icon: CupertinoIcons.arrow_up_circle_fill,
-                  label: 'Subir Pitch Directo',
-                  subtitle: 'Publicar sin análisis de IA',
+                  label: tr('Subir video directo'),
+                  subtitle: tr('Publicar sin análisis de IA'),
                   backgroundColor: Colors.white.withValues(alpha: 0.06),
                   onTap: () {
                     Navigator.pop(ctx);
@@ -412,7 +413,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
   Future<void> _analyzeWithIACoach(XFile file, int recordedSeconds) async {
     final session = AuthService.instance.currentSession;
     if (session == null) {
-      _showError('Debes iniciar sesión.');
+      _showError(tr('Tenés que iniciar sesión.'));
       return;
     }
 
@@ -427,7 +428,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
 
     if (url == null) {
       setState(() => _isAnalyzing = false);
-      _showError('No se pudo subir el video para análisis.');
+      _showError(tr('No se pudo subir el video para análisis.'));
       return;
     }
 
@@ -460,7 +461,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
     } catch (e) {
       if (!mounted) return;
       setState(() => _isAnalyzing = false);
-      _showError('Error al analizar: $e');
+      _showError(tr('Error al analizar: {1}', {'1': e}));
     }
   }
 
@@ -479,19 +480,19 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Escribí tu pitch',
+              Text(
+                tr('Escribí lo que decís en tu video'),
                 style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),
               Text(
-                'Claude analizará el texto de lo que dijiste en el video.',
+                tr('La IA va a analizar el texto de lo que dijiste en el video.'),
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 13),
               ),
               const SizedBox(height: 16),
               CupertinoTextField(
                 controller: controller,
-                placeholder: 'Ej: Soy desarrollador con 3 años de experiencia en Flutter...',
+                placeholder: tr('Ej: Soy desarrollador con 3 años de experiencia en Flutter...'),
                 maxLines: 5,
                 style: const TextStyle(color: Colors.white, fontSize: 14),
                 placeholderStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 14),
@@ -513,7 +514,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                     Navigator.pop(ctx);
                     _analyzeWithClaude(file, recordedSeconds, text);
                   },
-                  child: const Text('Analizar con Claude', style: TextStyle(fontWeight: FontWeight.w700)),
+                  child: Text(tr('Analizar'), style: TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
             ],
@@ -526,7 +527,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
   Future<void> _analyzeWithClaude(XFile file, int recordedSeconds, String transcripcion) async {
     final session = AuthService.instance.currentSession;
     if (session == null) {
-      _showError('Debes iniciar sesión.');
+      _showError(tr('Tenés que iniciar sesión.'));
       return;
     }
 
@@ -548,7 +549,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
     } catch (e) {
       if (!mounted) return;
       setState(() => _isAnalyzing = false);
-      _showError('Error al analizar con Claude: $e');
+      _showError(tr('Error al analizar: {1}', {'1': e}));
     }
   }
 
@@ -581,11 +582,11 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
         await showCupertinoDialog(
           context: context,
           builder: (ctx) => CupertinoAlertDialog(
-            title: const Text('Excelente. Aplicando encriptación...'),
-            content: const Text('Ninguna empresa podrá ver tu rostro ni este video sin tu permiso y sin desbloquear su acceso previamente.'),
+            title: Text(tr('Excelente. Protegiendo tu video…')),
+            content: Text(tr('Ninguna empresa podrá ver tu rostro ni este video sin tu permiso y sin desbloquear su acceso previamente.')),
             actions: [
               CupertinoDialogAction(
-                child: const Text('Entendido'),
+                child: Text(tr('Entendido')),
                 onPressed: () => Navigator.pop(ctx),
               )
             ],
@@ -618,7 +619,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Ups'),
+        title: Text(tr('Ups')),
         content: Text(errMsg),
         actions: [
           CupertinoDialogAction(
@@ -668,7 +669,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                             Icon(CupertinoIcons.video_camera, size: 60, color: Colors.white.withValues(alpha: 0.3)),
                             const SizedBox(height: 16),
                             Text(
-                              'Cámara Inactiva\n(Inicializando o permisos denegados)',
+                              tr('Cámara inactiva\n(iniciando o sin permiso)'),
                               textAlign: TextAlign.center,
                               style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 13, height: 1.5),
                             ),
@@ -839,8 +840,8 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                           const SizedBox(width: 8),
                           Text(
                             _teleprompterText.isNotEmpty
-                                ? 'Teleprompter ON'
-                                : 'Teleprompter (Opcional)',
+                                ? tr('Teleprompter ON')
+                                : tr('Teleprompter (opcional)'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w600,
@@ -865,7 +866,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(
-                      'Puedes grabar libremente o usar el Teleprompter arriba ☝️',
+                      tr('Podés grabar libremente o usar el teleprompter de arriba ☝️'),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 13,
@@ -949,7 +950,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    _isRecording ? _formatTime(_seconds) : 'Video-Pitch',
+                    _isRecording ? _formatTime(_seconds) : tr('Video de presentación'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -967,13 +968,13 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
             Positioned.fill(
               child: Container(
                 color: Colors.black.withValues(alpha: 0.8),
-                child: const Column(
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     CupertinoActivityIndicator(radius: 20, color: MployaTheme.brandAccent),
                     SizedBox(height: 24),
                     Text(
-                      'Subiendo y procesando Pitch...',
+                      tr('Subiendo y procesando tu video…'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16,
@@ -1024,8 +1025,8 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                       ),
                     ),
                     const SizedBox(height: 28),
-                    const Text(
-                      'Analizando tu Pitch...',
+                    Text(
+                      tr('Analizando tu video…'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 18,
@@ -1034,7 +1035,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'La IA está evaluando comunicación,\ncontenido, técnica e impacto',
+                      tr('La IA está evaluando comunicación,\ncontenido, técnica e impacto'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.5),
@@ -1072,11 +1073,11 @@ class _ScriptRole {
   });
 }
 
-const _kScriptRoles = [
+List<_ScriptRole> get _kScriptRoles => [
   _ScriptRole(
     emoji: '👨‍💻',
-    title: 'Programador / Tech',
-    subtitle: 'Dev, arquitecto, data engineer…',
+    title: tr('Programador / Tech'),
+    subtitle: tr('Dev, arquitecto, data engineer…'),
     script:
         'Hola. Soy desarrollador de software y llevo años construyendo productos digitales que escalan.\n\n'
         'Me especializo en arquitecturas modernas, APIs robustas y experiencias de usuario que funcionan de verdad. '
@@ -1089,8 +1090,8 @@ const _kScriptRoles = [
   ),
   _ScriptRole(
     emoji: '🎨',
-    title: 'Diseñador UI/UX',
-    subtitle: 'Product design, sistemas de diseño…',
+    title: tr('Diseñador UI/UX'),
+    subtitle: tr('Product design, sistemas de diseño…'),
     script:
         'Diseño experiencias que hacen que los usuarios digan "esto se siente increíble" sin saber exactamente por qué.\n\n'
         'Vengo de un background mixto: empecé en diseño gráfico, migré al producto digital, y hoy vivo en la intersección del diseño de sistemas '
@@ -1102,8 +1103,8 @@ const _kScriptRoles = [
   ),
   _ScriptRole(
     emoji: '💼',
-    title: 'Ventas / Marketing',
-    subtitle: 'Growth, performance, copywriting…',
+    title: tr('Ventas / Marketing'),
+    subtitle: tr('Growth, performance, copywriting…'),
     script:
         'Hola. Llevo años convirtiendo atención en conversión y conversión en ingresos predecibles.\n\n'
         'He gestionado estrategias de performance marketing con budgets de cinco cifras mensuales, '
@@ -1117,8 +1118,8 @@ const _kScriptRoles = [
   ),
   _ScriptRole(
     emoji: '🎬',
-    title: 'Creativo / Audiovisual',
-    subtitle: 'Video, motion, dirección creativa…',
+    title: tr('Creativo / Audiovisual'),
+    subtitle: tr('Video, motion, dirección creativa…'),
     script:
         'Cuento historias que la gente no puede ignorar.\n\n'
         'He producido contenido para marcas con millones de seguidores, dirigido campañas audiovisuales de 360 grados '
@@ -1132,8 +1133,8 @@ const _kScriptRoles = [
   ),
   _ScriptRole(
     emoji: '📊',
-    title: 'Data / Analítica',
-    subtitle: 'BI, ciencia de datos, producto…',
+    title: tr('Data / Analítica'),
+    subtitle: tr('BI, ciencia de datos, producto…'),
     script:
         'Convierto datos en decisiones que mueven el negocio.\n\n'
         'Tengo experiencia construyendo dashboards ejecutivos, modelos predictivos y pipelines de datos '
@@ -1244,8 +1245,8 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Generar Guion con IA',
+                        Text(
+                          tr('Generar guion con IA'),
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -1255,7 +1256,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                           ),
                         ),
                         Text(
-                          'Selecciona tu perfil profesional',
+                          tr('Elegí tu perfil profesional'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.5),
                             fontSize: 13,
@@ -1287,7 +1288,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'La IA está escribiendo tu guion…',
+                              tr('La IA está escribiendo tu guion…'),
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 14,
@@ -1320,7 +1321,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                                 Expanded(
                                   child: CupertinoTextField(
                                     controller: _customScriptController,
-                                    placeholder: 'Escribe o pega aquí tu propio guion...',
+                                    placeholder: tr('Escribí o pegá acá tu propio guion…'),
                                     placeholderStyle: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 14),
                                     style: const TextStyle(color: Colors.white, fontSize: 14),
                                     maxLines: 3,
@@ -1349,12 +1350,12 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                               ],
                             ),
                           ),
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: Text(
-                                'O elige una plantilla generada por IA:',
+                                tr('O elegí una plantilla generada por IA:'),
                                 style: TextStyle(color: Colors.white54, fontSize: 13, fontWeight: FontWeight.w600),
                               ),
                             ),
@@ -1764,8 +1765,8 @@ class _ClaudeVideoCoachSheet extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Análisis Claude AI',
+                        Text(
+                          tr('Análisis de IA'),
                           style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
                         ),
                         Text(
@@ -1788,7 +1789,7 @@ class _ClaudeVideoCoachSheet extends StatelessWidget {
                 children: [
                   // Puntuaciones
                   if (result.puntuaciones.isNotEmpty) ...[
-                    const Text('Puntuaciones', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
+                    Text(tr('Puntuaciones'), style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
                     const SizedBox(height: 10),
                     ...result.puntuaciones.entries.map((e) => Padding(
                       padding: const EdgeInsets.only(bottom: 8),
@@ -1803,7 +1804,7 @@ class _ClaudeVideoCoachSheet extends StatelessWidget {
                   ],
                   // Puntos fuertes
                   if (result.puntosFuertes.isNotEmpty) ...[
-                    const Text('Puntos fuertes', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
+                    Text(tr('Puntos fuertes'), style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
                     const SizedBox(height: 10),
                     ...result.puntosFuertes.map((p) => Padding(
                       padding: const EdgeInsets.only(bottom: 6),
@@ -1819,7 +1820,7 @@ class _ClaudeVideoCoachSheet extends StatelessWidget {
                   ],
                   // Áreas de mejora
                   if (result.areasMejora.isNotEmpty) ...[
-                    const Text('Áreas de mejora', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
+                    Text(tr('Áreas de mejora'), style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
                     const SizedBox(height: 10),
                     ...result.areasMejora.map((a) => Container(
                       margin: const EdgeInsets.only(bottom: 10),
@@ -1851,7 +1852,7 @@ class _ClaudeVideoCoachSheet extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Frase destacada', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
+                          Text(tr('Frase destacada'), style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8)),
                           const SizedBox(height: 6),
                           Text('"${result.fraseDestacada}"', style: const TextStyle(color: Colors.white, fontSize: 14, fontStyle: FontStyle.italic, height: 1.4)),
                         ],

@@ -9,6 +9,7 @@ import '../widgets/nex_avatar.dart';
 import '../utils/headhunter_candidate_privacy.dart';
 import '../services/my_profile_service.dart';
 import 'profile_screen.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SavedProfilesScreen — "Mis Guardados" (Bookmarks)
@@ -129,7 +130,7 @@ class _SavedProfilesScreenState extends State<SavedProfilesScreen> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Guardados'),
+        middle: Text(tr('Guardados')),
         trailing: _savedProfiles.isNotEmpty
             ? Text(
                 '${_savedProfiles.length}',
@@ -172,7 +173,7 @@ class _SavedProfilesScreenState extends State<SavedProfilesScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Sin perfiles guardados',
+              tr('Sin perfiles guardados'),
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
@@ -181,7 +182,7 @@ class _SavedProfilesScreenState extends State<SavedProfilesScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Guardá perfiles desde el feed\npara verlos después aquí.',
+              tr('Guardá perfiles desde el feed\npara verlos después acá.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 15,
@@ -348,7 +349,7 @@ class _SavedProfileCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    user.headline.isNotEmpty ? user.headline : 'Sin descripción',
+                    user.headline.isNotEmpty ? user.headline : tr('Sin descripción'),
                     style: TextStyle(
                       fontSize: 13,
                       color: context.textSecondary,

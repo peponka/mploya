@@ -10,6 +10,7 @@ import '../models/models.dart' show resolveVideoUrl;
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../l10n/tr.dart';
 
 /// Detalle de una oferta rediseñado con estética premium y adaptabilidad responsive
 /// según el mockup del usuario.
@@ -312,9 +313,9 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                       color: Color(0xFF263247),
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Detalle de vacante',
+                      tr('Detalle de vacante'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 17,
@@ -361,7 +362,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                           ),
                           const SizedBox(height: 18),
                           Text(
-                            title.isEmpty ? 'Vacante sin título' : title,
+                            title.isEmpty ? tr('Vacante sin título') : title,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 25,
@@ -429,8 +430,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                     ],
                     if (description.isNotEmpty) ...[
                       const SizedBox(height: 25),
-                      const Text(
-                        'Sobre la posición',
+                      Text(
+                        tr('Sobre la posición'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -449,8 +450,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                     ],
                     if (tags.isNotEmpty) ...[
                       const SizedBox(height: 24),
-                      const Text(
-                        'Skills publicadas',
+                      Text(
+                        tr('Habilidades publicadas'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
@@ -494,7 +495,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(color: const Color(0xFFFFE0AA)),
                       ),
-                      child: const Row(
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Icon(
@@ -505,7 +506,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                           SizedBox(width: 10),
                           Expanded(
                             child: Text(
-                              'Vista informativa para Headhunter. Las postulaciones corresponden al rol Candidato.',
+                              tr('Vista informativa para headhunters. Las postulaciones son para candidatos.'),
                               style: TextStyle(
                                 fontSize: 12.5,
                                 height: 1.4,
@@ -530,7 +531,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   // MOBILE LAYOUT (Ancho <= 800px)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildMobileLayout(BuildContext context, Map<String, String?> parsed) {
-    final title = job['title']?.toString() ?? 'Oferta';
+    final title = job['title']?.toString() ?? tr('Oferta');
     final companyName =
         (job['users'] as Map<String, dynamic>?)?['name']?.toString() ??
         job['company_name']?.toString() ??
@@ -592,14 +593,14 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                 icon: _saved
                     ? CupertinoIcons.bookmark_fill
                     : CupertinoIcons.bookmark,
-                tooltip: _saved ? 'Vacante guardada' : 'Guardar vacante',
+                tooltip: _saved ? tr('Vacante guardada') : 'Guardar vacante',
                 onPressed: widget.onToggleSaved == null ? null : _toggleSaved,
               ),
               _headerAction(
                 icon: CupertinoIcons.share,
-                tooltip: 'Compartir vacante',
+                tooltip: tr('Compartir vacante'),
                 onPressed: () => Share.share(
-                  'Mirá esta oferta de empleo en Mploya: $title en $companyName',
+                  tr('Mirá esta oferta de empleo en Mploya: {1} en {2}', {'1': title, '2': companyName}),
                 ),
               ),
               const SizedBox(width: 8),
@@ -669,8 +670,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
 
               // ── Description ──
               if (parsed['about'] != null && parsed['about']!.isNotEmpty) ...[
-                const Text(
-                  'Sobre el rol',
+                Text(
+                  tr('Sobre el rol'),
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -698,8 +699,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
 
               // ── Map ──
               if (_lat != null && _lng != null) ...[
-                const Text(
-                  'Ubicación',
+                Text(
+                  tr('Ubicación'),
                   style: TextStyle(
                     fontFamily: 'Georgia',
                     fontSize: 18,
@@ -747,11 +748,11 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
       if (location.isNotEmpty)
         (
           icon: CupertinoIcons.location_solid,
-          title: 'Ubicación',
+          title: tr('Ubicación'),
           value: location,
         ),
       if (modality != null && modality.isNotEmpty)
-        (icon: CupertinoIcons.house_fill, title: 'Modalidad', value: modality),
+        (icon: CupertinoIcons.house_fill, title: tr('Modalidad'), value: modality),
       if (seniority.isNotEmpty)
         (
           icon: CupertinoIcons.chart_bar_fill,
@@ -822,7 +823,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   // WEB LAYOUT (Ancho > 800px)
   // ───────────────────────────────────────────────────────────────────────────
   Widget _buildWebLayout(BuildContext context, Map<String, String?> parsed) {
-    final title = job['title']?.toString() ?? 'Oferta';
+    final title = job['title']?.toString() ?? tr('Oferta');
     final companyName =
         (job['users'] as Map<String, dynamic>?)?['name']?.toString() ??
         job['company_name']?.toString() ??
@@ -895,7 +896,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                                   ? CupertinoIcons.bookmark_fill
                                   : CupertinoIcons.bookmark,
                               tooltip: _saved
-                                  ? 'Vacante guardada'
+                                  ? tr('Vacante guardada')
                                   : 'Guardar vacante',
                               onPressed: widget.onToggleSaved == null
                                   ? null
@@ -903,9 +904,9 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                             ),
                             _headerAction(
                               icon: CupertinoIcons.share,
-                              tooltip: 'Compartir vacante',
+                              tooltip: tr('Compartir vacante'),
                               onPressed: () => Share.share(
-                                'Mirá esta oferta de empleo en Mploya: $title en $companyName',
+                                tr('Mirá esta oferta de empleo en Mploya: {1} en {2}', {'1': title, '2': companyName}),
                               ),
                             ),
                           ],
@@ -966,7 +967,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                                   seniority.isEmpty)
                                 _infoListCard(
                                   CupertinoIcons.briefcase,
-                                  'Consultá los detalles con la empresa',
+                                  tr('Consultá los detalles con la empresa'),
                                 ),
                             ],
                           ),
@@ -1025,8 +1026,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                         // Description
                         if (parsed['about'] != null &&
                             parsed['about']!.isNotEmpty) ...[
-                          const Text(
-                            'Sobre el rol',
+                          Text(
+                            tr('Sobre el rol'),
                             style: TextStyle(
                               fontFamily: 'Georgia',
                               fontSize: 20,
@@ -1055,8 +1056,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
 
                         // Map
                         if (_lat != null && _lng != null) ...[
-                          const Text(
-                            'Ubicación en mapa',
+                          Text(
+                            tr('Ubicación en mapa'),
                             style: TextStyle(
                               fontFamily: 'Georgia',
                               fontSize: 20,
@@ -1094,8 +1095,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Detalles',
+                              Text(
+                                tr('Detalles'),
                                 style: TextStyle(
                                   fontFamily: 'Georgia',
                                   fontSize: 18,
@@ -1105,9 +1106,9 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                               ),
                               const SizedBox(height: 16),
                               if (location.isNotEmpty)
-                                _detailRow('Ubicación', location),
+                                _detailRow(tr('Ubicación'), location),
                               if (modalidad != null)
-                                _detailRow('Modalidad', modalidad),
+                                _detailRow(tr('Modalidad'), modalidad),
                               if (seniority.isNotEmpty)
                                 _detailRow('Experiencia', seniority),
                             ],
@@ -1290,7 +1291,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                 ),
               ),
             ),
-            const Positioned(
+            Positioned(
               top: 12,
               left: 12,
               child: DecoratedBox(
@@ -1301,7 +1302,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   child: Text(
-                    'Pitch de la empresa',
+                    tr('Video de la empresa'),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 11,
@@ -1327,13 +1328,13 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
 
     if (widget.matchScore != null && widget.matchScore! > 0) {
       chips.add(
-        _chip(context, '${widget.matchScore}% match', accent: true),
+        _chip(context, tr('{1}% match', {'1': widget.matchScore}), accent: true),
       );
     }
     if (_distanceKm != null) {
       final d = _distanceKm! < 1
           ? '${(_distanceKm! * 1000).round()} m'
-          : '${_distanceKm!.toStringAsFixed(1)} km';
+          : tr('{1} km', {'1': _distanceKm!.toStringAsFixed(1)});
       chips.add(_chip(context, 'A $d'));
     }
     if (modality != null && modality.isNotEmpty) {
@@ -1390,8 +1391,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Tech Stack',
+          Text(
+            tr('Tecnologías'),
             style: TextStyle(
               fontFamily: 'Georgia',
               fontSize: 18,
@@ -1571,7 +1572,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
             const SizedBox(width: 9),
             Text(
               _applying
-                  ? 'Enviando postulación…'
+                  ? tr('Enviando postulación…')
                   : _applied
                   ? 'Postulación enviada'
                   : 'Postularme',

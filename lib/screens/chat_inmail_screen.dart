@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../models/models.dart';
 import 'agora_call_screen.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../l10n/tr.dart';
 
 class ChatInmailScreen extends StatefulWidget {
   final NexUser? targetUser;
@@ -55,10 +56,10 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
 
     final channelName = '${[myId, otherId]..sort()}'.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').substring(0, 32);
 
-    String myName = 'Usuario';
+    String myName = tr('Usuario');
     try {
       final row = await loadMyProfile(client: _supabase);
-      myName = row?['name']?.toString() ?? _supabase.auth.currentUser?.userMetadata?['full_name']?.toString() ?? 'Usuario';
+      myName = row?['name']?.toString() ?? _supabase.auth.currentUser?.userMetadata?['full_name']?.toString() ?? tr('Usuario');
     } catch (e, stackTrace) {
       FirebaseCrashlytics.instance.recordError(
         e,
@@ -82,8 +83,8 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
     try {
       await _supabase.functions.invoke('send-fcm', body: {
         'target_user_id': otherId,
-        'title': '📹 Videollamada entrante',
-        'body': '$myName te está llamando. Abrí el chat para unirte.',
+        'title': tr('📹 Videollamada entrante'),
+        'body': tr('{1} te está llamando. Abrí el chat para unirte.', {'1': myName}),
         'data': {'type': 'call', 'channel_name': channelName, 'caller_name': myName},
       });
     } catch (e) {
@@ -130,7 +131,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authorName = widget.targetUser?.name ?? 'Talento Confidencial';
+    final authorName = widget.targetUser?.name ?? tr('Talento confidencial');
     final myId = _supabase.auth.currentUser?.id;
     
     return CupertinoPageScaffold(
@@ -141,7 +142,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(authorName, style: TextStyle(color: context.textPrimary)),
-            const Text('Respuesta garantizada al 85%', style: TextStyle(color: MployaTheme.brandAccent, fontSize: 10, fontWeight: FontWeight.bold)),
+            Text(tr('Respuesta garantizada al 85%'), style: TextStyle(color: MployaTheme.brandAccent, fontSize: 10, fontWeight: FontWeight.bold)),
           ],
         ),
         trailing: CupertinoButton(
@@ -175,7 +176,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                               color: MployaTheme.brandAccent.withValues(alpha: 0.08),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: const Text('Estás usando un Mensaje Premium.\nEl candidato recibirá una notificación prioritaria.', textAlign: TextAlign.center, style: TextStyle(color: MployaTheme.brandAccent, fontSize: 12)),
+                            child: Text(tr('Estás usando un Mensaje Premium.\nEl candidato recibirá una notificación prioritaria.'), textAlign: TextAlign.center, style: TextStyle(color: MployaTheme.brandAccent, fontSize: 12)),
                           ),
                         );
                       }
@@ -221,7 +222,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                 Icon(CupertinoIcons.video_camera_solid, size: 20, color: isMe ? Colors.white : const Color(0xFF34C759)),
                 const SizedBox(width: 8),
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Videollamada', style: TextStyle(color: isMe ? Colors.white : context.textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text(tr('Videollamada'), style: TextStyle(color: isMe ? Colors.white : context.textPrimary, fontSize: 15, fontWeight: FontWeight.w600)),
                   if (callerName.isNotEmpty)
                     Text(callerName, style: TextStyle(color: isMe ? Colors.white70 : context.textSecondary, fontSize: 12)),
                 ]),
@@ -231,18 +232,18 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                 onTap: () {
                   final myId = _supabase.auth.currentUser?.id;
                   if (myId == null) return;
-                  final myName = _supabase.auth.currentUser?.userMetadata?['full_name']?.toString() ?? 'Usuario';
+                  final myName = _supabase.auth.currentUser?.userMetadata?['full_name']?.toString() ?? tr('Usuario');
                   Navigator.push(context, CupertinoPageRoute(
-                    builder: (_) => AgoraCallScreen(channelName: channelName, displayName: myName, otherName: widget.targetUser?.name ?? 'Llamada'),
+                    builder: (_) => AgoraCallScreen(channelName: channelName, displayName: myName, otherName: widget.targetUser?.name ?? tr('Llamada')),
                   ));
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
                   decoration: BoxDecoration(color: const Color(0xFF34C759), borderRadius: BorderRadius.circular(20)),
-                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
                     Icon(CupertinoIcons.video_camera_solid, size: 16, color: Colors.white),
                     SizedBox(width: 6),
-                    Text('Unirse', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+                    Text(tr('Unirse'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
                   ]),
                 ),
               ),
@@ -281,7 +282,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
           Expanded(
             child: CupertinoTextField(
               controller: _msgController,
-              placeholder: 'Escribe tu mensaje...',
+              placeholder: tr('Escribí tu mensaje…'),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
                 color: CupertinoColors.systemGrey6.resolveFrom(context),

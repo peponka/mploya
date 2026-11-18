@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'claude_ai_service.dart';
+import '../l10n/tr.dart';
 
 /// Genera preguntas de entrevista personalizadas usando IA
 /// basado en el match candidato ↔ oferta.
@@ -41,14 +42,14 @@ class InterviewPrepService {
         questions: result.questions.map((q) => InterviewQuestion(
           question: q.question,
           category: 'technical',
-          tip: 'Relacioná tu respuesta con tu experiencia concreta.',
+          tip: tr('Relacioná tu respuesta con tu experiencia concreta.'),
           sampleAnswer: q.options[q.correctIndex],
         )).toList(),
         generalTips: [
-          'Investigá la empresa antes de la entrevista',
-          'Prepará ejemplos concretos de tu experiencia con ${skills.take(3).join(", ")}',
-          'Practicá el método STAR para respuestas estructuradas',
-          'Prepará preguntas para hacer al entrevistador',
+          tr('Investigá la empresa antes de la entrevista'),
+          tr('Prepará ejemplos concretos de tu experiencia con {1}', {'1': skills.take(3).join(", ")}),
+          tr('Practicá el método STAR para respuestas estructuradas'),
+          tr('Prepará preguntas para hacer al entrevistador'),
         ],
       );
     } catch (_) {
@@ -62,43 +63,43 @@ class InterviewPrepService {
       jobTitle: title,
       questions: [
         InterviewQuestion(
-          question: 'Contame sobre tu experiencia con $skillStr.',
+          question: tr('Contame sobre tu experiencia con {1}.', {'1': skillStr}),
           category: 'technical',
-          tip: 'Usá el método STAR: Situación, Tarea, Acción, Resultado.',
-          sampleAnswer: 'En mi último proyecto, implementé...',
+          tip: tr('Usá el método STAR: Situación, Tarea, Acción, Resultado.'),
+          sampleAnswer: tr('En mi último proyecto, implementé...'),
         ),
         InterviewQuestion(
-          question: '¿Cuál fue el mayor desafío técnico que enfrentaste y cómo lo resolviste?',
+          question: tr('¿Cuál fue el mayor desafío técnico que enfrentaste y cómo lo resolviste?'),
           category: 'behavioral',
-          tip: 'Mostrá tu capacidad de resolución de problemas.',
+          tip: tr('Mostrá tu capacidad de resolución de problemas.'),
         ),
         InterviewQuestion(
-          question: '¿Por qué te interesa este puesto de $title?',
+          question: tr('¿Por qué te interesa este puesto de {1}?', {'1': title}),
           category: 'motivation',
-          tip: 'Conectá tus goals con la misión de la empresa.',
+          tip: tr('Conectá tus objetivos con la misión de la empresa.'),
         ),
         InterviewQuestion(
-          question: '¿Cómo manejás el trabajo bajo presión y deadlines ajustados?',
+          question: tr('¿Cómo manejás el trabajo bajo presión y plazos ajustados?'),
           category: 'behavioral',
-          tip: 'Dá un ejemplo concreto con métricas.',
+          tip: tr('Da un ejemplo concreto con números.'),
         ),
         InterviewQuestion(
-          question: '¿Dónde te ves profesionalmente en 3 años?',
+          question: tr('¿Dónde te ves profesionalmente en 3 años?'),
           category: 'motivation',
-          tip: 'Mostrá ambición pero alineada al crecimiento en la empresa.',
+          tip: tr('Mostrá ambición pero alineada al crecimiento en la empresa.'),
         ),
         InterviewQuestion(
-          question: '¿Cómo te mantenés actualizado en $skillStr?',
+          question: tr('¿Cómo te mantenés actualizado en {1}?', {'1': skillStr}),
           category: 'technical',
-          tip: 'Mencioná cursos, blogs, proyectos personales.',
+          tip: tr('Mencioná cursos, blogs, proyectos personales.'),
         ),
       ],
       generalTips: [
-        'Investigá la empresa a fondo antes de la entrevista',
-        'Prepará 3 ejemplos concretos de logros medibles',
-        'Practicá respuestas en voz alta (grabate con Video-Pitch)',
-        'Vestite profesional incluso para entrevistas remotas',
-        'Llegá 5 min antes y tené tu CV a mano',
+        tr('Investigá la empresa a fondo antes de la entrevista'),
+        tr('Prepará 3 ejemplos concretos de logros medibles'),
+        tr('Practicá respuestas en voz alta (grabate en video)'),
+        tr('Vestite profesional incluso para entrevistas remotas'),
+        tr('Llegá 5 min antes y tené tu CV a mano'),
       ],
     );
   }

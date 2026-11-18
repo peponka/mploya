@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../theme/mploya_tokens.dart';
 import 'cand_perfil.dart' show CandMetrica;
 import 'cand_ui.dart';
+import '../../l10n/tr.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// RED — piezas productivas de la composición aprobada.
@@ -356,10 +357,10 @@ class CandDetallePersona extends StatelessWidget {
       child: CandTarjeta(
         padding: const EdgeInsets.all(18),
         child: p == null
-            ? const CandVacio(
+            ? CandVacio(
                 icono: CupertinoIcons.person_2,
-                titulo: 'Elegí a alguien de tu red',
-                detalle: 'Al tocar una tarjeta vas a ver acá su ficha.',
+                titulo: tr('Elegí a alguien de tu red'),
+                detalle: tr('Al tocar una tarjeta vas a ver acá su ficha.'),
               )
             : ListView(
                 children: [
@@ -459,7 +460,7 @@ class CandDetallePersona extends StatelessWidget {
                   ),
                   const SizedBox(height: 9),
                   CandBoton(
-                    'Ver perfil completo',
+                    tr('Ver perfil completo'),
                     secundario: true,
                     ancho: double.infinity,
                     onTap: onVerPerfil,

@@ -6,6 +6,7 @@ import '../../utils/headhunter_candidate_privacy.dart';
 import '../../utils/user_columns.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../profile_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Talent Pool de Headhunter.
 ///
@@ -169,7 +170,7 @@ class _HeadhunterTalentPoolScreenState
               ),
               child: CupertinoSearchTextField(
                 controller: _searchController,
-                placeholder: 'Buscar por nombre o especialidad',
+                placeholder: tr('Buscar por nombre o especialidad'),
                 onChanged: (value) => setState(() => _query = value),
               ),
             ),
@@ -179,18 +180,18 @@ class _HeadhunterTalentPoolScreenState
                   : _error
                   ? _empty(
                       CupertinoIcons.exclamationmark_triangle,
-                      'No pudimos cargar el Talent Pool',
-                      'Revisá tu conexión y probá de nuevo.',
+                      tr('No pudimos cargar el Talent Pool'),
+                      tr('Revisá tu conexión y probá de nuevo.'),
                     )
                   : rows.isEmpty
                   ? _empty(
                       CupertinoIcons.person_3,
                       _query.isEmpty
-                          ? 'No hay talento público en esta zona'
-                          : 'No encontramos coincidencias',
+                          ? tr('No hay talento público en esta zona')
+                          : tr('No encontramos coincidencias'),
                       _query.isEmpty
-                          ? 'Los perfiles confidenciales no aparecen en este listado.'
-                          : 'Probá con otra búsqueda.',
+                          ? tr('Los perfiles confidenciales no aparecen en este listado.')
+                          : tr('Probá con otra búsqueda.'),
                     )
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(
@@ -217,10 +218,10 @@ class _HeadhunterTalentPoolScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Talent Pool', style: MpTokens.h2.copyWith(color: s.text, fontSize: 24)),
+        Text(tr('Talent Pool'), style: MpTokens.h2.copyWith(color: s.text, fontSize: 24)),
         const SizedBox(height: MpTokens.space4),
         Text(
-          'Talento público disponible en Mploya',
+          tr('Talento público disponible en Mploya'),
           style: MpTokens.body.copyWith(color: s.textSecondary),
         ),
       ],

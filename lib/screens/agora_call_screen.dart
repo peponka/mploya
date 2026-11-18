@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../l10n/tr.dart';
 // En web usa el iframe de Jitsi embebido; en móvil el stub (no se usa).
 import '../widgets/jitsi_web_view_stub.dart'
     if (dart.library.html) '../widgets/jitsi_web_view.dart';
@@ -77,7 +78,7 @@ class _AgoraCallScreenState extends State<AgoraCallScreen> {
       final token = creds.token;
 
       if (creds.appId.isEmpty) {
-        if (mounted) setState(() => _error = 'La videollamada no está configurada (falta App ID).');
+        if (mounted) setState(() => _error = tr('La videollamada no está configurada (falta App ID).'));
         return;
       }
 
@@ -149,7 +150,7 @@ class _AgoraCallScreenState extends State<AgoraCallScreen> {
                   ),
                   Expanded(
                     child: Text(
-                      'Videollamada con ${widget.otherName}',
+                      tr('Videollamada con {1}', {'1': widget.otherName}),
                       style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -202,13 +203,13 @@ class _AgoraCallScreenState extends State<AgoraCallScreen> {
                               await launchUrl(url, mode: LaunchMode.externalApplication);
                             }
                           },
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(CupertinoIcons.videocam_fill, color: Colors.white),
                               SizedBox(width: 8),
                               Text(
-                                'Unirse vía Jitsi (Alternativa)',
+                                tr('Unirse con Jitsi (alternativa)'),
                                 style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                               ),
                             ],

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import '../theme/mploya_tokens.dart';
+import '../l10n/tr.dart';
 
 // ── GlobalKeys accesibles desde cualquier widget ──────────────────────────────
 
@@ -85,28 +86,28 @@ class CoachMarkService {
 
     final targets = <TargetFocus>[
       if (_alive(cmNavFeedKey))
-        _t(cmNavFeedKey, 'Feed 🎬',
-            'Videos TikTok-style de candidatos y empresas.\nDeslizá para descubrir perfiles.',
+        _t(cmNavFeedKey, tr('Feed 🎬'),
+            tr('Videos de candidatos y empresas.\nDeslizá para descubrir perfiles.'),
             side),
       if (_alive(cmNavExploreKey))
-        _t(cmNavExploreKey, 'Explorar 🔍',
-            'Buscá profesionales y empresas por nombre, rol o habilidad.',
+        _t(cmNavExploreKey, tr('Explorar 🔍'),
+            tr('Buscá profesionales y empresas por nombre, rol o habilidad.'),
             side),
       if (_alive(cmNavMatchKey))
-        _t(cmNavMatchKey, 'Matches ⚡',
-            'Tus conexiones mutuas. Cuando los dos se dan like, ¡es un match!',
+        _t(cmNavMatchKey, tr('Matches ⚡'),
+            tr('Tus conexiones mutuas. Cuando los dos se dan like, ¡es un match!'),
             side),
       if (_alive(cmNavAlertsKey))
-        _t(cmNavAlertsKey, 'Alertas 🔔',
-            'Notificaciones de matches, mensajes e invitaciones a entrevistas.',
+        _t(cmNavAlertsKey, tr('Alertas 🔔'),
+            tr('Notificaciones de matches, mensajes e invitaciones a entrevistas.'),
             side),
       if (_alive(cmNavProfileKey))
-        _t(cmNavProfileKey, 'Perfil 👤',
-            'Tu presencia profesional. Grabá tu video-pitch y completá tu información.',
+        _t(cmNavProfileKey, tr('Perfil 👤'),
+            tr('Tu presencia profesional. Grabá tu video y completá tu información.'),
             side),
       if (web && _alive(cmNavJobsKey))
-        _t(cmNavJobsKey, 'Vacantes 💼',
-            'Ofertas de trabajo personalizadas.\nLa pestaña "Para ti" usa IA para mostrarte las más relevantes.',
+        _t(cmNavJobsKey, tr('Vacantes 💼'),
+            tr('Ofertas de trabajo personalizadas.\nLa pestaña "Para vos" usa IA para mostrarte las más relevantes.'),
             ContentAlign.right),
     ];
 
@@ -126,24 +127,24 @@ class CoachMarkService {
 
     final targets = <TargetFocus>[
       if (_alive(cmFeedMatchBadgeKey))
-        _t(cmFeedMatchBadgeKey, 'Match Score ⚡',
-            '¿Qué tan compatible sos con este perfil?\nTocá para ver el análisis completo generado por IA.',
+        _t(cmFeedMatchBadgeKey, tr('Match Score ⚡'),
+            tr('¿Qué tan compatible sos con este perfil?\nTocá para ver el análisis completo generado por IA.'),
             ContentAlign.bottom),
       if (_alive(cmFeedActionsKey))
-        _t(cmFeedActionsKey, 'Acciones 👆',
-            'Me interesa · Conectar · Comentar · Guardar.\nInteractuá con el perfil desde acá.',
+        _t(cmFeedActionsKey, tr('Acciones 👆'),
+            tr('Me interesa · Conectar · Comentar · Guardar.\nInteractuá con el perfil desde acá.'),
             ContentAlign.left),
       if (_alive(cmFeedJobsBtnKey))
-        _t(cmFeedJobsBtnKey, 'Vacantes 💼',
-            'Accedé a las ofertas de trabajo disponibles.',
+        _t(cmFeedJobsBtnKey, tr('Vacantes 💼'),
+            tr('Accedé a las ofertas de trabajo disponibles.'),
             ContentAlign.bottom),
       if (_alive(cmFeedMsgBtnKey))
-        _t(cmFeedMsgBtnKey, 'Mensajes 💬',
-            'Tus conversaciones con matches y empresas.',
+        _t(cmFeedMsgBtnKey, tr('Mensajes 💬'),
+            tr('Tus conversaciones con matches y empresas.'),
             ContentAlign.bottom),
       if (_alive(cmFeedBellBtnKey))
-        _t(cmFeedBellBtnKey, 'Notificaciones 🔔',
-            'Nuevos matches, mensajes e invitaciones a entrevistas.',
+        _t(cmFeedBellBtnKey, tr('Notificaciones 🔔'),
+            tr('Nuevos matches, mensajes e invitaciones a entrevistas.'),
             ContentAlign.bottom),
     ];
 
@@ -164,12 +165,12 @@ class CoachMarkService {
 
     final targets = <TargetFocus>[
       if (_alive(cmEmpresaPublicarKey))
-        _t(cmEmpresaPublicarKey, 'Publicá vacantes 📣',
-            'Creá una búsqueda y empezá a recibir candidatos con video-pitch.',
+        _t(cmEmpresaPublicarKey, tr('Publicá vacantes 📣'),
+            tr('Creá una búsqueda y empezá a recibir candidatos con video.'),
             ContentAlign.bottom),
       if (_alive(cmEmpresaBuscarKey))
-        _t(cmEmpresaBuscarKey, 'Buscá candidatos 🎬',
-            'Descubrí talento por video, un candidato a la vez — deslizá como en el feed.',
+        _t(cmEmpresaBuscarKey, tr('Buscá candidatos 🎬'),
+            tr('Descubrí talento por video, un candidato a la vez — deslizá como en el feed.'),
             ContentAlign.bottom),
     ];
 
@@ -190,8 +191,8 @@ class CoachMarkService {
 
     final targets = <TargetFocus>[
       if (_alive(cmEmpresaFeedMatchKey))
-        _t(cmEmpresaFeedMatchKey, 'Elegí una vacante 🎯',
-            'El Match IA se calcula siempre contra una vacante concreta.\nTocá acá para elegir una y ver el % de cada candidato.',
+        _t(cmEmpresaFeedMatchKey, tr('Elegí una vacante 🎯'),
+            tr('El Match IA se calcula siempre contra una vacante concreta.\nTocá acá para elegir una y ver el % de cada candidato.'),
             ContentAlign.bottom),
     ];
 
@@ -212,8 +213,8 @@ class CoachMarkService {
 
     final targets = <TargetFocus>[
       if (_alive(cmCandVacantesBuscarKey))
-        _t(cmCandVacantesBuscarKey, 'Buscá tu próximo trabajo 🔍',
-            'Filtrá por puesto, ubicación o modalidad.\nTocá una vacante para ver el detalle y postularte.',
+        _t(cmCandVacantesBuscarKey, tr('Buscá tu próximo trabajo 🔍'),
+            tr('Filtrá por puesto, ubicación o modalidad.\nTocá una vacante para ver el detalle y postularte.'),
             ContentAlign.bottom),
     ];
 
@@ -252,16 +253,16 @@ class CoachMarkService {
 
     final body = switch (accountType) {
       'empresa' =>
-        'Tocá acá para publicar una vacante nueva. Tu perfil, el panel y las herramientas están en el logo de arriba a la derecha.',
+        tr('Tocá acá para publicar una vacante nueva. Tu perfil, el panel y las herramientas están en el logo de arriba a la derecha.'),
       'headhunter' =>
-        'Publicá una búsqueda o entrá a Talent Pool, Mensajes y tu perfil — todo vive acá.',
+        tr('Publicá una búsqueda o entrá a Talent Pool, Mensajes y tu perfil — todo vive acá.'),
       _ =>
-        'Creá contenido o abrí tu Red y tu Perfil — todo vive acá.',
+        tr('Creá contenido o abrí tu Red y tu Perfil — todo vive acá.'),
     };
 
     final targets = <TargetFocus>[
       if (_alive(cmPlusButtonKey))
-        _t(cmPlusButtonKey, 'Tu menú principal 📋', body, ContentAlign.top),
+        _t(cmPlusButtonKey, tr('Tu menú principal 📋'), body, ContentAlign.top),
     ];
 
     if (targets.isEmpty || !context.mounted) return;
@@ -297,7 +298,7 @@ class CoachMarkService {
       colorShadow: Colors.black,
       opacityShadow: 0.82,
       paddingFocus: 8,
-      textSkip: 'Saltar tour',
+      textSkip: tr('Saltear tour'),
       hideSkip: false,
       textStyleSkip: const TextStyle(
         color: Colors.white70,
@@ -382,8 +383,8 @@ class _CoachCard extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 minSize: 0,
                 onPressed: onSkip,
-                child: const Text(
-                  'Saltar',
+                child: Text(
+                  tr('Saltar'),
                   style: TextStyle(
                     color: Color(0xFF9CA3AF),
                     fontSize: 14,

@@ -14,6 +14,7 @@ import '../widgets/web_ui.dart';
 import '../models/models.dart';
 import 'profile_screen.dart';
 import 'explore_demo_data.dart';
+import '../l10n/tr.dart';
 // Mapa Leaflet: flutter_map no pinta los tiles ni en web (CanvasKit) ni en móvil
 // (Android) → se usa Leaflet en iframe (web) o en WebView (móvil).
 import '../widgets/web_map_stub.dart'
@@ -175,7 +176,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
         final tipo = (r['pin_type'] ?? 'candidato').toString();
         return <String, dynamic>{
           'id': r['pin_id'],
-          'name': (r['pin_name'] ?? 'Usuario').toString(),
+          'name': (r['pin_name'] ?? tr('Usuario')).toString(),
           'headline': (r['pin_headline'] ?? '').toString(),
           'lat': (r['latitude'] as num?)?.toDouble() ?? 0.0,
           'lng': (r['longitude'] as num?)?.toDouble() ?? 0.0,
@@ -300,7 +301,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
   Future<void> _goToMyLocation() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        _avisar('Activá el GPS del teléfono para usar esta función.');
+        _avisar(tr('Activá el GPS del teléfono para usar esta función.'));
         return;
       }
       var permiso = await Geolocator.checkPermission();
@@ -308,7 +309,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
         permiso = await Geolocator.requestPermission();
       }
       if (permiso == LocationPermission.denied || permiso == LocationPermission.deniedForever) {
-        _avisar('Necesitamos permiso de ubicación para centrar el mapa.');
+        _avisar(tr('Necesitamos permiso de ubicación para centrar el mapa.'));
         return;
       }
       // Un fix de GPS puede tardar; sin timeout la llamada queda colgada y
@@ -327,14 +328,13 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
       }
       if (!mounted) return;
       if (pos == null) {
-        _avisar('No pudimos obtener tu ubicación. Revisá que el GPS esté activo '
-            'y volvé a intentar en unos segundos.');
+        _avisar(tr('No pudimos obtener tu ubicación. Revisá que el GPS esté activo y volvé a intentar en unos segundos.'));
         return;
       }
-      _selectCity('Mi ubicación', LatLng(pos.latitude, pos.longitude));
+      _selectCity(tr('Mi ubicación'), LatLng(pos.latitude, pos.longitude));
     } catch (e) {
       debugPrint('GPS: $e');
-      if (mounted) _avisar('No pudimos obtener tu ubicación ($e).');
+      if (mounted) _avisar(tr('No pudimos obtener tu ubicación ({1}).', {'1': e}));
     }
   }
 
@@ -364,7 +364,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Ubicación'),
+        title: Text(tr('Ubicación')),
         content: Text(msg),
         actions: [
           CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
@@ -474,13 +474,13 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
     if (_filteredItems.isNotEmpty) return null;
 
     final titulo = _errorPines
-        ? 'No pudimos cargar el mapa'
+        ? tr('No pudimos cargar el mapa')
         : (_selectedTypeFilter == 'empresa'
-              ? 'No hay empresas cerca tuyo'
-              : 'No hay nadie por acá todavía');
+              ? tr('No hay empresas cerca tuyo')
+              : tr('No hay nadie por acá todavía'));
     final detalle = _errorPines
-        ? 'Revisá tu conexión y probá de nuevo.'
-        : 'Probá ampliar la zona o buscar otra ciudad.';
+        ? tr('Revisá tu conexión y probá de nuevo.')
+        : tr('Probá ampliar la zona o buscar otra ciudad.');
 
     return Positioned(
       left: 16,
@@ -536,8 +536,8 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
                 borderRadius: BorderRadius.circular(9),
                 color: const Color(0xFF185FA5),
                 onPressed: _loadRealPins,
-                child: const Text(
-                  'Reintentar',
+                child: Text(
+                  tr('Reintentar'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -626,7 +626,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
                           Expanded(
                             child: CupertinoTextField(
                               controller: _searchController,
-                              placeholder: 'Buscar personas, empresas, ciudades...',
+                              placeholder: tr('Buscar personas, empresas, ciudades…'),
                               placeholderStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
                               style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
                               decoration: null,
@@ -692,9 +692,9 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
               const SizedBox(width: 8),
               _buildFilterChip('empresa', 'Empresas', CupertinoIcons.building_2_fill),
               const SizedBox(width: 8),
-              _buildFilterChip('candidato', 'Candidatos', CupertinoIcons.person_fill),
+              _buildFilterChip('candidato', tr('Candidatos'), CupertinoIcons.person_fill),
               const SizedBox(width: 8),
-              _buildFilterChip('video', 'Video Pitch', CupertinoIcons.videocam_fill),
+              _buildFilterChip('video', tr('Video de presentación'), CupertinoIcons.videocam_fill),
             ],
           ),
         ],
@@ -837,7 +837,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('Filtros Rápidos (#)', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF64748B))),
+                Text(tr('Filtros rápidos (#)'), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF64748B))),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 6,
@@ -931,17 +931,17 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(color: const Color(0xFFE6F1FB), borderRadius: BorderRadius.circular(12)),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(CupertinoIcons.video_camera_solid, size: 11, color: Color(0xFF0C447C)),
                   SizedBox(width: 3),
-                  Text('Con video', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0C447C))),
+                  Text(tr('Con video'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0C447C))),
                 ]),
               ),
               const SizedBox(width: 8),
             ],
             const Icon(CupertinoIcons.location_solid, size: 11, color: Color(0xFF94A3B8)),
             const SizedBox(width: 2),
-            const Text('a 0-3 min', style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+            Text(tr('a 0-3 min'), style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
           ]),
         ])),
         const SizedBox(width: 8),
@@ -967,7 +967,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
             ),
           );
         },
-        child: Text(isCompany ? 'Ver empresa' : 'Ver perfil', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
+        child: Text(isCompany ? tr('Ver empresa') : tr('Ver perfil'), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white)),
       )),
     ]);
   }
@@ -1005,7 +1005,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
                         Expanded(
                           child: CupertinoTextField(
                             controller: _searchController,
-                            placeholder: 'Buscar personas, empresas, ciudades...',
+                            placeholder: tr('Buscar personas, empresas, ciudades…'),
                             placeholderStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
                             style: const TextStyle(color: Color(0xFF0F172A), fontSize: 13),
                             decoration: null,
@@ -1055,9 +1055,9 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.fromLTRB(16, 10, 16, 2),
-                      child: Text('IR A LA CIUDAD',
+                      child: Text(tr('Ir a la ciudad'),
                           style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w800,
@@ -1121,12 +1121,12 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
                         BoxShadow(color: Color(0x06000000), blurRadius: 6, offset: Offset(0, 2)),
                       ],
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(CupertinoIcons.location_north_fill, size: 13, color: Color(0xFF185FA5)),
                         SizedBox(width: 4),
-                        Text('Mi ubicación',
+                        Text(tr('Mi ubicación'),
                             style: TextStyle(
                                 color: Color(0xFF334155), fontSize: 11.5, fontWeight: FontWeight.w700)),
                       ],
@@ -1153,7 +1153,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
                       padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
                       child: CupertinoTextField(
                         autofocus: true,
-                        placeholder: 'Buscar ciudad (ej: Asunción)',
+                        placeholder: tr('Buscar ciudad (ej: Asunción)'),
                         prefix: const Padding(
                           padding: EdgeInsets.only(left: 10),
                           child: Icon(CupertinoIcons.search, size: 16, color: Color(0xFF94A3B8)),
@@ -1239,8 +1239,8 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
             const SizedBox(height: 12),
             
             // "Cerca de ti" label
-            const Text(
-              'Cerca de ti (1)',
+            Text(
+              tr('Cerca tuyo (1)'),
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
             ),
             const SizedBox(height: 10),

@@ -5,6 +5,7 @@ import '../l10n/app_strings.dart';
 import 'feed_service.dart';
 import 'my_profile_service.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // AuthService — Singleton centralizado para toda la lógica de autenticación.
@@ -80,13 +81,13 @@ class AuthService {
   Future<String?> signInWithEmail(String email, String password) async {
     // ── Rate limiting check ──
     if (isLockedOut) {
-      return 'Demasiados intentos fallidos. Esperá ${lockoutSecondsRemaining}s antes de intentar de nuevo.';
+      return tr('Demasiados intentos fallidos. Esperá {1}s antes de intentar de nuevo.', {'1': lockoutSecondsRemaining});
     }
 
     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(email)) {
-      return 'Por favor, ingresá un email válido.';
+      return tr('Ingresá un email válido.');
     }
-    if (password.length < 6) return 'La contraseña debe tener al menos 6 caracteres.';
+    if (password.length < 6) return tr('La contraseña tiene que tener al menos 6 caracteres.');
 
     try {
       await _client.auth.signInWithPassword(email: email, password: password);
@@ -107,14 +108,14 @@ class AuthService {
   /// Retorna null en éxito, String de error en español si falla.
   Future<String?> signUpWithEmail(String email, String password) async {
     if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(email)) {
-      return 'Por favor, ingresá un email válido.';
+      return tr('Ingresá un email válido.');
     }
-    if (password.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
+    if (password.length < 8) return tr('La contraseña tiene que tener al menos 8 caracteres.');
     if (!RegExp(r'[A-Z]').hasMatch(password)) {
-      return 'La contraseña debe incluir al menos una mayúscula.';
+      return tr('La contraseña tiene que incluir al menos una mayúscula.');
     }
     if (!RegExp(r'[0-9]').hasMatch(password)) {
-      return 'La contraseña debe incluir al menos un número.';
+      return tr('La contraseña tiene que incluir al menos un número.');
     }
 
     try {
@@ -130,7 +131,7 @@ class AuthService {
   /// Envía un correo con el enlace o PIN para restaurar la contraseña.
   /// Retorna null en éxito, String de error si falla.
   Future<String?> resetPasswordForEmail(String email) async {
-    if (!email.contains('@')) return 'Por favor, ingresa un email válido para recuperar la cuenta.';
+    if (!email.contains('@')) return tr('Ingresá un email válido para recuperar la cuenta.');
     try {
       await _client.auth.resetPasswordForEmail(email);
       return null;

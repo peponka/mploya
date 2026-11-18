@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../theme/mploya_tokens.dart';
 import 'cand_ui.dart';
+import '../../l10n/tr.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// PERFIL PROPIO DE CANDIDATO — piezas productivas de la composición aprobada.
@@ -319,14 +320,14 @@ class CandPerfilAcciones extends StatelessWidget {
       return Column(
         children: [
           CandBoton(
-            'Editar perfil',
+            tr('Editar perfil'),
             icono: CupertinoIcons.pencil,
             ancho: double.infinity,
             onTap: onEditar,
           ),
           const SizedBox(height: 9),
           CandBoton(
-            'Configuración',
+            tr('Configuración'),
             icono: CupertinoIcons.gear_alt_fill,
             secundario: true,
             ancho: double.infinity,
@@ -339,7 +340,7 @@ class CandPerfilAcciones extends StatelessWidget {
       children: [
         Expanded(
           child: CandBoton(
-            'Editar perfil',
+            tr('Editar perfil'),
             icono: CupertinoIcons.pencil,
             onTap: onEditar,
           ),
@@ -347,7 +348,7 @@ class CandPerfilAcciones extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: CandBoton(
-            'Configuración',
+            tr('Configuración'),
             icono: CupertinoIcons.gear_alt_fill,
             secundario: true,
             onTap: onConfiguracion,
@@ -381,13 +382,13 @@ class CandPerfilProgreso extends StatelessWidget {
     final complete = porcentaje >= 100 && tieneVideo && tieneExperiencia;
     final actionIsVideo = !tieneVideo;
     final message = complete
-        ? 'Tu perfil está listo para postularte.'
+        ? tr('Tu perfil está listo para postularte.')
         : actionIsVideo
-        ? 'Grabá tu Video Pitch para destacar en las vacantes.'
+        ? tr('Grabá tu video para destacarte en las vacantes.')
         : !tieneExperiencia
-        ? 'Sumá tu experiencia para que las empresas te conozcan mejor.'
-        : 'Completá los datos que faltan para mejorar tus matches.';
-    final actionLabel = actionIsVideo ? 'Grabar pitch' : 'Completar perfil';
+        ? tr('Sumá tu experiencia para que las empresas te conozcan mejor.')
+        : tr('Completá los datos que faltan para recibir mejores oportunidades.');
+    final actionLabel = actionIsVideo ? tr('Grabar video') : tr('Completar perfil');
 
     return CandTarjeta(
       child: Row(
@@ -415,8 +416,8 @@ class CandPerfilProgreso extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Impulsá tu perfil',
+                Text(
+                  tr('Impulsá tu perfil'),
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 3),
@@ -513,10 +514,10 @@ class CandPerfilVideoPitch extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Positioned(
+                Positioned(
                   left: 14,
                   top: 13,
-                  child: CandChip('Video pitch', compacto: true, activo: true),
+                  child: CandChip(tr('Video de presentación'), compacto: true, activo: true),
                 ),
                 Positioned(
                   left: 14,
@@ -528,7 +529,7 @@ class CandPerfilVideoPitch extends StatelessWidget {
                         child: Text(
                           tieneVideo
                               ? 'Tu presentación de 30 segundos'
-                              : 'Todavía no grabaste tu video pitch',
+                              : tr('Todavía no grabaste tu video'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -554,7 +555,7 @@ class CandPerfilVideoPitch extends StatelessWidget {
                             ),
                           ),
                           child: Text(
-                            tieneVideo ? 'Regrabar' : 'Grabar',
+                            tieneVideo ? tr('Regrabar') : tr('Grabar'),
                             style: const TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
@@ -685,13 +686,13 @@ class CandPerfilSobre extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(child: CandTitulo('Sobre mí')),
+              Expanded(child: CandTitulo(tr('Sobre mí'))),
               if (vacio && onEditar != null)
                 GestureDetector(
                   onTap: onEditar,
                   behavior: HitTestBehavior.opaque,
-                  child: const Text(
-                    'Agregar',
+                  child: Text(
+                    tr('Agregar'),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -703,7 +704,7 @@ class CandPerfilSobre extends StatelessWidget {
           ),
           const SizedBox(height: 9),
           Text(
-            vacio ? 'Todavía no escribiste tu descripción.' : texto,
+            vacio ? tr('Todavía no escribiste tu descripción.') : texto,
             style: TextStyle(
               fontSize: 13,
               height: 1.45,
@@ -766,10 +767,10 @@ class CandPerfilExperiencia extends StatelessWidget {
             ],
           ),
           if (items.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 10),
               child: Text(
-                'Todavía no cargaste tu experiencia.',
+                tr('Todavía no cargaste tu experiencia.'),
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.4,
@@ -947,8 +948,8 @@ class CandPerfilConfidencial extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'Candidato Confidencial',
+                      Text(
+                        tr('Busco trabajo en privado'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(

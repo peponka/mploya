@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ShareService — Sharing de perfiles Mploya
@@ -48,9 +49,7 @@ class ShareService {
 
   /// Texto genérico para invitar a alguien a la app.
   String inviteText() {
-    return '📲 Probá Mploya — la app donde candidatos y empresas se conectan '
-        'a través de video-pitches de 60 segundos. 100% gratis.\n'
-        '\n$_baseUrl';
+    return tr('📲 Probá Mploya — la app donde candidatos y empresas se conectan con videos de 60 segundos. 100% gratis.\n\n{1}', {'1': _baseUrl});
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -68,7 +67,7 @@ class ShareService {
         ? companyShareText(name: name, headline: headline, userId: userId)
         : candidateShareText(name: name, headline: headline, userId: userId);
 
-    await Share.share(text, subject: 'Perfil de $name en Mploya');
+    await Share.share(text, subject: tr('Perfil de {1} en Mploya', {'1': name}));
   }
 
   /// Comparte una invitación a la app.

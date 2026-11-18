@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../services/my_profile_service.dart';
 import '../camera_screen.dart';
+import '../../l10n/tr.dart';
 
 /// Video pitch de Headhunter.
 ///
@@ -64,11 +65,11 @@ class _HeadhunterVideoPitchScreenState
   bool _removing = false;
   String? _message;
 
-  static const _tips = [
-    'Presentate y contá tu experiencia como headhunter.',
-    'Explicá en qué perfiles e industrias te especializás.',
-    'Contá qué tipo de clientes acompañás.',
-    'Mostrá tu metodología y propuesta de valor.',
+  static List<String> get _tips => [
+    tr('Presentate y contá tu experiencia como headhunter.'),
+    tr('Explicá en qué perfiles e industrias te especializás.'),
+    tr('Contá qué tipo de clientes acompañás.'),
+    tr('Mostrá tu metodología y propuesta de valor.'),
   ];
 
   @override
@@ -141,7 +142,7 @@ class _HeadhunterVideoPitchScreenState
       await _load();
     } catch (error) {
       debugPrint('Headhunter video pitch remove: $error');
-      if (mounted) _message = 'No pudimos quitar el video. Probá de nuevo.';
+      if (mounted) _message = tr('No pudimos quitar el video. Probá de nuevo.');
     } finally {
       if (mounted) setState(() => _removing = false);
     }
@@ -157,7 +158,7 @@ class _HeadhunterVideoPitchScreenState
           return CupertinoPageScaffold(
             backgroundColor: s.bg,
             navigationBar: CupertinoNavigationBar(
-              middle: const Text('Video pitch personal'),
+              middle: Text(tr('Tu video de presentación')),
               previousPageTitle: 'Perfil',
               backgroundColor: s.card,
               border: null,
@@ -188,9 +189,9 @@ class _HeadhunterVideoPitchScreenState
       return _state(
         context,
         CupertinoIcons.exclamationmark_triangle,
-        'No pudimos leer tu video',
-        'Revisá tu conexión y volvé a intentar.',
-        action: 'Reintentar',
+        tr('No pudimos leer tu video'),
+        tr('Revisá tu conexión y volvé a intentar.'),
+        action: tr('Reintentar'),
         onAction: _load,
       );
     }
@@ -203,12 +204,12 @@ class _HeadhunterVideoPitchScreenState
       ),
       children: [
         Text(
-          'Tu carta de presentación',
+          tr('Tu carta de presentación'),
           style: MpTokens.h1.copyWith(color: s.text, fontSize: 28),
         ),
         const SizedBox(height: MpTokens.space8),
         Text(
-          'Contá quién sos, qué talento buscás y qué valor aportás a tus clientes.',
+          tr('Contá quién sos, qué talento buscás y qué valor aportás a tus clientes.'),
           style: MpTokens.body.copyWith(color: s.textSecondary, height: 1.45),
         ),
         const SizedBox(height: MpTokens.space20),
@@ -223,8 +224,8 @@ class _HeadhunterVideoPitchScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Consejos para tu video (60 seg.)',
+              Text(
+                tr('Consejos para tu video (60 seg.)'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -278,7 +279,7 @@ class _HeadhunterVideoPitchScreenState
           ),
           const SizedBox(height: MpTokens.space12),
           Text(
-            hasVideo ? 'Tu video está publicado' : 'Todavía no cargaste un video',
+            hasVideo ? tr('Tu video está publicado') : tr('Todavía no cargaste un video'),
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Color(0xFFFFFFFF),
@@ -289,14 +290,14 @@ class _HeadhunterVideoPitchScreenState
           const SizedBox(height: MpTokens.space8),
           Text(
             hasVideo
-                ? 'Se muestra en tu perfil profesional.'
-                : 'Podés grabarlo con la cámara y publicarlo en tu perfil.',
+                ? tr('Se muestra en tu perfil profesional.')
+                : tr('Podés grabarlo con la cámara y publicarlo en tu perfil.'),
             textAlign: TextAlign.center,
             style: const TextStyle(color: Color(0xFFB8D4F5), height: 1.35),
           ),
           const SizedBox(height: MpTokens.space16),
           MpButton(
-            label: hasVideo ? 'Ver video' : 'Grabar video',
+            label: hasVideo ? tr('Ver video') : tr('Grabar video'),
             variant: MpButtonVariant.neutral,
             onPressed: hasVideo
                 ? () => Navigator.of(context).push(
@@ -309,7 +310,7 @@ class _HeadhunterVideoPitchScreenState
           if (hasVideo) ...[
             const SizedBox(height: MpTokens.space4),
             MpButton(
-              label: 'Grabar uno nuevo',
+              label: tr('Grabar uno nuevo'),
               variant: MpButtonVariant.ghost,
               color: const Color(0xFFFFFFFF),
               onPressed: _record,
@@ -394,14 +395,14 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
     final ready = controller?.value.isInitialized == true;
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.black,
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('Video pitch'),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(tr('Video de presentación')),
         backgroundColor: CupertinoColors.black,
       ),
       child: Center(
         child: _error
-            ? const Text(
-                'No pudimos reproducir el video.',
+            ? Text(
+                tr('No pudimos reproducir el video.'),
                 style: TextStyle(color: CupertinoColors.white),
               )
             : !ready

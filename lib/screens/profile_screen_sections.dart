@@ -61,22 +61,22 @@ class _InfoGridSection extends StatelessWidget {
         CupertinoIcons.briefcase_fill,
       ),
       _GridInfoItem(
-        'Ubicación',
+        tr('Ubicación'),
         facts.locationLabel,
         CupertinoIcons.location_solid,
       ),
       _GridInfoItem(
-        'Modalidad',
+        tr('Modalidad'),
         facts.modalityLabel,
         CupertinoIcons.house_alt_fill,
       ),
       _GridInfoItem(
-        'Disponibilidad',
+        tr('Disponibilidad'),
         facts.availabilityShort,
         CupertinoIcons.time,
       ),
       _GridInfoItem(
-        'Salario esperado',
+        tr('Salario esperado'),
         facts.salaryLabel,
         CupertinoIcons.money_dollar_circle_fill,
       ),
@@ -88,7 +88,7 @@ class _InfoGridSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Información clave',
+            tr('Información clave'),
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -306,22 +306,22 @@ class _QuickDestinationStrip extends StatelessWidget {
         final vertical = constraints.maxWidth < 780;
         final items = [
           _JumpCard(
-            title: 'Portfolio visual',
+            title: tr('Portfolio visual'),
             subtitle: portfolioCount > 0
-                ? '$portfolioCount piezas reales conectadas al perfil'
-                : 'Preparado para mostrar proyectos reales',
+                ? tr('{1} piezas conectadas al perfil', {'1': portfolioCount})
+                : tr('Listo para mostrar proyectos'),
             icon: CupertinoIcons.collections,
             onTap: onOpenPortfolio,
           ),
           _JumpCard(
-            title: 'Timeline profesional',
-            subtitle: 'Roles, educación, evolución y señales del recorrido',
+            title: tr('Trayectoria profesional'),
+            subtitle: tr('Puestos, estudios y evolución'),
             icon: CupertinoIcons.chart_bar_alt_fill,
             onTap: onOpenTimeline,
           ),
           _JumpCard(
-            title: 'Referencias laborales',
-            subtitle: 'Arquitectura preparada para validaciones y reputación',
+            title: tr('Referencias laborales'),
+            subtitle: tr('Validaciones y reputación'),
             icon: CupertinoIcons.shield_lefthalf_fill,
             onTap: onOpenReferences,
           ),
@@ -435,14 +435,14 @@ class _ExperiencePreview extends StatelessWidget {
               CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: onOpenTimeline,
-                child: const Text('Ver timeline'),
+                child: Text(tr('Ver trayectoria')),
               ),
             ],
           ),
           const SizedBox(height: 14),
           if (facts.experience.isEmpty)
             Text(
-              'Todavía no registraste experiencia profesional estructurada.',
+              tr('Todavía no cargaste experiencia profesional.'),
               style: TextStyle(fontSize: 14.5, color: context.textSecondary),
             )
           else
@@ -456,7 +456,7 @@ class _ExperiencePreview extends StatelessWidget {
                     meta: item.duration,
                     description:
                         item.description ??
-                        'Experiencia profesional activa dentro del perfil.',
+                        tr('Experiencia profesional en el perfil.'),
                   ),
                 );
               }).toList(),
@@ -489,7 +489,7 @@ class _EducationPreview extends StatelessWidget {
           const SizedBox(height: 14),
           if (facts.education.isEmpty)
             Text(
-              'Todavía no cargaste educación o certificaciones visibles.',
+              tr('Todavía no cargaste educación o certificaciones visibles.'),
               style: TextStyle(fontSize: 14.5, color: context.textSecondary),
             )
           else
@@ -503,7 +503,7 @@ class _EducationPreview extends StatelessWidget {
                     meta: item.years,
                     description:
                         item.field ??
-                        'Formación vinculada a la identidad profesional.',
+                        tr('Formación.'),
                     accent: const Color(0xFF3B82F6),
                   ),
                 );
@@ -533,7 +533,7 @@ class _VisibilityAndToolsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Visibilidad y herramientas',
+            tr('Visibilidad y herramientas'),
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -542,7 +542,7 @@ class _VisibilityAndToolsCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Conservamos tu configuración real de perfil, notificaciones y privacidad. Desde acá seguimos integrando portfolio, referencias y video pitch dentro del nuevo sistema.',
+            tr('Tu configuración de perfil, notificaciones y privacidad.'),
             style: TextStyle(
               fontSize: 14.5,
               height: 1.55,
@@ -555,12 +555,12 @@ class _VisibilityAndToolsCard extends StatelessWidget {
             runSpacing: 12,
             children: [
               MployaSecondaryButton(
-                label: 'Configuración',
+                label: tr('Configuración'),
                 icon: CupertinoIcons.settings,
                 onPressed: onOpenSettings,
               ),
               MployaSecondaryButton(
-                label: 'Abrir portfolio',
+                label: tr('Abrir portfolio'),
                 icon: CupertinoIcons.collections,
                 onPressed: onOpenPortfolio,
               ),
@@ -605,19 +605,19 @@ class _SignalSummaryCard extends StatelessWidget {
         children: [
           _ScoreRing(
             score: ownMode ? facts.profileStrengthScore : facts.contextualScore,
-            label: ownMode ? 'Perfil listo' : 'Afinidad estimada',
+            label: ownMode ? tr('Perfil listo') : tr('Afinidad estimada'),
             darkMode: darkMode,
           ),
           const SizedBox(height: 14),
           Text(
             ownMode
-                ? 'Tu perfil ya combina video, experiencia, skills y señales profesionales.'
-                : 'Lectura rápida del perfil desde una mirada profesional y contextual.',
+                ? tr('Tu perfil combina video, experiencia y habilidades.')
+                : tr('Lectura rápida del perfil desde una mirada profesional y contextual.'),
             style: TextStyle(fontSize: 14.5, height: 1.5, color: sub),
           ),
           const SizedBox(height: 18),
           _SignalRow(
-            label: 'Video pitch',
+            label: tr('Video de presentación'),
             value: facts.pitchStatus,
             foreground: foreground,
             subtitle: sub,
@@ -631,7 +631,7 @@ class _SignalSummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _SignalRow(
-            label: 'Skills visibles',
+            label: tr('Habilidades visibles'),
             value: '${facts.primarySkills.length}+ ',
             foreground: foreground,
             subtitle: sub,
@@ -780,8 +780,8 @@ class _VideoPitchCard extends StatelessWidget {
                         Expanded(
                           child: Text(
                             effectiveUrl.isEmpty
-                                ? 'Todavía no hay video pitch cargado'
-                                : 'Video pitch listo para reproducir',
+                                ? tr('Todavía no hay video cargado')
+                                : tr('Video listo para reproducir'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 14.5,
@@ -938,7 +938,7 @@ class _PublicTabContent extends StatelessWidget {
         return Column(
           children: [
             _SkillsSection(
-              title: 'Skills principales',
+              title: tr('Habilidades principales'),
               skills: facts.primarySkills,
               extra: facts.secondarySkills,
               metricMode: true,
@@ -949,7 +949,7 @@ class _PublicTabContent extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Intereses profesionales',
+                    tr('Intereses profesionales'),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
@@ -982,7 +982,7 @@ class _PublicTabContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Certificaciones',
+                tr('Certificaciones'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -992,7 +992,7 @@ class _PublicTabContent extends StatelessWidget {
               const SizedBox(height: 14),
               if (facts.certifications.isEmpty)
                 Text(
-                  'Todavía no hay certificaciones estructuradas en el backend actual.',
+                  tr('Todavía no hay certificaciones cargadas.'),
                   style: TextStyle(
                     fontSize: 14.5,
                     color: context.textSecondary,
@@ -1020,7 +1020,7 @@ class _PublicTabContent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Logros y señales destacadas',
+                tr('Logros y señales destacadas'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
@@ -1029,20 +1029,20 @@ class _PublicTabContent extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               _TimelinePreviewItem(
-                title: 'Perfil video-first listo para procesos',
-                subtitle: 'Video pitch + experiencia + portfolio',
+                title: tr('Perfil con video listo para procesos'),
+                subtitle: tr('Video + experiencia + portfolio'),
                 meta: '${facts.contextualScore}%',
                 description:
-                    'La identidad profesional ya está armada dentro del nuevo sistema de Mploya.',
+                    tr('Tu perfil profesional ya está armado en Mploya.'),
               ),
               const SizedBox(height: 14),
               _TimelinePreviewItem(
-                title: 'Señales visibles de mercado',
+                title: tr('Señales visibles de mercado'),
                 subtitle:
-                    '${facts.viewCount} vistas · ${profile.connections} conexiones',
+                    tr('{1} vistas · {2} conexiones', {'1': facts.viewCount, '2': profile.connections}),
                 meta: facts.experienceYearsLabel,
                 description:
-                    'El perfil conserva sus métricas reales sin volver al formato legacy.',
+                    tr('El perfil conserva sus métricas reales sin volver al formato legacy.'),
                 accent: const Color(0xFF10B981),
               ),
             ],

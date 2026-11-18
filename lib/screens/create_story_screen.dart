@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 import '../services/storage_service.dart';
 import '../services/story_service.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CreateStoryScreen — Grabar o elegir video para publicar como historia
@@ -60,7 +61,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
     try {
       _cameras = await availableCameras();
       if (_cameras.isEmpty) {
-        if (mounted) _showError('No se encontró ninguna cámara');
+        if (mounted) _showError(tr('No se encontró ninguna cámara'));
         return;
       }
 
@@ -80,7 +81,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
       if (mounted) setState(() => _isCameraReady = true);
     } catch (e) {
       debugPrint('Error camera init: $e');
-      if (mounted) _showError('Error al iniciar la cámara');
+      if (mounted) _showError(tr('Error al iniciar la cámara'));
     }
   }
 
@@ -124,7 +125,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
       });
     } catch (e) {
       debugPrint('Start recording error: $e');
-      _showError('Error al iniciar la grabación');
+      _showError(tr('Error al iniciar la grabación'));
     }
   }
 
@@ -207,7 +208,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
     try {
       final uid = Supabase.instance.client.auth.currentUser?.id;
       if (uid == null) {
-        _showError('Sesión no válida');
+        _showError(tr('Sesión no válida'));
         setState(() => _isPublishing = false);
         return;
       }
@@ -216,7 +217,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
       final videoUrl = await StorageService.instance.uploadStoryVideo(uid, _recordedFile!);
 
       if (videoUrl == null) {
-        _showError(StorageService.instance.lastError ?? 'Error al subir el video');
+        _showError(StorageService.instance.lastError ?? tr('Error al subir el video'));
         setState(() => _isPublishing = false);
         return;
       }
@@ -229,12 +230,12 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
         HapticFeedback.heavyImpact();
         Navigator.of(context).pop(true);
       } else {
-        _showError('Error al publicar la historia');
+        _showError(tr('Error al publicar la historia'));
         setState(() => _isPublishing = false);
       }
     } catch (e) {
       debugPrint('Publish story error: $e');
-      _showError('Error inesperado');
+      _showError(tr('Error inesperado'));
       setState(() => _isPublishing = false);
     }
   }
@@ -308,8 +309,8 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
                 HapticFeedback.selectionClick();
                 Navigator.of(context).pop();
               }),
-              const Text(
-                'Nueva Historia',
+              Text(
+                tr('Nueva historia'),
                 style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700,
                     shadows: [Shadow(color: Colors.black, blurRadius: 8)]),
               ),
@@ -367,7 +368,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
               if (!_isRecording)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: Text('Máximo 30 segundos',
+                  child: Text(tr('Máximo 30 segundos'),
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 12, fontWeight: FontWeight.w500)),
                 ),
               Row(
@@ -459,7 +460,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _circleBtn(CupertinoIcons.arrow_left, _retakeVideo),
-              const Text('Tu Historia', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
+              Text(tr('Tu historia'), style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
               const SizedBox(width: 40),
             ],
           ),
@@ -479,7 +480,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
                 ),
                 child: CupertinoTextField(
                   controller: _captionController,
-                  placeholder: 'Agrega un texto... (opcional)',
+                  placeholder: tr('Agregá un texto… (opcional)'),
                   placeholderStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4), fontSize: 14),
                   style: const TextStyle(color: Colors.white, fontSize: 14),
                   maxLines: 2,
@@ -498,7 +499,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
                       color: Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(14),
                       onPressed: _isPublishing ? null : _retakeVideo,
-                      child: const Text('Volver a grabar', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14)),
+                      child: Text(tr('Volver a grabar'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -511,12 +512,12 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
                       onPressed: _isPublishing ? null : _publishStory,
                       child: _isPublishing
                           ? const CupertinoActivityIndicator(color: Colors.white, radius: 10)
-                          : const Row(
+                          : Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(CupertinoIcons.bolt_fill, color: Colors.white, size: 18),
                                 SizedBox(width: 6),
-                                Text('Publicar Historia', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                                Text(tr('Publicar historia'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
                               ],
                             ),
                     ),

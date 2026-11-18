@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../theme/app_theme.dart';
 import '../services/referral_service.dart';
+import '../l10n/tr.dart';
 
 class ReferralScreen extends StatefulWidget {
   const ReferralScreen({super.key});
@@ -29,7 +30,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: const CupertinoNavigationBar(middle: Text('Invitar Amigos'), previousPageTitle: 'Atrás'),
+      navigationBar: CupertinoNavigationBar(middle: Text(tr('Invitar amigos')), previousPageTitle: tr('Atrás')),
       child: _loading ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : SafeArea(child: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
               // Header
@@ -40,13 +41,13 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 child: Column(children: [
                   const Icon(CupertinoIcons.gift_fill, color: Colors.white, size: 48),
                   const SizedBox(height: 16),
-                  const Text('Invitá y ganá', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
+                  Text(tr('Invitá y ganá'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
                   const SizedBox(height: 4),
-                  const Text('Cada amigo que se registre te da un boost de visibilidad', style: TextStyle(fontSize: 14, color: Colors.white70), textAlign: TextAlign.center),
+                  Text(tr('Cada amigo que se registre te da un boost de visibilidad'), style: TextStyle(fontSize: 14, color: Colors.white70), textAlign: TextAlign.center),
                   const SizedBox(height: 20),
                   Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(12)),
-                    child: Text('$_count invitaciones exitosas', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white))),
+                    child: Text(tr('{1} invitaciones exitosas', {'1': _count}), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white))),
                 ])),
               const SizedBox(height: 24),
 
@@ -54,11 +55,11 @@ class _ReferralScreenState extends State<ReferralScreen> {
               Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: CupertinoColors.white, borderRadius: BorderRadius.circular(14),
                 boxShadow: const [BoxShadow(color: Color(0x08000000), blurRadius: 12, offset: Offset(0, 4))]),
                 child: Column(children: [
-                  const Text('Tu código de invitación', style: TextStyle(fontSize: 13, color: Color(0xFF8E8E93))),
+                  Text(tr('Tu código de invitación'), style: TextStyle(fontSize: 13, color: Color(0xFF8E8E93))),
                   const SizedBox(height: 8),
                   GestureDetector(
                     onTap: () { Clipboard.setData(ClipboardData(text: _code ?? '')); HapticFeedback.mediumImpact();
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Código copiado'), duration: Duration(seconds: 1))); },
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Código copiado')), duration: Duration(seconds: 1))); },
                     child: Container(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), decoration: BoxDecoration(
                       color: const Color(0xFFF2F2F7), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFFE5E5EA))),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -69,19 +70,19 @@ class _ReferralScreenState extends State<ReferralScreen> {
                   const SizedBox(height: 16),
                   SizedBox(width: double.infinity, child: CupertinoButton(color: MployaTheme.brandAccent, borderRadius: BorderRadius.circular(14),
                     onPressed: () { final link = ReferralService.instance.getShareLink(_code ?? '');
-                      Share.share('Unite a Mploya con mi código y ganá un perfil destacado.\n\n$link\n\nCódigo: $_code'); },
-                    child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Share.share(tr('Sumate a Mploya con mi código y ganá un perfil destacado.\n\n{1}\n\nCódigo: {2}', {'1': link, '2': _code})); },
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Icon(CupertinoIcons.share, color: Colors.white, size: 18), SizedBox(width: 8),
-                      Text('Compartir invitación', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
+                      Text(tr('Compartir invitación'), style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)),
                     ]))),
                 ])),
               const Spacer(),
               // Rewards info
               Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: const Color(0xFFFFF8E1), borderRadius: BorderRadius.circular(14)),
-                child: const Row(children: [
+                child: Row(children: [
                   Icon(CupertinoIcons.star_fill, color: Color(0xFFFFCC00), size: 20),
                   SizedBox(width: 10),
-                  Expanded(child: Text('Por cada 5 invitaciones exitosas, recibís 1 semana de Mploya Pro gratis.',
+                  Expanded(child: Text(tr('Por cada 5 invitaciones exitosas, recibís 1 semana de Mploya Pro gratis.'),
                     style: TextStyle(fontSize: 13, color: Color(0xFF6D4C00), height: 1.3))),
                 ])),
             ]))),

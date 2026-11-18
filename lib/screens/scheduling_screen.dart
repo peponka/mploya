@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import '../services/scheduling_service.dart';
+import '../l10n/tr.dart';
 
 class SchedulingScreen extends StatefulWidget {
   final String? companyId;
@@ -33,14 +34,14 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(middle: const Text('Entrevistas'), previousPageTitle: 'Atrás',
+      navigationBar: CupertinoNavigationBar(middle: Text(tr('Entrevistas')), previousPageTitle: tr('Atrás'),
         trailing: widget.isCompany ? CupertinoButton(padding: EdgeInsets.zero,
           onPressed: _showAddSlot, child: const Icon(CupertinoIcons.plus_circle_fill, size: 24)) : null),
       child: _loading ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : SafeArea(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.all(16), children: [
               // Upcoming interviews
               if (_interviews.isNotEmpty) ...[
-                const Text('Próximas Entrevistas', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
+                Text(tr('Próximas entrevistas'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
                 const SizedBox(height: 10),
                 ..._interviews.map((iv) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Container(
                   padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: CupertinoColors.white, borderRadius: BorderRadius.circular(14),
@@ -86,7 +87,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
 
               // Company slots management
               if (widget.isCompany && _slots.isNotEmpty) ...[
-                const Text('Mis Horarios', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
+                Text(tr('Mis horarios'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
                 const SizedBox(height: 10),
                 ..._slots.map((s) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Container(
                   padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: CupertinoColors.white,
@@ -109,7 +110,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                 Padding(padding: const EdgeInsets.all(40), child: Column(children: [
                   const Icon(CupertinoIcons.calendar, size: 48, color: Color(0xFFAEAEB2)),
                   const SizedBox(height: 12),
-                  const Text('Sin entrevistas agendadas', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF8E8E93))),
+                  Text(tr('Sin entrevistas agendadas'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF8E8E93))),
                 ])),
               const SizedBox(height: 100),
             ])),
@@ -125,7 +126,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
         child: Container(color: CupertinoColors.systemBackground.resolveFrom(context), height: 350,
           padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(ctx).padding.bottom + 20),
           child: Column(children: [
-            const Text('Agregar Horario', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            Text(tr('Agregar horario'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
             const SizedBox(height: 16),
             Expanded(child: CupertinoDatePicker(mode: CupertinoDatePickerMode.dateAndTime, minimumDate: DateTime.now(),
               initialDateTime: selectedDate.copyWith(hour: selectedHour, minute: selectedMin),
@@ -138,7 +139,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                 await SchedulingService.instance.createSlot(date: date, time: time);
                 _load();
               },
-              child: const Text('Guardar', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)))),
+              child: Text(tr('Guardar'), style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white)))),
           ])))));
   }
 
@@ -149,7 +150,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
       date: slot['slot_date'].toString(), time: slot['slot_time'].toString());
     if (mounted) {
       if (err == null) { _load(); showCupertinoDialog(context: context, builder: (c) => CupertinoAlertDialog(
-        title: const Text('¡Agendada!'), content: const Text('Tu entrevista fue confirmada.'),
+        title: Text(tr('¡Agendada!')), content: Text(tr('Tu entrevista fue confirmada.')),
         actions: [CupertinoDialogAction(onPressed: () => Navigator.pop(c), child: const Text('OK'))])); }
     }
   }

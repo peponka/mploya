@@ -8,6 +8,7 @@ import '../providers/user_provider.dart';
 import '../services/feed_service.dart';
 import '../services/my_profile_service.dart';
 import '../services/social_algorithm_service.dart';
+import '../l10n/tr.dart';
 
 class FeedState {
   final List<Map<String, dynamic>> items;
@@ -143,7 +144,7 @@ class FeedNotifier extends Notifier<FeedState> {
           state = state.copyWith(
             isInitialLoading: false,
             items: [],
-            error: 'No pudimos cargar el feed en este momento. Reintenta.',
+            error: tr('No pudimos cargar el feed en este momento. Probá de nuevo.'),
           );
         }
       }
@@ -181,7 +182,7 @@ class FeedNotifier extends Notifier<FeedState> {
       debugPrint('FeedNotifier.loadMore error: $e');
       state = state.copyWith(
         isLoading: false,
-        error: 'No pudimos cargar mas contenido.',
+        error: tr('No pudimos cargar más contenido.'),
       );
     }
   }

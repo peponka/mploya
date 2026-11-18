@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import '../navigation/main_navigation.dart';
 import '../widgets/unsaved_changes_guard.dart';
 import '../services/ai_match_service.dart';
+import '../l10n/tr.dart';
 
 class CreateJobScreen extends StatefulWidget {
   final bool fromOnboarding;
@@ -61,7 +62,7 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
   Future<void> _generateWithAI() async {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      _showAlert('Escribí primero el título del puesto.');
+      _showAlert(tr('Escribí primero el título del puesto.'));
       return;
     }
     if (_isGenerating) return;
@@ -88,7 +89,7 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
         }
       });
     } else if (mounted) {
-      _showAlert('No se pudo generar con IA. Probá de nuevo en unos segundos.');
+      _showAlert(tr('No se pudo generar con IA. Probá de nuevo en unos segundos.'));
     }
     if (mounted) setState(() => _isGenerating = false);
   }
@@ -96,7 +97,7 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
   Future<void> _submit() async {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      _showAlert('El título es obligatorio');
+      _showAlert(tr('El título es obligatorio'));
       return;
     }
 
@@ -138,7 +139,7 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
       debugPrint('Error creating job: $e');
       if (mounted) {
         setState(() => _isSubmitting = false);
-        _showAlert('Error al publicar: $e');
+        _showAlert(tr('Error al publicar: {1}', {'1': e}));
       }
     }
   }
@@ -147,7 +148,7 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
     showCupertinoDialog(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Atención'),
+        title: Text(tr('Atención')),
         content: Text(msg),
         actions: [
           CupertinoDialogAction(child: const Text('OK'), onPressed: () => Navigator.pop(ctx)),
@@ -172,7 +173,7 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
       hasUnsavedChanges: () => _titleController.text.trim().isNotEmpty || _descriptionController.text.trim().isNotEmpty,
       child: CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('Nueva Vacante'),
+        middle: Text(tr('Nueva vacante')),
         automaticallyImplyLeading: !widget.fromOnboarding,
         leading: widget.fromOnboarding
             ? CupertinoButton(
@@ -182,7 +183,7 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
                     CupertinoPageRoute(builder: (_) => const MainNavigation()),
                   );
                 },
-                child: const Text('Omitir', style: TextStyle(color: CupertinoColors.systemGrey)),
+                child: Text(tr('Omitir'), style: TextStyle(color: CupertinoColors.systemGrey)),
               )
             : null,
         trailing: _isSubmitting
@@ -191,8 +192,8 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
                 padding: EdgeInsets.zero,
                 minimumSize: Size.zero,
                 onPressed: _submit,
-                child: const Text(
-                  'Publicar',
+                child: Text(
+                  tr('Publicar'),
                   style: TextStyle(
                     color: MployaTheme.brandAccent,
                     fontWeight: FontWeight.w700,
@@ -206,11 +207,11 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
           padding: const EdgeInsets.all(20),
               children: [
                 // ── Título ──
-                const _SectionLabel(label: 'Título del puesto *'),
+                _SectionLabel(label: tr('Título del puesto *')),
                 const SizedBox(height: 8),
                 _StyledTextField(
                   controller: _titleController,
-                  placeholder: 'ej: Senior Flutter Developer',
+                  placeholder: tr('ej: Senior Flutter Developer'),
                   autofocus: true,
                 ),
                 const SizedBox(height: 12),
@@ -234,7 +235,7 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
                           const Icon(CupertinoIcons.sparkles, color: MployaTheme.brandAccent, size: 18),
                         const SizedBox(width: 8),
                         Text(
-                          _isGenerating ? 'Generando…' : 'Generar con IA ✨',
+                          _isGenerating ? tr('Generando…') : tr('Generar con IA ✨'),
                           style: const TextStyle(
                             color: MployaTheme.brandAccent,
                             fontWeight: FontWeight.w700,
@@ -248,35 +249,35 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
                 const SizedBox(height: 24),
 
                 // ── Descripción ──
-                const _SectionLabel(label: 'Descripción'),
+                _SectionLabel(label: tr('Descripción')),
                 const SizedBox(height: 8),
                 _StyledTextField(
                   controller: _descriptionController,
-                  placeholder: 'Responsabilidades, cultura, requisitos...',
+                  placeholder: tr('Responsabilidades, cultura, requisitos...'),
                   maxLines: 5,
                 ),
                 const SizedBox(height: 24),
 
                 // ── Salario ──
-                const _SectionLabel(label: 'Rango salarial'),
+                _SectionLabel(label: tr('Rango salarial')),
                 const SizedBox(height: 8),
                 _StyledTextField(
                   controller: _salaryController,
-                  placeholder: 'ej: USD 3K-5K/mes',
+                  placeholder: tr('ej: USD 3K-5K/mes'),
                 ),
                 const SizedBox(height: 24),
 
                 // ── Ubicación ──
-                const _SectionLabel(label: 'Ubicación'),
+                _SectionLabel(label: tr('Ubicación')),
                 const SizedBox(height: 8),
                 _StyledTextField(
                   controller: _locationController,
-                  placeholder: 'ej: Buenos Aires, Argentina',
+                  placeholder: tr('ej: Buenos Aires, Argentina'),
                 ),
                 const SizedBox(height: 24),
 
                 // ── Modalidad ──
-                const _SectionLabel(label: 'Modalidad'),
+                _SectionLabel(label: tr('Modalidad')),
                 const SizedBox(height: 10),
                 _ChipSelector<String>(
                   options: _modalityLabels,
@@ -286,7 +287,7 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
                 const SizedBox(height: 24),
 
                 // ── Seniority ──
-                const _SectionLabel(label: 'Seniority'),
+                _SectionLabel(label: tr('Seniority')),
                 const SizedBox(height: 10),
                 _ChipSelector<String>(
                   options: _seniorityLabels,
@@ -296,14 +297,14 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
                 const SizedBox(height: 24),
 
                 // ── Tags / Skills ──
-                const _SectionLabel(label: 'Skills / Tags'),
+                _SectionLabel(label: tr('Habilidades / etiquetas')),
                 const SizedBox(height: 8),
                 Row(
                   children: [
                     Expanded(
                       child: _StyledTextField(
                         controller: _tagController,
-                        placeholder: 'ej: flutter, react, fintech',
+                        placeholder: tr('ej: flutter, react, fintech'),
                         onSubmitted: (_) => _addTag(),
                       ),
                     ),
@@ -365,13 +366,13 @@ class _CreateJobScreenState extends State<CreateJobScreen> {
                     onPressed: _isSubmitting ? null : _submit,
                     child: _isSubmitting
                         ? const CupertinoActivityIndicator(color: Colors.white)
-                        : const Row(
+                        : Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Icon(CupertinoIcons.briefcase_fill, size: 18, color: Colors.white),
                               SizedBox(width: 8),
                               Text(
-                                'Publicar Vacante',
+                                tr('Publicar vacante'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,

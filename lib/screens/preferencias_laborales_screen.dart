@@ -5,6 +5,7 @@ import '../services/my_profile_service.dart';
 
 import '../widgets/candidato/cand_ui.dart';
 import '../widgets/ds/mploya_ds.dart';
+import '../l10n/tr.dart';
 
 /// PREFERENCIAS LABORALES (candidato) — Tanda 4.
 ///
@@ -161,7 +162,7 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
     setState(() => _buscandoGps = true);
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        _avisar('Activá el GPS del teléfono para usar esta función.');
+        _avisar(tr('Activá el GPS del teléfono para usar esta función.'));
         return;
       }
       var permiso = await Geolocator.checkPermission();
@@ -169,7 +170,7 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
         permiso = await Geolocator.requestPermission();
       }
       if (permiso == LocationPermission.denied || permiso == LocationPermission.deniedForever) {
-        _avisar('Necesitamos permiso de ubicación para esto.');
+        _avisar(tr('Necesitamos permiso de ubicación para esto.'));
         return;
       }
       Position? pos;
@@ -185,17 +186,17 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
       }
       if (!mounted) return;
       if (pos == null) {
-        _avisar('No pudimos obtener tu ubicación. Revisá que el GPS esté activo.');
+        _avisar(tr('No pudimos obtener tu ubicación. Revisá que el GPS esté activo.'));
         return;
       }
       setState(() {
         _lat = pos!.latitude;
         _lng = pos.longitude;
       });
-      _avisar('Ubicación actual guardada. Podés seguir ajustando ciudad/país a mano.');
+      _avisar(tr('Ubicación actual guardada. Podés seguir ajustando ciudad/país a mano.'));
     } catch (e) {
       debugPrint('Preferencias laborales · GPS: $e');
-      if (mounted) _avisar('No pudimos obtener tu ubicación ($e).');
+      if (mounted) _avisar(tr('No pudimos obtener tu ubicación ({1}).', {'1': e}));
     } finally {
       if (mounted) setState(() => _buscandoGps = false);
     }
@@ -207,7 +208,7 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
       builder: (ctx) => CupertinoAlertDialog(
         content: Text(mensaje),
         actions: [
-          CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: const Text('Entendido')),
+          CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: Text(tr('Entendido'))),
         ],
       ),
     );
@@ -236,7 +237,7 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
       Navigator.of(context).maybePop();
     } catch (e) {
       debugPrint('Preferencias laborales · error guardando: $e');
-      if (mounted) _avisar('No pudimos guardar tus preferencias. Probá de nuevo.');
+      if (mounted) _avisar(tr('No pudimos guardar tus preferencias. Probá de nuevo.'));
     } finally {
       if (mounted) setState(() => _guardando = false);
     }
@@ -258,7 +259,7 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
       navigationBar: CupertinoNavigationBar(
         backgroundColor: MpSurfaceStyle.light.bg,
         border: null,
-        middle: const Text('Preferencias laborales'),
+        middle: Text(tr('Preferencias laborales')),
         leading: CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: () => Navigator.of(context).maybePop(),
@@ -290,15 +291,15 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
       ),
       children: [
         Text(
-          'Cuéntanos qué tipo de trabajo estás buscando',
+          tr('Contanos qué tipo de trabajo estás buscando'),
           style: MpTokens.body.copyWith(color: s.textTertiary),
         ),
         const SizedBox(height: MpTokens.space20),
         _seccion(
           context,
           icono: CupertinoIcons.briefcase_fill,
-          titulo: 'Modalidad de trabajo',
-          subtitulo: 'Elegí lo que mejor te represente hoy.',
+          titulo: tr('Modalidad de trabajo'),
+          subtitulo: tr('Elegí lo que mejor te represente hoy.'),
           child: Wrap(
             spacing: MpTokens.space8,
             runSpacing: MpTokens.space8,
@@ -322,20 +323,20 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
         _seccion(
           context,
           icono: CupertinoIcons.location_solid,
-          titulo: 'Ubicación y distancia',
+          titulo: tr('Ubicación y distancia'),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Expanded(child: MpTextField(controller: _ciudadController, placeholder: 'Ciudad')),
+                  Expanded(child: MpTextField(controller: _ciudadController, placeholder: tr('Ciudad'))),
                   const SizedBox(width: MpTokens.space12),
-                  Expanded(child: MpTextField(controller: _paisController, placeholder: 'País')),
+                  Expanded(child: MpTextField(controller: _paisController, placeholder: tr('País'))),
                 ],
               ),
               const SizedBox(height: MpTokens.space12),
               MpButton(
-                label: _lat != null ? 'Ubicación actual guardada' : 'Usar mi ubicación',
+                label: _lat != null ? tr('Ubicación actual guardada') : tr('Usar mi ubicación'),
                 icon: _lat != null ? CupertinoIcons.checkmark_circle_fill : CupertinoIcons.location_fill,
                 variant: MpButtonVariant.outline,
                 color: _lat != null ? MpTokens.success : null,
@@ -350,20 +351,20 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
         _seccion(
           context,
           icono: CupertinoIcons.money_dollar_circle_fill,
-          titulo: 'Expectativa salarial',
-          subtitulo: 'Opcional. Mejora el matching con oportunidades reales.',
-          child: MpTextField(controller: _salarioController, placeholder: 'Ej: USD 2.500 - 3.500 / mes'),
+          titulo: tr('Expectativa salarial'),
+          subtitulo: tr('Opcional. Te mostramos oportunidades más acordes.'),
+          child: MpTextField(controller: _salarioController, placeholder: tr('Ej: USD 2.500 - 3.500 / mes')),
         ),
         const SizedBox(height: MpTokens.space16),
         _seccion(
           context,
           icono: CupertinoIcons.globe,
           titulo: 'Idiomas',
-          subtitulo: 'Idioma y nivel, separados por coma.',
+          subtitulo: tr('Idioma y nivel, separados por coma.'),
           child: MpTextField(
             controller: _idiomasController,
             maxLines: 2,
-            placeholder: 'Español nativo, Inglés C1, Portugués intermedio',
+            placeholder: tr('Español nativo, inglés C1, portugués intermedio'),
           ),
         ),
         const SizedBox(height: MpTokens.space16),
@@ -381,8 +382,7 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
               const SizedBox(width: MpTokens.space8),
               Expanded(
                 child: Text(
-                  'Radio de búsqueda, industrias de interés y disponibilidad todavía no se guardan '
-                  'en tu perfil — los vamos a sumar cuando tengan dónde persistirse.',
+                  tr('Radio de búsqueda, industrias de interés y disponibilidad todavía no se guardan en tu perfil.'),
                   style: MpTokens.caption.copyWith(color: s.textSecondary),
                 ),
               ),
@@ -450,7 +450,7 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
       child: SafeArea(
         top: false,
         child: MpButton(
-          label: 'Guardar preferencias',
+          label: tr('Guardar preferencias'),
           expand: true,
           loading: _guardando,
           onPressed: _guardar,

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'my_profile_service.dart';
 import 'claude_ai_service.dart';
+import '../l10n/tr.dart';
 
 /// Service para Skill Assessment Badges.
 /// Genera quizzes de 5 preguntas con la IA, evalúa respuestas,
@@ -246,7 +247,7 @@ class SkillAssessmentService {
   static final _marketingCatalog = [
     SkillCatalogItem(id: 'm1', skillName: 'Marketing Digital', category: 'technical', description: 'SEO, SEM, redes sociales y analytics', difficulty: 'intermediate'),
     SkillCatalogItem(id: 'm2', skillName: 'Content Marketing', category: 'technical', description: 'Estrategia de contenidos y copywriting', difficulty: 'intermediate'),
-    SkillCatalogItem(id: 'm3', skillName: 'Analytics', category: 'technical', description: 'Google Analytics, métricas y KPIs', difficulty: 'intermediate'),
+    SkillCatalogItem(id: 'm3', skillName: tr('Métricas'), category: 'technical', description: 'Google Analytics, métricas y KPIs', difficulty: 'intermediate'),
     SkillCatalogItem(id: 'm4', skillName: 'Branding', category: 'soft', description: 'Identidad de marca y posicionamiento', difficulty: 'intermediate'),
     SkillCatalogItem(id: 'm5', skillName: 'Diseño Gráfico', category: 'technical', description: 'Canva, Figma y principios de diseño', difficulty: 'beginner'),
   ];
@@ -260,7 +261,7 @@ class SkillAssessmentService {
   ];
 
   static final _hrCatalog = [
-    SkillCatalogItem(id: 'h1', skillName: 'Reclutamiento', category: 'technical', description: 'Sourcing, entrevistas y selección', difficulty: 'intermediate'),
+    SkillCatalogItem(id: 'h1', skillName: tr('Reclutamiento'), category: 'technical', description: 'Sourcing, entrevistas y selección', difficulty: 'intermediate'),
     SkillCatalogItem(id: 'h2', skillName: 'Gestión del Talento', category: 'technical', description: 'Desarrollo, retención y planes de carrera', difficulty: 'intermediate'),
     SkillCatalogItem(id: 'h3', skillName: 'Legislación Laboral', category: 'technical', description: 'Normativa, contratos y compliance', difficulty: 'advanced'),
     SkillCatalogItem(id: 'h4', skillName: 'Cultura Organizacional', category: 'soft', description: 'Clima laboral y engagement', difficulty: 'intermediate'),
@@ -293,7 +294,7 @@ class SkillAssessmentService {
 
   static final _universalSoftSkills = [
     SkillCatalogItem(id: 'u1', skillName: 'Liderazgo', category: 'soft', description: 'Gestión de equipos y mentoría', difficulty: 'intermediate'),
-    SkillCatalogItem(id: 'u2', skillName: 'Comunicación', category: 'soft', description: 'Escucha activa y expresión clara', difficulty: 'beginner'),
+    SkillCatalogItem(id: 'u2', skillName: tr('Comunicación'), category: 'soft', description: 'Escucha activa y expresión clara', difficulty: 'beginner'),
     SkillCatalogItem(id: 'u3', skillName: 'Trabajo en Equipo', category: 'soft', description: 'Colaboración y resolución de conflictos', difficulty: 'beginner'),
   ];
 

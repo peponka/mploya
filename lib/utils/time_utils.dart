@@ -1,3 +1,4 @@
+import '../l10n/tr.dart';
 /// Converts a raw timestamp value (String, DateTime, or null) into a
 /// human-readable relative time string in Spanish.
 ///
@@ -18,5 +19,5 @@ String timeAgo(Object? raw, {String fallback = '', String prefix = ''}) {
   if (diff.inDays > 0) return '$prefix${diff.inDays}d';
   if (diff.inHours > 0) return '$prefix${diff.inHours}h';
   if (diff.inMinutes > 0) return '$prefix${diff.inMinutes}m';
-  return 'Ahora';
+  return tr('Ahora');
 }

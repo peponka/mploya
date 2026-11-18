@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
 import '../../utils/user_columns.dart';
+import '../../l10n/tr.dart';
 
 /// Perfil de un candidato visto por una EMPRESA.
 ///
@@ -39,7 +40,7 @@ class CandidatoPerfil {
   }
 
   String get nombreVisible =>
-      confidencial ? 'Candidato confidencial' : usuario.name;
+      confidencial ? tr('Candidato confidencial') : usuario.name;
 }
 
 /// Carga el perfil completo de un candidato.

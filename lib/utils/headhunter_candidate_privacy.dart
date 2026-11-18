@@ -1,8 +1,9 @@
 import '../models/models.dart';
+import '../l10n/tr.dart';
 
-const headhunterProtectedCandidateName = 'Talento confidencial';
-const headhunterProtectedMessageText =
-    'Contenido oculto para proteger la identidad.';
+String get headhunterProtectedCandidateName => tr('Talento confidencial');
+String get headhunterProtectedMessageText =>
+    tr('Contenido oculto para proteger la identidad.');
 
 bool isConfidentialAccountType(String? accountType) {
   final type = accountType?.toLowerCase() ?? '';
