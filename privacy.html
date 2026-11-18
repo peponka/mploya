@@ -10,6 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<script>
+// Evita el parpadeo en español cuando el idioma es otro.
+(function(){try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('mploya_lang'),n=(navigator.language||'en').slice(0,2).toLowerCase(),l=q||s||n;if(l!=='es'){var h=document.documentElement;h.classList.add('i18n-wait');setTimeout(function(){h.classList.remove('i18n-wait')},1500)}}catch(e){}})();
+</script>
 <style>
 :root{--blue:#1F5ED9;--sky:#65CDF3;--ink:#0D1A32;--text:#122032;--soft:#5C6B7A;--line:#D9E3EA;--wash:#EFF9FD;--paper:#FCFEFF}
 *{box-sizing:border-box}
@@ -20,7 +24,7 @@ a{color:var(--blue);font-weight:600}
 .top .in{max-width:760px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.25rem;letter-spacing:-.03em}
 .brand span{color:var(--blue)}
-.top nav{display:flex;gap:18px;font-size:.95rem}
+.top nav{display:flex;align-items:center;gap:18px;font-size:.95rem}
 .top nav a{text-decoration:none;color:var(--soft)}
 .top nav a[aria-current]{color:var(--ink)}
 main{max-width:760px;margin:0 auto;padding:56px 24px 88px}
@@ -36,6 +40,14 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:.92rem}
 footer .in{max-width:760px;margin:0 auto;padding:26px 24px 40px;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between}
 footer nav{display:flex;gap:18px}
 footer a{text-decoration:none}
+
+/* Selector de idioma */
+html.i18n-wait body{visibility:hidden}
+[hidden]{display:none!important}
+.lang{display:inline-flex;padding:3px;border-radius:12px;background:var(--wash);gap:2px}
+.lang button{appearance:none;border:0;background:transparent;font:700 .8rem/1 "DM Sans",sans-serif;color:var(--soft);padding:8px 9px;border-radius:9px;cursor:pointer;letter-spacing:.02em}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,26,50,.12)}
 </style>
 </head>
 <body>
@@ -46,12 +58,14 @@ footer a{text-decoration:none}
       <b>mploya<span>.ai</span></b>
     </a>
     <nav aria-label="Legales">
-      <a href="/terms">Términos</a>
-      <a href="/privacy" aria-current="page">Privacidad</a>
+      <a href="/terms" data-i18n>Términos</a>
+      <a href="/privacy" aria-current="page" data-i18n>Privacidad</a>
+      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" value="es" lang="es" aria-label="Español">ES</button><button type="button" value="pt" lang="pt" aria-label="Português">PT</button><button type="button" value="en" lang="en" aria-label="English">EN</button></div>
     </nav>
   </div>
 </header>
 <main>
+<div data-lang="es">
 <h1>Política de privacidad</h1>
 <p class="meta">Vigente desde el 17 de noviembre de 2026.</p>
 
@@ -120,12 +134,159 @@ footer a{text-decoration:none}
 
 <h2>10. Cambios</h2>
 <p>Si cambiamos esta política de forma importante, lo avisamos en la app o por correo antes de que entre en vigencia.</p>
+</div>
+<div data-lang="en" lang="en" hidden>
+<h1>Privacy policy</h1>
+<p class="meta">Effective November 17, 2026.</p>
+
+<div class="sum"><p>In short: we store what you need to use Mploya (your account, your profile and your video), we show it only to the right people according to your account type, we don't sell your data, and you can ask to see, correct or delete it whenever you want.</p></div>
+
+<h2>1. Who is responsible</h2>
+<p>Mploya, based in Asunción, Paraguay, is responsible for the data processed at mploya.ai, app.mploya.ai and the mobile app. You can contact us through the <a href="/#contacto">contact form</a>.</p>
+
+<h2>2. What data we store</h2>
+<ul>
+  <li><strong>Account:</strong> email address and, if you sign in with Google or Apple, the name those services share.</li>
+  <li><strong>Profile:</strong> name, professional headline, city and country, summary, experience, education, skills, expected salary and photo, depending on what you choose to fill in.</li>
+  <li><strong>Video:</strong> your intro video and, if you use them, other videos you record inside the app.</li>
+  <li><strong>Approximate location:</strong> your city and, if you give permission, an approximate location to show you nearby opportunities on the map.</li>
+  <li><strong>Activity:</strong> jobs you post or apply to, messages, saved candidates and actions such as "Interested".</li>
+  <li><strong>Technical data:</strong> device information and error reports, so the app works properly.</li>
+  <li><strong>Contact:</strong> what you write to us in the form on mploya.ai.</li>
+</ul>
+
+<h2>3. What we use it for</h2>
+<ul>
+  <li>Creating and maintaining your account.</li>
+  <li>Showing your profile and video to companies and headhunters (if you're a candidate), or showing you candidates (if you're a company).</li>
+  <li>Calculating compatibility between profiles and jobs.</li>
+  <li>Enabling messages and interviews between users.</li>
+  <li>Answering your questions and telling you about important changes to the service.</li>
+  <li>Detecting errors, abuse and misuse.</li>
+</ul>
+<p>We don't sell your data or use it for third-party advertising.</p>
+
+<h2>4. Who can see it</h2>
+<ul>
+  <li><strong>If you're a candidate:</strong> registered companies and headhunters see your public profile and your video. Your email is not shown.</li>
+  <li><strong>If you're a confidential candidate:</strong> your profile is shown without your name, photo or identifying details, until you decide to reveal them to a company.</li>
+  <li><strong>If you're a company:</strong> candidates see your company profile and the jobs you post.</li>
+</ul>
+
+<h2>5. Services we use</h2>
+<p>To operate, Mploya uses providers that process data on our behalf and only to deliver the service:</p>
+<ul>
+  <li>Supabase, for the database, sign-in and video storage.</li>
+  <li>Vercel, to publish the site and the web version.</li>
+  <li>Google and Apple, if you choose to sign in with those accounts.</li>
+  <li>Firebase, for error reports and app notifications.</li>
+</ul>
+<p>Some of these services store data on servers outside Paraguay.</p>
+
+<h2>6. How long we keep it</h2>
+<p>For as long as your account is active. If you delete it, we remove your profile and your videos. We may keep for a limited time what the law requires or what is needed to resolve a claim. When you replace your video, the previous one is deleted.</p>
+
+<h2>7. Your rights</h2>
+<p>You can ask us at any time to:</p>
+<ul>
+  <li>see what data we hold about you;</li>
+  <li>correct inaccurate data;</li>
+  <li>delete your account and your data;</li>
+  <li>stop receiving communications that aren't necessary for the service.</li>
+</ul>
+<p>You can correct your profile details from the app, and you can delete your account under Settings → Delete account. For anything else, write to us through the <a href="/#contacto">contact form</a>, stating your account email.</p>
+
+<h2>8. Security</h2>
+<p>Data travels encrypted, and access to the database is restricted by rules that limit what each user can see. No system is infallible: if we detect a problem affecting your data, we'll let you know.</p>
+
+<h2>9. Minors</h2>
+<p>Mploya is only for people aged 18 and over. If we learn that an account belongs to a minor, we delete it.</p>
+
+<h2>10. Changes</h2>
+<p>If we make significant changes to this policy, we'll give notice in the app or by email before they take effect.</p>
+
+<p class="meta">This is a translation provided for convenience. If there is any difference, the Spanish version prevails.</p>
+</div>
+<div data-lang="pt" lang="pt" hidden>
+<h1>Política de privacidade</h1>
+<p class="meta">Em vigor desde 17 de novembro de 2026.</p>
+
+<div class="sum"><p>Em resumo: guardamos o que você precisa para usar o Mploya (sua conta, seu perfil e seu vídeo), mostramos só a quem deve ver conforme o seu tipo de conta, não vendemos seus dados e você pode pedir para vê-los, corrigi-los ou apagá-los quando quiser.</p></div>
+
+<h2>1. Quem é o responsável</h2>
+<p>O Mploya, com sede em Assunção, Paraguai, é responsável pelos dados tratados em mploya.ai, app.mploya.ai e no aplicativo para celular. Você pode falar com a gente pelo <a href="/#contacto">formulário de contato</a>.</p>
+
+<h2>2. Que dados guardamos</h2>
+<ul>
+  <li><strong>Conta:</strong> e-mail e, se você entrar com Google ou Apple, o nome que esses serviços compartilham.</li>
+  <li><strong>Perfil:</strong> nome, título profissional, cidade e país, resumo, experiência, formação, habilidades, pretensão salarial e foto, conforme o que você decidir preencher.</li>
+  <li><strong>Vídeo:</strong> seu vídeo de apresentação e, se usar, outros vídeos que gravar dentro do app.</li>
+  <li><strong>Localização aproximada:</strong> a cidade e, se você permitir, uma localização aproximada para mostrar oportunidades próximas no mapa.</li>
+  <li><strong>Atividade:</strong> vagas que você publica ou às quais se candidata, mensagens, candidatos salvos e ações como "Interessado".</li>
+  <li><strong>Dados técnicos:</strong> informações do dispositivo e relatórios de erros, para o app funcionar bem.</li>
+  <li><strong>Contato:</strong> o que você nos escreve no formulário de mploya.ai.</li>
+</ul>
+
+<h2>3. Para que usamos</h2>
+<ul>
+  <li>Criar e manter sua conta.</li>
+  <li>Mostrar seu perfil e seu vídeo a empresas e headhunters (se você for candidato), ou mostrar candidatos a você (se for empresa).</li>
+  <li>Calcular a compatibilidade entre perfis e vagas.</li>
+  <li>Permitir mensagens e entrevistas entre usuários.</li>
+  <li>Responder às suas dúvidas e avisar sobre mudanças importantes do serviço.</li>
+  <li>Detectar erros, abusos e usos indevidos.</li>
+</ul>
+<p>Não vendemos seus dados nem os usamos para publicidade de terceiros.</p>
+
+<h2>4. Quem pode ver</h2>
+<ul>
+  <li><strong>Se você for candidato:</strong> as empresas e os headhunters cadastrados veem seu perfil público e seu vídeo. Seu e-mail não é exibido.</li>
+  <li><strong>Se você for candidato confidencial:</strong> seu perfil é exibido sem nome, foto nem dados que identifiquem você, até que decida revelá-los a uma empresa.</li>
+  <li><strong>Se você for empresa:</strong> os candidatos veem o perfil da sua empresa e as vagas que você publica.</li>
+</ul>
+
+<h2>5. Serviços que usamos</h2>
+<p>Para funcionar, o Mploya usa fornecedores que processam dados em nosso nome e apenas para prestar o serviço:</p>
+<ul>
+  <li>Supabase, para o banco de dados, o login e o armazenamento de vídeos.</li>
+  <li>Vercel, para publicar o site e a versão web.</li>
+  <li>Google e Apple, se você escolher entrar com essas contas.</li>
+  <li>Firebase, para relatórios de erros e notificações do app.</li>
+</ul>
+<p>Alguns desses serviços guardam dados em servidores fora do Paraguai.</p>
+
+<h2>6. Por quanto tempo guardamos</h2>
+<p>Enquanto sua conta estiver ativa. Se você a excluir, apagamos seu perfil e seus vídeos. Podemos conservar por tempo limitado o que a lei exigir ou o necessário para resolver uma reclamação. Quando você substitui seu vídeo, o anterior é apagado.</p>
+
+<h2>7. Seus direitos</h2>
+<p>Você pode nos pedir a qualquer momento para:</p>
+<ul>
+  <li>ver que dados seus temos;</li>
+  <li>corrigir dados incorretos;</li>
+  <li>apagar sua conta e seus dados;</li>
+  <li>deixar de receber comunicações que não sejam necessárias para o serviço.</li>
+</ul>
+<p>Os dados do seu perfil podem ser corrigidos pelo app, e a conta pode ser excluída em Ajustes → Excluir conta. Para todo o resto, escreva pelo <a href="/#contacto">formulário de contato</a> informando o e-mail da sua conta.</p>
+
+<h2>8. Segurança</h2>
+<p>Os dados trafegam criptografados e o acesso ao banco é restrito por regras que limitam o que cada usuário pode ver. Nenhum sistema é infalível: se detectarmos um problema que afete seus dados, vamos informar você.</p>
+
+<h2>9. Menores de idade</h2>
+<p>O Mploya é só para maiores de 18 anos. Se soubermos que uma conta pertence a um menor, nós a excluímos.</p>
+
+<h2>10. Alterações</h2>
+<p>Se alterarmos esta política de forma importante, avisaremos no app ou por e-mail antes de entrar em vigor.</p>
+
+<p class="meta">Esta é uma tradução oferecida por conveniência. Em caso de diferença, prevalece a versão em espanhol.</p>
+</div>
 </main>
 <footer>
   <div class="in">
-    <span>© 2026 Mploya. Asunción, Paraguay.</span>
-    <nav aria-label="Pie"><a href="/">Inicio</a><a href="/#contacto">Contacto</a><a href="https://app.mploya.ai/">Entrar</a></nav>
+    <span data-i18n>© 2026 Mploya. Asunción, Paraguay.</span>
+    <nav aria-label="Pie"><a href="/" data-i18n>Inicio</a><a href="/#contacto" data-i18n>Contacto</a><a href="https://app.mploya.ai/" data-i18n>Entrar</a></nav>
   </div>
 </footer>
+<script>window.MPLOYA_I18N = {"en": {"Política de privacidad — Mploya": "Privacy policy — Mploya", "Cómo Mploya trata tus datos personales.": "Mploya privacy policy.", "Términos": "Terms", "Privacidad": "Privacy", "Inicio": "Home", "Contacto": "Contact", "Entrar": "Sign in", "© 2026 Mploya. Asunción, Paraguay.": "© 2026 Mploya. Asunción, Paraguay."}, "pt": {"Política de privacidad — Mploya": "Política de privacidade — Mploya", "Cómo Mploya trata tus datos personales.": "Política de privacidade do Mploya.", "Términos": "Termos", "Privacidad": "Privacidade", "Inicio": "Início", "Contacto": "Contato", "Entrar": "Entrar", "© 2026 Mploya. Asunción, Paraguay.": "© 2026 Mploya. Assunção, Paraguai."}};</script>
+<script src="/i18n.js"></script>
 </body>
 </html>

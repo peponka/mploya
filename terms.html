@@ -10,6 +10,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<script>
+// Evita el parpadeo en español cuando el idioma es otro.
+(function(){try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('mploya_lang'),n=(navigator.language||'en').slice(0,2).toLowerCase(),l=q||s||n;if(l!=='es'){var h=document.documentElement;h.classList.add('i18n-wait');setTimeout(function(){h.classList.remove('i18n-wait')},1500)}}catch(e){}})();
+</script>
 <style>
 :root{--blue:#1F5ED9;--sky:#65CDF3;--ink:#0D1A32;--text:#122032;--soft:#5C6B7A;--line:#D9E3EA;--wash:#EFF9FD;--paper:#FCFEFF}
 *{box-sizing:border-box}
@@ -20,7 +24,7 @@ a{color:var(--blue);font-weight:600}
 .top .in{max-width:760px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.25rem;letter-spacing:-.03em}
 .brand span{color:var(--blue)}
-.top nav{display:flex;gap:18px;font-size:.95rem}
+.top nav{display:flex;align-items:center;gap:18px;font-size:.95rem}
 .top nav a{text-decoration:none;color:var(--soft)}
 .top nav a[aria-current]{color:var(--ink)}
 main{max-width:760px;margin:0 auto;padding:56px 24px 88px}
@@ -36,6 +40,14 @@ footer{border-top:1px solid var(--line);color:var(--soft);font-size:.92rem}
 footer .in{max-width:760px;margin:0 auto;padding:26px 24px 40px;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between}
 footer nav{display:flex;gap:18px}
 footer a{text-decoration:none}
+
+/* Selector de idioma */
+html.i18n-wait body{visibility:hidden}
+[hidden]{display:none!important}
+.lang{display:inline-flex;padding:3px;border-radius:12px;background:var(--wash);gap:2px}
+.lang button{appearance:none;border:0;background:transparent;font:700 .8rem/1 "DM Sans",sans-serif;color:var(--soft);padding:8px 9px;border-radius:9px;cursor:pointer;letter-spacing:.02em}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,26,50,.12)}
 </style>
 </head>
 <body>
@@ -46,12 +58,14 @@ footer a{text-decoration:none}
       <b>mploya<span>.ai</span></b>
     </a>
     <nav aria-label="Legales">
-      <a href="/terms" aria-current="page">Términos</a>
-      <a href="/privacy">Privacidad</a>
+      <a href="/terms" aria-current="page" data-i18n>Términos</a>
+      <a href="/privacy" data-i18n>Privacidad</a>
+      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" value="es" lang="es" aria-label="Español">ES</button><button type="button" value="pt" lang="pt" aria-label="Português">PT</button><button type="button" value="en" lang="en" aria-label="English">EN</button></div>
     </nav>
   </div>
 </header>
 <main>
+<div data-lang="es">
 <h1>Términos y condiciones</h1>
 <p class="meta">Vigentes desde el 17 de noviembre de 2026.</p>
 
@@ -117,12 +131,153 @@ footer a{text-decoration:none}
 
 <h2>12. Contacto</h2>
 <p>Para cualquier consulta sobre estos términos, escribinos desde el <a href="/#contacto">formulario de contacto</a>.</p>
+</div>
+<div data-lang="en" lang="en" hidden>
+<h1>Terms and conditions</h1>
+<p class="meta">Effective November 17, 2026.</p>
+
+<div class="sum"><p>In short: Mploya connects people looking for work with companies through short videos. It's free for candidates. Companies post their first job for free. Each person is responsible for what they publish, and companies may only use profiles for recruiting.</p></div>
+
+<h2>1. What Mploya is</h2>
+<p>Mploya is a job platform available at mploya.ai, app.mploya.ai and in the mobile app. It lets candidates introduce themselves with a video of up to 60 seconds, and lets companies and headhunters discover candidates, post jobs and contact them.</p>
+<p>By creating an account or using the service you accept these terms. If you don't agree, don't use Mploya.</p>
+
+<h2>2. Who can use it</h2>
+<ul>
+  <li>You must be at least 18 years old.</li>
+  <li>The information you enter must be true and yours, or belong to the company you represent with authorization.</li>
+  <li>You're responsible for protecting access to your account. If you think someone else is using it, contact us.</li>
+</ul>
+
+<h2>3. Account types</h2>
+<ul>
+  <li><strong>Candidate:</strong> creates a profile and an intro video that companies can see.</li>
+  <li><strong>Confidential candidate:</strong> their profile is shown without identifying details until they decide to reveal them to a company.</li>
+  <li><strong>Company:</strong> posts jobs, views profiles and contacts candidates.</li>
+  <li><strong>Headhunter:</strong> searches for candidates for their clients.</li>
+</ul>
+<p>The same account can switch experience from the app.</p>
+
+<h2>4. Pricing</h2>
+<p>Using Mploya as a candidate is free. Companies can post their first job at no cost and without a card. If paid plans are offered in the future, you'll see their price before purchasing, and nothing is ever charged without your acceptance.</p>
+
+<h2>5. Your content</h2>
+<p>The video, photos and text you upload remain yours. For the service to work, you give us permission to store them, show them to the appropriate users according to your account type, and adapt them technically (for example, compressing the video). That permission ends when you delete the content or your account.</p>
+<p>You may not upload content that:</p>
+<ul>
+  <li>isn't yours or that you don't have the right to use;</li>
+  <li>shows other people without their consent;</li>
+  <li>is false, misleading, offensive, discriminatory or sexual;</li>
+  <li>includes third parties' contact details or advertising unrelated to employment.</li>
+</ul>
+
+<h2>6. Rules for companies and headhunters</h2>
+<ul>
+  <li>You may only use profiles and videos for real hiring processes.</li>
+  <li>You may not download, copy or share videos outside Mploya.</li>
+  <li>Jobs must be real and describe the role honestly.</li>
+  <li>You may not reject or select candidates based on origin, religion, gender, sexual orientation, disability, age or any other condition protected by law.</li>
+  <li>You may not charge a candidate anything for applying or for being hired.</li>
+</ul>
+
+<h2>7. What we don't guarantee</h2>
+<p>Mploya makes contact easier, but takes no part in hiring. We don't guarantee that a candidate will get a job or that a company will fill a role, and we are not a party to any employment agreements that result. The compatibility percentage ("match") is an automatic estimate meant as guidance, not a definitive evaluation.</p>
+<p>We do our best to keep the service running at all times, but it may have interruptions or errors.</p>
+
+<h2>8. Suspension and deletion</h2>
+<p>You can delete your account whenever you want from the app, under Settings → Delete account, or ask us through the <a href="/#contacto">contact form</a>. We may suspend or close accounts that breach these terms, that use the service for purposes other than employment, or that harm other users.</p>
+
+<h2>9. Liability</h2>
+<p>Each user is responsible for what they publish and for how they use other people's information. To the extent the law allows, Mploya is not liable for indirect damages arising from use of the service or for hiring decisions made by companies or candidates.</p>
+
+<h2>10. Changes</h2>
+<p>If we make significant changes to these terms, we'll give notice in the app or by email before they take effect. If you keep using Mploya afterwards, you're understood to accept the new version.</p>
+
+<h2>11. Governing law</h2>
+<p>These terms are governed by the laws of the Republic of Paraguay. Any dispute will be resolved before the courts of the city of Asunción, unless the law of your country entitles you to a different venue.</p>
+
+<h2>12. Contact</h2>
+<p>For any question about these terms, write to us through the <a href="/#contacto">contact form</a>.</p>
+
+<p class="meta">This is a translation provided for convenience. If there is any difference, the Spanish version prevails.</p>
+</div>
+<div data-lang="pt" lang="pt" hidden>
+<h1>Termos e condições</h1>
+<p class="meta">Em vigor desde 17 de novembro de 2026.</p>
+
+<div class="sum"><p>Em resumo: o Mploya conecta pessoas que procuram emprego com empresas por meio de vídeos curtos. Para candidatos é grátis. As empresas publicam a primeira vaga grátis. Cada pessoa é responsável pelo que publica, e as empresas só podem usar os perfis para recrutar.</p></div>
+
+<h2>1. O que é o Mploya</h2>
+<p>O Mploya é uma plataforma de emprego disponível em mploya.ai, app.mploya.ai e no aplicativo para celular. Permite que candidatos se apresentem com um vídeo de até 60 segundos e que empresas e headhunters descubram candidatos, publiquem vagas e entrem em contato com eles.</p>
+<p>Ao criar uma conta ou usar o serviço, você aceita estes termos. Se não concordar, não use o Mploya.</p>
+
+<h2>2. Quem pode usar</h2>
+<ul>
+  <li>Você precisa ter pelo menos 18 anos.</li>
+  <li>Os dados que você informa precisam ser verdadeiros e seus, ou da empresa que você representa com autorização.</li>
+  <li>Você é responsável por proteger o acesso à sua conta. Se achar que outra pessoa está usando, fale com a gente.</li>
+</ul>
+
+<h2>3. Tipos de conta</h2>
+<ul>
+  <li><strong>Candidato:</strong> cria um perfil e um vídeo de apresentação que as empresas podem ver.</li>
+  <li><strong>Candidato confidencial:</strong> seu perfil é exibido sem dados que o identifiquem até que decida revelá-los a uma empresa.</li>
+  <li><strong>Empresa:</strong> publica vagas, vê perfis e entra em contato com candidatos.</li>
+  <li><strong>Headhunter:</strong> busca candidatos para seus clientes.</li>
+</ul>
+<p>A mesma conta pode mudar de experiência pelo app.</p>
+
+<h2>4. Preços</h2>
+<p>Usar o Mploya como candidato é grátis. As empresas podem publicar a primeira vaga sem custo e sem cartão. Se no futuro houver planos pagos, você verá o preço antes de contratar, e nada é cobrado sem que você aceite.</p>
+
+<h2>5. Seu conteúdo</h2>
+<p>O vídeo, as fotos e os textos que você envia continuam sendo seus. Para o serviço funcionar, você nos dá permissão para armazená-los, exibi-los aos usuários adequados conforme o seu tipo de conta e adaptá-los tecnicamente (por exemplo, comprimir o vídeo). Essa permissão termina quando você apaga o conteúdo ou a sua conta.</p>
+<p>Você não pode enviar conteúdo que:</p>
+<ul>
+  <li>não seja seu ou que você não tenha direito de usar;</li>
+  <li>mostre outras pessoas sem o consentimento delas;</li>
+  <li>seja falso, enganoso, ofensivo, discriminatório ou sexual;</li>
+  <li>inclua dados de contato de terceiros ou publicidade alheia a emprego.</li>
+</ul>
+
+<h2>6. Regras para empresas e headhunters</h2>
+<ul>
+  <li>Você só pode usar os perfis e vídeos para processos seletivos reais.</li>
+  <li>Você não pode baixar, copiar nem compartilhar os vídeos fora do Mploya.</li>
+  <li>As vagas precisam ser reais e descrever o cargo com honestidade.</li>
+  <li>Você não pode descartar nem escolher candidatos por origem, religião, gênero, orientação sexual, deficiência, idade ou outra condição protegida por lei.</li>
+  <li>Você não pode cobrar nada de um candidato por se candidatar nem por ser contratado.</li>
+</ul>
+
+<h2>7. O que não garantimos</h2>
+<p>O Mploya facilita o contato, mas não participa da contratação. Não garantimos que um candidato consiga emprego nem que uma empresa preencha uma vaga, e não somos parte dos acordos de trabalho que surgirem. A porcentagem de compatibilidade ("match") é uma estimativa automática que orienta, não uma avaliação definitiva.</p>
+<p>Fazemos o possível para que o serviço funcione sempre, mas ele pode ter interrupções ou erros.</p>
+
+<h2>8. Suspensão e exclusão</h2>
+<p>Você pode excluir sua conta quando quiser pelo app, em Ajustes → Excluir conta, ou pedir pelo <a href="/#contacto">formulário de contato</a>. Podemos suspender ou encerrar contas que descumpram estes termos, que usem o serviço para fins diferentes de emprego ou que prejudiquem outros usuários.</p>
+
+<h2>9. Responsabilidade</h2>
+<p>Cada usuário é responsável pelo que publica e por como usa as informações de outros. Na medida em que a lei permitir, o Mploya não responde por danos indiretos decorrentes do uso do serviço nem por decisões de contratação tomadas por empresas ou candidatos.</p>
+
+<h2>10. Alterações</h2>
+<p>Se alterarmos estes termos de forma importante, avisaremos no app ou por e-mail antes de entrarem em vigor. Se você continuar usando o Mploya depois disso, entende-se que aceita a nova versão.</p>
+
+<h2>11. Lei aplicável</h2>
+<p>Estes termos são regidos pelas leis da República do Paraguai. Qualquer conflito será resolvido nos tribunais da cidade de Assunção, salvo se a lei do seu país lhe der direito a outro foro.</p>
+
+<h2>12. Contato</h2>
+<p>Para qualquer dúvida sobre estes termos, escreva pelo <a href="/#contacto">formulário de contato</a>.</p>
+
+<p class="meta">Esta é uma tradução oferecida por conveniência. Em caso de diferença, prevalece a versão em espanhol.</p>
+</div>
 </main>
 <footer>
   <div class="in">
-    <span>© 2026 Mploya. Asunción, Paraguay.</span>
-    <nav aria-label="Pie"><a href="/">Inicio</a><a href="/#contacto">Contacto</a><a href="https://app.mploya.ai/">Entrar</a></nav>
+    <span data-i18n>© 2026 Mploya. Asunción, Paraguay.</span>
+    <nav aria-label="Pie"><a href="/" data-i18n>Inicio</a><a href="/#contacto" data-i18n>Contacto</a><a href="https://app.mploya.ai/" data-i18n>Entrar</a></nav>
   </div>
 </footer>
+<script>window.MPLOYA_I18N = {"en": {"Términos y condiciones — Mploya": "Terms and conditions — Mploya", "Términos y condiciones de uso de Mploya.": "Mploya terms and conditions of use.", "Términos": "Terms", "Privacidad": "Privacy", "Inicio": "Home", "Contacto": "Contact", "Entrar": "Sign in", "© 2026 Mploya. Asunción, Paraguay.": "© 2026 Mploya. Asunción, Paraguay."}, "pt": {"Términos y condiciones — Mploya": "Termos e condições — Mploya", "Términos y condiciones de uso de Mploya.": "Termos e condições de uso do Mploya.", "Términos": "Termos", "Privacidad": "Privacidade", "Inicio": "Início", "Contacto": "Contato", "Entrar": "Entrar", "© 2026 Mploya. Asunción, Paraguay.": "© 2026 Mploya. Assunção, Paraguai."}};</script>
+<script src="/i18n.js"></script>
 </body>
 </html>

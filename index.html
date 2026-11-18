@@ -13,6 +13,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<script>
+// Evita el parpadeo en español cuando el idioma es otro.
+(function(){try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('mploya_lang'),n=(navigator.language||'en').slice(0,2).toLowerCase(),l=q||s||n;if(l!=='es'){var h=document.documentElement;h.classList.add('i18n-wait');setTimeout(function(){h.classList.remove('i18n-wait')},1500)}}catch(e){}})();
+</script>
 <style>
 :root{
   --blue:#1F5ED9; --blue-deep:#0A46B9; --sky:#65CDF3; --teal:#52D0B3; --teal-deep:#009D82;
@@ -201,6 +205,14 @@ footer a:hover{color:var(--blue)}
   .bar s{animation:none;width:60%}
   .hero h1 .mute{animation:none;text-decoration-color:var(--blue)}
 }
+
+/* Selector de idioma */
+html.i18n-wait body{visibility:hidden}
+[hidden]{display:none!important}
+.lang{display:inline-flex;padding:3px;border-radius:12px;background:var(--wash);gap:2px}
+.lang button{appearance:none;border:0;background:transparent;font:700 .8rem/1 "DM Sans",sans-serif;color:var(--soft);padding:8px 9px;border-radius:9px;cursor:pointer;letter-spacing:.02em}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,26,50,.12)}
 </style>
 </head>
 <body>
@@ -212,10 +224,11 @@ footer a:hover{color:var(--blue)}
       <b>mploya<span>.ai</span></b>
     </a>
     <nav aria-label="Principal">
-      <a class="link" href="#como-funciona">Cómo funciona</a>
-      <a class="link" href="#candidatos">Candidatos</a>
-      <a class="link" href="#empresas">Empresas</a>
-      <a class="btn btn-ghost" data-app href="https://app.mploya.ai/">Entrar</a>
+      <a class="link" href="#como-funciona" data-i18n>Cómo funciona</a>
+      <a class="link" href="#candidatos" data-i18n>Candidatos</a>
+      <a class="link" href="#empresas" data-i18n>Empresas</a>
+      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" value="es" lang="es" aria-label="Español">ES</button><button type="button" value="pt" lang="pt" aria-label="Português">PT</button><button type="button" value="en" lang="en" aria-label="English">EN</button></div>
+      <a class="btn btn-ghost" data-app href="https://app.mploya.ai/" data-i18n>Entrar</a>
     </nav>
   </div>
 </header>
@@ -224,13 +237,13 @@ footer a:hover{color:var(--blue)}
 <section class="hero">
   <div class="wrap">
     <div>
-      <h1>Dale play<span class="mute">y mutea el papel.</span></h1>
-      <p class="lead">En Mploya nadie manda un CV en PDF. Cada persona se presenta con un video de 60 segundos, y las empresas eligen por cómo es, no por cómo redacta.</p>
+      <h1 data-i18n>Dale play<span class="mute">y mutea el papel.</span></h1>
+      <p class="lead" data-i18n>En Mploya nadie manda un CV en PDF. Cada persona se presenta con un video de 60 segundos, y las empresas eligen por cómo es, no por cómo redacta.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" data-app="candidato" href="https://app.mploya.ai/?rol=candidato">Busco trabajo</a>
-        <a class="btn btn-ghost" data-app="empresa" href="https://app.mploya.ai/?rol=empresa">Busco talento</a>
+        <a class="btn btn-primary" data-app="candidato" href="https://app.mploya.ai/?rol=candidato" data-i18n>Busco trabajo</a>
+        <a class="btn btn-ghost" data-app="empresa" href="https://app.mploya.ai/?rol=empresa" data-i18n>Busco talento</a>
       </div>
-      <p class="fine">Gratis para candidatos. Primera vacante gratis para empresas, sin tarjeta. <a href="#como-funciona">Mirá cómo funciona</a></p>
+      <p class="fine" data-i18n>Gratis para candidatos. Primera vacante gratis para empresas, sin tarjeta. <a href="#como-funciona">Mirá cómo funciona</a></p>
     </div>
 
     <div class="stage" aria-hidden="true">
@@ -241,7 +254,7 @@ footer a:hover{color:var(--blue)}
         <div class="screen">
           <img class="shot" alt="" width="640" height="1240" src="https://images.unsplash.com/photo-1758273706443-a47ffc6a578b?w=640&h=1240&fit=crop&crop=faces&q=75&fm=jpg" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
           <div class="bar"><s></s></div>
-          <div class="demo">Perfil de ejemplo</div>
+          <div class="demo" data-i18n>Perfil de ejemplo</div>
           <div class="clock" id="clock">0:00</div>
           <p class="say" id="say">Hola, soy Rocío. Hace cuatro años que hago frontend.</p>
           <div class="rail">
@@ -260,14 +273,14 @@ footer a:hover{color:var(--blue)}
 <section class="tint" id="como-funciona">
   <div class="wrap">
     <div class="head">
-      <h2>De mirar a contratar, en cuatro pasos</h2>
-      <p>Podés mirar sin crear una cuenta. Te pedimos registrarte recién cuando quieras postularte, publicar o escribirle a alguien.</p>
+      <h2 data-i18n>De mirar a contratar, en cuatro pasos</h2>
+      <p data-i18n>Podés mirar sin crear una cuenta. Te pedimos registrarte recién cuando quieras postularte, publicar o escribirle a alguien.</p>
     </div>
     <ol class="steps">
-      <li><h3>Elegí tu perfil</h3><p>Candidato, candidato confidencial, empresa o headhunter. Cada uno tiene su propio espacio.</p></li>
-      <li><h3>Grabá o publicá</h3><p>Los candidatos graban su video de 60 segundos. Las empresas publican la vacante, también en video.</p></li>
-      <li><h3>Hacé match</h3><p>Mploya calcula la afinidad entre cada persona y cada vacante, y te muestra primero lo que mejor encaja.</p></li>
-      <li><h3>Conectá</h3><p>Mensajes, entrevista y oferta dentro de la app, hasta que la contratación quede cerrada.</p></li>
+      <li><h3 data-i18n>Elegí tu perfil</h3><p data-i18n>Candidato, candidato confidencial, empresa o headhunter. Cada uno tiene su propio espacio.</p></li>
+      <li><h3 data-i18n>Grabá o publicá</h3><p data-i18n>Los candidatos graban su video de 60 segundos. Las empresas publican la vacante, también en video.</p></li>
+      <li><h3 data-i18n>Hacé match</h3><p data-i18n>Mploya calcula la afinidad entre cada persona y cada vacante, y te muestra primero lo que mejor encaja.</p></li>
+      <li><h3 data-i18n>Conectá</h3><p data-i18n>Mensajes, entrevista y oferta dentro de la app, hasta que la contratación quede cerrada.</p></li>
     </ol>
   </div>
 </section>
@@ -275,27 +288,27 @@ footer a:hover{color:var(--blue)}
 <section>
   <div class="wrap duo">
     <article class="panel cand" id="candidatos">
-      <h2>Mostrate como sos, no como un PDF</h2>
-      <p>Tu forma de hablar, tus ganas y lo que sabés hacer no entran en una hoja. En un minuto de video, sí.</p>
+      <h2 data-i18n>Mostrate como sos, no como un PDF</h2>
+      <p data-i18n>Tu forma de hablar, tus ganas y lo que sabés hacer no entran en una hoja. En un minuto de video, sí.</p>
       <ul>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Grabá 60 segundos y dejá que las empresas te encuentren.</li>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Mirá las vacantes en video, deslizando, como en tus redes.</li>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Seguí cada postulación y respondé las ofertas desde el celular.</li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Grabá 60 segundos y dejá que las empresas te encuentren.</span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Mirá las vacantes en video, deslizando, como en tus redes.</span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Seguí cada postulación y respondé las ofertas desde el celular.</span></li>
       </ul>
-      <a class="btn btn-primary" data-app="candidato" href="https://app.mploya.ai/?rol=candidato">Grabar mi video gratis</a>
-      <p class="offer">Siempre gratis para candidatos.</p>
+      <a class="btn btn-primary" data-app="candidato" href="https://app.mploya.ai/?rol=candidato" data-i18n>Grabar mi video gratis</a>
+      <p class="offer" data-i18n>Siempre gratis para candidatos.</p>
     </article>
 
     <article class="panel emp" id="empresas">
-      <h2>Contratá por quién es la persona</h2>
-      <p>Antes de la primera entrevista ya sabés cómo se comunica cada candidato. Menos CVs para leer, mejores conversaciones.</p>
+      <h2 data-i18n>Contratá por quién es la persona</h2>
+      <p data-i18n>Antes de la primera entrevista ya sabés cómo se comunica cada candidato. Menos CVs para leer, mejores conversaciones.</p>
       <ul>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Publicá una vacante y recibí candidatos con su porcentaje de match.</li>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Seguí a cada persona por etapas, desde que se postula hasta que la contratás.</li>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Enviá la oferta y cerrala sin salir de Mploya.</li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Publicá una vacante y recibí candidatos con su porcentaje de match.</span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Seguí a cada persona por etapas, desde que se postula hasta que la contratás.</span></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Enviá la oferta y cerrala sin salir de Mploya.</span></li>
       </ul>
-      <a class="btn btn-ink" data-app="empresa" href="https://app.mploya.ai/?rol=empresa">Publicar mi primera vacante gratis</a>
-      <p class="offer">Sin tarjeta, sin vueltas.</p>
+      <a class="btn btn-ink" data-app="empresa" href="https://app.mploya.ai/?rol=empresa" data-i18n>Publicar mi primera vacante gratis</a>
+      <p class="offer" data-i18n>Sin tarjeta, sin vueltas.</p>
     </article>
   </div>
 </section>
@@ -304,13 +317,13 @@ footer a:hover{color:var(--blue)}
   <div class="wrap">
     <div class="blurcard" aria-hidden="true">
       <div class="blurface"></div>
-      <div><strong>Candidato confidencial</strong><span>Product Manager, 7 años de experiencia</span>
-        <span class="tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Identidad oculta</span></div>
+      <div><strong data-i18n>Candidato confidencial</strong><span data-i18n>Product Manager, 7 años de experiencia</span>
+        <span class="tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i18n>Identidad oculta</span></span></div>
     </div>
     <div>
-      <h2>¿Tenés trabajo y querés mirar afuera?</h2>
-      <p class="lead" style="margin-top:16px">Entrá como candidato confidencial. Es el mismo perfil de candidato, pero tu nombre y tu cara quedan ocultos hasta que vos decidas mostrarlos. Tu empleador actual no se entera.</p>
-      <div class="cta-row"><a class="btn btn-ghost" data-app="confidencial" href="https://app.mploya.ai/?rol=confidencial">Buscar con privacidad</a></div>
+      <h2 data-i18n>¿Tenés trabajo y querés mirar afuera?</h2>
+      <p class="lead" style="margin-top:16px" data-i18n>Entrá como candidato confidencial. Es el mismo perfil de candidato, pero tu nombre y tu cara quedan ocultos hasta que vos decidas mostrarlos. Tu empleador actual no se entera.</p>
+      <div class="cta-row"><a class="btn btn-ghost" data-app="confidencial" href="https://app.mploya.ai/?rol=confidencial" data-i18n>Buscar con privacidad</a></div>
     </div>
   </div>
 </section>
@@ -318,10 +331,10 @@ footer a:hover{color:var(--blue)}
 <section class="closing" style="padding-top:84px">
   <div class="wrap">
     <div class="box">
-      <h2>Empezá hoy. Es gratis.</h2>
-      <p>Los candidatos no pagan nunca. Las empresas publican su primera vacante gratis.</p>
+      <h2 data-i18n>Empezá hoy. Es gratis.</h2>
+      <p data-i18n>Los candidatos no pagan nunca. Las empresas publican su primera vacante gratis.</p>
       <div class="cta-row">
-        <a class="btn btn-ink" data-app href="https://app.mploya.ai/">Elegir mi perfil</a>
+        <a class="btn btn-ink" data-app href="https://app.mploya.ai/" data-i18n>Elegir mi perfil</a>
       </div>
     </div>
   </div>
@@ -330,43 +343,43 @@ footer a:hover{color:var(--blue)}
 <section class="contact" id="contacto">
   <div class="wrap grid">
     <div class="intro">
-      <h2>Escribinos</h2>
-      <p>Si tenés una duda, querés sumar a tu empresa o encontraste algo que no anda, contanos. Respondemos al correo que dejes.</p>
+      <h2 data-i18n>Escribinos</h2>
+      <p data-i18n>Si tenés una duda, querés sumar a tu empresa o encontraste algo que no anda, contanos. Respondemos al correo que dejes.</p>
       <ul>
-        <li>Empresas que quieren publicar más de una vacante.</li>
-        <li>Candidatos con problemas para grabar o subir su video.</li>
-        <li>Pedidos para ver, corregir o borrar tus datos.</li>
+        <li data-i18n>Empresas que quieren publicar más de una vacante.</li>
+        <li data-i18n>Candidatos con problemas para grabar o subir su video.</li>
+        <li data-i18n>Pedidos para ver, corregir o borrar tus datos.</li>
       </ul>
     </div>
     <form class="form" id="contact-form" novalidate>
       <div class="row2">
         <div class="field">
-          <label for="c-name">Nombre</label>
+          <label for="c-name" data-i18n>Nombre</label>
           <input id="c-name" name="name" autocomplete="name" required minlength="2" maxlength="120">
         </div>
         <div class="field">
-          <label for="c-email">Correo</label>
+          <label for="c-email" data-i18n>Correo</label>
           <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="200">
         </div>
       </div>
       <div class="field">
-        <label for="c-kind">Te escribo como</label>
+        <label for="c-kind" data-i18n>Te escribo como</label>
         <select id="c-kind" name="kind">
-          <option value="candidato">Candidato</option>
-          <option value="empresa">Empresa</option>
-          <option value="otro" selected>Otro</option>
+          <option value="candidato" data-i18n>Candidato</option>
+          <option value="empresa" data-i18n>Empresa</option>
+          <option value="otro" selected data-i18n>Otro</option>
         </select>
       </div>
       <div class="field">
-        <label for="c-msg">Mensaje</label>
+        <label for="c-msg" data-i18n>Mensaje</label>
         <textarea id="c-msg" name="message" required minlength="10" maxlength="2000"></textarea>
-        <span class="hint">Entre 10 y 2000 caracteres.</span>
+        <span class="hint" data-i18n>Entre 10 y 2000 caracteres.</span>
       </div>
       <div class="hp" aria-hidden="true"><label for="c-web">No completar</label><input id="c-web" name="website" tabindex="-1" autocomplete="off"></div>
       <div class="status" id="c-status" role="status" aria-live="polite"></div>
       <div class="actions">
-        <button class="btn btn-primary" type="submit" id="c-send">Enviar mensaje</button>
-        <span class="legal">Usamos tus datos solo para responderte. <a href="/privacy">Privacidad</a>.</span>
+        <button class="btn btn-primary" type="submit" id="c-send" data-i18n>Enviar mensaje</button>
+        <span class="legal" data-i18n>Usamos tus datos solo para responderte. <a href="/privacy" data-i18n>Privacidad</a>.</span>
       </div>
     </form>
   </div>
@@ -375,18 +388,20 @@ footer a:hover{color:var(--blue)}
 
 <footer>
   <div class="wrap">
-    <span>© <span id="yr">2026</span> Mploya. Empleo en video para Latinoamérica. Foto de ejemplo: Vitaly Gariev en Unsplash.</span>
+    <span>© <span id="yr">2026</span><span data-i18n> Mploya. Empleo en video para Latinoamérica. Foto de ejemplo: Vitaly Gariev en Unsplash.</span></span>
     <nav aria-label="Pie">
-      <a href="#como-funciona">Cómo funciona</a>
-      <a data-app="headhunter" href="https://app.mploya.ai/?rol=headhunter">Soy headhunter</a>
-      <a href="#contacto">Contacto</a>
-      <a href="/terms">Términos</a>
-      <a href="/privacy">Privacidad</a>
-      <a data-app href="https://app.mploya.ai/">Entrar</a>
+      <a href="#como-funciona" data-i18n>Cómo funciona</a>
+      <a data-app="headhunter" href="https://app.mploya.ai/?rol=headhunter" data-i18n>Soy headhunter</a>
+      <a href="#contacto" data-i18n>Contacto</a>
+      <a href="/terms" data-i18n>Términos</a>
+      <a href="/privacy" data-i18n>Privacidad</a>
+      <a data-app href="https://app.mploya.ai/" data-i18n>Entrar</a>
     </nav>
   </div>
 </footer>
 
+<script>window.MPLOYA_I18N = {"en": {"Cómo funciona": "How it works", "Candidatos": "Candidates", "Empresas": "Companies", "Entrar": "Sign in", "Dale play<span class=\"mute\">y mutea el papel.</span>": "Hit play<span class=\"mute\">and mute the paper.</span>", "En Mploya nadie manda un CV en PDF. Cada persona se presenta con un video de 60 segundos, y las empresas eligen por cómo es, no por cómo redacta.": "On Mploya nobody sends a PDF résumé. Each person introduces themselves with a 60-second video, and companies choose by who they are, not by how they write.", "Busco trabajo": "I'm looking for a job", "Busco talento": "I'm hiring", "Gratis para candidatos. Primera vacante gratis para empresas, sin tarjeta. <a href=\"#como-funciona\">Mirá cómo funciona</a>": "Free for candidates. First job post free for companies, no card needed. <a href=\"#como-funciona\">See how it works</a>", "Perfil de ejemplo": "Sample profile", "De mirar a contratar, en cuatro pasos": "From watching to hiring, in four steps", "Podés mirar sin crear una cuenta. Te pedimos registrarte recién cuando quieras postularte, publicar o escribirle a alguien.": "You can browse without creating an account. We only ask you to sign up when you want to apply, post or message someone.", "Elegí tu perfil": "Choose your profile", "Candidato, candidato confidencial, empresa o headhunter. Cada uno tiene su propio espacio.": "Candidate, confidential candidate, company or headhunter. Each one has its own space.", "Grabá o publicá": "Record or post", "Los candidatos graban su video de 60 segundos. Las empresas publican la vacante, también en video.": "Candidates record their 60-second video. Companies post the job, also on video.", "Hacé match": "Match", "Mploya calcula la afinidad entre cada persona y cada vacante, y te muestra primero lo que mejor encaja.": "Mploya calculates the fit between each person and each job, and shows you the best matches first.", "Conectá": "Connect", "Mensajes, entrevista y oferta dentro de la app, hasta que la contratación quede cerrada.": "Messages, interview and offer inside the app, until the hire is closed.", "Mostrate como sos, no como un PDF": "Show who you are, not a PDF", "Tu forma de hablar, tus ganas y lo que sabés hacer no entran en una hoja. En un minuto de video, sí.": "The way you speak, your drive and what you can do don't fit on a page. In one minute of video, they do.", "Grabá 60 segundos y dejá que las empresas te encuentren.": "Record 60 seconds and let companies find you.", "Mirá las vacantes en video, deslizando, como en tus redes.": "Watch jobs on video, swiping, like on your social apps.", "Seguí cada postulación y respondé las ofertas desde el celular.": "Track every application and answer offers from your phone.", "Grabar mi video gratis": "Record my video for free", "Siempre gratis para candidatos.": "Always free for candidates.", "Contratá por quién es la persona": "Hire for who the person is", "Antes de la primera entrevista ya sabés cómo se comunica cada candidato. Menos CVs para leer, mejores conversaciones.": "Before the first interview you already know how each candidate communicates. Fewer résumés to read, better conversations.", "Publicá una vacante y recibí candidatos con su porcentaje de match.": "Post a job and get candidates with their match percentage.", "Seguí a cada persona por etapas, desde que se postula hasta que la contratás.": "Follow each person stage by stage, from application to hire.", "Enviá la oferta y cerrala sin salir de Mploya.": "Send the offer and close it without leaving Mploya.", "Publicar mi primera vacante gratis": "Post my first job for free", "Sin tarjeta, sin vueltas.": "No card, no hassle.", "Candidato confidencial": "Confidential candidate", "Product Manager, 7 años de experiencia": "Product Manager, 7 years of experience", "Identidad oculta": "Identity hidden", "¿Tenés trabajo y querés mirar afuera?": "Have a job and want to look around?", "Entrá como candidato confidencial. Es el mismo perfil de candidato, pero tu nombre y tu cara quedan ocultos hasta que vos decidas mostrarlos. Tu empleador actual no se entera.": "Join as a confidential candidate. It's the same candidate profile, but your name and face stay hidden until you decide to show them. Your current employer won't find out.", "Buscar con privacidad": "Search privately", "Empezá hoy. Es gratis.": "Start today. It's free.", "Los candidatos no pagan nunca. Las empresas publican su primera vacante gratis.": "Candidates never pay. Companies post their first job for free.", "Elegir mi perfil": "Choose my profile", "Escribinos": "Contact us", "Si tenés una duda, querés sumar a tu empresa o encontraste algo que no anda, contanos. Respondemos al correo que dejes.": "If you have a question, want to bring your company on board or found something that isn't working, tell us. We reply to the email you leave.", "Empresas que quieren publicar más de una vacante.": "Companies that want to post more than one job.", "Candidatos con problemas para grabar o subir su video.": "Candidates having trouble recording or uploading their video.", "Pedidos para ver, corregir o borrar tus datos.": "Requests to see, correct or delete your data.", "Nombre": "Name", "Correo": "Email", "Te escribo como": "I'm writing as", "Candidato": "Candidate", "Empresa": "Company", "Otro": "Other", "Mensaje": "Message", "Entre 10 y 2000 caracteres.": "Between 10 and 2000 characters.", "Enviar mensaje": "Send message", "Usamos tus datos solo para responderte. <a href=\"/privacy\">Privacidad</a>.": "We only use your data to reply to you. <a href=\"/privacy\">Privacy</a>.", " Mploya. Empleo en video para Latinoamérica. Foto de ejemplo: Vitaly Gariev en Unsplash.": " Mploya. Jobs on video for Latin America and the US. Sample photo: Vitaly Gariev on Unsplash.", "Soy headhunter": "I'm a headhunter", "Contacto": "Contact", "Términos": "Terms", "Privacidad": "Privacy", "Mploya — Dale play y mutea el papel": "Mploya — Hit play and mute the paper", "Mploya reemplaza el CV en PDF por un video de 60 segundos. Los candidatos se presentan como son y las empresas contratan por quién es la persona.": "Mploya replaces the PDF résumé with a 60-second video. Candidates show who they are and companies hire for who the person is.", "Hola, soy Rocío. Hace cuatro años que hago frontend.": "Hi, I'm Rocío. I've been doing frontend for four years.", "Trabajé en dos productos SaaS, enfocada en performance.": "I worked on two SaaS products, focused on performance.", "Me gusta armar sistemas de componentes que duren.": "I like building component systems that last.", "Busco un equipo donde pueda seguir aprendiendo.": "I'm looking for a team where I can keep learning.", "Mensaje enviado. Te respondemos por correo.": "Message sent. We'll reply by email.", "Escribí tu nombre.": "Enter your name.", "Revisá el correo: no parece válido.": "Check the email: it doesn't look valid.", "El mensaje necesita al menos 10 caracteres.": "The message needs at least 10 characters.", "Enviando…": "Sending…", "Mensaje enviado. Te respondemos a {email}.": "Message sent. We'll reply to {email}.", "No se pudo enviar. Probá de nuevo en unos minutos.": "Couldn't send. Try again in a few minutes."}, "pt": {"Cómo funciona": "Como funciona", "Candidatos": "Candidatos", "Empresas": "Empresas", "Entrar": "Entrar", "Dale play<span class=\"mute\">y mutea el papel.</span>": "Dê play<span class=\"mute\">e silencie o papel.</span>", "En Mploya nadie manda un CV en PDF. Cada persona se presenta con un video de 60 segundos, y las empresas eligen por cómo es, no por cómo redacta.": "No Mploya ninguém manda currículo em PDF. Cada pessoa se apresenta com um vídeo de 60 segundos, e as empresas escolhem por quem ela é, não por como escreve.", "Busco trabajo": "Procuro emprego", "Busco talento": "Quero contratar", "Gratis para candidatos. Primera vacante gratis para empresas, sin tarjeta. <a href=\"#como-funciona\">Mirá cómo funciona</a>": "Grátis para candidatos. Primeira vaga grátis para empresas, sem cartão. <a href=\"#como-funciona\">Veja como funciona</a>", "Perfil de ejemplo": "Perfil de exemplo", "De mirar a contratar, en cuatro pasos": "De assistir a contratar, em quatro passos", "Podés mirar sin crear una cuenta. Te pedimos registrarte recién cuando quieras postularte, publicar o escribirle a alguien.": "Você pode olhar sem criar conta. Só pedimos o cadastro quando você quiser se candidatar, publicar ou escrever para alguém.", "Elegí tu perfil": "Escolha seu perfil", "Candidato, candidato confidencial, empresa o headhunter. Cada uno tiene su propio espacio.": "Candidato, candidato confidencial, empresa ou headhunter. Cada um tem seu próprio espaço.", "Grabá o publicá": "Grave ou publique", "Los candidatos graban su video de 60 segundos. Las empresas publican la vacante, también en video.": "Os candidatos gravam seu vídeo de 60 segundos. As empresas publicam a vaga, também em vídeo.", "Hacé match": "Dê match", "Mploya calcula la afinidad entre cada persona y cada vacante, y te muestra primero lo que mejor encaja.": "O Mploya calcula a afinidade entre cada pessoa e cada vaga, e mostra primeiro o que mais combina.", "Conectá": "Conecte-se", "Mensajes, entrevista y oferta dentro de la app, hasta que la contratación quede cerrada.": "Mensagens, entrevista e oferta dentro do app, até fechar a contratação.", "Mostrate como sos, no como un PDF": "Mostre quem você é, não um PDF", "Tu forma de hablar, tus ganas y lo que sabés hacer no entran en una hoja. En un minuto de video, sí.": "Seu jeito de falar, sua vontade e o que você sabe fazer não cabem em uma folha. Em um minuto de vídeo, cabem.", "Grabá 60 segundos y dejá que las empresas te encuentren.": "Grave 60 segundos e deixe as empresas encontrarem você.", "Mirá las vacantes en video, deslizando, como en tus redes.": "Veja as vagas em vídeo, deslizando, como nas suas redes.", "Seguí cada postulación y respondé las ofertas desde el celular.": "Acompanhe cada candidatura e responda às ofertas pelo celular.", "Grabar mi video gratis": "Gravar meu vídeo grátis", "Siempre gratis para candidatos.": "Sempre grátis para candidatos.", "Contratá por quién es la persona": "Contrate por quem a pessoa é", "Antes de la primera entrevista ya sabés cómo se comunica cada candidato. Menos CVs para leer, mejores conversaciones.": "Antes da primeira entrevista você já sabe como cada candidato se comunica. Menos currículos para ler, conversas melhores.", "Publicá una vacante y recibí candidatos con su porcentaje de match.": "Publique uma vaga e receba candidatos com a porcentagem de match.", "Seguí a cada persona por etapas, desde que se postula hasta que la contratás.": "Acompanhe cada pessoa por etapas, da candidatura à contratação.", "Enviá la oferta y cerrala sin salir de Mploya.": "Envie a oferta e feche sem sair do Mploya.", "Publicar mi primera vacante gratis": "Publicar minha primeira vaga grátis", "Sin tarjeta, sin vueltas.": "Sem cartão, sem enrolação.", "Candidato confidencial": "Candidato confidencial", "Product Manager, 7 años de experiencia": "Product Manager, 7 anos de experiência", "Identidad oculta": "Identidade oculta", "¿Tenés trabajo y querés mirar afuera?": "Tem emprego e quer olhar o mercado?", "Entrá como candidato confidencial. Es el mismo perfil de candidato, pero tu nombre y tu cara quedan ocultos hasta que vos decidas mostrarlos. Tu empleador actual no se entera.": "Entre como candidato confidencial. É o mesmo perfil de candidato, mas seu nome e seu rosto ficam ocultos até você decidir mostrá-los. Seu empregador atual não fica sabendo.", "Buscar con privacidad": "Buscar com privacidade", "Empezá hoy. Es gratis.": "Comece hoje. É grátis.", "Los candidatos no pagan nunca. Las empresas publican su primera vacante gratis.": "Candidatos nunca pagam. As empresas publicam a primeira vaga grátis.", "Elegir mi perfil": "Escolher meu perfil", "Escribinos": "Fale com a gente", "Si tenés una duda, querés sumar a tu empresa o encontraste algo que no anda, contanos. Respondemos al correo que dejes.": "Se você tem uma dúvida, quer trazer sua empresa ou encontrou algo que não funciona, conte para a gente. Respondemos no e-mail que você deixar.", "Empresas que quieren publicar más de una vacante.": "Empresas que querem publicar mais de uma vaga.", "Candidatos con problemas para grabar o subir su video.": "Candidatos com problemas para gravar ou enviar o vídeo.", "Pedidos para ver, corregir o borrar tus datos.": "Pedidos para ver, corrigir ou apagar seus dados.", "Nombre": "Nome", "Correo": "E-mail", "Te escribo como": "Escrevo como", "Candidato": "Candidato", "Empresa": "Empresa", "Otro": "Outro", "Mensaje": "Mensagem", "Entre 10 y 2000 caracteres.": "Entre 10 e 2000 caracteres.", "Enviar mensaje": "Enviar mensagem", "Usamos tus datos solo para responderte. <a href=\"/privacy\">Privacidad</a>.": "Usamos seus dados só para responder. <a href=\"/privacy\">Privacidade</a>.", " Mploya. Empleo en video para Latinoamérica. Foto de ejemplo: Vitaly Gariev en Unsplash.": " Mploya. Emprego em vídeo para a América Latina. Foto de exemplo: Vitaly Gariev no Unsplash.", "Soy headhunter": "Sou headhunter", "Contacto": "Contato", "Términos": "Termos", "Privacidad": "Privacidade", "Mploya — Dale play y mutea el papel": "Mploya — Dê play e silencie o papel", "Mploya reemplaza el CV en PDF por un video de 60 segundos. Los candidatos se presentan como son y las empresas contratan por quién es la persona.": "O Mploya troca o currículo em PDF por um vídeo de 60 segundos. Os candidatos se mostram como são e as empresas contratam por quem a pessoa é.", "Hola, soy Rocío. Hace cuatro años que hago frontend.": "Oi, sou a Rocío. Faço frontend há quatro anos.", "Trabajé en dos productos SaaS, enfocada en performance.": "Trabalhei em dois produtos SaaS, com foco em performance.", "Me gusta armar sistemas de componentes que duren.": "Gosto de montar sistemas de componentes que duram.", "Busco un equipo donde pueda seguir aprendiendo.": "Procuro uma equipe onde eu possa continuar aprendendo.", "Mensaje enviado. Te respondemos por correo.": "Mensagem enviada. Respondemos por e-mail.", "Escribí tu nombre.": "Escreva seu nome.", "Revisá el correo: no parece válido.": "Confira o e-mail: não parece válido.", "El mensaje necesita al menos 10 caracteres.": "A mensagem precisa de pelo menos 10 caracteres.", "Enviando…": "Enviando…", "Mensaje enviado. Te respondemos a {email}.": "Mensagem enviada. Respondemos em {email}.", "No se pudo enviar. Probá de nuevo en unos minutos.": "Não foi possível enviar. Tente novamente em alguns minutos."}};</script>
+<script src="/i18n.js"></script>
 <script>
 // Un solo lugar para cambiar la dirección de la app (por ejemplo a app.mploya.ai).
 var APP_URL = 'https://app.mploya.ai/';
@@ -401,18 +416,27 @@ addEventListener('scroll', function () { top_.classList.toggle('scrolled', scrol
 // El video-pitch del teléfono: 60 segundos comprimidos en 12, con sus frases.
 (function () {
   var clock = document.getElementById('clock'), say = document.getElementById('say');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { clock.textContent = '0:36'; return; }
-  var lines = [
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    clock.textContent = '0:36';
+    var first = say.textContent;
+    say.textContent = Mploya.t(first);
+    document.addEventListener('mploya:lang', function () { say.textContent = Mploya.t(first); });
+    return;
+  }
+  var t = Mploya.t, last = -1;
+  var linesEs = [
     'Hola, soy Rocío. Hace cuatro años que hago frontend.',
     'Trabajé en dos productos SaaS, enfocada en performance.',
     'Me gusta armar sistemas de componentes que duren.',
     'Busco un equipo donde pueda seguir aprendiendo.'
   ];
-  var start = performance.now(), last = -1;
+  var lines = linesEs.map(function (l) { return t(l); });
+  document.addEventListener('mploya:lang', function () { lines = linesEs.map(function (l) { return t(l); }); last = -1; });
+  var start = performance.now();
   (function tick(now) {
-    var t = ((now - start) % 12000) / 12000, s = Math.floor(t * 60);
+    var p = ((now - start) % 12000) / 12000, s = Math.floor(p * 60);
     clock.textContent = '0:' + (s < 10 ? '0' : '') + s;
-    var i = Math.min(lines.length - 1, Math.floor(t * lines.length));
+    var i = Math.min(lines.length - 1, Math.floor(p * lines.length));
     if (i !== last) { say.textContent = lines[i]; last = i; }
     requestAnimationFrame(tick);
   })(start);
@@ -429,23 +453,23 @@ addEventListener('scroll', function () { top_.classList.toggle('scrolled', scrol
   function show(kind, text) { status.className = 'status ' + kind; status.textContent = text; }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    if (form.website.value) { show('ok', 'Mensaje enviado. Te respondemos por correo.'); form.reset(); return; }
+    if (form.website.value) { show('ok', Mploya.t('Mensaje enviado. Te respondemos por correo.')); form.reset(); return; }
     var name = form.name.value.trim(), email = form.email.value.trim(), message = form.message.value.trim();
-    if (name.length < 2) { show('err', 'Escribí tu nombre.'); form.name.focus(); return; }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { show('err', 'Revisá el correo: no parece válido.'); form.email.focus(); return; }
-    if (message.length < 10) { show('err', 'El mensaje necesita al menos 10 caracteres.'); form.message.focus(); return; }
-    send.disabled = true; send.textContent = 'Enviando…'; status.className = 'status';
+    if (name.length < 2) { show('err', Mploya.t('Escribí tu nombre.')); form.name.focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { show('err', Mploya.t('Revisá el correo: no parece válido.')); form.email.focus(); return; }
+    if (message.length < 10) { show('err', Mploya.t('El mensaje necesita al menos 10 caracteres.')); form.message.focus(); return; }
+    send.disabled = true; send.textContent = Mploya.t('Enviando…'); status.className = 'status';
     fetch(SB_URL + '/rest/v1/contact_messages', {
       method: 'POST',
       headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ name: name, email: email, kind: form.kind.value, message: message, source: 'landing' })
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
-      show('ok', 'Mensaje enviado. Te respondemos a ' + email + '.');
+      show('ok', Mploya.t('Mensaje enviado. Te respondemos a {email}.', { email: email }));
       form.reset();
     }).catch(function () {
-      show('err', 'No se pudo enviar. Probá de nuevo en unos minutos.');
-    }).then(function () { send.disabled = false; send.textContent = 'Enviar mensaje'; });
+      show('err', Mploya.t('No se pudo enviar. Probá de nuevo en unos minutos.'));
+    }).then(function () { send.disabled = false; send.textContent = Mploya.t('Enviar mensaje'); });
   });
 })();
 </script>
