@@ -107,11 +107,11 @@ class EmpresaDashboardData {
   /// mientras carga y cuando no hay datos, para que la composición no cambie
   /// de forma. El mockup pide una quinta ("Contratados"): queda fuera porque
   /// ningún dato real la respalda — ver `loadEmpresaDashboard`.
-  static List<EmpresaStage> get _emptyFunnel => [
-    EmpresaStage(label: tr('Postulados'), value: 0),
-    EmpresaStage(label: tr('Screening'), value: 0),
-    EmpresaStage(label: tr('Entrevistas'), value: 0),
-    EmpresaStage(label: tr('Oferta'), value: 0),
+  static const _emptyFunnel = [
+    EmpresaStage(label: 'Postulados', value: 0),
+    EmpresaStage(label: 'Screening', value: 0),
+    EmpresaStage(label: 'Entrevistas', value: 0),
+    EmpresaStage(label: 'Oferta', value: 0),
   ];
 }
 

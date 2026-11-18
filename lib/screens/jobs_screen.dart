@@ -1653,8 +1653,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 
   String _subtitulo(int cantidad) {
     if (cantidad == 0) return tr('Sin resultados con estos filtros');
-    return '$cantidad ${tr(cantidad == 1 ? 'oportunidad' : 'oportunidades')} '
-        tr('para vos');
+    return tr(
+      cantidad == 1 ? '{1} oportunidad para vos' : '{1} oportunidades para vos',
+      {'1': cantidad},
+    );
   }
 
   Widget _vacioCandidato() {

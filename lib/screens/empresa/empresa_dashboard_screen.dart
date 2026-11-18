@@ -541,7 +541,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          stages[i].label,
+                          tr(stages[i].label),
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           style: MpTokens.caption.copyWith(

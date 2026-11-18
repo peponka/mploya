@@ -23,7 +23,7 @@ class _CandidateTimelineScreen extends StatelessWidget {
             _ScreenHeader(
               title: tr('Trayectoria profesional'),
               subtitle:
-                  tr('El recorrido completo de {1}', {'1': profile.name.split().first}),
+                  tr('El recorrido completo de {1}', {'1': profile.name.split(' ').first}),
               onShare: () => ShareService.instance.shareProfile(
                 name: profile.name,
                 headline: profile.headline,
@@ -132,7 +132,7 @@ class _CandidateTimelineScreen extends StatelessWidget {
                         Text(
                           isOwnProfile
                               ? tr('Tu recorrido ya está listo para impresionar')
-                              : tr('¿Querés conocer más sobre {1}?', {'1': profile.name.split().first}),
+                              : tr('¿Querés conocer más sobre {1}?', {'1': profile.name.split(' ').first}),
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w800,

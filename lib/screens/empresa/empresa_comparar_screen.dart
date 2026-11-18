@@ -391,11 +391,14 @@ class EmpresaCompararScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: MpTokens.space4),
                     Text(
-                      'Es quien tiene el ajuste más alto de los comparados: '
-                      '${mejor.matchPct}%'
-                      '${coincidentes.isEmpty ? '' : ', con ${coincidentes.length} '
-                          '${tr(coincidentes.length == 1 ? 'habilidad' : 'habilidades')} '
-                          tr('que coinciden con la vacante')}.',
+                      coincidentes.isEmpty
+                          ? tr('Es quien tiene el ajuste más alto de los comparados: {1}%.', {'1': mejor.matchPct})
+                          : tr(
+                              coincidentes.length == 1
+                                  ? 'Es quien tiene el ajuste más alto de los comparados: {1}%, con {2} habilidad que coincide con la vacante.'
+                                  : 'Es quien tiene el ajuste más alto de los comparados: {1}%, con {2} habilidades que coinciden con la vacante.',
+                              {'1': mejor.matchPct, '2': coincidentes.length},
+                            ),
                       style: MpTokens.body.copyWith(
                         color: s.textSecondary,
                         fontSize: 13.5,
