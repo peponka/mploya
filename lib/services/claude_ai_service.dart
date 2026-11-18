@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ClaudeAIService — Conexión con el backend Mploya AI (FastAPI + Claude)
@@ -295,11 +296,10 @@ class ClaudeAIService {
     if (geminiKey.isEmpty) {
       // Sin key → fallback local ultra básico
       final nombre = candidato['nombre'] ?? 'Profesional';
-      final skills = (candidato['habilidades'] as List?)?.take(3).join(', ') ?? 'múltiples áreas';
+      final skills = (candidato['habilidades'] as List?)?.take(3).join(', ') ?? tr('múltiples áreas');
       return ClaudeBioResult(
         bioCorta: '$nombre | Profesional con experiencia en $skills',
-        bioCompleta: '$nombre es un profesional comprometido con experiencia en $skills. '
-            'Apasionado por el crecimiento profesional y la innovación.',
+        bioCompleta: tr('{1} es un profesional comprometido con experiencia en {2}. Le apasionan el crecimiento profesional y la innovación.', {'1': nombre, '2': skills}),
         titularProfesional: '$nombre | $skills',
         palabrasClave: (candidato['habilidades'] as List?)?.cast<String>().take(5).toList()
             ?? ['profesional', 'experiencia', 'innovación'],
@@ -357,11 +357,10 @@ Responde SOLO en JSON válido con esta estructura exacta:
       debugPrint('⚠️ Gemini bio fallback error: $e');
       // Fallback local ultra básico
       final nombre = candidato['nombre'] ?? 'Profesional';
-      final skills = (candidato['habilidades'] as List?)?.take(3).join(', ') ?? 'múltiples áreas';
+      final skills = (candidato['habilidades'] as List?)?.take(3).join(', ') ?? tr('múltiples áreas');
       return ClaudeBioResult(
         bioCorta: '$nombre | Profesional con experiencia en $skills',
-        bioCompleta: '$nombre es un profesional comprometido con experiencia en $skills. '
-            'Apasionado por el crecimiento profesional y la innovación.',
+        bioCompleta: tr('{1} es un profesional comprometido con experiencia en {2}. Le apasionan el crecimiento profesional y la innovación.', {'1': nombre, '2': skills}),
         titularProfesional: '$nombre | $skills',
         palabrasClave: (candidato['habilidades'] as List?)?.cast<String>().take(5).toList() 
             ?? ['profesional', 'experiencia', 'innovación'],

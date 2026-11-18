@@ -583,7 +583,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
           Text(
             buscando
                 ? tr('Sin resultados')
-                : 'Nadie en "${_filtro?.etiqueta ?? 'Todos'}" por ahora',
+                : tr('Nadie en "{1}" por ahora', {'1': tr(_filtro?.etiqueta ?? 'Todos')}),
             textAlign: TextAlign.center,
             style: MpTokens.title.copyWith(color: s.text),
           ),

@@ -268,15 +268,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
               height: 1.5,
             ),
             children: [
-              const TextSpan(
-                text: 'Si el email ',
+              TextSpan(
+                text: tr('Si el email '),
               ),
               TextSpan(
                 text: _emailController.text.trim(),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
-              const TextSpan(
-                text: ' está registrado, recibirás un link para restablecer tu contraseña.\n\nRevisá también la carpeta de spam.',
+              TextSpan(
+                text: tr(' está registrado, vas a recibir un link para restablecer tu contraseña.\n\nRevisá también la carpeta de spam.'),
               ),
             ],
           ),

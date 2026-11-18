@@ -689,7 +689,7 @@ class EmpresaCompararScreen extends StatelessWidget {
           Expanded(
             flex: 2,
             child: MpButton(
-              label: 'Ver perfil de ${destacado.nombreVisible.split(' ').first}',
+              label: tr('Ver perfil de {1}', {'1': destacado.nombreVisible.split(' ').first}),
               icon: CupertinoIcons.person,
               expand: true,
               onPressed: () => Navigator.of(context).push(

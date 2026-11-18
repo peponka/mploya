@@ -1079,73 +1079,35 @@ List<_ScriptRole> get _kScriptRoles => [
     title: tr('Programador / Tech'),
     subtitle: tr('Dev, arquitecto, data engineer…'),
     script:
-        'Hola. Soy desarrollador de software y llevo años construyendo productos digitales que escalan.\n\n'
-        'Me especializo en arquitecturas modernas, APIs robustas y experiencias de usuario que funcionan de verdad. '
-        'He optimizado sistemas lentos, liderado migraciones críticas y entregado features que duplicaron la retención de usuarios.\n\n'
-        'No solo escribo código que funciona: escribo código que el equipo puede leer, mantener y mostrar con orgullo en un code review. '
-        'Creo en la documentación, en los tests y en los deploys sin drama.\n\n'
-        'Si estás buscando a alguien que une mentalidad técnica con visión de producto, y que no le teme a un repositorio heredado de 10 años, '
-        'me encantaría explorar cómo puedo sumar a tu equipo.\n\n'
-        'Hablemos.',
+        tr('Hola. Soy desarrollador de software y llevo años construyendo productos digitales que escalan.\n\nMe especializo en arquitecturas modernas, APIs robustas y experiencias de usuario que funcionan de verdad. He optimizado sistemas lentos, liderado migraciones críticas y entregado features que duplicaron la retención de usuarios.\n\nNo solo escribo código que funciona: escribo código que el equipo puede leer, mantener y mostrar con orgullo en un code review. Creo en la documentación, en los tests y en los deploys sin drama.\n\nSi estás buscando a alguien que une mentalidad técnica con visión de producto, y que no le teme a un repositorio heredado de 10 años, me encantaría explorar cómo puedo sumar a tu equipo.\n\nHablemos.'),
   ),
   _ScriptRole(
     emoji: '🎨',
     title: tr('Diseñador UI/UX'),
     subtitle: tr('Product design, sistemas de diseño…'),
     script:
-        'Diseño experiencias que hacen que los usuarios digan "esto se siente increíble" sin saber exactamente por qué.\n\n'
-        'Vengo de un background mixto: empecé en diseño gráfico, migré al producto digital, y hoy vivo en la intersección del diseño de sistemas '
-        'y la psicología del usuario. Mi proceso siempre arranca del problema real, no de la pantalla en blanco.\n\n'
-        'Entrevisto usuarios, construyo journeys, itero prototipos de baja y alta fidelidad, y entrego handoffs de Figma '
-        'que hacen felices a los desarrolladores. He construido design systems desde cero que redujeron el tiempo de desarrollo un 35%.\n\n'
-        'Últimamente estoy obsesionado con la accesibilidad y el diseño inclusivo. Creo que el mejor diseño es invisible, funcional y justo para todos.\n\n'
-        '¿Tu producto necesita claridad, coherencia y un poco de magia? Hablemos.',
+        tr('Diseño experiencias que hacen que los usuarios digan "esto se siente increíble" sin saber exactamente por qué.\n\nVengo de un background mixto: empecé en diseño gráfico, migré al producto digital, y hoy vivo en la intersección del diseño de sistemas y la psicología del usuario. Mi proceso siempre arranca del problema real, no de la pantalla en blanco.\n\nEntrevisto usuarios, construyo journeys, itero prototipos de baja y alta fidelidad, y entrego handoffs de Figma que hacen felices a los desarrolladores. He construido design systems desde cero que redujeron el tiempo de desarrollo un 35%.\n\nÚltimamente estoy obsesionado con la accesibilidad y el diseño inclusivo. Creo que el mejor diseño es invisible, funcional y justo para todos.\n\n¿Tu producto necesita claridad, coherencia y un poco de magia? Hablemos.'),
   ),
   _ScriptRole(
     emoji: '💼',
     title: tr('Ventas / Marketing'),
     subtitle: tr('Growth, performance, copywriting…'),
     script:
-        'Hola. Llevo años convirtiendo atención en conversión y conversión en ingresos predecibles.\n\n'
-        'He gestionado estrategias de performance marketing con budgets de cinco cifras mensuales, '
-        'optimizado funnels de ventas B2B y B2C, y construido pipelines de prospección que funcionan mientras duermo. '
-        'Los números me gustan, pero lo que realmente me mueve es entender por qué la gente compra.\n\n'
-        'No soy solo ejecutor: soy estratega. He detectado oportunidades de mercado que el equipo tenía frente a los ojos '
-        'y no estaba viendo, y he pivotado campañas en tiempo real cuando los datos lo pedían.\n\n'
-        'Si tu empresa necesita alguien que cierre deals, escale canales digitales y hable el lenguaje del ROI, '
-        'soy tu próximo fichaje.\n\n'
-        'Hagamos match.',
+        tr('Hola. Llevo años convirtiendo atención en conversión y conversión en ingresos predecibles.\n\nHe gestionado estrategias de performance marketing con budgets de cinco cifras mensuales, optimizado funnels de ventas B2B y B2C, y construido pipelines de prospección que funcionan mientras duermo. Los números me gustan, pero lo que realmente me mueve es entender por qué la gente compra.\n\nNo soy solo ejecutor: soy estratega. He detectado oportunidades de mercado que el equipo tenía frente a los ojos y no estaba viendo, y he pivotado campañas en tiempo real cuando los datos lo pedían.\n\nSi tu empresa necesita alguien que cierre deals, escale canales digitales y hable el lenguaje del ROI, soy tu próximo fichaje.\n\nHagamos match.'),
   ),
   _ScriptRole(
     emoji: '🎬',
     title: tr('Creativo / Audiovisual'),
     subtitle: tr('Video, motion, dirección creativa…'),
     script:
-        'Cuento historias que la gente no puede ignorar.\n\n'
-        'He producido contenido para marcas con millones de seguidores, dirigido campañas audiovisuales de 360 grados '
-        'y editado piezas que se viralizaron sin presupuesto de medios. El storytelling no es solo una habilidad para mí, '
-        'es la lente con la que veo todos los proyectos.\n\n'
-        'Manejo el proceso completo: concepto, guion, producción, postproducción y distribución. '
-        'Me adapto igual de bien a un brief de 10 páginas que a "necesitamos algo para mañana".\n\n'
-        'Trabajo bien en equipo, mejor aún cuando me dan la suficiente autonomía creativa para sorprender. '
-        'He colaborado con agencias, startups y equipos in-house, y siempre entrego antes del deadline.\n\n'
-        'Si buscas a alguien que convierta tu visión en imágenes que impactan, empecemos hoy.',
+        tr('Cuento historias que la gente no puede ignorar.\n\nHe producido contenido para marcas con millones de seguidores, dirigido campañas audiovisuales de 360 grados y editado piezas que se viralizaron sin presupuesto de medios. El storytelling no es solo una habilidad para mí, es la lente con la que veo todos los proyectos.\n\nManejo el proceso completo: concepto, guion, producción, postproducción y distribución. Me adapto igual de bien a un brief de 10 páginas que a "necesitamos algo para mañana".\n\nTrabajo bien en equipo, mejor aún cuando me dan la suficiente autonomía creativa para sorprender. He colaborado con agencias, startups y equipos in-house, y siempre entrego antes del deadline.\n\nSi buscas a alguien que convierta tu visión en imágenes que impactan, empecemos hoy.'),
   ),
   _ScriptRole(
     emoji: '📊',
     title: tr('Data / Analítica'),
     subtitle: tr('BI, ciencia de datos, producto…'),
     script:
-        'Convierto datos en decisiones que mueven el negocio.\n\n'
-        'Tengo experiencia construyendo dashboards ejecutivos, modelos predictivos y pipelines de datos '
-        'que alimentan decisiones en tiempo real. He trabajado con equipos de producto, marketing y finanzas, '
-        'ayudando a cada uno a hacer las preguntas correctas antes de buscar las respuestas.\n\n'
-        'No soy solo alguien que corre queries: soy el puente entre el dato crudo y la estrategia. '
-        'He encontrado oportunidades de revenue escondidas en datasets que nadie estaba mirando '
-        'y he construido alertas que previenen problemas antes de que escalen.\n\n'
-        'Domino SQL, Python y las herramientas de BI más usadas en la industria. '
-        'Pero más importante que las herramientas es la curiosidad: siempre quiero entender el "por qué" detrás del número.\n\n'
-        'Si tu empresa quiere tomar mejores decisiones más rápido, hablemos.',
+        tr('Convierto datos en decisiones que mueven el negocio.\n\nTengo experiencia construyendo dashboards ejecutivos, modelos predictivos y pipelines de datos que alimentan decisiones en tiempo real. He trabajado con equipos de producto, marketing y finanzas, ayudando a cada uno a hacer las preguntas correctas antes de buscar las respuestas.\n\nNo soy solo alguien que corre queries: soy el puente entre el dato crudo y la estrategia. He encontrado oportunidades de revenue escondidas en datasets que nadie estaba mirando y he construido alertas que previenen problemas antes de que escalen.\n\nDomino SQL, Python y las herramientas de BI más usadas en la industria. Pero más importante que las herramientas es la curiosidad: siempre quiero entender el "por qué" detrás del número.\n\nSi tu empresa quiere tomar mejores decisiones más rápido, hablemos.'),
   ),
 ];
 

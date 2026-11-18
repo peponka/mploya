@@ -139,7 +139,7 @@ Responde SOLO en JSON válido:
     final v = _variantIndex % 6; // 6 distinct variants for high diversity!
     final hasExp = p.experience.isNotEmpty;
     final company = hasExp ? p.experience.first.company : '';
-    final sk = skills.isNotEmpty ? skills : 'su área de especialidad';
+    final sk = skills.isNotEmpty ? skills : tr('su área de especialidad');
     final rLower = role.toLowerCase();
 
     // Check if the user is in Finance/CFO
@@ -150,81 +150,81 @@ Responde SOLO en JSON válido:
     if (isFinance) {
       if (v == 0) {
         return hasExp
-            ? 'Líder financiero con sólida trayectoria en $company. Especialista en dirección estratégica, optimización de EBITDA, control presupuestario y gestión de proyectos apoyado en $sk.'
-            : '$role altamente analítico enfocado en la maximización del valor corporativo, planificación financiera y gestión estratégica en $sk.';
+            ? tr('Líder financiero con sólida trayectoria en {1}. Especialista en dirección estratégica, optimización de EBITDA, control presupuestario y gestión de proyectos apoyado en {2}.', {'1': company, '2': sk})
+            : tr('{1} altamente analítico enfocado en la maximización del valor corporativo, planificación financiera y gestión estratégica en {2}.', {'1': role, '2': sk});
       } else if (v == 1) {
         return hasExp
-            ? 'CFO estratégico con track record comprobado liderando áreas de finanzas en $company. Experto en planificación financiera y fiscal, optimización de flujos de caja y $sk.'
-            : 'Profesional en finanzas corporativas con sólida formación en control de gestión y toma de decisiones estratégicas basadas en datos de $sk.';
+            ? tr('CFO estratégico con track record comprobado liderando áreas de finanzas en {1}. Experto en planificación financiera y fiscal, optimización de flujos de caja y {2}.', {'1': company, '2': sk})
+            : tr('Profesional en finanzas corporativas con sólida formación en control de gestión y toma de decisiones estratégicas basadas en datos de {1}.', {'1': sk});
       } else if (v == 2) {
         return hasExp
-            ? 'Ejecutivo de finanzas con experiencia en $company. Habilidades sobresalientes en auditoría, modelado financiero y mitigación de riesgos con dominio de $sk.'
-            : 'Perfil financiero enfocado en eficiencia operativa, control de costos y diseño de proyecciones financieras complejas para proyectos de $sk.';
+            ? tr('Ejecutivo de finanzas con experiencia en {1}. Habilidades sobresalientes en auditoría, modelado financiero y mitigación de riesgos con dominio de {2}.', {'1': company, '2': sk})
+            : tr('Perfil financiero enfocado en eficiencia operativa, control de costos y diseño de proyecciones financieras complejas para proyectos de {1}.', {'1': sk});
       } else if (v == 3) {
         return hasExp
-            ? 'Director financiero orientado a resultados con experiencia en $company. Especialista en la implementación de ERPs, análisis de rentabilidad y $sk.'
-            : '$role proactivo con gran visión comercial y capacidad de estructuración de deuda, fusiones, adquisiciones y procesos en $sk.';
+            ? tr('Director financiero orientado a resultados con experiencia en {1}. Especialista en la implementación de ERPs, análisis de rentabilidad y {2}.', {'1': company, '2': sk})
+            : tr('{1} proactivo con gran visión comercial y capacidad de estructuración de deuda, fusiones, adquisiciones y procesos en {2}.', {'1': role, '2': sk});
       } else if (v == 4) {
         return hasExp
-            ? 'Especialista en finanzas de alto impacto en $company. Aporta visión analítica en la optimización de procesos internos y control financiero robusto apoyado en $sk.'
-            : 'Consultor financiero y CFO con enfoque en planeamiento a largo plazo, control presupuestario y reingeniería de procesos para $sk.';
+            ? tr('Especialista en finanzas de alto impacto en {1}. Aporta visión analítica en la optimización de procesos internos y control financiero robusto apoyado en {2}.', {'1': company, '2': sk})
+            : tr('Consultor financiero y CFO con enfoque en planeamiento a largo plazo, control presupuestario y reingeniería de procesos para {1}.', {'1': sk});
       } else {
         return hasExp
-            ? 'Líder en tesorería y finanzas corporativas con paso destacado por $company. Reconocido por su capacidad de automatización de reportes y dominio en $sk.'
-            : '$role dinámico con fuerte orientación al control interno y cumplimiento corporativo, especializado en herramientas y metodologías de $sk.';
+            ? tr('Líder en tesorería y finanzas corporativas con paso destacado por {1}. Reconocido por su capacidad de automatización de reportes y dominio en {2}.', {'1': company, '2': sk})
+            : tr('{1} dinámico con fuerte orientación al control interno y cumplimiento corporativo, especializado en herramientas y metodologías de {2}.', {'1': role, '2': sk});
       }
     } else if (isTech) {
       if (v == 0) {
         return hasExp
-            ? 'Desarrollador de software con experiencia en $company. Especializado en arquitectura de sistemas escalables, código limpio y desarrollo ágil enfocado en $sk.'
-            : 'Ingeniero de software con pasión por la innovación tecnológica. Perfil proactivo y analítico con fuerte dominio técnico en $sk.';
+            ? tr('Desarrollador de software con experiencia en {1}. Especializado en arquitectura de sistemas escalables, código limpio y desarrollo ágil enfocado en {2}.', {'1': company, '2': sk})
+            : tr('Ingeniero de software con pasión por la innovación tecnológica. Perfil proactivo y analítico con fuerte dominio técnico en {1}.', {'1': sk});
       } else if (v == 1) {
         return hasExp
-            ? 'Ingeniero de sistemas enfocado en desarrollo fullstack en $company. Experiencia en el ciclo completo de desarrollo y optimización de base de datos con $sk.'
-            : 'Desarrollador enfocado en buenas prácticas de programación, integraciones fluidas y creación de productos digitales interactivos usando $sk.';
+            ? tr('Ingeniero de sistemas enfocado en desarrollo fullstack en {1}. Experiencia en el ciclo completo de desarrollo y optimización de base de datos con {2}.', {'1': company, '2': sk})
+            : tr('Desarrollador enfocado en buenas prácticas de programación, integraciones fluidas y creación de productos digitales interactivos usando {1}.', {'1': sk});
       } else if (v == 2) {
         return hasExp
-            ? 'Developer proactivo con track record en $company. Experto en resolución de problemas complejos, debugging rápido y adopción de tecnologías en $sk.'
-            : 'Apasionado de la programación con enfoque en escalabilidad, metodologías DevOps y estructuración de microservicios robustos basados en $sk.';
+            ? tr('Developer proactivo con track record en {1}. Experto en resolución de problemas complejos, debugging rápido y adopción de tecnologías en {2}.', {'1': company, '2': sk})
+            : tr('Apasionado de la programación con enfoque en escalabilidad, metodologías DevOps y estructuración de microservicios robustos basados en {1}.', {'1': sk});
       } else if (v == 3) {
         return hasExp
-            ? 'Desarrollador con experiencia comprobada en desarrollo ágil dentro de $company. Fuerte orientación al trabajo colaborativo e innovación en $sk.'
-            : 'Ingeniero enfocado en la automatización de procesos, API RESTful y optimización de rendimiento de aplicaciones web/móviles usando $sk.';
+            ? tr('Desarrollador con experiencia comprobada en desarrollo ágil dentro de {1}. Fuerte orientación al trabajo colaborativo e innovación en {2}.', {'1': company, '2': sk})
+            : tr('Ingeniero enfocado en la automatización de procesos, API RESTful y optimización de rendimiento de aplicaciones web/móviles usando {1}.', {'1': sk});
       } else if (v == 4) {
         return hasExp
-            ? 'Tech Lead y arquitecto de software con paso por $company. Líder técnico enfocado en guiar equipos a la excelencia utilizando herramientas de $sk.'
-            : 'Desarrollador dinámico con gran capacidad de autoaprendizaje, adaptación a nuevos stacks tecnológicos y especialización en $sk.';
+            ? tr('Tech Lead y arquitecto de software con paso por {1}. Líder técnico enfocado en guiar equipos a la excelencia utilizando herramientas de {2}.', {'1': company, '2': sk})
+            : tr('Desarrollador dinámico con gran capacidad de autoaprendizaje, adaptación a nuevos stacks tecnológicos y especialización en {1}.', {'1': sk});
       } else {
         return hasExp
-            ? 'Ingeniero de software sénior con experiencia en $company. Especialista en integraciones seguras, sistemas de alta disponibilidad y manejo ágil de $sk.'
-            : 'Profesional técnico orientado a la creación de interfaces de alta calidad, robustez de backend y soluciones modernas apalancadas en $sk.';
+            ? tr('Ingeniero de software sénior con experiencia en {1}. Especialista en integraciones seguras, sistemas de alta disponibilidad y manejo ágil de {2}.', {'1': company, '2': sk})
+            : tr('Profesional técnico orientado a la creación de interfaces de alta calidad, robustez de backend y soluciones modernas apalancadas en {1}.', {'1': sk});
       }
     } else {
       // General fallbacks
       if (v == 0) {
         return hasExp
-            ? '$role con trayectoria sólida en $company. Dominio en $sk, con enfoque orientado a resultados y crecimiento continuo.'
-            : '$role con fuerte orientación a $sk. Perfil proactivo con capacidad de adaptación y aprendizaje rápido.';
+            ? tr('{1} con trayectoria sólida en {2}. Dominio en {3}, con enfoque orientado a resultados y crecimiento continuo.', {'1': role, '2': company, '3': sk})
+            : tr('{1} con fuerte orientación a {2}. Perfil proactivo con capacidad de adaptación y aprendizaje rápido.', {'1': role, '2': sk});
       } else if (v == 1) {
         return hasExp
-            ? 'Profesional experimentado como $role, con track record comprobado en $company. Competencias clave en $sk, combinando visión estratégica con ejecución práctica.'
-            : '$role comprometido con la excelencia en $sk. Enfoque analítico y colaborativo, orientado a la mejora continua y la innovación.';
+            ? tr('Profesional experimentado como {1}, con track record comprobado en {2}. Competencias clave en {3}, combinando visión estratégica con ejecución práctica.', {'1': role, '2': company, '3': sk})
+            : tr('{1} comprometido con la excelencia en {2}. Enfoque analítico y colaborativo, orientado a la mejora continua y la innovación.', {'1': role, '2': sk});
       } else if (v == 2) {
         return hasExp
-            ? '$role de alto rendimiento con experiencia en $company. Experto en $sk, reconocido por su capacidad de liderazgo y resolución de problemas complejos.'
-            : '$role dinámico especializado en $sk. Combina pensamiento crítico con habilidades interpersonales para generar impacto real en cada proyecto.';
+            ? tr('{1} de alto rendimiento con experiencia en {2}. Experto en {3}, reconocido por su capacidad de liderazgo y resolución de problemas complejos.', {'1': role, '2': company, '3': sk})
+            : tr('{1} dinámico especializado en {2}. Combina pensamiento crítico con habilidades interpersonales para generar impacto real en cada proyecto.', {'1': role, '2': sk});
       } else if (v == 3) {
         return hasExp
-            ? '$role con gran adaptabilidad y foco en resultados en $company. Destaca en la gestión y optimización de tareas clave mediante $sk.'
-            : '$role enfocado en la mejora de procesos, comunicación de alto nivel y resolución de desafíos del área con el uso técnico de $sk.';
+            ? tr('{1} con gran adaptabilidad y foco en resultados en {2}. Destaca en la gestión y optimización de tareas clave mediante {3}.', {'1': role, '2': company, '3': sk})
+            : tr('{1} enfocado en la mejora de procesos, comunicación de alto nivel y resolución de desafíos del área con el uso técnico de {2}.', {'1': role, '2': sk});
       } else if (v == 4) {
         return hasExp
-            ? 'Profesional en constante evolución con experiencia en $company. Combina habilidades interpersonales sobresalientes con conocimientos avanzados en $sk.'
-            : '$role versátil comprometido con la innovación constante y la consecución de objetivos mediante la especialización de $sk.';
+            ? tr('Profesional en constante evolución con experiencia en {1}. Combina habilidades interpersonales sobresalientes con conocimientos avanzados en {2}.', {'1': company, '2': sk})
+            : tr('{1} versátil comprometido con la innovación constante y la consecución de objetivos mediante la especialización de {2}.', {'1': role, '2': sk});
       } else {
         return hasExp
-            ? 'Especialista en su campo con trayectoria enriquecedora en $company. Aporta visión integradora y capacidad técnica avanzada enfocada en $sk.'
-            : 'Perfil profesional proactivo, enfocado en el crecimiento mutuo del equipo y el éxito de cada iniciativa a través de herramientas como $sk.';
+            ? tr('Especialista en su campo con trayectoria enriquecedora en {1}. Aporta visión integradora y capacidad técnica avanzada enfocada en {2}.', {'1': company, '2': sk})
+            : tr('Perfil profesional proactivo, enfocado en el crecimiento mutuo del equipo y el éxito de cada iniciativa a través de herramientas como {1}.', {'1': sk});
       }
     }
   }
@@ -237,10 +237,10 @@ Responde SOLO en JSON válido:
       strengths.add(tr('{1} puestos de experiencia profesional', {'1': p.experience.length}));
     }
     if (p.skills.isNotEmpty) {
-      strengths.add('Dominio en ${p.skills.take(3).join(", ")}');
+      strengths.add(tr('Dominio en {1}', {'1': p.skills.take(3).join(", ")}));
     }
     if (p.education.isNotEmpty) {
-      strengths.add('Formación en ${p.education.first.degree}');
+      strengths.add(tr('Formación en {1}', {'1': p.education.first.degree}));
     }
     if (_badges.isNotEmpty) {
       strengths.add(tr('{1} certificaciones verificadas', {'1': _badges.length}));
@@ -255,27 +255,27 @@ Responde SOLO en JSON válido:
     
     if (isFinance) {
       if (v == 0) {
-        strengths.addAll(['Análisis y Modelado Financiero', 'Planificación Estratégica & Fiscal', 'Gestión de Presupuestos y Costos']);
+        strengths.addAll([tr('Análisis y Modelado Financiero'), tr('Planificación Estratégica & Fiscal'), tr('Gestión de Presupuestos y Costos')]);
       } else if (v == 1) {
-        strengths.addAll(['Optimización de EBITDA y Flujo de Caja', 'Liderazgo de Equipos de Tesorería', 'Mitigación de Riesgos Corporativos']);
+        strengths.addAll([tr('Optimización de EBITDA y Flujo de Caja'), tr('Liderazgo de Equipos de Tesorería'), tr('Mitigación de Riesgos Corporativos')]);
       } else {
-        strengths.addAll(['Estructuración Financiera de Proyectos', 'Implementación de Sistemas ERP y Reporting', 'Toma de Decisiones basada en KPIs']);
+        strengths.addAll([tr('Estructuración Financiera de Proyectos'), tr('Implementación de Sistemas ERP y Reporting'), tr('Toma de Decisiones basada en KPIs')]);
       }
     } else if (isTech) {
       if (v == 0) {
-        strengths.addAll(['Arquitectura de Software Escalable', 'Clean Code y Principios SOLID', 'Metodologías Ágiles (Scrum/Kanban)']);
+        strengths.addAll([tr('Arquitectura de Software Escalable'), tr('Clean Code y Principios SOLID'), tr('Metodologías Ágiles (Scrum/Kanban)')]);
       } else if (v == 1) {
-        strengths.addAll(['Desarrollo Full-Stack Orientado a UI/UX', 'Optimización de Consultas SQL y APIs', 'Control de Versiones y CI/CD']);
+        strengths.addAll([tr('Desarrollo Full-Stack Orientado a UI/UX'), tr('Optimización de Consultas SQL y APIs'), tr('Control de Versiones y CI/CD')]);
       } else {
-        strengths.addAll(['Resolución de Problemas Complejos', 'Integración de Microservicios', 'Autoaprendizaje e Innovación Tecnológica']);
+        strengths.addAll([tr('Resolución de Problemas Complejos'), tr('Integración de Microservicios'), tr('Autoaprendizaje e Innovación Tecnológica')]);
       }
     } else {
       if (v == 0) {
-        strengths.addAll(['Pensamiento Crítico y Resolución de Problemas', 'Actitud Proactiva y Liderazgo', 'Capacidad de Adaptación al Cambio']);
+        strengths.addAll([tr('Pensamiento Crítico y Resolución de Problemas'), tr('Actitud Proactiva y Liderazgo'), tr('Capacidad de Adaptación al Cambio')]);
       } else if (v == 1) {
-        strengths.addAll(['Comunicación Efectiva y Storytelling', 'Trabajo en Equipo y Colaboración', 'Orientación al Logro y Resultados']);
+        strengths.addAll([tr('Comunicación Efectiva y Storytelling'), tr('Trabajo en Equipo y Colaboración'), tr('Orientación al Logro y Resultados')]);
       } else {
-        strengths.addAll(['Gestión Eficiente del Tiempo', 'Iniciativa y Autonomía de Trabajo', 'Habilidades de Negociación y Negocios']);
+        strengths.addAll([tr('Gestión Eficiente del Tiempo'), tr('Iniciativa y Autonomía de Trabajo'), tr('Habilidades de Negociación y Negocios')]);
       }
     }
     
@@ -497,17 +497,17 @@ Responde SOLO en JSON válido:
     buf.writeln(p.headline);
     if (p.location != null) buf.writeln('📍 ${p.location}');
     buf.writeln();
-    if (_aiSummary != null) { buf.writeln('── RESUMEN PROFESIONAL ──'); buf.writeln(_aiSummary); buf.writeln(); }
-    if (p.experience.isNotEmpty) { buf.writeln('── EXPERIENCIA ──');
+    if (_aiSummary != null) { buf.writeln(tr('── RESUMEN PROFESIONAL ──')); buf.writeln(_aiSummary); buf.writeln(); }
+    if (p.experience.isNotEmpty) { buf.writeln(tr('── EXPERIENCIA ──'));
       for (final e in p.experience) { buf.writeln('▸ ${e.role} — ${e.company} (${e.duration})');
         if (e.description != null) buf.writeln('  ${e.description}'); } buf.writeln(); }
-    if (p.education.isNotEmpty) { buf.writeln('── EDUCACIÓN ──');
+    if (p.education.isNotEmpty) { buf.writeln(tr('── EDUCACIÓN ──'));
       for (final e in p.education) buf.writeln('▸ ${e.degree} — ${e.school} (${e.years})'); buf.writeln(); }
-    if (p.skills.isNotEmpty) { buf.writeln('── HABILIDADES ──'); buf.writeln(p.skills.join(' · ')); buf.writeln(); }
-    if (_badges.isNotEmpty) { buf.writeln('── CERTIFICACIONES ──');
+    if (p.skills.isNotEmpty) { buf.writeln(tr('── HABILIDADES ──')); buf.writeln(p.skills.join(' · ')); buf.writeln(); }
+    if (_badges.isNotEmpty) { buf.writeln(tr('── CERTIFICACIONES ──'));
       for (final b in _badges) buf.writeln('✓ ${b.skillName} — ${b.badgeLevel.toUpperCase()} (${b.score}%)'); buf.writeln(); }
-    if (_aiStrengths != null) { buf.writeln('── FORTALEZAS ──'); buf.writeln(_aiStrengths); }
-    buf.writeln('\nGenerado con Mploya AI');
+    if (_aiStrengths != null) { buf.writeln(tr('── FORTALEZAS ──')); buf.writeln(_aiStrengths); }
+    buf.writeln(tr('\nGenerado con Mploya'));
 
     Clipboard.setData(ClipboardData(text: buf.toString()));
     HapticFeedback.heavyImpact();
