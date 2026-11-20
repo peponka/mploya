@@ -1219,10 +1219,7 @@ class _DesktopRail extends StatelessWidget {
               // en pantallas de notebook.
               child: Column(
                 children: [
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: LanguagePill(),
-                  ),
+                  const Center(child: LanguagePill(onDark: true)),
                   const SizedBox(height: 10),
                   if (onToggleRole != null &&
                       _supportsRoleToggle(accountType)) ...[

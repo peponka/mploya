@@ -233,10 +233,7 @@ class _SidebarFooter extends StatelessWidget {
           ],
         ),
         const SizedBox(height: MpTokens.space12),
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: LanguagePill(onDark: true),
-        ),
+        const Center(child: LanguagePill(onDark: true)),
       ],
     );
   }
