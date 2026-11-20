@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:video_player/video_player.dart';
 
 import '../../services/share_service.dart';
@@ -91,7 +92,15 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
     if (widget.previewData != null) return;
     if (!mounted) return;
     setState(() => _loading = true);
-    final data = await loadPerfilEmpresa();
+    // Si la carga falla o se cuelga, mostramos el estado de error con
+    // "Reintentar" en vez de dejar la ruedita girando para siempre.
+    PerfilEmpresa? data;
+    try {
+      data = await loadPerfilEmpresa().timeout(const Duration(seconds: 20));
+    } catch (e, st) {
+      debugPrint('MPLOYA perfil empresa: $e\n$st');
+      data = null;
+    }
     if (!mounted) return;
     setState(() {
       _data = data;
