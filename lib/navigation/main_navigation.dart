@@ -47,6 +47,7 @@ import '../widgets/ds/mp_roles.dart';
 import '../widgets/mploya_shell.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
+import '../widgets/language_picker.dart';
 
 final ValueNotifier<int> currentMainTabNotifier = ValueNotifier<int>(0);
 
@@ -590,6 +591,13 @@ class _MainNavigationState extends State<MainNavigation> {
               },
               child: Text(tr('Cambiar experiencia')),
             ),
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.pop(sheetContext);
+                showLanguageSheet(context);
+              },
+              child: Text(tr('Idioma')),
+            ),
           ],
           cancelButton: CupertinoActionSheetAction(
             onPressed: () => Navigator.pop(sheetContext),
@@ -657,6 +665,13 @@ class _MainNavigationState extends State<MainNavigation> {
               _chooseExperience();
             },
             child: Text(tr('Cambiar experiencia')),
+          ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(sheetContext);
+              showLanguageSheet(context);
+            },
+            child: Text(tr('Idioma')),
           ),
         ],
         cancelButton: CupertinoActionSheetAction(
@@ -1204,6 +1219,11 @@ class _DesktopRail extends StatelessWidget {
               // en pantallas de notebook.
               child: Column(
                 children: [
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: LanguagePill(),
+                  ),
+                  const SizedBox(height: 10),
                   if (onToggleRole != null &&
                       _supportsRoleToggle(accountType)) ...[
                     MployaPrimaryButton(

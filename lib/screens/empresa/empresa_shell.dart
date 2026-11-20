@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
 import '../../l10n/tr.dart';
+import '../../widgets/language_picker.dart';
 
 /// Shell de Empresa: barra inferior en móvil, barra lateral oscura en ancho.
 ///
@@ -230,6 +231,11 @@ class _SidebarFooter extends StatelessWidget {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: MpTokens.space12),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: LanguagePill(onDark: true),
         ),
       ],
     );

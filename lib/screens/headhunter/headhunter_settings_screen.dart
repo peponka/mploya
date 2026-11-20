@@ -9,6 +9,7 @@ import '../../services/push_notification_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../splash_screen.dart';
 import '../../l10n/tr.dart';
+import '../../widgets/language_picker.dart';
 
 /// Configuración de Headhunter.
 ///
@@ -417,6 +418,18 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
             onValueChanged: (value) {
               if (value != null) _changeTheme(value);
             },
+          ),
+        ),
+        const SizedBox(height: MpTokens.space16),
+        _sectionLabel(s, tr('Idioma')),
+        MpCard(
+          padding: EdgeInsets.zero,
+          child: MpListRow(
+            title: tr('Idioma'),
+            trailingText: languagePreference.value == 'auto'
+                ? tr('Automático ({lang})', {'lang': kLanguageNames[deviceLanguage()]})
+                : kLanguageNames[languagePreference.value] ?? 'Español',
+            onTap: () => showLanguageSheet(context),
           ),
         ),
         const SizedBox(height: MpTokens.space16),

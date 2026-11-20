@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/my_profile_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../l10n/tr.dart';
+import '../../widgets/language_picker.dart';
 
 /// Preferencias de cuenta de la Empresa, tal como están en `public.users`.
 @immutable
@@ -296,6 +297,22 @@ class _EmpresaConfiguracionScreenState
               clave: 'ciega',
             ),
           ],
+        ),
+      ),
+      const SizedBox(height: MpTokens.space24),
+      Text(
+        tr('Idioma'),
+        style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
+      ),
+      const SizedBox(height: MpTokens.space12),
+      MpCard(
+        padding: EdgeInsets.zero,
+        child: MpListRow(
+          title: tr('Idioma'),
+          trailingText: languagePreference.value == 'auto'
+              ? tr('Automático ({lang})', {'lang': kLanguageNames[deviceLanguage()]})
+              : kLanguageNames[languagePreference.value] ?? 'Español',
+          onTap: () => showLanguageSheet(context),
         ),
       ),
       const SizedBox(height: MpTokens.space24),
