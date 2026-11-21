@@ -285,7 +285,7 @@ class CandPerfilMetricas extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    m.etiqueta,
+                    tr(m.etiqueta),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -528,7 +528,7 @@ class CandPerfilVideoPitch extends StatelessWidget {
                       Expanded(
                         child: Text(
                           tieneVideo
-                              ? 'Tu presentación de 30 segundos'
+                              ? tr('Tu presentación de 30 segundos')
                               : tr('Todavía no grabaste tu video'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
