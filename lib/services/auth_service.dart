@@ -304,7 +304,13 @@ class AuthService {
           fatal: false,
         );
       }
-      await _client.auth.signOut();
+      try {
+        await _client.auth.signOut().timeout(const Duration(seconds: 6));
+      } catch (_) {
+        // Si el servidor no responde o falla, igual cerramos la sesión en este
+        // dispositivo: quien toca "Salir" tiene que poder salir siempre.
+        await _client.auth.signOut(scope: SignOutScope.local);
+      }
       return null;
     } on AuthException catch (e) {
       return _translateAuthError(e.message, e.statusCode);

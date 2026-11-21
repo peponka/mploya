@@ -232,7 +232,13 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
   }
 
   Future<void> _signOut() async {
-    await PushNotificationService.instance.clearToken();
+    try {
+      await PushNotificationService.instance
+          .clearToken()
+          .timeout(const Duration(seconds: 4));
+    } catch (e) {
+      debugPrint('MPLOYA signOut · clearToken: $e');
+    }
     final error = await AuthService.instance.signOut();
     if (!mounted) return;
     if (error != null) {

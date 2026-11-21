@@ -135,10 +135,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _signOut() async {
-    await PushNotificationService.instance.clearToken();
-    await RevenueCatService.instance.logout();
-    BlockUserService.instance.clear();
-    ConnectivityService.instance.dispose();
+    // Ninguno de estos pasos puede impedir que la persona salga.
+    try {
+      await PushNotificationService.instance
+          .clearToken()
+          .timeout(const Duration(seconds: 4));
+    } catch (e) {
+      debugPrint('MPLOYA signOut · clearToken: $e');
+    }
+    try {
+      await RevenueCatService.instance.logout();
+      BlockUserService.instance.clear();
+    } catch (e) {
+      debugPrint('MPLOYA signOut · limpieza: $e');
+    }
     final error = await AuthService.instance.signOut();
     if (!mounted) return;
     if (error != null) {
@@ -186,7 +196,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 20),
 
             // ══════ Cuenta ══════
-            const _SectionHeader(title: 'CUENTA'),
+            _SectionHeader(title: tr('Cuenta').toUpperCase()),
             _SettingsGroup(
               children: [
                 _SettingsTile(
@@ -228,7 +238,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
 
             // ══════ Privacidad ══════
-            const _SectionHeader(title: 'PRIVACIDAD'),
+            _SectionHeader(title: tr('Privacidad').toUpperCase()),
             _SettingsGroup(
               children: [
                 _SettingsToggle(
@@ -272,7 +282,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
 
             // ══════ Notificaciones ══════
-            const _SectionHeader(title: 'NOTIFICACIONES'),
+            _SectionHeader(title: tr('Notificaciones').toUpperCase()),
             _SettingsGroup(
               children: [
                 _SettingsToggle(
@@ -309,7 +319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
 
             // ══════ Apariencia ══════
-            const _SectionHeader(title: 'APARIENCIA'),
+            _SectionHeader(title: tr('Apariencia').toUpperCase()),
             _SettingsGroup(
               children: [
                 Padding(
@@ -423,7 +433,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
 
             // ══════ Soporte ══════
-            const _SectionHeader(title: 'SOPORTE'),
+            _SectionHeader(title: tr('Soporte').toUpperCase()),
             _SettingsGroup(
               children: [
                 _SettingsTile(
@@ -706,13 +716,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // ═══════════════════════════════════════════════════════════════════════════
 
   void _showSignOut(BuildContext context) {
-    showCupertinoModalPopup(
+    showCupertinoDialog<void>(
       context: context,
-      builder: (ctx) => CupertinoActionSheet(
+      builder: (ctx) => CupertinoAlertDialog(
         title: Text(tr('Cerrar sesión')),
-        message: Text(tr('¿Seguro que querés salir de tu cuenta?')),
+        content: Text(tr('¿Seguro que querés salir de tu cuenta?')),
         actions: [
-          CupertinoActionSheetAction(
+          CupertinoDialogAction(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tr('Cancelar')),
+          ),
+          CupertinoDialogAction(
             isDestructiveAction: true,
             onPressed: () {
               Navigator.pop(ctx);
@@ -721,10 +735,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Text(tr('Cerrar sesión')),
           ),
         ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(tr('Cancelar')),
-        ),
       ),
     );
   }
