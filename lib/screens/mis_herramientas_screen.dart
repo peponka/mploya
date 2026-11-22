@@ -26,6 +26,7 @@ import '../widgets/web_ui.dart';
 import '../services/my_profile_service.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
+import '../config/features.dart';
 
 /// Pantalla privada del usuario: todas las herramientas que usa él mismo,
 /// separadas de su perfil público. Agrupadas por los mismos 4 pilares que la
@@ -109,13 +110,14 @@ class MisHerramientasScreen extends StatelessWidget {
           title: tr('Que te descubran'),
           subtitle: tr('Aparecé ante más empresas'),
           tiles: [
-            _ToolTile(
-              icon: CupertinoIcons.rocket_fill,
-              color: MployaTheme.brandAccent,
-              title: tr('Impulsar mi perfil'),
-              subtitle: tr('Multiplicá tu alcance en el feed'),
-              onTap: () => _push(context, const BoostProfileScreen(isCompany: false)),
-            ),
+            if (kPagosActivos)
+              _ToolTile(
+                icon: CupertinoIcons.rocket_fill,
+                color: MployaTheme.brandAccent,
+                title: tr('Impulsar mi perfil'),
+                subtitle: tr('Multiplicá tu alcance en el feed'),
+                onTap: () => _push(context, const BoostProfileScreen(isCompany: false)),
+              ),
             _ToolTile(
               icon: CupertinoIcons.eye_fill,
               color: const Color(0xFF0EA5E9),
@@ -200,7 +202,7 @@ class MisHerramientasScreen extends StatelessWidget {
             ),
           ],
         ),
-        _PillarSection(
+        if (kPagosActivos) _PillarSection(
           title: tr('Publicá y atraé'),
           subtitle: tr('Aumentá tu visibilidad'),
           tiles: [

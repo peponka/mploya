@@ -263,6 +263,7 @@ const Map<String, String> translationsEn = {
   'Cada desbloqueo usa 1 crédito': 'Each unlock uses 1 credit',
   'Cada fila es un registro real de la revisión.': 'Each row is a real review record.',
   'Cada perfil confidencial cuesta 1 crédito.': 'Each confidential profile costs 1 credit.',
+  'Cada persona que se suma con tu código hace crecer la comunidad y te da más visibilidad en Mploya.': 'Everyone who joins with your code grows the community and gives you more visibility on Mploya.',
   'Cada uno costó 1 crédito.': 'Each one cost 1 credit.',
   'Cada uno se otorga por su propio criterio.': 'Each one is granted by its own criteria.',
   'Calificación promedio': 'Average rating',

@@ -10,7 +10,7 @@ import '../widgets/mploya_toast.dart';
 import '../services/ai_interview_service.dart';
 import 'interview_flow_screen.dart';
 import 'interview_report_screen.dart';
-import 'premium_paywall_screen.dart';
+import 'empresa/empresa_confidenciales_screen.dart';
 import '../l10n/tr.dart';
 
 // ═══════════════════════════════════════════════════════════════
@@ -646,12 +646,13 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
               const SizedBox(height: 20),
               CupertinoButton(
                 padding: EdgeInsets.zero,
+                // Antes llevaba al paywall viejo y después marcaba el acceso
+                // como desbloqueado sin cobrar nada. Ahora va al catálogo
+                // real, que desbloquea con créditos.
                 onPressed: () {
                   Navigator.of(context).push(
-                    CupertinoPageRoute(builder: (_) => const PremiumPaywallScreen()),
-                  ).then((_) {
-                    setState(() => _confidencialUnlocked = true);
-                  });
+                    CupertinoPageRoute(builder: (_) => const EmpresaConfidencialesScreen()),
+                  );
                 },
                 child: Container(
                   width: double.infinity,
@@ -793,7 +794,7 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
           CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () => Navigator.of(context).push(
-              CupertinoPageRoute(builder: (_) => const PremiumPaywallScreen()),
+              CupertinoPageRoute(builder: (_) => const EmpresaConfidencialesScreen()),
             ),
             child: Container(
               width: double.infinity,

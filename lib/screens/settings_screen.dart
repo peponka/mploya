@@ -21,6 +21,7 @@ import '../l10n/tr.dart';
 import '../widgets/language_picker.dart';
 import '../main.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import '../config/features.dart';
 
 // Claves de persistencia — únicas por preferencia
 const _kPushNotif    = 'settings_push_notifications';
@@ -390,9 +391,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
 
-            // ══════ Premium ══════
-            const _SectionHeader(title: 'PREMIUM'),
-            _SettingsGroup(
+            // ══════ Premium ══════ (oculto hasta conectar pagos)
+            if (kPagosActivos) const _SectionHeader(title: 'PREMIUM'),
+            if (kPagosActivos) _SettingsGroup(
               children: [
                 _SettingsTile(
                   icon: CupertinoIcons.star_fill,

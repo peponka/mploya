@@ -22,6 +22,7 @@ import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_talent_feed_screen.dart';
 import 'empresa_vacantes_screen.dart';
 import '../../l10n/tr.dart';
+import '../../config/features.dart';
 
 /// Herramientas de Empresa.
 ///
@@ -90,8 +91,10 @@ class EmpresaHerramientasScreen extends StatelessWidget {
                 delegate: SliverChildListDelegate([
                   _encabezado(context),
                   const SizedBox(height: MpTokens.space20),
-                  _bannerPremium(context),
-                  const SizedBox(height: MpTokens.space24),
+                  if (kPagosActivos) ...[
+                    _bannerPremium(context),
+                    const SizedBox(height: MpTokens.space24),
+                  ],
                   _seccion(context, tr('Accesos rápidos')),
                   const SizedBox(height: MpTokens.space12),
                   _accesosRapidos(context),

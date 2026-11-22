@@ -82,7 +82,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 child: Row(children: [
                   Icon(CupertinoIcons.star_fill, color: Color(0xFFFFCC00), size: 20),
                   SizedBox(width: 10),
-                  Expanded(child: Text(tr('Por cada 5 invitaciones exitosas, recibís 1 semana de Mploya Pro gratis.'),
+                  Expanded(child: Text(tr('Cada persona que se suma con tu código hace crecer la comunidad y te da más visibilidad en Mploya.'),
                     style: TextStyle(fontSize: 13, color: Color(0xFF6D4C00), height: 1.3))),
                 ])),
             ]))),
