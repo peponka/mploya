@@ -4,6 +4,7 @@
 /// Black", US$14,99) que no coinciden con el plan de negocio, y no hay cobro
 /// conectado. Mientras esto sea `false`, ningún botón lleva a esas pantallas.
 /// Precios acordados para cuando se conecte el cobro: primera vacante gratis,
-/// Plan Empresa US$49/mes, 5 créditos confidenciales US$25, Plan Headhunter
+/// Plan Empresa US$49/mes, créditos confidenciales US$5 c/u o US$19 por 5,
+/// Plan Headhunter
 /// US$99/mes y candidato confidencial US$3,99/mes.
 const bool kPagosActivos = false;
