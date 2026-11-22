@@ -39,7 +39,7 @@ class _CompanyTalentFeedScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(feedProvider.notifier).refreshFeed();
+      ref.read(feedProvider.notifier).refreshFeed('empresa');
       _loadJobs();
     });
   }

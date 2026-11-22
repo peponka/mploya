@@ -44,6 +44,7 @@ class FeedState {
 }
 
 class FeedNotifier extends Notifier<FeedState> {
+  String? _forcedType;
   static const int _pageSize = 20;
   static const Duration _userResolveTimeout = Duration(seconds: 8);
   static const Duration _feedLoadTimeout = Duration(seconds: 18);
@@ -102,7 +103,12 @@ class FeedNotifier extends Notifier<FeedState> {
     }
   }
 
-  Future<void> refreshFeed() async {
+  /// [asAccountType] lo pasan las pantallas que ya saben qué experiencia
+  /// están mostrando (el feed de talento siempre es de empresa). Evita que,
+  /// justo después de entrar o de cambiar de idioma, el feed se arme con un
+  /// tipo de cuenta que todavía no se resolvió y quede vacío.
+  Future<void> refreshFeed([String? asAccountType]) async {
+    _forcedType = asAccountType;
     state = state.copyWith(
       isInitialLoading: true,
       error: null,
@@ -117,7 +123,8 @@ class FeedNotifier extends Notifier<FeedState> {
         final currentUserData = await _resolveCurrentUser();
         final myTags = currentUserData?.tags ?? <String>[];
         final mySkills = currentUserData?.skills ?? <String>[];
-        final myType = await _resolveMyAccountType(currentUserData);
+        final myType =
+            asAccountType ?? await _resolveMyAccountType(currentUserData);
 
         final rows = await FeedService.instance
             .getFeedUsers(
@@ -158,7 +165,8 @@ class FeedNotifier extends Notifier<FeedState> {
     try {
       final currentUserData = await _resolveCurrentUser();
       final myTags = currentUserData?.tags ?? <String>[];
-      final myType = await _resolveMyAccountType(currentUserData);
+      final myType =
+          _forcedType ?? await _resolveMyAccountType(currentUserData);
 
       final newRows = await FeedService.instance
           .getFeedUsers(

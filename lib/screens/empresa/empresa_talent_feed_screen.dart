@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -77,7 +78,7 @@ class _EmpresaTalentFeedScreenState
 
   /// Silencio del feed. Vive acá y no en cada reel para que no se reinicie al
   /// pasar de candidato.
-  bool _muted = false;
+  bool _muted = kIsWeb;
 
   /// La barra superior se atenúa junto con la información del card activo
   /// (feed limpio, nov 2026).
@@ -87,7 +88,7 @@ class _EmpresaTalentFeedScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(feedProvider.notifier).refreshFeed();
+      ref.read(feedProvider.notifier).refreshFeed('empresa');
       _loadJobs();
       // Coach mark (29/8/2026): explica que el Match IA necesita una
       // vacante elegida. Se ancla en el primer card, así que se dispara
@@ -314,7 +315,7 @@ class _EmpresaTalentFeedScreenState
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(sheetContext);
-              ref.read(feedProvider.notifier).refreshFeed();
+              ref.read(feedProvider.notifier).refreshFeed('empresa');
             },
             child: Text(tr('Actualizar feed')),
           ),
