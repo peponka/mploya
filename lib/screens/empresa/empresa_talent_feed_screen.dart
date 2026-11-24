@@ -14,6 +14,7 @@ import '../../services/coach_mark_service.dart';
 import '../../services/video_preload_manager.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/empresa/talent_reel_card.dart';
+import '../../widgets/empresa/talent_candidate_panel.dart';
 import '../../widgets/moderation_sheet.dart';
 import 'empresa_pipeline_screen.dart';
 import 'empresa_publicar_vacante_screen.dart';
@@ -438,14 +439,18 @@ class _EmpresaTalentFeedScreenState
 
     if (!wide) return feed;
 
-    // En escritorio el video no se estira a todo el ancho: se centra en una
-    // columna vertical, que es la proporción en la que está grabado el pitch.
-    // Como con mouse no hay swipe, al costado van las flechas de anterior /
-    // siguiente, y también responden las flechas del teclado (15/11/2026).
+    // ── Escritorio (rediseño 24/11/2026) ──
+    // Antes: el video vertical centrado en una caja negra de todo el ancho,
+    // con más de la mitad de la pantalla vacía y las acciones como íconos
+    // chicos encima del video. Ahora: barra de herramientas clara arriba,
+    // video limpio a la izquierda y un panel con la información del candidato
+    // y acciones como botones reales a la derecha.
     final hasPrev = !loading && rows.isNotEmpty && _currentPage > 0;
     final hasNext =
         !loading && rows.isNotEmpty && _currentPage < rows.length - 1;
-    const sideWidth = 76.0;
+    final current = !loading && rows.isNotEmpty && _currentPage < rows.length
+        ? rows[_currentPage]
+        : null;
 
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
@@ -456,45 +461,156 @@ class _EmpresaTalentFeedScreenState
       },
       child: Focus(
         autofocus: true,
-        child: ColoredBox(
-          color: MpTokens.darkBg,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Espejo de la columna de flechas: mantiene el video centrado.
-              const SizedBox(width: sideWidth),
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
-                  child: feed,
-                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _deskToolbar(),
+            const SizedBox(height: MpTokens.space16),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final videoWidth =
+                      (constraints.maxHeight * 9 / 16).clamp(280.0, 440.0);
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        width: videoWidth,
+                        child: ClipRRect(
+                          borderRadius:
+                              BorderRadius.circular(MpTokens.radiusLG),
+                          child: ColoredBox(
+                            color: MpTokens.darkBg,
+                            child: loading
+                                ? const Center(
+                                    child: CupertinoActivityIndicator(
+                                      radius: 15,
+                                      color: Color(0xFFFFFFFF),
+                                    ),
+                                  )
+                                : rows.isEmpty
+                                    ? _empty()
+                                    : _pager(rows, overlay: false),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: MpTokens.space16),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _stepButton(
+                            icon: CupertinoIcons.chevron_up,
+                            label: tr('Candidato anterior'),
+                            enabled: hasPrev,
+                            onTap: () => _goTo(-1),
+                          ),
+                          const SizedBox(height: MpTokens.space8),
+                          _stepButton(
+                            icon: CupertinoIcons.chevron_down,
+                            label: tr('Candidato siguiente'),
+                            enabled: hasNext,
+                            onTap: () => _goTo(1),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: MpTokens.space16),
+                      Flexible(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: current == null
+                              ? const SizedBox.shrink()
+                              : TalentCandidatePanel(
+                                  key: ValueKey(current['id']),
+                                  candidate: NexUser.fromJson(current),
+                                  position: _currentPage + 1,
+                                  total: rows.length,
+                                  selectedJobTitle: _selectedJobTitle(),
+                                  matchPercentage:
+                                      _matchFor(rows, _currentPage),
+                                  onSelectJob: _openJobSelector,
+                                  onMore: _openMenu,
+                                ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
-              SizedBox(
-                width: sideWidth,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _stepButton(
-                      icon: CupertinoIcons.chevron_up,
-                      label: tr('Candidato anterior'),
-                      enabled: hasPrev,
-                      onTap: () => _goTo(-1),
-                    ),
-                    const SizedBox(height: MpTokens.space12),
-                    _stepButton(
-                      icon: CupertinoIcons.chevron_down,
-                      label: tr('Candidato siguiente'),
-                      enabled: hasNext,
-                      onTap: () => _goTo(1),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  /// Barra de herramientas del feed en escritorio: vista, vacante, sonido y
+  /// menú, fuera del video y en el estilo claro del resto del panel.
+  Widget _deskToolbar() {
+    final jobTitle = _selectedJobTitle();
+    return Row(
+      children: [
+        SizedBox(
+          width: 340,
+          child: MpSegmentedFilter(
+            options: [
+              MpFilterOption(tr('Para vos')),
+              MpFilterOption(tr('Explorar')),
+              MpFilterOption(tr('Mapa')),
+            ],
+            selectedIndex: _tab.clamp(0, 1),
+            onChanged: (i) {
+              if (i == 2) {
+                Navigator.of(context).push(
+                  CupertinoPageRoute(builder: (_) => const EmpresaMapaScreen()),
+                );
+                return;
+              }
+              if (_tab == i) return;
+              setState(() {
+                _tab = i;
+                _currentPage = 0;
+                _chromeVisible = true;
+              });
+              if (_pageController.hasClients) _pageController.jumpToPage(0);
+              _primeVideoPreload(_activeRows().take(4).toList());
+            },
+          ),
+        ),
+        const Spacer(),
+        KeyedSubtree(
+          key: cmEmpresaFeedMatchKey,
+          child: MpButton(
+            label: jobTitle == null
+                ? tr('Elegir vacante para el Match')
+                : tr('Vacante: {1}', {'1': jobTitle}),
+            icon: jobTitle == null
+                ? CupertinoIcons.sparkles
+                : CupertinoIcons.briefcase,
+            variant: MpButtonVariant.neutral,
+            size: MpButtonSize.small,
+            onPressed: _openJobSelector,
+          ),
+        ),
+        const SizedBox(width: MpTokens.space8),
+        MpButton(
+          label: _muted ? tr('Activar sonido') : tr('Silenciar'),
+          icon: _muted
+              ? CupertinoIcons.volume_off
+              : CupertinoIcons.volume_up,
+          variant: MpButtonVariant.neutral,
+          size: MpButtonSize.small,
+          onPressed: () => setState(() => _muted = !_muted),
+        ),
+        const SizedBox(width: MpTokens.space8),
+        MpButton(
+          label: tr('Opciones'),
+          icon: CupertinoIcons.ellipsis,
+          variant: MpButtonVariant.neutral,
+          size: MpButtonSize.small,
+          onPressed: _openMenu,
+        ),
+      ],
     );
   }
 
@@ -531,14 +647,21 @@ class _EmpresaTalentFeedScreenState
             opacity: enabled ? 1 : 0.3,
             duration: const Duration(milliseconds: 150),
             child: Container(
-              width: 48,
-              height: 48,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                color: const Color(0x1FFFFFFF),
+                color: MpTokens.lightCard,
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0x33FFFFFF)),
+                border: Border.all(color: MpTokens.lightBorder),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x140D1A32),
+                    blurRadius: 10,
+                    offset: Offset(0, 3),
+                  ),
+                ],
               ),
-              child: Icon(icon, size: 22, color: const Color(0xFFFFFFFF)),
+              child: Icon(icon, size: 19, color: MpTokens.lightText),
             ),
           ),
         ),
@@ -546,7 +669,7 @@ class _EmpresaTalentFeedScreenState
     );
   }
 
-  Widget _pager(List<Map<String, dynamic>> rows) {
+  Widget _pager(List<Map<String, dynamic>> rows, {bool overlay = true}) {
     final visible = widget.embedded
         ? currentMainTabNotifier.value == 0
         : true;
@@ -572,6 +695,7 @@ class _EmpresaTalentFeedScreenState
           screenVisible: visible,
           muted: _muted,
           isFirstCard: index == 0,
+          showOverlay: overlay,
           selectedJobTitle: _selectedJobTitle(),
           selectedJobMeta: _selectedJobMeta(),
           matchPercentage: _matchFor(rows, index),

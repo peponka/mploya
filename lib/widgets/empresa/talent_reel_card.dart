@@ -78,6 +78,10 @@ class TalentReelCard extends StatefulWidget {
   /// explica que el Match IA necesita una vacante elegida (29/8/2026).
   final bool isFirstCard;
 
+  /// Nombre, habilidades y riel de acciones encima del video. En escritorio
+  /// van en el panel lateral, así que el video queda limpio (false).
+  final bool showOverlay;
+
   const TalentReelCard({
     super.key,
     required this.candidate,
@@ -93,6 +97,7 @@ class TalentReelCard extends StatefulWidget {
     this.onToggleMute,
     this.onChromeVisibleChanged,
     this.isFirstCard = false,
+    this.showOverlay = true,
   });
 
   @override
@@ -536,6 +541,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                   ),
                 // Velo superior finito: sólo para que se lea la barra de
                 // arriba (Para ti / Explorar) sobre videos claros.
+                if (widget.showOverlay)
                 const Positioned(
                   top: 0,
                   left: 0,
@@ -555,6 +561,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                 ),
                 // Velo inferior sólo en el tercio de abajo, y se va con la
                 // información para que el video quede limpio.
+                if (widget.showOverlay)
                 Positioned(
                   left: 0,
                   right: 0,
@@ -618,7 +625,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                           if (widget.onToggleMute != null)
                             Positioned(
                               left: MpTokens.screenPadding,
-                              top: railTop,
+                              top: widget.showOverlay ? railTop : MpTokens.space16,
                               child: Semantics(
                                 button: true,
                                 label: widget.muted
@@ -645,6 +652,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                                 ),
                               ),
                             ),
+                          if (widget.showOverlay)
                           Positioned(
                             right: MpTokens.space8,
                             bottom: MpTokens.space24,
@@ -655,6 +663,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                               child: _actionRail(),
                             ),
                           ),
+                          if (widget.showOverlay)
                           Positioned(
                             left: MpTokens.screenPadding,
                             // Reserva para el riel (botón de 48 + margen).

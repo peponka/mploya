@@ -1335,72 +1335,51 @@ class _DesktopTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Encabezado plano (24/11/2026): antes era una tarjeta de bordes muy
+    // redondeados con cuatro píldoras, incluida una del rol (ya está en la
+    // barra lateral) y un "Match IA" que en realidad mostraba conexiones
+    // pendientes. Queda el título, la descripción y los dos contadores.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
+      padding: const EdgeInsets.fromLTRB(26, 22, 26, 18),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: MployaShellCard(
-              radius: 28,
-              padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            color: context.textPrimary,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 28,
-                            letterSpacing: -1.0,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          subtitle,
-                          style: TextStyle(
-                            color: context.textSecondary,
-                            fontSize: 14,
-                            height: 1.35,
-                          ),
-                        ),
-                      ],
-                    ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: context.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 24,
+                    letterSpacing: -0.6,
                   ),
-                  const SizedBox(width: 18),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.end,
-                    children: [
-                      MployaPill(
-                        label: _roleLabel(accountType),
-                        icon: _roleIcon(accountType),
-                        active: true,
-                      ),
-                      MployaPill(
-                        label: tr('{1} Match IA', {'1': pendingConnections}),
-                        icon: CupertinoIcons.sparkles,
-                        color: NexTheme.aiAccent,
-                      ),
-                      _UtilityCounter(
-                        icon: CupertinoIcons.chat_bubble_2_fill,
-                        count: unreadMessages,
-                        onTap: () => onTap(5),
-                      ),
-                      _UtilityCounter(
-                        icon: CupertinoIcons.bell_fill,
-                        count: unreadNotifications,
-                        onTap: () => onTap(3),
-                      ),
-                    ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: context.textSecondary,
+                    fontSize: 14,
+                    height: 1.35,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
+          ),
+          const SizedBox(width: 18),
+          _UtilityCounter(
+            icon: CupertinoIcons.chat_bubble_2_fill,
+            count: unreadMessages,
+            onTap: () => onTap(5),
+          ),
+          const SizedBox(width: 8),
+          _UtilityCounter(
+            icon: CupertinoIcons.bell_fill,
+            count: unreadNotifications,
+            onTap: () => onTap(3),
           ),
         ],
       ),
@@ -1841,19 +1820,6 @@ int _badgeCountFor(
       return unreadMessages;
     default:
       return 0;
-  }
-}
-
-IconData _roleIcon(String accountType) {
-  switch (accountType) {
-    case 'empresa':
-      return CupertinoIcons.building_2_fill;
-    case 'headhunter':
-      return CupertinoIcons.person_2_square_stack_fill;
-    case 'confidencial':
-      return CupertinoIcons.eye_slash_fill;
-    default:
-      return CupertinoIcons.person_crop_circle_fill;
   }
 }
 
