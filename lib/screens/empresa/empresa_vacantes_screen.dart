@@ -177,6 +177,32 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                         if (_data.error) ...[
                           const SizedBox(height: MpTokens.space32),
                           ..._listado(),
+                        ] else if (MpShellScope.isDesktop(context)) ...[
+                          // Escritorio: métricas arriba, una barra con
+                          // filtro + búsqueda + orden, y la grilla.
+                          _metricas(),
+                          const SizedBox(height: 28),
+                          Row(
+                            children: [
+                              MpSegmentedFilter(
+                                options: _filtros,
+                                selectedIndex: _filtro,
+                                onChanged: (i) => setState(() => _filtro = i),
+                              ),
+                              const Spacer(),
+                              SizedBox(width: 340, child: _buscador()),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+                          ..._listado(),
+                          const SizedBox(height: 24),
+                          MpHeroBanner(
+                            title: tr('¿Querés publicar una nueva vacante?'),
+                            subtitle: tr('Creá una vacante y encontrá al talento ideal más rápido.'),
+                            primaryLabel: tr('Nueva vacante'),
+                            primaryIcon: CupertinoIcons.add,
+                            onPrimary: _nuevaVacante,
+                          ),
                         ] else ...[
                           const SizedBox(height: MpTokens.space16),
                           _buscador(),
@@ -351,7 +377,20 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
     required String pie,
   }) {
     if (MpShellScope.isDesktop(context)) {
-      return MpStatCard(label: etiqueta, value: valor, icon: icon, note: pie);
+      final accent = icon == CupertinoIcons.play_circle
+          ? MpAccent.teal
+          : icon == CupertinoIcons.pause_circle
+              ? MpAccent.amber
+              : icon == CupertinoIcons.person_2
+                  ? MpAccent.violet
+                  : MpAccent.blue;
+      return MpStatCard(
+        label: etiqueta,
+        value: valor,
+        icon: icon,
+        accent: accent,
+        note: pie,
+      );
     }
     final s = context.mp;
 
@@ -469,12 +508,199 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
       ];
     }
 
+    if (MpShellScope.isDesktop(context)) {
+      // Escritorio: grilla de tarjetas (3 columnas en pantallas grandes).
+      return [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const gap = 16.0;
+            final cols = constraints.maxWidth >= 1050 ? 3 : 2;
+            final w = (constraints.maxWidth - gap * (cols - 1)) / cols;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final v in visibles)
+                  SizedBox(width: w, child: _tarjetaVacante(v)),
+              ],
+            );
+          },
+        ),
+      ];
+    }
+
     return [
       for (final vacante in visibles) ...[
         _fila(vacante),
         const SizedBox(height: MpTokens.space8),
       ],
     ];
+  }
+
+  Future<void> _abrirVacante(Vacante vacante) async {
+    await Navigator.of(context).push(
+      CupertinoPageRoute(
+        builder: (_) => EmpresaVacanteDetalleScreen(vacante: vacante),
+      ),
+    );
+    await _load();
+  }
+
+  /// Tarjeta de vacante de escritorio: ícono de color, estado, título,
+  /// etiquetas de modalidad y lugar, salario y, abajo, cuántos candidatos hay.
+  Widget _tarjetaVacante(Vacante v) {
+    final d = MpDesk.of(context);
+    final accent = v.confidencial ? MpAccent.violet : MpAccent.forText(v.titulo);
+    final activa = v.estado == VacanteEstado.activa;
+
+    return MpDeskCard(
+      onTap: () => _abrirVacante(v),
+      accentOnHover: accent.color,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: accent.soft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        v.confidencial
+                            ? CupertinoIcons.lock_fill
+                            : CupertinoIcons.briefcase_fill,
+                        size: 19,
+                        color: accent.color,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (v.estado != VacanteEstado.desconocido)
+                      MpTag(
+                        label: activa ? tr('Activa') : tr('Pausada'),
+                        accent: activa ? MpAccent.teal : MpAccent.amber,
+                        dot: true,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  v.titulo.isEmpty
+                      ? v.titulo
+                      : v.titulo[0].toUpperCase() + v.titulo.substring(1),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                    height: 1.3,
+                    color: d.text,
+                  ),
+                ),
+                if (v.antiguedad != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    v.antiguedad!,
+                    style: TextStyle(fontSize: 12.5, color: d.text3),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    if (v.modalidad != null)
+                      MpTag(
+                        label: v.modalidad!,
+                        accent: MpAccent.sky,
+                        icon: CupertinoIcons.globe,
+                      ),
+                    if (v.ubicacion != null)
+                      MpTag(
+                        label: v.ubicacion!,
+                        icon: CupertinoIcons.placemark,
+                      ),
+                    if (v.jornada != null)
+                      MpTag(label: v.jornada!, icon: CupertinoIcons.clock),
+                    if (v.confidencial)
+                      MpTag(
+                        label: tr('Confidencial'),
+                        accent: MpAccent.violet,
+                        icon: CupertinoIcons.eye_slash,
+                      ),
+                  ],
+                ),
+                if (v.salario != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    v.salario!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: d.text,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            decoration: BoxDecoration(
+              color: d.page,
+              border: Border(top: BorderSide(color: d.border)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(14),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  CupertinoIcons.person_2_fill,
+                  size: 15,
+                  color: v.candidatos > 0 ? accent.color : d.text3,
+                ),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    _data.conteoNoDisponible
+                        ? tr('Candidatos no disponibles')
+                        : '${v.candidatos} '
+                            '${tr(v.candidatos == 1 ? 'candidato' : 'candidatos')}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: v.candidatos > 0 ? d.text : d.text2,
+                    ),
+                  ),
+                ),
+                Text(
+                  tr('Ver detalle'),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: d.accent,
+                  ),
+                ),
+                const SizedBox(width: 3),
+                Icon(CupertinoIcons.chevron_right, size: 12, color: d.accent),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _fila(Vacante vacante) {

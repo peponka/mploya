@@ -507,16 +507,19 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
           label: tr('Candidatos'),
           value: '${_data.contarDe(ActividadTipo.candidatos)}',
           icon: CupertinoIcons.person,
+          accent: MpAccent.blue,
         ),
         MpStatCard(
           label: tr('Entrevistas'),
           value: '${_data.contarDe(ActividadTipo.entrevistas)}',
           icon: CupertinoIcons.calendar,
+          accent: MpAccent.teal,
         ),
         MpStatCard(
           label: tr('Vacantes'),
           value: '${_data.contarDe(ActividadTipo.vacantes)}',
           icon: CupertinoIcons.briefcase,
+          accent: MpAccent.amber,
         ),
       ]);
     }

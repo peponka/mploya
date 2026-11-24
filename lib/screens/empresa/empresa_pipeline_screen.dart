@@ -369,6 +369,11 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
   Widget build(BuildContext context) {
     final visibles = _loading ? const <CandidatoPipeline>[] : _visibles;
 
+    // Escritorio: tablero por etapas (rediseño 24/11/2026).
+    if (MpShellScope.isDesktop(context) && !_loading && _data.total > 0) {
+      return MpSurface(style: MpSurfaceStyle.light, child: _tablero());
+    }
+
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: SafeArea(
@@ -780,6 +785,304 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  // ── Tablero de escritorio ─────────────────────────────────────────────────
+
+  static MpAccent _acentoEtapa(EtapaPipeline e) => switch (e) {
+        EtapaPipeline.nuevos => MpAccent.blue,
+        EtapaPipeline.vistos => MpAccent.sky,
+        EtapaPipeline.entrevista => MpAccent.amber,
+        EtapaPipeline.oferta => MpAccent.violet,
+        EtapaPipeline.contratados => MpAccent.teal,
+        EtapaPipeline.descartados => MpAccent.rose,
+      };
+
+  /// Una columna por etapa, como un tablero de selección: de un vistazo se ve
+  /// cuánta gente hay en cada paso y se la mueve desde su tarjeta.
+  Widget _tablero() {
+    final d = MpDesk.of(context);
+    final q = _query.trim().toLowerCase();
+    final filtrados = _data.candidatos.where((c) {
+      if (q.isEmpty) return true;
+      return _nombre(c).toLowerCase().contains(q) ||
+          c.usuario.headline.toLowerCase().contains(q) ||
+          (c.vacante ?? '').toLowerCase().contains(q);
+    }).toList();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        MpTokens.screenPadding,
+        0,
+        MpTokens.screenPadding,
+        MpTokens.space16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              SizedBox(
+                width: 360,
+                child: MpTextField(
+                  controller: _buscador,
+                  placeholder: tr('Buscar por nombre, puesto o vacante…'),
+                  icon: CupertinoIcons.search,
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                tr(_data.total == 1 ? '{1} candidato en total' : '{1} candidatos en total', {'1': _data.total}),
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w500,
+                  color: d.text2,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const gap = 14.0;
+                final etapas = EtapaPipeline.values;
+                final ancho = ((constraints.maxWidth - gap * (etapas.length - 1)) /
+                        etapas.length)
+                    .clamp(230.0, 320.0)
+                    .toDouble();
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var i = 0; i < etapas.length; i++) ...[
+                        if (i > 0) const SizedBox(width: gap),
+                        SizedBox(
+                          width: ancho,
+                          height: constraints.maxHeight,
+                          child: _columna(
+                            etapas.elementAt(i),
+                            filtrados
+                                .where((c) => c.etapa == etapas.elementAt(i))
+                                .toList(),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _columna(EtapaPipeline etapa, List<CandidatoPipeline> gente) {
+    final d = MpDesk.of(context);
+    final a = _acentoEtapa(etapa);
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEF1F5),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 3,
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
+            decoration: BoxDecoration(
+              color: a.color,
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(3),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 12, 10),
+            child: Row(
+              children: [
+                Icon(etapa.icono, size: 15, color: a.color),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    etapa.etiqueta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: d.text,
+                    ),
+                  ),
+                ),
+                Container(
+                  constraints: const BoxConstraints(minWidth: 22),
+                  height: 22,
+                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: a.soft,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Text(
+                    '${gente.length}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: a.color,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: gente.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                    child: Container(
+                      height: 72,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: d.borderStrong),
+                      ),
+                      child: Text(
+                        tr('Nadie en esta etapa'),
+                        style: TextStyle(fontSize: 12.5, color: d.text3),
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                    itemCount: gente.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (context, i) => _tarjetaTablero(gente[i], a),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tarjetaTablero(CandidatoPipeline c, MpAccent a) {
+    final d = MpDesk.of(context);
+    final confidencial = _esConfidencial(c);
+    final nombre = _nombre(c);
+    return MpDeskCard(
+      onTap: () => _acciones(c),
+      accentOnHover: a.color,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              MpInitialsAvatar(
+                name: nombre,
+                size: 34,
+                imageUrl: confidencial ? null : c.usuario.avatarUrl,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      nombre,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: d.text,
+                      ),
+                    ),
+                    if (c.usuario.headline.isNotEmpty)
+                      Text(
+                        c.usuario.headline,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: d.text2),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (c.vacante != null) ...[
+            const SizedBox(height: 10),
+            MpTag(label: c.vacante!, icon: CupertinoIcons.briefcase),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              _miniAccion(
+                CupertinoIcons.arrow_right_arrow_left,
+                tr('Mover'),
+                a.color,
+                () => _moverEtapa(c, nombre),
+              ),
+              const Spacer(),
+              _miniAccion(
+                CupertinoIcons.chat_bubble,
+                null,
+                d.text2,
+                () => Navigator.of(context).push(
+                  CupertinoPageRoute(
+                    builder: (_) => ChatInmailScreen(targetUser: c.usuario),
+                  ),
+                ),
+              ),
+              _miniAccion(
+                CupertinoIcons.ellipsis,
+                null,
+                d.text2,
+                () => _acciones(c),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _miniAccion(
+    IconData icon,
+    String? label,
+    Color color,
+    VoidCallback onTap,
+  ) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: color),
+            if (label != null) ...[
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -198,14 +198,15 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!MpShellScope.isDesktop(context)) _greeting(wide),
+        if (!MpShellScope.isDesktop(context))
+          _greeting(wide)
+        else
+          _heroEscritorio(),
         if (_data.perfilIncompleto) ...[
-          if (!MpShellScope.isDesktop(context))
-            SizedBox(height: wide ? MpTokens.space20 : MpTokens.space16),
+          SizedBox(height: wide ? MpTokens.space20 : MpTokens.space16),
           _bannerPerfilIncompleto(),
         ],
-        if (!MpShellScope.isDesktop(context) || _data.perfilIncompleto)
-          SizedBox(height: wide ? MpTokens.space24 : MpTokens.space20),
+        SizedBox(height: wide ? MpTokens.space24 : MpTokens.space20),
         _kpiRow(wide),
         SizedBox(height: wide ? MpTokens.space32 : MpTokens.space24),
         // PIPELINE GENERAL — oculto mientras el pipeline ATS no esté soportado
@@ -244,6 +245,29 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
   }
 
   // ── 1. Saludo ─────────────────────────────────────────────────────────────
+
+  /// Portada de escritorio: saludo, un resumen en una frase y las dos
+  /// acciones más usadas, sobre el degradado de marca.
+  Widget _heroEscritorio() {
+    final name =
+        _data.companyName.isEmpty ? tr('tu empresa') : _data.companyName;
+    final enProceso = _data.candidatosEnProceso;
+    final activas = _data.vacantesActivas;
+    return MpHeroBanner(
+      title: tr('Hola, {1}', {'1': name}),
+      subtitle: enProceso == 0 && activas == 0
+          ? tr('Publicá tu primera vacante y empezá a recibir videos de candidatos.')
+          : tr('Tenés {1} candidatos en proceso y {2} vacantes activas.', {
+              '1': enProceso,
+              '2': activas,
+            }),
+      primaryLabel: tr('Publicar vacante'),
+      primaryIcon: CupertinoIcons.add,
+      onPrimary: () => _push(const EmpresaPublicarVacanteScreen()),
+      secondaryLabel: tr('Ver candidatos'),
+      onSecondary: () => _push(const EmpresaPipelineScreen()),
+    );
+  }
 
   Widget _greeting(bool wide) {
     final s = context.mp;
@@ -377,13 +401,14 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
 
     if (MpShellScope.isDesktop(context)) {
       return MpStatRow(cards: [
-        for (final k in kpis)
+        for (var i = 0; i < kpis.length; i++)
           MpStatCard(
-            label: k.label.replaceAll('\n', ' '),
-            value: '${k.value}',
-            icon: k.icon,
-            link: k.link,
-            onTap: k.onTap,
+            label: kpis[i].label.replaceAll('\n', ' '),
+            value: '${kpis[i].value}',
+            icon: kpis[i].icon,
+            accent: MpAccent.at(i),
+            link: kpis[i].link,
+            onTap: kpis[i].onTap,
           ),
       ]);
     }

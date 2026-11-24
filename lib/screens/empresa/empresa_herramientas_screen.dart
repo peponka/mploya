@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:flutter/cupertino.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
@@ -333,8 +334,8 @@ class EmpresaHerramientasScreen extends StatelessWidget {
     // del ícono flotando al centro de una caja alta.
     if (MpShellScope.isDesktop(context)) {
       final d = MpDesk.of(context);
-      return MpCard(
-        radius: MpDesk.radius,
+      return MpDeskCard(
+        accentOnHover: acceso.color,
         padding: const EdgeInsets.all(16),
         onTap: () => _push(context, acceso.destino),
         child: Row(
@@ -343,10 +344,10 @@ class EmpresaHerramientasScreen extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: d.accentSoft,
-                borderRadius: BorderRadius.circular(9),
+                color: acceso.color.withValues(alpha: 0.11),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(acceso.icon, size: 18, color: d.accent),
+              child: Icon(acceso.icon, size: 18, color: acceso.color),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -420,6 +421,23 @@ class EmpresaHerramientasScreen extends StatelessWidget {
   // ── Listas de herramientas ────────────────────────────────────────────────
 
   Widget _herramientasIA(BuildContext context) {
+    if (MpShellScope.isDesktop(context)) {
+      return _grillaEscritorio(context, destacarPrimera: true, items: [
+        (CupertinoIcons.sparkles, MpAccent.blue, tr('Match IA'),
+            tr('Encontrá candidatos ideales mucho más rápido.'),
+            const EmpresaTalentFeedScreen()),
+        (CupertinoIcons.doc_text, MpAccent.violet, tr('Redacción con IA'),
+            tr('Creá descripciones de puesto en segundos.'),
+            const EmpresaPublicarVacanteScreen()),
+        (CupertinoIcons.search, MpAccent.teal, tr('Buscar talento'),
+            tr('Buscá por habilidad o dejá que la IA recomiende.'),
+            const EmpresaBusquedaScreen()),
+        (CupertinoIcons.chart_bar_alt_fill, MpAccent.amber,
+            tr('Seguimiento de candidatos'),
+            tr('En qué etapa está cada proceso abierto.'),
+            const EmpresaPipelineScreen()),
+      ]);
+    }
     return MpRowGroup(
       dividerIndent: 62,
       rows: [
@@ -463,7 +481,241 @@ class EmpresaHerramientasScreen extends StatelessWidget {
     );
   }
 
+  /// Grilla de herramientas de escritorio. La primera puede ir destacada con
+  /// el degradado de marca.
+  Widget _grillaEscritorio(
+    BuildContext context, {
+    required List<(IconData, MpAccent, String, String, Widget)> items,
+    bool destacarPrimera = false,
+    int columnas = 4,
+    bool compacto = false,
+  }) {
+    final d = MpDesk.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 16.0;
+        final cols = constraints.maxWidth < 900 ? 2 : columnas;
+        final w = (constraints.maxWidth - gap * (cols - 1)) / cols;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              SizedBox(
+                width: w,
+                child: Builder(builder: (context) {
+                  final (icon, accent, titulo, sub, destino) = items[i];
+                  final destacada = destacarPrimera && i == 0;
+                  if (compacto) {
+                    return MpDeskCard(
+                      onTap: () => _push(context, destino),
+                      accentOnHover: accent.color,
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: accent.soft,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(icon, size: 18, color: accent.color),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  titulo,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: d.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  sub,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: d.text2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            CupertinoIcons.chevron_right,
+                            size: 13,
+                            color: d.text3,
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  final contenido = Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: destacada
+                              ? const Color(0x26FFFFFF)
+                              : accent.soft,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          icon,
+                          size: 20,
+                          color: destacada
+                              ? const Color(0xFFFFFFFF)
+                              : accent.color,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        titulo,
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: destacada ? const Color(0xFFFFFFFF) : d.text,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        sub,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.45,
+                          color: destacada
+                              ? const Color(0xD9FFFFFF)
+                              : d.text2,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Text(
+                            tr('Abrir'),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: destacada
+                                  ? const Color(0xFFFFFFFF)
+                                  : accent.color,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            CupertinoIcons.arrow_right,
+                            size: 13,
+                            color: destacada
+                                ? const Color(0xFFFFFFFF)
+                                : accent.color,
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                  if (destacada) {
+                    return GestureDetector(
+                      onTap: () => _push(context, destino),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: Container(
+                          height: 196,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            gradient: kMpHeroGradient,
+                            borderRadius: BorderRadius.circular(14),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Color(0x331F5ED9),
+                                blurRadius: 18,
+                                offset: Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: contenido,
+                        ),
+                      ),
+                    );
+                  }
+                  return MpDeskCard(
+                    onTap: () => _push(context, destino),
+                    accentOnHover: accent.color,
+                    padding: const EdgeInsets.all(20),
+                    child: SizedBox(height: 156, child: contenido),
+                  );
+                }),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _masHerramientas(BuildContext context) {
+    if (MpShellScope.isDesktop(context)) {
+      return _grillaEscritorio(context, columnas: 3, compacto: true, items: [
+        (CupertinoIcons.speaker_2_fill, MpAccent.blue, tr('Publicar vacante'),
+            tr('Creá y publicá una nueva búsqueda.'),
+            const EmpresaPublicarVacanteScreen()),
+        (CupertinoIcons.briefcase, MpAccent.sky, tr('Mis vacantes'),
+            tr('Gestioná tus vacantes publicadas.'),
+            const EmpresaVacantesScreen()),
+        (CupertinoIcons.folder, MpAccent.teal, tr('Base de talento'),
+            tr('Administrá tus candidatos guardados.'),
+            const EmpresaGuardadosScreen()),
+        (CupertinoIcons.slider_horizontal_3, MpAccent.violet,
+            tr('Filtros avanzados'),
+            tr('Buscá talento por habilidad, ciudad y distancia.'),
+            const EmpresaFiltrosScreen()),
+        (CupertinoIcons.checkmark_seal, MpAccent.amber,
+            tr('Verificación de empresa'),
+            tr('Tu nivel de verificación y su historial.'),
+            const EmpresaVerificacionScreen()),
+        (CupertinoIcons.lock_fill, MpAccent.rose, tr('Talento confidencial'),
+            tr('Perfiles reservados y tus créditos de desbloqueo.'),
+            const EmpresaConfidencialesScreen()),
+        (CupertinoIcons.building_2_fill, MpAccent.blue, tr('Perfil de empresa'),
+            tr('Así te ven los candidatos.'), const EmpresaPerfilScreen()),
+        (CupertinoIcons.creditcard, MpAccent.violet, tr('Créditos'),
+            tr('Tu saldo y los perfiles que desbloqueaste.'),
+            const EmpresaCreditosScreen()),
+        (CupertinoIcons.paperplane, MpAccent.sky, tr('Ofertas'),
+            tr('Candidatos con oferta, por vacante.'),
+            const EmpresaOfertasScreen()),
+        (CupertinoIcons.check_mark_circled_solid, MpAccent.teal,
+            tr('Contrataciones'),
+            tr('Personas registradas como contratadas en tu proceso.'),
+            const EmpresaContratacionesScreen()),
+        (CupertinoIcons.chart_bar_square, MpAccent.amber,
+            tr('Rendimiento de vacantes'),
+            tr('Cuáles atraen candidatos y cuáles no.'),
+            const EmpresaRendimientoScreen()),
+        (CupertinoIcons.videocam_fill, MpAccent.rose, tr('Video de tu empresa'),
+            tr('Contales quiénes son en 60 segundos.'),
+            const EmpresaVideoPitchScreen()),
+        (CupertinoIcons.slider_horizontal_3, MpAccent.slate,
+            tr('Configuración de empresa'),
+            tr('Notificaciones y preferencias de reclutamiento.'),
+            const EmpresaConfiguracionScreen()),
+        (CupertinoIcons.person_crop_circle, MpAccent.slate,
+            tr('Cuenta y seguridad'),
+            tr('Contraseña, privacidad, tema y cerrar sesión.'),
+            const SettingsScreen()),
+      ]);
+    }
     return MpRowGroup(
       dividerIndent: 62,
       rows: [

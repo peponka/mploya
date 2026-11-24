@@ -531,8 +531,13 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
 
     if (MpShellScope.isDesktop(context)) {
       return MpStatRow(cards: [
-        for (final it in items)
-          MpStatCard(label: it.etiqueta, value: it.valor, icon: it.icon),
+        for (var i = 0; i < items.length; i++)
+          MpStatCard(
+            label: items[i].etiqueta,
+            value: items[i].valor,
+            icon: items[i].icon,
+            accent: MpAccent.at(i),
+          ),
       ]);
     }
 
@@ -609,16 +614,134 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
         const SizedBox(height: MpTokens.space12),
         // En tarjeta, igual que el "Sobre el candidato" del perfil de candidato:
         // las dos fichas del producto tienen que leerse iguales.
-        SizedBox(
-          width: double.infinity,
-          child: MpCard(
-            child: Text(
-              _data!.empresa.about!,
-              style: MpTokens.body.copyWith(color: s.textSecondary),
+        if (MpShellScope.isDesktop(context))
+          _sobreEscritorio(_data!.empresa.about!)
+        else
+          SizedBox(
+            width: double.infinity,
+            child: MpCard(
+              child: Text(
+                _data!.empresa.about!,
+                style: MpTokens.body.copyWith(color: s.textSecondary),
+              ),
             ),
           ),
-        ),
       ],
+    );
+  }
+
+  /// "Sobre la empresa" en escritorio: el texto libre como párrafo y las
+  /// líneas del tipo "Tamaño: 20 empleados" (que guarda el formulario viejo,
+  /// con emoji adelante) como una grilla de datos con su ícono.
+  Widget _sobreEscritorio(String about) {
+    final d = MpDesk.of(context);
+    final parrafos = <String>[];
+    final datos = <(String, String)>[];
+    final dato = RegExp(r'^[^\p{L}\p{N}]*([\p{L} ]{2,24}):\s*(.+)$', unicode: true);
+    for (final linea in about.split('\n')) {
+      final l = linea.trim();
+      if (l.isEmpty || RegExp(r'^[-_—=\s]+$').hasMatch(l)) continue;
+      final m = dato.firstMatch(l);
+      if (m != null) {
+        datos.add((m.group(1)!.trim(), m.group(2)!.trim()));
+      } else {
+        parrafos.add(l);
+      }
+    }
+    IconData iconoDe(String k) {
+      final x = k.toLowerCase();
+      if (x.contains('tama') || x.contains('size') || x.contains('emple')) {
+        return CupertinoIcons.person_3;
+      }
+      if (x.contains('fund') || x.contains('found')) return CupertinoIcons.calendar;
+      if (x.contains('ubic') || x.contains('loca')) return CupertinoIcons.placemark;
+      if (x.contains('modal')) return CupertinoIcons.house;
+      if (x.contains('web') || x.contains('sitio')) return CupertinoIcons.globe;
+      if (x.contains('tipo') || x.contains('type')) return CupertinoIcons.building_2_fill;
+      return CupertinoIcons.info_circle;
+    }
+
+    return MpDeskCard(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (parrafos.isNotEmpty)
+            Text(
+              parrafos.join('\n'),
+              style: TextStyle(fontSize: 14.5, height: 1.6, color: d.text),
+            ),
+          if (datos.isNotEmpty) ...[
+            if (parrafos.isNotEmpty) const SizedBox(height: 18),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                const gap = 12.0;
+                final cols = constraints.maxWidth > 800 ? 3 : 2;
+                final w = (constraints.maxWidth - gap * (cols - 1)) / cols;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (var i = 0; i < datos.length; i++)
+                      SizedBox(
+                        width: w,
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: d.page,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 34,
+                                height: 34,
+                                decoration: BoxDecoration(
+                                  color: MpAccent.at(i).soft,
+                                  borderRadius: BorderRadius.circular(9),
+                                ),
+                                child: Icon(
+                                  iconoDe(datos[i].$1),
+                                  size: 16,
+                                  color: MpAccent.at(i).color,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      datos[i].$1,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: d.text3,
+                                      ),
+                                    ),
+                                    Text(
+                                      datos[i].$2,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: d.text,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ],
+      ),
     );
   }
 

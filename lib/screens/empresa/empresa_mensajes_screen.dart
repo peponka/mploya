@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart' show SystemMouseCursors;
 
 import '../../models/models.dart';
 import '../../widgets/ds/mploya_ds.dart';
@@ -39,6 +40,9 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
 
   /// 0 = Todos · 1 = Sin leer
   int _filtro = 0;
+
+  /// Conversación abierta en el panel derecho (solo escritorio).
+  Conversacion? _abierta;
 
   @override
   void initState() {
@@ -104,6 +108,9 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (MpShellScope.isDesktop(context) && !_loading) {
+      return MpSurface(style: MpSurfaceStyle.light, child: _dosPaneles());
+    }
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: SafeArea(
@@ -121,6 +128,256 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
                   Expanded(child: _lista()),
                 ],
               ),
+      ),
+    );
+  }
+
+  // ── Escritorio: lista + conversación (rediseño 24/11/2026) ──────────────────
+
+  Widget _dosPaneles() {
+    final d = MpDesk.of(context);
+    final visibles = _visibles;
+    final abierta = _abierta;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        MpTokens.screenPadding,
+        0,
+        MpTokens.screenPadding,
+        MpTokens.space16,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: 360,
+            decoration: BoxDecoration(
+              color: d.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: d.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+                  child: MpTextField(
+                    controller: _buscador,
+                    placeholder: tr('Buscar conversación…'),
+                    icon: CupertinoIcons.search,
+                    onChanged: (v) => setState(() => _query = v),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                  child: MpSegmentedFilter(
+                    options: [
+                      MpFilterOption(tr('Todos'),
+                          count: _data.conversaciones.length),
+                      MpFilterOption(tr('Sin leer'),
+                          count: _data.totalSinLeer),
+                    ],
+                    selectedIndex: _filtro,
+                    onChanged: (i) => setState(() => _filtro = i),
+                  ),
+                ),
+                Container(height: 1, color: d.border),
+                Expanded(
+                  child: visibles.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              _data.conversaciones.isEmpty
+                                  ? tr('Todavía no tenés conversaciones')
+                                  : tr('Sin resultados'),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 13.5, color: d.text2),
+                            ),
+                          ),
+                        )
+                      : ListView.builder(
+                          padding: const EdgeInsets.all(6),
+                          itemCount: visibles.length,
+                          itemBuilder: (context, i) =>
+                              _filaEscritorio(visibles[i]),
+                        ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: d.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: d.border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: abierta == null
+                  ? _sinConversacion()
+                  : ChatInmailScreen(
+                      key: ValueKey(abierta.otroId),
+                      targetUser: NexUser(
+                        id: abierta.otroId,
+                        name: abierta.nombre,
+                        headline: abierta.headline,
+                        avatarUrl: abierta.avatar,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sinConversacion() {
+    final d = MpDesk.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: const BoxDecoration(
+              color: Color(0xFFEAF1FD),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              CupertinoIcons.chat_bubble_2_fill,
+              size: 28,
+              color: d.accent,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            tr('Elegí una conversación'),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: d.text,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            tr('Tus mensajes con candidatos aparecen acá.'),
+            style: TextStyle(fontSize: 13.5, color: d.text2),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filaEscritorio(Conversacion c) {
+    final d = MpDesk.of(context);
+    final activa = _abierta?.otroId == c.otroId;
+    final noLeido = c.sinLeer > 0;
+    final nombre = c.confidencial ? tr('Candidato confidencial') : c.nombre;
+    return _FilaHover(
+      selected: activa,
+      onTap: () {
+        setState(() => _abierta = c);
+        // Al abrirla se marcan leídos: se refresca el contador al rato.
+        if (noLeido) {
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted) _load();
+          });
+        }
+      },
+      child: Row(
+        children: [
+          c.confidencial
+              ? Container(
+                  width: 42,
+                  height: 42,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF1EBFE),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    CupertinoIcons.lock_fill,
+                    size: 17,
+                    color: Color(0xFF7C3AED),
+                  ),
+                )
+              : MpInitialsAvatar(name: c.nombre, size: 42, imageUrl: c.avatar),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        nombre,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight:
+                              noLeido ? FontWeight.w700 : FontWeight.w600,
+                          color: d.text,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      c.hora,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: noLeido ? d.accent : d.text3,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        c.ultimoMensaje,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: noLeido ? d.text : d.text2,
+                          fontWeight:
+                              noLeido ? FontWeight.w600 : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    if (noLeido) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        constraints: const BoxConstraints(minWidth: 18),
+                        height: 18,
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: d.accent,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Text(
+                          '${c.sinLeer}',
+                          style: const TextStyle(
+                            color: Color(0xFFFFFFFF),
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -373,6 +630,50 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FilaHover extends StatefulWidget {
+  const _FilaHover({
+    required this.child,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final Widget child;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  State<_FilaHover> createState() => _FilaHoverState();
+}
+
+class _FilaHoverState extends State<_FilaHover> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = MpDesk.of(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: BoxDecoration(
+            color: widget.selected
+                ? d.accentSoft
+                : (_hover ? d.hover : const Color(0x00000000)),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: widget.child,
+        ),
       ),
     );
   }
