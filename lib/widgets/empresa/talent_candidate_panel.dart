@@ -10,6 +10,7 @@ import '../../screens/empresa/empresa_pipeline_screen.dart';
 import '../../screens/scheduling_screen.dart';
 import '../../theme/mploya_tokens.dart';
 import '../ds/mploya_ds.dart';
+import '../ds/mp_desk.dart';
 
 /// Panel lateral del feed de talento en escritorio.
 ///
@@ -121,13 +122,10 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpAvatar(
+                      MpInitialsAvatar(
                         name: name,
                         size: 52,
-                        image: !confidential &&
-                                (c.avatarUrl ?? '').isNotEmpty
-                            ? NetworkImage(c.avatarUrl!)
-                            : null,
+                        imageUrl: confidential ? null : c.avatarUrl,
                       ),
                       const SizedBox(width: 14),
                       Expanded(

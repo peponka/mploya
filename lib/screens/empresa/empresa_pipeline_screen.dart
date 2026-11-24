@@ -852,7 +852,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                 final etapas = EtapaPipeline.values;
                 final ancho = ((constraints.maxWidth - gap * (etapas.length - 1)) /
                         etapas.length)
-                    .clamp(230.0, 320.0)
+                    .clamp(176.0, 320.0)
                     .toDouble();
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,

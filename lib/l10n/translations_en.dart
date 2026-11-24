@@ -2075,6 +2075,7 @@ const Map<String, String> translationsEn = {
   'Sala lista': 'Room ready',
   'Salario': 'Salary',
   'Salario esperado': 'Expected salary',
+  'Salario no informado': 'Salary not specified',
   'Salir': 'Leave',
   'Saltar': 'Skip',
   'Saltar por ahora': 'Skip for now',

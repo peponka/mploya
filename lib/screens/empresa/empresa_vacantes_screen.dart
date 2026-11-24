@@ -583,6 +583,14 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                       ),
                     ),
                     const Spacer(),
+                    if (v.confidencial) ...[
+                      MpTag(
+                        label: tr('Confidencial'),
+                        accent: MpAccent.violet,
+                        icon: CupertinoIcons.eye_slash,
+                      ),
+                      const SizedBox(width: 6),
+                    ],
                     if (v.estado != VacanteEstado.desconocido)
                       MpTag(
                         label: activa ? tr('Activa') : tr('Pausada'),
@@ -596,7 +604,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                   v.titulo.isEmpty
                       ? v.titulo
                       : v.titulo[0].toUpperCase() + v.titulo.substring(1),
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 16.5,
@@ -614,7 +622,12 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                Wrap(
+                // Una sola línea de etiquetas: así todas las tarjetas de la
+                // grilla tienen la misma altura.
+                SizedBox(
+                  height: 25,
+                  child: ClipRect(
+                    child: Wrap(
                   spacing: 6,
                   runSpacing: 6,
                   children: [
@@ -631,27 +644,22 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                       ),
                     if (v.jornada != null)
                       MpTag(label: v.jornada!, icon: CupertinoIcons.clock),
-                    if (v.confidencial)
-                      MpTag(
-                        label: tr('Confidencial'),
-                        accent: MpAccent.violet,
-                        icon: CupertinoIcons.eye_slash,
-                      ),
                   ],
-                ),
-                if (v.salario != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    v.salario!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: d.text,
                     ),
                   ),
-                ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  v.salario ?? tr('Salario no informado'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight:
+                        v.salario != null ? FontWeight.w600 : FontWeight.w400,
+                    color: v.salario != null ? d.text : d.text3,
+                  ),
+                ),
               ],
             ),
           ),

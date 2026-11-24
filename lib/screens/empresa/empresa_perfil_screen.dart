@@ -640,7 +640,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
     final dato = RegExp(r'^[^\p{L}\p{N}]*([\p{L} ]{2,24}):\s*(.+)$', unicode: true);
     for (final linea in about.split('\n')) {
       final l = linea.trim();
-      if (l.isEmpty || RegExp(r'^[-_—=\s]+$').hasMatch(l)) continue;
+      if (l.isEmpty || RegExp(r'^[-_—=─━\s]+$').hasMatch(l)) continue;
       final m = dato.firstMatch(l);
       if (m != null) {
         datos.add((m.group(1)!.trim(), m.group(2)!.trim()));

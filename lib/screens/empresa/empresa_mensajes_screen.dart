@@ -61,10 +61,12 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
+  /// [silencioso]: refresca contadores sin tapar la pantalla con el
+  /// indicador de carga (al abrir una conversación en escritorio).
+  Future<void> _load({bool silencioso = false}) async {
     if (widget.previewData != null) return;
     if (!mounted) return;
-    setState(() => _loading = true);
+    if (!silencioso) setState(() => _loading = true);
     final data = await loadEmpresaConversaciones();
     if (!mounted) return;
     setState(() {
@@ -283,7 +285,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
         // Al abrirla se marcan leídos: se refresca el contador al rato.
         if (noLeido) {
           Future.delayed(const Duration(seconds: 2), () {
-            if (mounted) _load();
+            if (mounted) _load(silencioso: true);
           });
         }
       },

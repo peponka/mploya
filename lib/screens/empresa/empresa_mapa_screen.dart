@@ -449,13 +449,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
       onTap: () => setState(() => _seleccionado = activo ? null : c.id),
       child: Row(
         children: [
-          MpAvatar(
-            name: c.nombre,
-            size: 38,
-            image: (c.avatar?.isNotEmpty ?? false)
-                ? NetworkImage(c.avatar!)
-                : null,
-          ),
+          MpInitialsAvatar(name: c.nombre, size: 38, imageUrl: c.avatar),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
