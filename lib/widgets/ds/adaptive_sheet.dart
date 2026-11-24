@@ -237,7 +237,7 @@ class _MenuLayoutDelegate extends SingleChildLayoutDelegate {
     }
     // Horizontal: el menú arranca un poco a la izquierda del clic.
     var x = p.dx - 28;
-    x = x.clamp(_margin, size.width - child.width - _margin);
+    x = x.clamp(_margin, size.width - child.width - _margin).toDouble();
     // Vertical: abajo del clic si entra; si no, arriba; si tampoco, pegado
     // al borde que más espacio deja.
     double y;
@@ -246,9 +246,11 @@ class _MenuLayoutDelegate extends SingleChildLayoutDelegate {
     } else if (p.dy - _gap - child.height >= _margin) {
       y = p.dy - _gap - child.height;
     } else {
-      y = (size.height - child.height - _margin).clamp(_margin, double.infinity);
+      y = (size.height - child.height - _margin)
+          .clamp(_margin, double.infinity)
+          .toDouble();
     }
-    return Offset(x.toDouble(), y);
+    return Offset(x, y);
   }
 
   @override

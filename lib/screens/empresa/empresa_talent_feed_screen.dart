@@ -470,7 +470,7 @@ class _EmpresaTalentFeedScreenState
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final videoWidth =
-                      (constraints.maxHeight * 9 / 16).clamp(280.0, 440.0);
+                      (constraints.maxHeight * 9 / 16).clamp(280.0, 440.0).toDouble();
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -480,7 +480,9 @@ class _EmpresaTalentFeedScreenState
                         child: ClipRRect(
                           borderRadius:
                               BorderRadius.circular(MpTokens.radiusLG),
-                          child: ColoredBox(
+                          child: MpSurface(
+                            style: MpSurfaceStyle.dark,
+                            child: ColoredBox(
                             color: MpTokens.darkBg,
                             child: loading
                                 ? const Center(
@@ -492,6 +494,7 @@ class _EmpresaTalentFeedScreenState
                                 : rows.isEmpty
                                     ? _empty()
                                     : _pager(rows, overlay: false),
+                          ),
                           ),
                         ),
                       ),

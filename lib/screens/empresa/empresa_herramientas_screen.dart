@@ -317,7 +317,10 @@ class EmpresaHerramientasScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(width: MpTokens.space8),
+            if (i > 0)
+              SizedBox(
+                width: MpShellScope.isDesktop(context) ? 14 : MpTokens.space8,
+              ),
             Expanded(child: _accesoCard(context, items[i])),
           ],
         ],
@@ -326,6 +329,55 @@ class EmpresaHerramientasScreen extends StatelessWidget {
   }
 
   Widget _accesoCard(BuildContext context, _Acceso acceso) {
+    // Escritorio: tarjeta con ícono a la izquierda y texto alineado, en vez
+    // del ícono flotando al centro de una caja alta.
+    if (MpShellScope.isDesktop(context)) {
+      final d = MpDesk.of(context);
+      return MpCard(
+        radius: MpDesk.radius,
+        padding: const EdgeInsets.all(16),
+        onTap: () => _push(context, acceso.destino),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: d.accentSoft,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(acceso.icon, size: 18, color: d.accent),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    acceso.titulo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MpTokens.label.copyWith(
+                      color: d.text,
+                      fontSize: 14,
+                    ),
+                  ),
+                  if (acceso.pie != null)
+                    Text(
+                      acceso.pie!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: MpTokens.caption.copyWith(color: d.text2),
+                    ),
+                ],
+              ),
+            ),
+            Icon(CupertinoIcons.chevron_right, size: 14, color: d.text3),
+          ],
+        ),
+      );
+    }
     final s = context.mp;
 
     return MpCard(
