@@ -1,59 +1,35 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import 'ds/adaptive_sheet.dart';
 
 import '../l10n/tr.dart';
 import '../theme/mploya_tokens.dart';
 
-/// Hoja para elegir idioma: Automático (idioma del teléfono) o uno fijo.
-/// Al elegir, la app se reconstruye con los textos nuevos.
-Future<void> showLanguageSheet(BuildContext context) {
+/// Elegir idioma: Automático (idioma del dispositivo) o uno fijo.
+/// En la compu es un menú flotante junto al botón; en el celular, la hoja de
+/// iOS. Al elegir, la app se reconstruye con los textos nuevos.
+Future<void> showLanguageSheet(BuildContext context) async {
   final current = languagePreference.value;
-  CupertinoActionSheetAction option(String value, String label,
-      {String? detail}) {
-    final selected = current == value;
-    return CupertinoActionSheetAction(
-      onPressed: () {
-        Navigator.pop(context);
-        if (!selected) setLanguagePreference(value);
-      },
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Flexible(
-            child: Text(
-              detail == null ? label : '$label · $detail',
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (selected) ...[
-            const SizedBox(width: 8),
-            const Icon(CupertinoIcons.checkmark_alt, size: 18),
-          ],
-        ],
+  final choice = await showMpMenu<String>(
+    context,
+    title: tr('Idioma'),
+    message: tr('Cambia los textos de la app. Los videos, vacantes y mensajes quedan como los escribió cada persona.'),
+    cancelLabel: tr('Cancelar'),
+    items: [
+      MpMenuItem(
+        value: 'auto',
+        label: tr('Automático'),
+        detail: kLanguageNames[deviceLanguage()],
+        selected: current == 'auto',
       ),
-    );
-  }
-
-  return showCupertinoModalPopup<void>(
-    context: context,
-    builder: (ctx) => CupertinoActionSheet(
-      title: Text(tr('Idioma')),
-      message: Text(
-        tr('Cambia los textos de la app. Los videos, vacantes y mensajes quedan como los escribió cada persona.'),
-      ),
-      actions: [
-        option(
-          'auto',
-          tr('Automático'),
-          detail: kLanguageNames[deviceLanguage()],
+      for (final code in kAppLanguages)
+        MpMenuItem(
+          value: code,
+          label: kLanguageNames[code]!,
+          selected: current == code,
         ),
-        for (final code in kAppLanguages) option(code, kLanguageNames[code]!),
-      ],
-      cancelButton: CupertinoActionSheetAction(
-        onPressed: () => Navigator.pop(ctx),
-        child: Text(tr('Cancelar')),
-      ),
-    ),
+    ],
   );
+  if (choice != null && choice != current) setLanguagePreference(choice);
 }
 
 /// Pastilla chica con el globo y el idioma en uso ("ES ▾"), para las

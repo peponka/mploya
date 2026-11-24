@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import '../widgets/ds/adaptive_sheet.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/services.dart';
@@ -1217,29 +1218,97 @@ class _DesktopRail extends StatelessWidget {
             ),
           ),
           if (expanded)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
-              // Pie de la barra (nov 2026): se sacaron la tarjeta "Sin leer"
-              // (los contadores ya están en Mensajes y Alertas) y el botón
-              // "Perfil" (ya está en la lista). Así la lista entra completa
-              // en pantallas de notebook.
-              child: Column(
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: Color(0x1AFFFFFF))),
+              ),
+              // Pie de la barra: idioma y cambio de experiencia como controles
+              // discretos en una sola fila. Antes eran una pastilla y un
+              // segundo botón azul con brillo debajo de "Publicar vacante":
+              // dos botones primarios compitiendo y la lista tapada.
+              child: Row(
                 children: [
-                  const Center(child: LanguagePill(onDark: true)),
-                  const SizedBox(height: 10),
+                  const LanguagePill(onDark: true),
                   if (onToggleRole != null &&
                       _supportsRoleToggle(accountType)) ...[
-                    MployaPrimaryButton(
-                      label: _roleToggleLabel(accountType),
-                      icon: CupertinoIcons.arrow_2_circlepath,
-                      compact: true,
-                      onPressed: () => onToggleRole!(),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _SidebarQuietButton(
+                        icon: CupertinoIcons.arrow_2_circlepath,
+                        label: _roleToggleLabel(accountType),
+                        onTap: () => onToggleRole!(),
+                      ),
                     ),
                   ],
                 ],
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Botón secundario del pie de la barra lateral oscura: mismo alto y borde
+/// que la pastilla de idioma, para que lean como un solo grupo.
+class _SidebarQuietButton extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _SidebarQuietButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  State<_SidebarQuietButton> createState() => _SidebarQuietButtonState();
+}
+
+class _SidebarQuietButtonState extends State<_SidebarQuietButton> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: _hover ? const Color(0x14FFFFFF) : const Color(0x00000000),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0x59FFFFFF)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(widget.icon, size: 15, color: const Color(0xFFFFFFFF)),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'DM Sans',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFFFFFFF),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

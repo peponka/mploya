@@ -1,4 +1,5 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import 'ds/adaptive_sheet.dart';
 import '../models/models.dart';
 import '../services/block_user_service.dart';
 import 'moderation_sheet.dart';

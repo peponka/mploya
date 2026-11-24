@@ -1,4 +1,5 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import '../widgets/ds/adaptive_sheet.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'camera_screen.dart';
 import '../theme/app_theme.dart';

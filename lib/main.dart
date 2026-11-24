@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart'
     show kDebugMode, kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/cupertino.dart';
+import 'widgets/ds/adaptive_sheet.dart' show mpLastPointerPosition;
 import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -315,9 +316,15 @@ class MployaApp extends StatelessWidget {
                 isDark ? const Color(0xFF000000) : CupertinoColors.white;
             // Widgets Material dentro del CupertinoApp: misma tipografía y
             // paleta que mploya.ai (DM Sans + azul).
-            final content = Theme(
-              data: MployaTheme.materialTheme(dark: isDark),
-              child: child ?? const SizedBox.shrink(),
+            // El Listener guarda dónde se hizo clic para abrir los menús
+            // flotantes de escritorio al lado del botón (adaptive_sheet.dart).
+            final content = Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (e) => mpLastPointerPosition = e.position,
+              child: Theme(
+                data: MployaTheme.materialTheme(dark: isDark),
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
 
             // ── Web ancho: usar todo el viewport (layout web real). ──

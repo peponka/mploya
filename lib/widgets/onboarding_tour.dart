@@ -1,5 +1,6 @@
 import 'dart:math';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import 'ds/adaptive_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

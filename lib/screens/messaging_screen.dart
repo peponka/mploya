@@ -2,7 +2,8 @@ import 'dart:ui';
 import '../utils/user_columns.dart';
 import '../services/my_profile_service.dart';
 import 'dart:async';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import '../widgets/ds/adaptive_sheet.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
