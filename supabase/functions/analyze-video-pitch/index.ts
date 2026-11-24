@@ -1,17 +1,18 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { jwtDeRequest } from '../_shared/autorizacion.ts';
 import {
+  esTranscripcionReal,
+  MARCA_SIN_AUDIO,
+  descargarVideo,
+  transcribirConGemini,
+} from '../_shared/transcribe.ts';
 
 // Idioma de la respuesta: lo manda la app ('es' | 'pt' | 'en'). Sin dato, español.
 function idiomaLinea(lang: unknown): string {
   const nombre = lang === 'pt' ? 'portugués de Brasil' : lang === 'en' ? 'inglés' : 'español';
   return `\n\nEscribí toda tu respuesta en ${nombre}. Este pedido de idioma tiene prioridad sobre cualquier otro idioma mencionado antes.`;
 }
-  esTranscripcionReal,
-  MARCA_SIN_AUDIO,
-  descargarVideo,
-  transcribirConGemini,
-} from '../_shared/transcribe.ts';
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // analyze-video-pitch — Transcribe y evalúa con Gemini el video pitch de

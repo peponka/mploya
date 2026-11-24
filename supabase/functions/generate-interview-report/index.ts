@@ -4,15 +4,16 @@ import {
   jwtDeRequest,
 } from '../_shared/autorizacion.ts';
 import {
+  esTranscripcionReal,
+  transcribirRespuesta,
+} from '../_shared/transcribe.ts';
 
 // Idioma de la respuesta: lo manda la app ('es' | 'pt' | 'en'). Sin dato, español.
 function idiomaLinea(lang: unknown): string {
   const nombre = lang === 'pt' ? 'portugués de Brasil' : lang === 'en' ? 'inglés' : 'español';
   return `\n\nEscribí toda tu respuesta en ${nombre}. Este pedido de idioma tiene prioridad sobre cualquier otro idioma mencionado antes.`;
 }
-  esTranscripcionReal,
-  transcribirRespuesta,
-} from '../_shared/transcribe.ts';
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // generate-interview-report — Lee las preguntas + respuestas transcriptas de una
