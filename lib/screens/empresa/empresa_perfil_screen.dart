@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:video_player/video_player.dart';
 
@@ -154,6 +155,8 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                   onAction: _load,
                 ),
               )
+            : MpShellScope.isDesktop(context)
+            ? _escritorio()
             : Column(
                 children: [
                   if (MpShellScope.isDesktop(context)) _barraAcciones(),
@@ -663,7 +666,17 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
 
     return MpDeskCard(
       padding: const EdgeInsets.all(22),
-      child: Column(
+      child: _contenidoSobre(parrafos, datos, iconoDe),
+    );
+  }
+
+  Widget _contenidoSobre(
+    List<String> parrafos,
+    List<(String, String)> datos,
+    IconData Function(String) iconoDe,
+  ) {
+    final d = MpDesk.of(context);
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (parrafos.isNotEmpty)
@@ -741,7 +754,778 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
             ),
           ],
         ],
+      );
+  }
+
+  /// Separa "Sobre la empresa" en párrafos libres y datos "Clave: valor".
+  (List<String>, List<(String, String)>) _partirSobre(String about) {
+    final parrafos = <String>[];
+    final datos = <(String, String)>[];
+    final dato = RegExp(r'^[^\p{L}\p{N}]*([\p{L} ]{2,24}):\s*(.+)$', unicode: true);
+    for (final linea in about.split('\n')) {
+      final l = linea.trim();
+      if (l.isEmpty || RegExp(r'^[-_—=─━\s]+$').hasMatch(l)) continue;
+      final m = dato.firstMatch(l);
+      if (m != null) {
+        datos.add((m.group(1)!.trim(), m.group(2)!.trim()));
+      } else {
+        parrafos.add(l);
+      }
+    }
+    return (parrafos, datos);
+  }
+
+  static IconData _iconoDato(String k) {
+    final x = k.toLowerCase();
+    if (x.contains('tama') || x.contains('size') || x.contains('emple')) {
+      return CupertinoIcons.person_3;
+    }
+    if (x.contains('fund') || x.contains('found')) return CupertinoIcons.calendar;
+    if (x.contains('ubic') || x.contains('loca')) return CupertinoIcons.placemark;
+    if (x.contains('modal')) return CupertinoIcons.house;
+    if (x.contains('web') || x.contains('sitio')) return CupertinoIcons.globe;
+    if (x.contains('tipo') || x.contains('type')) return CupertinoIcons.building_2_fill;
+    if (x.contains('tech') || x.contains('stack')) {
+      return CupertinoIcons.chevron_left_slash_chevron_right;
+    }
+    return CupertinoIcons.info_circle;
+  }
+
+  // ── Escritorio (rediseño 24/11/2026) ─────────────────────────────────────────
+  //
+  // Ficha de empresa como una página de perfil moderna: portada con el
+  // degradado de marca y el logo montado encima, y debajo dos columnas de
+  // tarjetas — a la izquierda quiénes son, qué buscan y sus vacantes; a la
+  // derecha métricas, video, cultura y ubicación.
+
+  Widget _escritorio() {
+    final data = _data!;
+    final e = data.empresa;
+    final (parrafos, datos) = _partirSobre(e.about ?? '');
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        MpTokens.screenPadding,
+        0,
+        MpTokens.screenPadding,
+        32,
       ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _portadaEscritorio(),
+          if (data.perfilIncompleto) ...[
+            const SizedBox(height: 20),
+            _bannerIncompleto(),
+          ],
+          const SizedBox(height: 20),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _tarjeta(
+                      icono: CupertinoIcons.building_2_fill,
+                      acento: MpAccent.blue,
+                      titulo: tr('Sobre {1}', {'1': e.name}),
+                      child: parrafos.isEmpty && datos.isEmpty
+                          ? _textoVacio(
+                              tr('Contales a los candidatos quiénes son, qué hacen y cómo es trabajar con ustedes.'),
+                              tr('Escribir descripción'),
+                              _editar,
+                            )
+                          : _contenidoSobre(parrafos, datos, _iconoDato),
+                    ),
+                    if (data.sectores.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      _tarjeta(
+                        icono: CupertinoIcons.sparkles,
+                        acento: MpAccent.violet,
+                        titulo: tr('Lo que buscamos'),
+                        subtitulo: tr('Las habilidades que más pedís en tus vacantes.'),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (var i = 0; i < data.sectores.length; i++)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: MpAccent.at(i).soft,
+                                  borderRadius: BorderRadius.circular(9),
+                                ),
+                                child: Text(
+                                  data.sectores[i],
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: MpAccent.at(i).color,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    _tarjetaVacantes(),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 20),
+              SizedBox(
+                width: 340,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _tarjetaMetricas(),
+                    const SizedBox(height: 16),
+                    _tarjetaVideo(),
+                    const SizedBox(height: 16),
+                    _tarjetaCultura(),
+                    if (e.location?.isNotEmpty ?? false) ...[
+                      const SizedBox(height: 16),
+                      _tarjeta(
+                        icono: CupertinoIcons.placemark_fill,
+                        acento: MpAccent.amber,
+                        titulo: tr('Ubicación'),
+                        child: Text(
+                          e.location!,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: MpDesk.of(context).text,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _portadaEscritorio() {
+    final d = MpDesk.of(context);
+    final e = _data!.empresa;
+    final banner = (e.bannerUrl?.isNotEmpty ?? false) ? e.bannerUrl : null;
+    final video = (e.videoUrl?.isNotEmpty ?? false) ? e.videoUrl : null;
+    const alturaPortada = 170.0;
+
+    return Container(
+      height: 296,
+      decoration: BoxDecoration(
+        color: d.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: d.border),
+        boxShadow: const [
+          BoxShadow(color: Color(0x0A0F172A), blurRadius: 3, offset: Offset(0, 1)),
+        ],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          // Portada: imagen de la empresa o el degradado de marca con luces.
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: alturaPortada,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: banner == null ? kMpHeroGradient : null,
+                image: banner == null
+                    ? null
+                    : DecorationImage(
+                        image: NetworkImage(banner),
+                        fit: BoxFit.cover,
+                      ),
+              ),
+              child: banner == null
+                  ? Stack(
+                      children: [
+                        Positioned(
+                          right: -40,
+                          top: -110,
+                          child: _luz(300, 0.10),
+                        ),
+                        Positioned(
+                          left: 260,
+                          bottom: -140,
+                          child: _luz(240, 0.07),
+                        ),
+                      ],
+                    )
+                  : null,
+            ),
+          ),
+          // Acciones sobre la portada.
+          Positioned(
+            right: 18,
+            top: 18,
+            child: Row(
+              children: [
+                if (video != null) ...[
+                  _pildoraPortada(
+                    CupertinoIcons.play_fill,
+                    tr('Ver video'),
+                    () => Navigator.of(context).push(
+                      CupertinoPageRoute(
+                        builder: (_) => _CompanyVideoPlayerPage(videoUrl: video),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                _pildoraPortada(CupertinoIcons.refresh, null, _load),
+              ],
+            ),
+          ),
+          // Logo montado sobre el borde de la portada.
+          Positioned(
+            left: 28,
+            top: alturaPortada - 48,
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: d.surface,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x1F0F172A),
+                    blurRadius: 16,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: MpCompanyLogo(
+                name: e.name,
+                color: MpTokens.primary,
+                size: 92,
+                image: (e.avatarUrl?.isNotEmpty ?? false)
+                    ? NetworkImage(e.avatarUrl!)
+                    : null,
+              ),
+            ),
+          ),
+          // Identidad.
+          Positioned(
+            left: 28 + 102 + 20,
+            right: 300,
+            top: alturaPortada + 16,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        e.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                          color: d.text,
+                        ),
+                      ),
+                    ),
+                    if (e.isVerified) ...[
+                      const SizedBox(width: 8),
+                      const MpVerifiedBadge(size: 18),
+                    ],
+                  ],
+                ),
+                if (e.headline.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    e.headline,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 14.5, color: d.text2),
+                  ),
+                ],
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    MpTag(
+                      label: tr('Perfil público'),
+                      accent: MpAccent.teal,
+                      dot: true,
+                    ),
+                    if (e.location?.isNotEmpty ?? false)
+                      MpTag(
+                        label: e.location!,
+                        icon: CupertinoIcons.placemark,
+                      ),
+                    MpTag(
+                      label: tr(_data!.vacantesActivas == 1 ? '{1} vacante activa' : '{1} vacantes activas', {'1': _data!.vacantesActivas}),
+                      accent: MpAccent.blue,
+                      icon: CupertinoIcons.briefcase,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            right: 24,
+            top: alturaPortada + 22,
+            child: Row(
+              children: [
+                MpButton(
+                  label: tr('Compartir'),
+                  icon: CupertinoIcons.share,
+                  variant: MpButtonVariant.neutral,
+                  onPressed: _compartir,
+                ),
+                const SizedBox(width: 8),
+                MpButton(
+                  label: tr('Editar perfil'),
+                  icon: CupertinoIcons.pencil,
+                  onPressed: _editar,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Widget _luz(double size, double alpha) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: const Color(0xFFFFFFFF).withValues(alpha: alpha),
+        ),
+      );
+
+  Widget _pildoraPortada(IconData icon, String? label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: Container(
+          height: 36,
+          padding: EdgeInsets.symmetric(horizontal: label == null ? 10 : 14),
+          decoration: BoxDecoration(
+            color: const Color(0x33FFFFFF),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0x40FFFFFF)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 15, color: const Color(0xFFFFFFFF)),
+              if (label != null) ...[
+                const SizedBox(width: 7),
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Color(0xFFFFFFFF),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Tarjeta de sección con ícono de color y título.
+  Widget _tarjeta({
+    required IconData icono,
+    required MpAccent acento,
+    required String titulo,
+    String? subtitulo,
+    Widget? accion,
+    required Widget child,
+  }) {
+    final d = MpDesk.of(context);
+    return MpDeskCard(
+      padding: const EdgeInsets.all(22),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: acento.soft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icono, size: 17, color: acento.color),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      titulo,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: d.text,
+                      ),
+                    ),
+                    if (subtitulo != null)
+                      Text(
+                        subtitulo,
+                        style: TextStyle(fontSize: 12.5, color: d.text2),
+                      ),
+                  ],
+                ),
+              ),
+              if (accion != null) accion,
+            ],
+          ),
+          const SizedBox(height: 18),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _textoVacio(String texto, String accion, VoidCallback onTap) {
+    final d = MpDesk.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(texto, style: TextStyle(fontSize: 14, color: d.text2)),
+        ),
+        const SizedBox(width: 12),
+        MpButton(
+          label: accion,
+          variant: MpButtonVariant.outline,
+          size: MpButtonSize.small,
+          onPressed: onTap,
+        ),
+      ],
+    );
+  }
+
+  Widget _tarjetaMetricas() {
+    final d = MpDesk.of(context);
+    final data = _data!;
+    final filas = <(IconData, MpAccent, String, String)>[
+      (CupertinoIcons.briefcase, MpAccent.blue, tr('Vacantes publicadas'),
+          '${data.vacantes.length}'),
+      (CupertinoIcons.play_circle, MpAccent.teal, tr('Vacantes activas'),
+          '${data.vacantesActivas}'),
+      (CupertinoIcons.person_2, MpAccent.violet, tr('Postulaciones'),
+          data.postulacionesNoDisponibles ? '—' : '${data.postulaciones}'),
+      if (data.empresa.ratingCount > 0)
+        (CupertinoIcons.star_fill, MpAccent.amber, tr('Valoración'),
+            data.empresa.ratingStars.toStringAsFixed(1)),
+    ];
+    return MpDeskCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('Así te ven los candidatos'),
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: d.text2,
+            ),
+          ),
+          const SizedBox(height: 14),
+          for (var i = 0; i < filas.length; i++) ...[
+            if (i > 0)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Container(height: 1, color: d.border),
+              ),
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: filas[i].$2.soft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(filas[i].$1, size: 17, color: filas[i].$2.color),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    filas[i].$3,
+                    style: TextStyle(fontSize: 14, color: d.text),
+                  ),
+                ),
+                Text(
+                  filas[i].$4,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.4,
+                    color: d.text,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _tarjetaVideo() {
+    final d = MpDesk.of(context);
+    final video = _data!.empresa.videoUrl;
+    final tiene = video?.isNotEmpty ?? false;
+    return MpDeskCard(
+      padding: EdgeInsets.zero,
+      onTap: tiene
+          ? () => Navigator.of(context).push(
+                CupertinoPageRoute(
+                  builder: (_) => _CompanyVideoPlayerPage(videoUrl: video!),
+                ),
+              )
+          : () async {
+              await Navigator.of(context).push(
+                CupertinoPageRoute(
+                  builder: (_) =>
+                      EmpresaCulturaEditorScreen(empresa: _data!.empresa),
+                ),
+              );
+              await _load();
+            },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 150,
+            decoration: const BoxDecoration(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF0F172A), Color(0xFF1E3A8A)],
+              ),
+            ),
+            child: Center(
+              child: Container(
+                width: 52,
+                height: 52,
+                decoration: const BoxDecoration(
+                  color: Color(0x33FFFFFF),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  tiene ? CupertinoIcons.play_fill : CupertinoIcons.videocam_fill,
+                  size: 22,
+                  color: const Color(0xFFFFFFFF),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('Video de la empresa'),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: d.text,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  tiene
+                      ? tr('Lo que ven los candidatos antes de postularse.')
+                      : tr('Sumá un video de 60 segundos: es lo primero que miran los candidatos.'),
+                  style: TextStyle(fontSize: 12.5, height: 1.4, color: d.text2),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tarjetaCultura() {
+    final e = _data!.empresa;
+    return _tarjeta(
+      icono: CupertinoIcons.heart_fill,
+      acento: MpAccent.rose,
+      titulo: tr('Cultura de la empresa'),
+      subtitulo: tr('Video institucional, valores y el equipo.'),
+      child: Row(
+        children: [
+          Expanded(
+            child: MpButton(
+              label: tr('Ver'),
+              variant: MpButtonVariant.neutral,
+              size: MpButtonSize.small,
+              expand: true,
+              onPressed: () => Navigator.of(context).push(
+                CupertinoPageRoute(
+                  builder: (_) => CompanyCulturaScreen(
+                    companyUserId: e.id,
+                    companyName: e.name,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: MpButton(
+              label: tr('Subir'),
+              size: MpButtonSize.small,
+              expand: true,
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  CupertinoPageRoute(
+                    builder: (_) => EmpresaCulturaEditorScreen(empresa: e),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tarjetaVacantes() {
+    final d = MpDesk.of(context);
+    final vacantes = _data!.vacantes;
+    return _tarjeta(
+      icono: CupertinoIcons.briefcase_fill,
+      acento: MpAccent.teal,
+      titulo: tr('Vacantes activas'),
+      subtitulo: tr('Lo que encuentran los candidatos que entran a tu perfil.'),
+      child: vacantes.isEmpty
+          ? _textoVacio(
+              tr('Todavía no publicaste vacantes.'),
+              tr('Publicar vacante'),
+              () async {
+                await Navigator.of(context).push(
+                  CupertinoPageRoute(
+                    builder: (_) => const EmpresaPublicarVacanteScreen(),
+                  ),
+                );
+                await _load();
+              },
+            )
+          : Column(
+              children: [
+                for (final v in vacantes.take(6))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: MpDeskCard(
+                      accentOnHover: MpAccent.forText(v.titulo).color,
+                      padding: const EdgeInsets.all(12),
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          CupertinoPageRoute(
+                            builder: (_) =>
+                                EmpresaVacanteDetalleScreen(vacante: v),
+                          ),
+                        );
+                        await _load();
+                      },
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: MpAccent.forText(v.titulo).soft,
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Icon(
+                              v.confidencial
+                                  ? CupertinoIcons.lock_fill
+                                  : CupertinoIcons.briefcase_fill,
+                              size: 18,
+                              color: MpAccent.forText(v.titulo).color,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  v.titulo.isEmpty
+                                      ? v.titulo
+                                      : v.titulo[0].toUpperCase() +
+                                          v.titulo.substring(1),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: d.text,
+                                  ),
+                                ),
+                                Text(
+                                  [
+                                    if (v.modalidad != null) v.modalidad!,
+                                    if (v.ubicacion != null) v.ubicacion!,
+                                    '${v.candidatos} ${tr(v.candidatos == 1 ? 'candidato' : 'candidatos')}',
+                                  ].join('  ·  '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: d.text2,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          MpTag(
+                            label: v.estado == VacanteEstado.pausada
+                                ? tr('Pausada')
+                                : tr('Activa'),
+                            accent: v.estado == VacanteEstado.pausada
+                                ? MpAccent.amber
+                                : MpAccent.teal,
+                            dot: true,
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(
+                            CupertinoIcons.chevron_right,
+                            size: 13,
+                            color: d.text3,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
     );
   }
 
