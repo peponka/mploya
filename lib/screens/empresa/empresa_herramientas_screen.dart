@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/ds/mp_desk.dart';
 import '../premium_paywall_screen.dart';
 import '../settings_screen.dart';
 import 'empresa_actividad_screen.dart';
@@ -89,8 +90,10 @@ class EmpresaHerramientasScreen extends StatelessWidget {
               ),
               sliver: SliverList(
                 delegate: SliverChildListDelegate([
-                  _encabezado(context),
-                  const SizedBox(height: MpTokens.space20),
+                  if (!MpShellScope.isDesktop(context)) ...[
+                    _encabezado(context),
+                    const SizedBox(height: MpTokens.space20),
+                  ],
                   if (kPagosActivos) ...[
                     _bannerPremium(context),
                     const SizedBox(height: MpTokens.space24),

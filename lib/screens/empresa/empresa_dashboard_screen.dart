@@ -3,6 +3,7 @@ import '../../widgets/ds/adaptive_sheet.dart';
 
 import '../../services/coach_mark_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/ds/mp_desk.dart';
 import 'empresa_actividad_screen.dart';
 import 'empresa_dashboard_data.dart';
 import 'empresa_entrevistas_screen.dart';
@@ -197,12 +198,14 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _greeting(wide),
+        if (!MpShellScope.isDesktop(context)) _greeting(wide),
         if (_data.perfilIncompleto) ...[
-          SizedBox(height: wide ? MpTokens.space20 : MpTokens.space16),
+          if (!MpShellScope.isDesktop(context))
+            SizedBox(height: wide ? MpTokens.space20 : MpTokens.space16),
           _bannerPerfilIncompleto(),
         ],
-        SizedBox(height: wide ? MpTokens.space24 : MpTokens.space20),
+        if (!MpShellScope.isDesktop(context) || _data.perfilIncompleto)
+          SizedBox(height: wide ? MpTokens.space24 : MpTokens.space20),
         _kpiRow(wide),
         SizedBox(height: wide ? MpTokens.space32 : MpTokens.space24),
         // PIPELINE GENERAL — oculto mientras el pipeline ATS no esté soportado
@@ -371,6 +374,19 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         onTap: () => _push(const EmpresaRendimientoScreen()),
       ),
     ];
+
+    if (MpShellScope.isDesktop(context)) {
+      return MpStatRow(cards: [
+        for (final k in kpis)
+          MpStatCard(
+            label: k.label.replaceAll('\n', ' '),
+            value: '${k.value}',
+            icon: k.icon,
+            link: k.link,
+            onTap: k.onTap,
+          ),
+      ]);
+    }
 
     return IntrinsicHeight(
       child: Row(

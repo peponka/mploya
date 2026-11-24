@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/ds/mp_desk.dart';
 import '../../l10n/tr.dart';
 
 /// Categorías de la barra superior de `actividad y notificaciones.png`.
@@ -214,12 +215,22 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
                     ),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
-                        _encabezado(),
-                        const SizedBox(height: MpTokens.space16),
+                        if (!MpShellScope.isDesktop(context)) ...[
+                          _encabezado(),
+                          const SizedBox(height: MpTokens.space16),
+                        ],
+                        // En escritorio el resumen va arriba, como métricas.
+                        if (MpShellScope.isDesktop(context) &&
+                            _data.items.isNotEmpty) ...[
+                          _resumen(),
+                          const SizedBox(height: MpTokens.space20),
+                        ],
                         _categorias(),
                         const SizedBox(height: MpTokens.space20),
                         ..._listado(),
-                        if (_data.items.isNotEmpty) _resumen(),
+                        if (!MpShellScope.isDesktop(context) &&
+                            _data.items.isNotEmpty)
+                          _resumen(),
                       ]),
                     ),
                   ),
@@ -383,6 +394,21 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
       );
     }
 
+    if (MpShellScope.isDesktop(context)) {
+      final tipos = ActividadTipo.values;
+      return MpSegmentedFilter(
+        options: [
+          MpFilterOption(tr('Todo'), count: _data.items.length),
+          for (final t in tipos)
+            MpFilterOption(_categoriaNombres[t]!, count: _data.contarDe(t)),
+        ],
+        selectedIndex: _filtro == null ? 0 : tipos.indexOf(_filtro!) + 1,
+        onChanged: (i) => setState(
+          () => _filtro = i == 0 ? null : tipos.elementAt(i - 1),
+        ),
+      );
+    }
+
     return Row(
       children: [
         Expanded(
@@ -475,6 +501,25 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
   /// Recuento real, no analítica: sólo los dos conteos que ya se calculan
   /// para las píldoras de categoría, presentados como cierre de la pantalla.
   Widget _resumen() {
+    if (MpShellScope.isDesktop(context)) {
+      return MpStatRow(cards: [
+        MpStatCard(
+          label: tr('Candidatos'),
+          value: '${_data.contarDe(ActividadTipo.candidatos)}',
+          icon: CupertinoIcons.person,
+        ),
+        MpStatCard(
+          label: tr('Entrevistas'),
+          value: '${_data.contarDe(ActividadTipo.entrevistas)}',
+          icon: CupertinoIcons.calendar,
+        ),
+        MpStatCard(
+          label: tr('Vacantes'),
+          value: '${_data.contarDe(ActividadTipo.vacantes)}',
+          icon: CupertinoIcons.briefcase,
+        ),
+      ]);
+    }
     final s = context.mp;
 
     Widget tile(IconData icon, Color color, int valor, String etiqueta) {
@@ -567,7 +612,12 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
         // Las no leídas se marcan con el ícono relleno.
         solid: !item.leida,
       ),
-      title: item.titulo,
+      // Sin el emoji del principio ("📩 Nueva postulación"): el ícono de la
+      // categoría ya cumple esa función.
+      title: item.titulo.replaceFirst(
+        RegExp(r'^[^\p{L}\p{N}"¿¡]+', unicode: true),
+        '',
+      ),
       // Los títulos reales son frases, no etiquetas: en una línea se cortaban.
       titleMaxLines: 2,
       subtitle: item.detalle,

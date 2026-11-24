@@ -4,6 +4,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../services/share_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/ds/mp_desk.dart';
 import 'company_cultura_screen.dart';
 import 'empresa_cultura_editor_screen.dart';
 import 'empresa_editar_perfil_screen.dart';
@@ -155,11 +156,28 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
               )
             : Column(
                 children: [
+                  if (MpShellScope.isDesktop(context)) _barraAcciones(),
                   Expanded(
                     child: CustomScrollView(
                       slivers: [
                         CupertinoSliverRefreshControl(onRefresh: _load),
-                        SliverToBoxAdapter(child: _hero()),
+                        SliverToBoxAdapter(
+                          // En escritorio el héroe es una tarjeta con bordes
+                          // redondeados, no una franja de borde a borde.
+                          child: MpShellScope.isDesktop(context)
+                              ? Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: MpTokens.screenPadding,
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(
+                                      MpDesk.radius,
+                                    ),
+                                    child: _hero(),
+                                  ),
+                                )
+                              : _hero(),
+                        ),
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(
                             MpTokens.screenPadding,
@@ -174,7 +192,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                       ],
                     ),
                   ),
-                  _barraAcciones(),
+                  if (!MpShellScope.isDesktop(context)) _barraAcciones(),
                 ],
               ),
       ),
@@ -231,7 +249,8 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
               ),
               child: Row(
                 children: [
-                  if (Navigator.of(context).canPop())
+                  if (Navigator.of(context).canPop() &&
+                      !MpShellScope.isDesktop(context))
                     GestureDetector(
                       onTap: () => Navigator.of(context).maybePop(),
                       behavior: HitTestBehavior.opaque,
@@ -510,6 +529,13 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
         ),
     ];
 
+    if (MpShellScope.isDesktop(context)) {
+      return MpStatRow(cards: [
+        for (final it in items)
+          MpStatCard(label: it.etiqueta, value: it.valor, icon: it.icon),
+      ]);
+    }
+
     return MpCard(
       radius: MpTokens.radiusLG,
       padding: const EdgeInsets.symmetric(
@@ -583,10 +609,13 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
         const SizedBox(height: MpTokens.space12),
         // En tarjeta, igual que el "Sobre el candidato" del perfil de candidato:
         // las dos fichas del producto tienen que leerse iguales.
-        MpCard(
-          child: Text(
-            _data!.empresa.about!,
-            style: MpTokens.body.copyWith(color: s.textSecondary),
+        SizedBox(
+          width: double.infinity,
+          child: MpCard(
+            child: Text(
+              _data!.empresa.about!,
+              style: MpTokens.body.copyWith(color: s.textSecondary),
+            ),
           ),
         ),
       ],
@@ -718,6 +747,36 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
 
   Widget _barraAcciones() {
     final s = context.mp;
+
+    // Escritorio: dos botones de su tamaño, alineados a la derecha, sin la
+    // barra fija de celular de borde a borde.
+    if (MpShellScope.isDesktop(context)) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(
+          MpTokens.screenPadding,
+          0,
+          MpTokens.screenPadding,
+          MpTokens.space12,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            MpButton(
+              label: tr('Compartir'),
+              icon: CupertinoIcons.share,
+              variant: MpButtonVariant.neutral,
+              onPressed: _compartir,
+            ),
+            const SizedBox(width: MpTokens.space8),
+            MpButton(
+              label: tr('Editar perfil'),
+              icon: CupertinoIcons.pencil,
+              onPressed: _editar,
+            ),
+          ],
+        ),
+      );
+    }
 
     return Container(
       padding: EdgeInsets.fromLTRB(

@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../../widgets/ds/adaptive_sheet.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/ds/mp_desk.dart';
 import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_vacante_detalle_screen.dart';
 import 'empresa_vacantes_data.dart';
@@ -166,9 +167,13 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                     ),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate([
-                        _topBar(),
-                        const SizedBox(height: MpTokens.space20),
-                        _titulo(),
+                        // En escritorio el título ya está en la barra de
+                        // arriba del shell: no se repite.
+                        if (!MpShellScope.isDesktop(context)) ...[
+                          _topBar(),
+                          const SizedBox(height: MpTokens.space20),
+                          _titulo(),
+                        ],
                         if (_data.error) ...[
                           const SizedBox(height: MpTokens.space32),
                           ..._listado(),
@@ -255,7 +260,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
           onTap: _pickOrden,
           behavior: HitTestBehavior.opaque,
           child: Container(
-            height: 54,
+            height: 48,
             padding: const EdgeInsets.symmetric(horizontal: 15),
             decoration: BoxDecoration(
               color: s.card,
@@ -298,7 +303,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
           color: MpTokens.primary,
           valor: '${_data.activas}',
           etiqueta: tr('Activas'),
-          pie: _porcentaje(_data.activas),
+          pie: tr('{1} del total', {'1': _porcentaje(_data.activas)}),
         ),
       if (_data.soportaEstados)
         _metrica(
@@ -306,7 +311,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
           color: MpTokens.primary,
           valor: '${_data.pausadas}',
           etiqueta: tr('Pausadas'),
-          pie: _porcentaje(_data.pausadas),
+          pie: tr('{1} del total', {'1': _porcentaje(_data.pausadas)}),
         ),
       _metrica(
         icon: CupertinoIcons.person_2,
@@ -322,7 +327,10 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < tiles.length; i++) ...[
-            if (i > 0) const SizedBox(width: MpTokens.space8),
+            if (i > 0)
+              SizedBox(
+                width: MpShellScope.isDesktop(context) ? 14 : MpTokens.space8,
+              ),
             Expanded(child: tiles[i]),
           ],
         ],
@@ -332,7 +340,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
 
   String _porcentaje(int valor) {
     if (_data.total == 0) return '0%';
-    return '${(valor / _data.total * 100).toStringAsFixed(1)}%';
+    return '${(valor / _data.total * 100).round()}%';
   }
 
   Widget _metrica({
@@ -342,6 +350,9 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
     required String etiqueta,
     required String pie,
   }) {
+    if (MpShellScope.isDesktop(context)) {
+      return MpStatCard(label: etiqueta, value: valor, icon: icon, note: pie);
+    }
     final s = context.mp;
 
     return MpCard(

@@ -311,7 +311,7 @@ class MployaApp extends StatelessWidget {
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) {
             final bgColor =
-                isDark ? const Color(0xFF040D1C) : const Color(0xFFEFF9FD);
+                isDark ? const Color(0xFF040D1C) : const Color(0xFFF5F7FA);
             final containerColor =
                 isDark ? const Color(0xFF000000) : CupertinoColors.white;
             // Widgets Material dentro del CupertinoApp: misma tipografía y

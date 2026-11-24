@@ -177,7 +177,7 @@ class OfflineBanner extends StatelessWidget {
                           color: CupertinoColors.white,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          fontFamily: 'DM Sans',
+                          fontFamily: 'Plus Jakarta Sans',
                           decoration: TextDecoration.none,
                         ),
                       ),

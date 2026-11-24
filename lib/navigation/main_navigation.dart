@@ -41,6 +41,8 @@ import '../providers/feed_provider.dart';
 import '../services/my_profile_service.dart';
 import '../services/coach_mark_service.dart';
 import '../widgets/suspended_account_view.dart';
+import '../widgets/ds/mp_desk.dart';
+import '../theme/mploya_tokens.dart';
 import '../services/connectivity_service.dart';
 import '../services/revenuecat_service.dart';
 import '../services/video_preload_manager.dart';
@@ -1031,11 +1033,13 @@ class _DesktopShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final expandedRail = width >= 1280;
+    final expandedRail = width >= 1180;
+    final d = MpDesk.of(context);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(gradient: context.shellGradient),
+    return ColoredBox(
+      color: d.page,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _DesktopRail(
             accountType: accountType,
@@ -1063,8 +1067,7 @@ class _DesktopShell extends StatelessWidget {
                   pendingConnections: pendingConnections,
                 ),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 0, 22, 22),
+                  child: MpShellScope(
                     child: _DesktopContentViewport(
                       currentIndex: currentIndex,
                       screens: screens,
@@ -1107,90 +1110,91 @@ class _DesktopRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = expanded ? 296.0 : 96.0;
+    final d = MpDesk.of(context);
+    final width = expanded ? 248.0 : 76.0;
     final label = _roleLabel(accountType);
+    final hPad = expanded ? 16.0 : 14.0;
 
     return Container(
       width: width,
-      margin: const EdgeInsets.fromLTRB(18, 18, 0, 18),
       decoration: BoxDecoration(
-        color: NexTheme.shellDark,
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: NexTheme.shellStrokeDark),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x3B000000),
-            blurRadius: 34,
-            offset: Offset(0, 18),
-          ),
-        ],
+        color: d.surface,
+        border: Border(right: BorderSide(color: d.border)),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // ── Marca ──
           Padding(
-            padding: EdgeInsets.fromLTRB(
-              expanded ? 22 : 16,
-              22,
-              expanded ? 22 : 16,
-              18,
-            ),
-            child: Column(
-              crossAxisAlignment: expanded
-                  ? CrossAxisAlignment.start
-                  : CrossAxisAlignment.center,
+            padding: EdgeInsets.fromLTRB(hPad + 4, 22, hPad, 18),
+            child: Row(
+              mainAxisAlignment:
+                  expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
               children: [
                 Container(
-                  width: 52,
-                  height: 52,
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     gradient: NexTheme.brandGradient,
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: [
-                      BoxShadow(
-                        color: NexTheme.brandOrange.withValues(alpha: 0.32),
-                        blurRadius: 20,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Center(
-                    child: Text(
-                      'm',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 28,
-                      ),
+                  child: const Text(
+                    'm',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 17,
+                      height: 1.05,
                     ),
                   ),
                 ),
                 if (expanded) ...[
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Mploya',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.9,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      color: Color(0xFFB3BCD7),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Mploya',
+                          style: TextStyle(
+                            color: d.text,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            color: d.text3,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ],
             ),
           ),
+
+          // ── Acción principal ──
+          Padding(
+            padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 14),
+            child: _RailPrimaryButton(
+              label: _primaryActionLabel(accountType),
+              expanded: expanded,
+              onTap: () => onPrimaryAction(),
+            ),
+          ),
+
+          // ── Navegación ──
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: EdgeInsets.fromLTRB(hPad - 4, 4, hPad - 4, 12),
               children: [
                 for (final item in navItems)
                   _DesktopRailItem(
@@ -1205,46 +1209,104 @@ class _DesktopRail extends StatelessWidget {
                     ),
                     onTap: () => onTap(item.index),
                   ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
-                  child: MployaPrimaryButton(
-                    label: _primaryActionLabel(accountType),
-                    icon: CupertinoIcons.add,
-                    compact: true,
-                    onPressed: () => onPrimaryAction(),
-                  ),
-                ),
               ],
             ),
           ),
-          if (expanded)
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: Color(0x1AFFFFFF))),
-              ),
-              // Pie de la barra: idioma y cambio de experiencia como controles
-              // discretos en una sola fila. Antes eran una pastilla y un
-              // segundo botón azul con brillo debajo de "Publicar vacante":
-              // dos botones primarios compitiendo y la lista tapada.
-              child: Row(
-                children: [
-                  const LanguagePill(onDark: true),
-                  if (onToggleRole != null &&
-                      _supportsRoleToggle(accountType)) ...[
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _SidebarQuietButton(
-                        icon: CupertinoIcons.arrow_2_circlepath,
-                        label: _roleToggleLabel(accountType),
-                        onTap: () => onToggleRole!(),
+
+          // ── Pie: idioma y cambio de experiencia ──
+          Container(
+            padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 16),
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: d.border)),
+            ),
+            child: expanded
+                ? Row(
+                    children: [
+                      const LanguagePill(),
+                      if (onToggleRole != null &&
+                          _supportsRoleToggle(accountType)) ...[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: _SidebarQuietButton(
+                            icon: CupertinoIcons.arrow_2_circlepath,
+                            label: _roleToggleLabel(accountType),
+                            onTap: () => onToggleRole!(),
+                          ),
+                        ),
+                      ],
+                    ],
+                  )
+                : const Center(child: LanguagePill()),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Botón principal de la barra lateral ("Publicar vacante"): azul sólido,
+/// sin brillo; en la barra angosta queda solo el ícono.
+class _RailPrimaryButton extends StatefulWidget {
+  final String label;
+  final bool expanded;
+  final VoidCallback onTap;
+
+  const _RailPrimaryButton({
+    required this.label,
+    required this.expanded,
+    required this.onTap,
+  });
+
+  @override
+  State<_RailPrimaryButton> createState() => _RailPrimaryButtonState();
+}
+
+class _RailPrimaryButtonState extends State<_RailPrimaryButton> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = _hover ? MpTokens.primaryDeep : MpTokens.primary;
+    return Semantics(
+      button: true,
+      label: widget.label,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            height: 38,
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(MpDesk.radiusSmall),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(CupertinoIcons.add, size: 16, color: Colors.white),
+                if (widget.expanded) ...[
+                  const SizedBox(width: 7),
+                  Flexible(
+                    child: Text(
+                      widget.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
@@ -1272,6 +1334,7 @@ class _SidebarQuietButtonState extends State<_SidebarQuietButton> {
 
   @override
   Widget build(BuildContext context) {
+    final d = MpDesk.of(context);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
@@ -1284,25 +1347,24 @@ class _SidebarQuietButtonState extends State<_SidebarQuietButton> {
           height: 32,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: _hover ? const Color(0x14FFFFFF) : const Color(0x00000000),
+            color: _hover ? d.hover : d.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0x59FFFFFF)),
+            border: Border.all(color: d.borderStrong),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(widget.icon, size: 15, color: const Color(0xFFFFFFFF)),
+              Icon(widget.icon, size: 14, color: d.text2),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   widget.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontFamily: 'DM Sans',
-                    fontSize: 13,
+                  style: TextStyle(
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFFFFFFFF),
+                    color: d.text2,
                   ),
                 ),
               ),
@@ -1335,12 +1397,12 @@ class _DesktopTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Encabezado plano (24/11/2026): antes era una tarjeta de bordes muy
-    // redondeados con cuatro píldoras, incluida una del rol (ya está en la
-    // barra lateral) y un "Match IA" que en realidad mostraba conexiones
-    // pendientes. Queda el título, la descripción y los dos contadores.
+    // Encabezado único de escritorio (24/11/2026): título y descripción de
+    // la sección a la izquierda, contadores a la derecha, directo sobre el
+    // fondo de la página. Las pantallas ya no repiten su propio encabezado.
+    final d = MpDesk.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(26, 22, 26, 18),
+      padding: const EdgeInsets.fromLTRB(32, 26, 32, 20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -1351,18 +1413,18 @@ class _DesktopTopBar extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    color: context.textPrimary,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 24,
-                    letterSpacing: -0.6,
+                    color: d.text,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 22,
+                    letterSpacing: -0.4,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(
                   subtitle,
                   style: TextStyle(
-                    color: context.textSecondary,
-                    fontSize: 14,
+                    color: d.text2,
+                    fontSize: 13.5,
                     height: 1.35,
                   ),
                 ),
@@ -1371,14 +1433,16 @@ class _DesktopTopBar extends StatelessWidget {
           ),
           const SizedBox(width: 18),
           _UtilityCounter(
-            icon: CupertinoIcons.chat_bubble_2_fill,
+            icon: CupertinoIcons.chat_bubble_2,
             count: unreadMessages,
+            tooltip: tr('Mensajes'),
             onTap: () => onTap(5),
           ),
           const SizedBox(width: 8),
           _UtilityCounter(
-            icon: CupertinoIcons.bell_fill,
+            icon: CupertinoIcons.bell,
             count: unreadNotifications,
+            tooltip: tr('Alertas'),
             onTap: () => onTap(3),
           ),
         ],
@@ -1398,25 +1462,26 @@ class _DesktopContentViewport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final allowFullBleed =
+    final fullBleed =
         currentIndex == 0 || screens[currentIndex] is ExploreScreen;
 
-    if (allowFullBleed) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(32),
-        child: IndexedStack(index: currentIndex, children: screens),
-      );
-    }
-
-    return Container(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(32)),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1400),
-          child: IndexedStack(index: currentIndex, children: screens),
-        ),
-      ),
+    // Sin tarjeta envolvente ni bordes de 32 px: cada pantalla se dibuja
+    // sobre el fondo de la página con el mismo margen que el encabezado.
+    // Las pantallas traen su propio margen de 20 px (screenPadding): con 12
+    // más quedan alineadas con el título del encabezado (32 px).
+    return Padding(
+      padding: fullBleed
+          ? const EdgeInsets.fromLTRB(32, 0, 32, 24)
+          : const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      child: fullBleed
+          ? IndexedStack(index: currentIndex, children: screens)
+          : Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1280),
+                child: IndexedStack(index: currentIndex, children: screens),
+              ),
+            ),
     );
   }
 }
@@ -1445,91 +1510,101 @@ class _DesktopRailItemState extends State<_DesktopRailItem> {
 
   @override
   Widget build(BuildContext context) {
-    final activeBg = Colors.white.withValues(alpha: 0.10);
-    final hoverBg = Colors.white.withValues(alpha: 0.05);
-    final activeColor = Colors.white;
-    final inactiveColor = const Color(0xFFB8C1DB);
+    final d = MpDesk.of(context);
+    final active = widget.isActive;
+    final color = active ? d.accent : d.text2;
+    final icon = Icon(
+      active ? widget.item.icon : widget.item.inactiveIcon,
+      color: color,
+      size: 18,
+    );
 
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovering = true),
-      onExit: (_) => setState(() => _hovering = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-          padding: EdgeInsets.symmetric(
-            horizontal: widget.expanded ? 14 : 0,
-            vertical: 11,
-          ),
-          decoration: BoxDecoration(
-            color: widget.isActive
-                ? activeBg
-                : _hovering
-                ? hoverBg
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
-            border: widget.isActive
-                ? Border.all(color: Colors.white.withValues(alpha: 0.08))
-                : null,
-          ),
-          child: widget.expanded
-              ? Row(
-                  children: [
-                    Stack(
+    return Semantics(
+      button: true,
+      selected: active,
+      label: widget.item.label,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovering = true),
+        onExit: (_) => setState(() => _hovering = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            height: 38,
+            margin: const EdgeInsets.symmetric(vertical: 1),
+            padding: EdgeInsets.symmetric(horizontal: widget.expanded ? 10 : 0),
+            decoration: BoxDecoration(
+              color: active
+                  ? d.accentSoft
+                  : (_hovering ? d.hover : const Color(0x00000000)),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: widget.expanded
+                ? Row(
+                    children: [
+                      icon,
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Text(
+                          widget.item.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: active ? d.accent : d.text,
+                            fontWeight:
+                                active ? FontWeight.w600 : FontWeight.w500,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
+                      if (widget.badgeCount > 0)
+                        Container(
+                          constraints: const BoxConstraints(minWidth: 20),
+                          height: 20,
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: active ? d.accent : d.accentSoft,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            widget.badgeCount > 99
+                                ? '99+'
+                                : '${widget.badgeCount}',
+                            style: TextStyle(
+                              color: active ? Colors.white : d.accent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                    ],
+                  )
+                : Center(
+                    child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Icon(
-                          widget.isActive
-                              ? widget.item.icon
-                              : widget.item.inactiveIcon,
-                          color: widget.isActive ? activeColor : inactiveColor,
-                          size: 22,
-                        ),
+                        icon,
                         if (widget.badgeCount > 0)
                           Positioned(
-                            right: -8,
-                            top: -6,
-                            child: _ShellBadge(count: widget.badgeCount),
+                            right: -4,
+                            top: -3,
+                            child: Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: d.accent,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: d.surface, width: 1.5),
+                              ),
+                            ),
                           ),
                       ],
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Text(
-                        widget.item.label,
-                        style: TextStyle(
-                          color: widget.isActive ? activeColor : inactiveColor,
-                          fontWeight: widget.isActive
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : Center(
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Icon(
-                        widget.isActive
-                            ? widget.item.icon
-                            : widget.item.inactiveIcon,
-                        color: widget.isActive ? activeColor : inactiveColor,
-                        size: 22,
-                      ),
-                      if (widget.badgeCount > 0)
-                        Positioned(
-                          right: -8,
-                          top: -6,
-                          child: _ShellBadge(count: widget.badgeCount),
-                        ),
-                    ],
                   ),
-                ),
+          ),
         ),
       ),
     );
@@ -1690,35 +1765,65 @@ class _MobileNavItem extends StatelessWidget {
 class _UtilityCounter extends StatelessWidget {
   final IconData icon;
   final int count;
+  final String tooltip;
   final VoidCallback? onTap;
 
-  const _UtilityCounter({required this.icon, required this.count, this.onTap});
+  const _UtilityCounter({
+    required this.icon,
+    required this.count,
+    required this.tooltip,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: context.bgColor,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: context.shellBorder),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: context.textPrimary),
-            const SizedBox(width: 8),
-            Text(
-              '$count',
-              style: TextStyle(
-                color: context.textPrimary,
-                fontWeight: FontWeight.w700,
-                fontSize: 12.5,
+    final d = MpDesk.of(context);
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: d.surface,
+                  borderRadius: BorderRadius.circular(MpDesk.radiusSmall),
+                  border: Border.all(color: d.border),
+                ),
+                child: Icon(icon, size: 18, color: d.text2),
               ),
-            ),
-          ],
+              if (count > 0)
+                Positioned(
+                  right: -5,
+                  top: -5,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 18),
+                    height: 18,
+                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: d.accent,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(color: d.page, width: 2),
+                    ),
+                    child: Text(
+                      count > 99 ? '99+' : '$count',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -1758,31 +1863,6 @@ class _CompactRoleToggleButton extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ShellBadge extends StatelessWidget {
-  final int count;
-
-  const _ShellBadge({required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        gradient: NexTheme.accentGradient,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        count > 99 ? '99+' : '$count',
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
         ),
       ),
     );

@@ -234,11 +234,16 @@ class MpSegmentedFilter extends StatelessWidget {
         _segment(context, options[i], i == selectedIndex, () => onChanged(i)),
     ];
 
+    // En pantallas anchas el filtro mide lo que su contenido, alineado a la
+    // izquierda: estirado a 1.400 px dejaba "Todos" y "No leídas" a medio
+    // metro de distancia (24/11/2026).
+    final compact = MediaQuery.sizeOf(context).width >= 900;
+
     final bar = Container(
-      padding: const EdgeInsets.all(5),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: s.fill,
-        borderRadius: BorderRadius.circular(MpTokens.radiusLG),
+        borderRadius: BorderRadius.circular(MpTokens.radiusMD),
         border: Border.all(color: s.border),
       ),
       child: scrollable
@@ -246,13 +251,18 @@ class MpSegmentedFilter extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               child: Row(children: children),
             )
-          : Row(
-              children: [
-                for (final child in children) Expanded(child: child),
-              ],
-            ),
+          : compact
+              ? Row(mainAxisSize: MainAxisSize.min, children: children)
+              : Row(
+                  children: [
+                    for (final child in children) Expanded(child: child),
+                  ],
+                ),
     );
 
+    if (compact && !scrollable) {
+      return Align(alignment: Alignment.centerLeft, child: bar);
+    }
     return bar;
   }
 
@@ -271,12 +281,14 @@ class MpSegmentedFilter extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
         padding: EdgeInsets.symmetric(
-          horizontal: scrollable ? 16 : 10,
-          vertical: 10,
+          horizontal: scrollable || MediaQuery.sizeOf(context).width >= 900
+              ? 14
+              : 10,
+          vertical: 8,
         ),
         decoration: BoxDecoration(
           color: active ? s.card : const Color(0x00000000),
-          borderRadius: BorderRadius.circular(MpTokens.radiusMD),
+          borderRadius: BorderRadius.circular(9),
           boxShadow: active ? s.cardShadow : null,
         ),
         child: Row(
@@ -290,8 +302,8 @@ class MpSegmentedFilter extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: MpTokens.label.copyWith(
-                  color: active ? s.accent : s.textSecondary,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                  color: active ? s.text : s.textSecondary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

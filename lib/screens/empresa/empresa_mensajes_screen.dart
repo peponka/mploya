@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../models/models.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/ds/mp_desk.dart';
 import '../chat_inmail_screen.dart';
 import 'empresa_mensajes_data.dart';
 import '../../widgets/empresa/empresa_header_actions.dart';
@@ -111,8 +112,10 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
             ? const Center(child: CupertinoActivityIndicator(radius: 15))
             : Column(
                 children: [
-                  _encabezado(),
-                  const SizedBox(height: MpTokens.space12),
+                  if (!MpShellScope.isDesktop(context)) ...[
+                    _encabezado(),
+                    const SizedBox(height: MpTokens.space12),
+                  ],
                   _buscadorYFiltros(),
                   const SizedBox(height: MpTokens.space12),
                   Expanded(child: _lista()),

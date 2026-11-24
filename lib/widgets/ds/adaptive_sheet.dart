@@ -344,7 +344,7 @@ class _MenuCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: DefaultTextStyle(
           style: TextStyle(
-            fontFamily: 'DM Sans',
+            fontFamily: 'Plus Jakarta Sans',
             fontSize: 14.5,
             fontWeight: FontWeight.w500,
             color: text,

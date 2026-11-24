@@ -1,9 +1,11 @@
+import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/ds/mp_desk.dart';
 import '../../widgets/mobile_map_stub.dart'
     if (dart.library.io) '../../widgets/mobile_map.dart';
 import '../../widgets/web_map_stub.dart'
@@ -285,6 +287,8 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
         bottom: false,
         child: _loading
             ? const Center(child: CupertinoActivityIndicator(radius: 15))
+            : MpShellScope.isDesktop(context)
+            ? _escritorio()
             : LayoutBuilder(
                 builder: (context, constraints) {
                   // Mapa a pantalla completa (pedido de Pedro tras ver
@@ -316,6 +320,185 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                   );
                 },
               ),
+      ),
+    );
+  }
+
+  // ── Escritorio (rediseño 24/11/2026) ────────────────────────────────────────
+  //
+  // Antes: el layout de celular estirado — barra blanca arriba, una franja de
+  // mapa en el medio y la lista tapando la mitad de abajo. Ahora el mapa ocupa
+  // todo el espacio, en una tarjeta con bordes redondeados, y la lista de
+  // candidatos es un panel flotante a la izquierda que no tapa los pines.
+
+  Widget _escritorio() {
+    final d = MpDesk.of(context);
+    final visibles = _visibles;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        MpTokens.screenPadding,
+        0,
+        MpTokens.screenPadding,
+        MpTokens.space16,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(MpDesk.radius),
+        child: DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(MpDesk.radius),
+            border: Border.all(color: d.border),
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(child: _mapa(fullBleed: true, desktop: true)),
+              Positioned(
+                left: 16,
+                top: 16,
+                bottom: 16,
+                width: 360,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: d.surface,
+                    borderRadius: BorderRadius.circular(MpDesk.radius),
+                    border: Border.all(color: d.border),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x1A0F172A),
+                        blurRadius: 24,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 16, 10, 4),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    tr('Candidatos cerca'),
+                                    style: MpTokens.title.copyWith(
+                                      color: d.text,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 1),
+                                  Text(
+                                    visibles.isEmpty
+                                        ? tr('Sin candidatos con ubicación')
+                                        : tr(
+                                            visibles.length == 1
+                                                ? '{1} candidato con ubicación'
+                                                : '{1} candidatos con ubicación',
+                                            {'1': visibles.length},
+                                          ),
+                                    style: MpTokens.caption.copyWith(
+                                      color: d.text2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            MpIconButton(
+                              icon: CupertinoIcons.refresh,
+                              onPressed: _load,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                        child: _filtros(flotante: true),
+                      ),
+                      Container(height: 1, color: d.border),
+                      Expanded(
+                        child: visibles.isEmpty
+                            ? _vacio()
+                            : ListView.separated(
+                                padding: const EdgeInsets.all(8),
+                                itemCount: visibles.length,
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 2),
+                                itemBuilder: (context, i) =>
+                                    _filaEscritorio(visibles[i]),
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Fila compacta del panel de escritorio: al pasar el mouse se resalta y al
+  /// hacer clic se marca el pin en el mapa; el botón abre el perfil.
+  Widget _filaEscritorio(CandidatoCercano c) {
+    final d = MpDesk.of(context);
+    final activo = c.id == _seleccionado;
+    return _HoverRow(
+      selected: activo,
+      onTap: () => setState(() => _seleccionado = activo ? null : c.id),
+      child: Row(
+        children: [
+          MpAvatar(
+            name: c.nombre,
+            size: 38,
+            image: (c.avatar?.isNotEmpty ?? false)
+                ? NetworkImage(c.avatar!)
+                : null,
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  c.nombre,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MpTokens.label.copyWith(
+                    color: d.text,
+                    fontSize: 13.5,
+                  ),
+                ),
+                Text(
+                  [
+                    if (c.headline.isNotEmpty) c.headline,
+                    if (c.distancia != null) c.distancia!,
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: MpTokens.caption.copyWith(color: d.text2),
+                ),
+              ],
+            ),
+          ),
+          if (c.tieneVideo)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: Icon(
+                CupertinoIcons.play_circle_fill,
+                size: 16,
+                color: d.accent,
+              ),
+            ),
+          MpButton(
+            label: tr('Ver'),
+            variant: MpButtonVariant.neutral,
+            size: MpButtonSize.small,
+            onPressed: () => _abrirCandidato(c),
+          ),
+        ],
       ),
     );
   }
@@ -437,7 +620,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
   /// el encabezado/filtros flotan arriba (`_controlesFlotantes`). Los
   /// controles propios del mapa (ubicación / deseleccionar) bajan para no
   /// quedar tapados por esa barra flotante.
-  Widget _mapa({bool fullBleed = false}) {
+  Widget _mapa({bool fullBleed = false, bool desktop = false}) {
     final s = context.mp;
     final visibles = _visibles;
 
@@ -471,11 +654,11 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
               ),
             ),
             Positioned(
-              right: MpTokens.space12,
+              right: desktop ? 16 : MpTokens.space12,
               // Full-bleed: la barra flotante de encabezado + filtros ocupa
               // la parte de arriba, así que estos botones bajan para no
-              // quedar tapados por ella.
-              top: fullBleed ? 148 : MpTokens.space12,
+              // quedar tapados por ella. En escritorio no hay barra arriba.
+              top: desktop ? 16 : (fullBleed ? 148 : MpTokens.space12),
               child: Column(
                 children: [
                   _controlMapa(CupertinoIcons.location_fill, _load),
@@ -716,6 +899,51 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Fila con resaltado al pasar el mouse (panel de escritorio del mapa).
+class _HoverRow extends StatefulWidget {
+  const _HoverRow({
+    required this.child,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final Widget child;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  State<_HoverRow> createState() => _HoverRowState();
+}
+
+class _HoverRowState extends State<_HoverRow> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = MpDesk.of(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+          decoration: BoxDecoration(
+            color: widget.selected
+                ? d.accentSoft
+                : (_hover ? d.hover : const Color(0x00000000)),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: widget.child,
+        ),
+      ),
     );
   }
 }

@@ -2778,6 +2778,7 @@ const Map<String, String> translationsEn = {
   '{1} de {2} que pide la vacante': '{1} of {2} the job asks for',
   '{1} de {2} seleccionados': '{1} of {2} selected',
   '{1} de {2} · deslizá para continuar': '{1} of {2} · swipe to continue',
+  '{1} del total': '{1} of total',
   '{1} dinámico con fuerte orientación al control interno y cumplimiento corporativo, especializado en herramientas y metodologías de {2}.': 'Dynamic {1} with a strong focus on internal control and corporate compliance, specialized in {2} tools and methodologies.',
   '{1} dinámico especializado en {2}. Combina pensamiento crítico con habilidades interpersonales para generar impacto real en cada proyecto.': 'Dynamic {1} specialized in {2}. Combines critical thinking with interpersonal skills to make a real impact on every project.',
   '{1} días': '{1} days',

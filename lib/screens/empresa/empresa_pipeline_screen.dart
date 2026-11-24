@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../models/models.dart';
 import '../../services/application_stage_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/ds/mp_desk.dart';
 import '../../services/job_offer_service.dart';
 import '../../widgets/empresa/cambio_etapa_sheet.dart';
 import '../chat_inmail_screen.dart';
@@ -380,7 +381,8 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                 ),
                 slivers: [
                   CupertinoSliverRefreshControl(onRefresh: _load),
-                  SliverToBoxAdapter(child: _encabezado()),
+                  if (!MpShellScope.isDesktop(context))
+                    SliverToBoxAdapter(child: _encabezado()),
                   if (_data.total == 0)
                     SliverFillRemaining(
                       hasScrollBody: false,

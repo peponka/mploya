@@ -141,31 +141,31 @@ class MpTokens {
 
   /// Fondo de página. Medido: #F8F8FF (blanco fantasma, levísimo tinte violeta)
   /// — aparece masivamente en `crear vacante.png` y `creditos y planes.png`.
-  static const Color lightBg = Color(0xFFFCFEFF);
+  static const Color lightBg = Color(0xFFF5F7FA); // gris neutro: las tarjetas blancas se despegan (24/11/2026)
 
   /// Superficie de tarjeta: blanco puro. Es el neutral dominante de todas las
   /// pantallas claras (n≈110.000–127.000 por imagen).
   static const Color lightCard = Color(0xFFFFFFFF);
 
   /// Relleno sutil (inputs en reposo, filas alternas, chips inactivos).
-  static const Color lightFill = Color(0xFFEEF5FA);
+  static const Color lightFill = Color(0xFFF1F4F8);
 
   /// Borde de tarjeta e input. Medido: #F0F0F8 / #F0F0FF.
-  static const Color lightBorder = Color(0xFFD9E3EA);
+  static const Color lightBorder = Color(0xFFE4E8EE);
 
   /// Borde algo más marcado (divisores, input enfocado en reposo).
-  static const Color lightBorderStrong = Color(0xFFC6D3DD);
+  static const Color lightBorderStrong = Color(0xFFD3DAE3);
 
   /// Texto principal. Los mockups tipografían los títulos en negro real: la
   /// rampa medida es #000000 → #202020 (puro antialiasing sobre blanco).
   /// Se usa un negro apenas desaturado para no vibrar en pantallas OLED.
-  static const Color lightText = Color(0xFF122032);
+  static const Color lightText = Color(0xFF0F172A);
 
   /// Texto secundario (subtítulos, descripciones).
-  static const Color lightTextSecondary = Color(0xFF5C6B7A);
+  static const Color lightTextSecondary = Color(0xFF4A5568);
 
   /// Texto terciario (timestamps, ayudas, placeholders).
-  static const Color lightTextTertiary = Color(0xFF8D9AA8);
+  static const Color lightTextTertiary = Color(0xFF8792A2);
 
   // ───────────────────────────────────────────────────────────────────────────
   // NEUTRALES · SUPERFICIE OSCURA
@@ -234,13 +234,13 @@ class MpTokens {
   static const double radiusSM = 12;
 
   /// Inputs, botones rectangulares, logos de empresa.
-  static const double radiusMD = 14;
+  static const double radiusMD = 12;
 
   /// Stat tiles y tarjetas de lista.
-  static const double radiusLG = 18;
+  static const double radiusLG = 14;
 
   /// Tarjetas de sección y paneles.
-  static const double radiusXL = 22;
+  static const double radiusXL = 18;
 
   /// Sheet de auth, tarjetas de rol, modales.
   static const double radiusXXL = 28;
@@ -279,10 +279,12 @@ class MpTokens {
   // ───────────────────────────────────────────────────────────────────────────
 
   static List<BoxShadow> get cardShadow => [
+        // Sombra corta y nítida + el borde de 1 px: la tarjeta se despega del
+        // fondo gris sin el halo difuso de antes (24/11/2026).
         BoxShadow(
-          color: const Color(0xFF0A0A0F).withValues(alpha: 0.04),
-          blurRadius: 18,
-          offset: const Offset(0, 6),
+          color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+          blurRadius: 3,
+          offset: const Offset(0, 1),
         ),
       ];
 
@@ -306,83 +308,83 @@ class MpTokens {
   // ───────────────────────────────────────────────────────────────────────────
   // TIPOGRAFÍA
   //
-  // Escala leída de los mockups. Los pesos son deliberadamente altos (w700/w800)
-  // y el tracking negativo en los tamaños grandes: eso es lo que da el aspecto
-  // "producto premium" del set. El color NO se fija acá — lo inyecta la
+  // Escala revisada el 24/11/2026 con Plus Jakarta Sans: pesos más calmos
+  // (w600/w700 en vez de w800) y tracking negativo moderado. Con pesos tan
+  // altos en todos lados la interfaz gritaba y se veía amateur. El color NO se fija acá — lo inyecta la
   // superficie (ver MpSurfaceStyle) para que el mismo estilo sirva en claro y
   // en oscuro.
   // ───────────────────────────────────────────────────────────────────────────
 
   /// Titular de bienvenida ("Mutea el papel.").
   static const TextStyle display = TextStyle(
-    fontSize: 32,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -1.1,
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.8,
     height: 1.15,
   );
 
   /// Título de pantalla ("Centro de Notificaciones", "Créditos & Planes").
   static const TextStyle h1 = TextStyle(
-    fontSize: 26,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -0.9,
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.5,
     height: 1.2,
   );
 
   /// Título de sección ("Pipeline general", "Actividad reciente").
   static const TextStyle h2 = TextStyle(
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.5,
+    letterSpacing: -0.3,
     height: 1.25,
   );
 
   /// Título de tarjeta o de fila ("Airbnb", "Product Manager Senior").
   static const TextStyle title = TextStyle(
-    fontSize: 16.5,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.3,
+    fontSize: 15.5,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.2,
     height: 1.3,
   );
 
   /// Número grande de métrica ("24", "156", "92%").
   static const TextStyle stat = TextStyle(
-    fontSize: 30,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -1.3,
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.8,
     height: 1.1,
   );
 
   /// Cuerpo de texto.
   static const TextStyle body = TextStyle(
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: FontWeight.w400,
-    letterSpacing: -0.1,
-    height: 1.45,
+    letterSpacing: -0.05,
+    height: 1.5,
   );
 
   /// Cuerpo enfatizado.
   static const TextStyle bodyStrong = TextStyle(
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.2,
+    letterSpacing: -0.1,
     height: 1.4,
   );
 
   /// Etiqueta de campo, texto de botón.
   static const TextStyle label = TextStyle(
-    fontSize: 13.5,
+    fontSize: 13,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.1,
+    letterSpacing: 0,
     height: 1.3,
   );
 
   /// Descripción secundaria, timestamps.
   static const TextStyle caption = TextStyle(
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
-    height: 1.35,
+    height: 1.4,
   );
 
   /// Etiqueta de nav, texto de chip, badges.
@@ -396,8 +398,8 @@ class MpTokens {
   /// Antetítulo en mayúsculas ("ESTAMOS CONTRATANDO").
   static const TextStyle eyebrow = TextStyle(
     fontSize: 11,
-    fontWeight: FontWeight.w800,
-    letterSpacing: 1.1,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0.6,
     height: 1.2,
   );
 }

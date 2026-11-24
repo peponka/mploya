@@ -12,7 +12,20 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <style>
-    html, body, #map { height: 100%; margin: 0; padding: 0; background: #F8F9FB; }
+    html, body, #map { height: 100%; margin: 0; padding: 0; background: #EEF1F5; }
+    /* Mapa base claro y apagado (24/11/2026): los tiles de OpenStreetMap
+       tienen muchos colores y compiten con los pines. Se desaturan y aclaran
+       con CSS (sin otro proveedor ni clave) para que los pines azules sean lo
+       único que resalta. */
+    .leaflet-tile-pane { filter: grayscale(0.9) brightness(1.06) contrast(0.88); }
+    /* Zoom propio: botones blancos con borde fino, abajo a la derecha. */
+    .leaflet-bar { border: 1px solid #E4E8EE !important; border-radius: 10px !important;
+      box-shadow: 0 1px 3px rgba(15,23,42,.08) !important; overflow: hidden; }
+    .leaflet-bar a { width: 36px !important; height: 36px !important; line-height: 36px !important;
+      color: #0F172A !important; font: 500 18px -apple-system, sans-serif !important;
+      border-bottom: 1px solid #E4E8EE !important; }
+    .leaflet-bar a:last-child { border-bottom: none !important; }
+    .leaflet-bar a:hover { background: #F1F4F8 !important; }
     /* Quitar el recuadro blanco por defecto de los divIcon de Leaflet. */
     .leaflet-div-icon { background: transparent; border: none; }
     .leaflet-control-attribution { font-size: 9px; background: rgba(255,255,255,0.7) !important; }
@@ -22,7 +35,7 @@
     .mp-cluster {
       width: 40px; height: 40px; border-radius: 50%;
       background: #1F5ED9; color: #fff; border: 3px solid #fff;
-      box-shadow: 0 2px 8px rgba(0,0,0,.35);
+      box-shadow: 0 2px 10px rgba(31,94,217,.35);
       display: flex; align-items: center; justify-content: center;
       font: 700 14px -apple-system, sans-serif;
     }
@@ -33,6 +46,7 @@
   <script>
     var map = L.map('map', { zoomControl: false, attributionControl: true })
       .setView([-34.6037, -58.3816], 13);
+    L.control.zoom({ position: 'bottomright', zoomInTitle: '+', zoomOutTitle: '-' }).addTo(map);
     // Mapa base: OpenStreetMap (gratis, sin clave). Si sus tiles fallan, cae al
     // World_Street_Map de Esri que se usaba antes. (CARTO se descartó: ahora
     // exige clave y devuelve tiles con marca de agua en vez de un error.)
@@ -96,7 +110,7 @@
           '<div style="position:relative;width:' + size + 'px;height:' + size + 'px;">'
           + '<div style="width:100%;height:100%;border-radius:50%;'
           + 'border:' + (sel ? 3 : 2) + 'px solid #1F5ED9;background:#fff;overflow:hidden;'
-          + 'box-shadow:0 2px 8px rgba(0,0,0,.35);">' + inner + '</div>' + badge + '</div>';
+          + 'box-shadow:0 2px 10px rgba(15,23,42,.25);">' + inner + '</div>' + badge + '</div>';
         var icon = L.divIcon({ html: html, className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
         var mk = L.marker([p.lat, p.lng], { icon: icon });
         mk.on('click', function () { parent.postMessage({ mployaPinTap: p.id }, '*'); });

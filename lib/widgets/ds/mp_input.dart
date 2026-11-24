@@ -90,7 +90,7 @@ class MpTextField extends StatelessWidget {
     final hasError = errorText != null;
 
     final field = Container(
-      constraints: BoxConstraints(minHeight: maxLines > 1 ? 96 : 54),
+      constraints: BoxConstraints(minHeight: maxLines > 1 ? 96 : 48),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: s.card,
@@ -194,7 +194,7 @@ class MpSelectField extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        height: 54,
+        height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           color: s.card,

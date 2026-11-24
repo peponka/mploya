@@ -2778,6 +2778,7 @@ const Map<String, String> translationsPt = {
   '{1} de {2} que pide la vacante': '{1} de {2} que a vaga pede',
   '{1} de {2} seleccionados': '{1} de {2} selecionados',
   '{1} de {2} · deslizá para continuar': '{1} de {2} · deslize para continuar',
+  '{1} del total': '{1} do total',
   '{1} dinámico con fuerte orientación al control interno y cumplimiento corporativo, especializado en herramientas y metodologías de {2}.': '{1} dinâmico, com forte orientação a controle interno e compliance corporativo, especializado em ferramentas e metodologias de {2}.',
   '{1} dinámico especializado en {2}. Combina pensamiento crítico con habilidades interpersonales para generar impacto real en cada proyecto.': '{1} dinâmico especializado em {2}. Combina pensamento crítico com habilidades interpessoais para gerar impacto real em cada projeto.',
   '{1} días': '{1} dias',

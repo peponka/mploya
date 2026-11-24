@@ -668,7 +668,7 @@ class _GlassTranscriptOverlayState
                           ? const Color(0xFF1C1C1E)
                           : Colors.white.withValues(alpha: 0.92),
                       height: 1.4,
-                      fontFamily: 'DM Sans',
+                      fontFamily: 'Plus Jakarta Sans',
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

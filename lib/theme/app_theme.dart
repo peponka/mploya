@@ -18,10 +18,10 @@ class NexTheme {
   static const Color shellDark = Color(0xFF0D1A32);
   static const Color shellDarkSoft = Color(0xFF152235);
   static const Color shellStrokeDark = Color(0xFF232E3F);
-  static const Color shellBg = Color(0xFFFCFEFF);
-  static const Color shellBgSoft = Color(0xFFEFF9FD);
+  static const Color shellBg = Color(0xFFF5F7FA);
+  static const Color shellBgSoft = Color(0xFFF5F7FA);
   static const Color shellCard = Color(0xFFFFFFFF);
-  static const Color shellStroke = Color(0xFFD9E3EA);
+  static const Color shellStroke = Color(0xFFE4E8EE);
 
   static const Color premiumStart = Color(0xFF1F5ED9);
   static const Color premiumEnd = Color(0xFF65CDF3);
@@ -40,9 +40,9 @@ class NexTheme {
 
   static const Color lightBg = shellBg;
   static const Color lightCard = shellCard;
-  static const Color lightText = Color(0xFF122032);
-  static const Color lightSecondary = Color(0xFF5C6B7A);
-  static const Color lightTertiary = Color(0xFF8D9AA8);
+  static const Color lightText = Color(0xFF0F172A);
+  static const Color lightSecondary = Color(0xFF4A5568);
+  static const Color lightTertiary = Color(0xFF8792A2);
   static const Color lightDivider = shellStroke;
   static const Color lightNavBar = Color(0xF7FFFFFF);
   static const Color lightSurface = Color(0xFFFFFFFF);
@@ -74,9 +74,9 @@ class NexTheme {
 
   static List<BoxShadow> get cardShadowLight => [
         BoxShadow(
-          color: const Color(0xFF0D1A32).withValues(alpha: 0.05),
-          blurRadius: 32,
-          offset: const Offset(0, 16),
+          color: const Color(0xFF0F172A).withValues(alpha: 0.04),
+          blurRadius: 3,
+          offset: const Offset(0, 1),
         ),
       ];
 
@@ -122,7 +122,7 @@ class NexTheme {
       );
 
   static LinearGradient get shellGradient => const LinearGradient(
-        colors: [Color(0xFFFCFEFF), Color(0xFFEFF9FD)],
+        colors: [Color(0xFFF5F7FA), Color(0xFFF5F7FA)],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       );
@@ -206,7 +206,7 @@ class NexTheme {
   /// defecto de Material 3.
   static ThemeData materialTheme({required bool dark}) => ThemeData(
         useMaterial3: true,
-        fontFamily: 'DM Sans',
+        fontFamily: 'Plus Jakarta Sans',
         brightness: dark ? Brightness.dark : Brightness.light,
         colorScheme: ColorScheme.fromSeed(
           seedColor: brandAccent,
@@ -227,20 +227,20 @@ class NexTheme {
         textTheme: CupertinoTextThemeData(
           primaryColor: brandAccent,
           textStyle: TextStyle(
-            fontFamily: 'DM Sans',
+            fontFamily: 'Plus Jakarta Sans',
             fontSize: 16,
             color: lightText,
             letterSpacing: -0.2,
           ),
           navTitleTextStyle: TextStyle(
-            fontFamily: 'DM Sans',
+            fontFamily: 'Plus Jakarta Sans',
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: lightText,
             letterSpacing: -0.3,
           ),
           navLargeTitleTextStyle: TextStyle(
-            fontFamily: 'DM Sans',
+            fontFamily: 'Plus Jakarta Sans',
             fontSize: 34,
             fontWeight: FontWeight.w800,
             color: lightText,
@@ -258,20 +258,20 @@ class NexTheme {
         textTheme: CupertinoTextThemeData(
           primaryColor: brandAccentDark,
           textStyle: TextStyle(
-            fontFamily: 'DM Sans',
+            fontFamily: 'Plus Jakarta Sans',
             fontSize: 16,
             color: darkText,
             letterSpacing: -0.2,
           ),
           navTitleTextStyle: TextStyle(
-            fontFamily: 'DM Sans',
+            fontFamily: 'Plus Jakarta Sans',
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: darkText,
             letterSpacing: -0.3,
           ),
           navLargeTitleTextStyle: TextStyle(
-            fontFamily: 'DM Sans',
+            fontFamily: 'Plus Jakarta Sans',
             fontSize: 34,
             fontWeight: FontWeight.w800,
             color: darkText,

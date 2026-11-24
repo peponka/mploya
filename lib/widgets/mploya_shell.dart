@@ -29,7 +29,9 @@ class MployaShellCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: color ?? context.cardColor,
-        borderRadius: BorderRadius.circular(radius),
+        // Tope de 16 px: los radios de 24–32 que pedían algunas pantallas
+        // hacían que todo pareciera una burbuja (24/11/2026).
+        borderRadius: BorderRadius.circular(radius > 16 ? 16 : radius),
         border: Border.all(
           color: borderColor ?? context.shellBorder,
         ),

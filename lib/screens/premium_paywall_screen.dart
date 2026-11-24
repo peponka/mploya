@@ -442,7 +442,7 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(price, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, fontFamily: 'DM Sans')),
+                    Text(price, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800, fontFamily: 'Plus Jakarta Sans')),
                     Text(period, style: TextStyle(color: Colors.white.withValues(alpha: 0.35), fontSize: 13)),
                   ],
                 ),
