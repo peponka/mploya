@@ -1283,12 +1283,33 @@ class _ReportsTab extends StatefulWidget {
   State<_ReportsTab> createState() => _ReportsTabState();
 }
 
+/// Denuncias de videos y cuentas (tabla user_reports, migración 057).
+///
+/// Acciones, todas por RPC SECURITY DEFINER que verifican is_admin():
+///  • Ocultar video   → admin_moderate(…, 'hide_video')
+///  • Suspender       → admin_moderate(…, 'suspend') (también oculta el video)
+///  • Descartar       → admin_moderate(…, 'dismiss')
+///  • Restaurar video → admin_restore_video
+///  • Quitar suspensión → admin_unsuspend
 class _ReportsTabState extends State<_ReportsTab> {
   final _sb = Supabase.instance.client;
   bool _loading = true;
   String? _error;
+  String _filter = 'pending';
   List<Map<String, dynamic>> _rows = [];
   final Map<String, String> _userNames = {};
+  final Map<String, int> _reportsPerUser = {};
+  final Set<String> _suspended = {};
+  final Set<String> _busy = {};
+
+  static const _reasonLabels = {
+    'harassment': 'Acoso o comportamiento abusivo',
+    'spam': 'Spam o contenido no deseado',
+    'fake_profile': 'Perfil falso o suplantación',
+    'inappropriate': 'Contenido inapropiado',
+    'scam': 'Estafa o fraude',
+    'other': 'Otro motivo',
+  };
 
   @override
   void initState() {
@@ -1301,77 +1322,233 @@ class _ReportsTabState extends State<_ReportsTab> {
     try {
       final data = await _sb
           .from('user_reports')
-          .select('id, reported_id, reporter_id, reason, status, created_at')
+          .select('id, reported_id, reporter_id, reason, details, content_type, status, action_taken, hidden_video_url, created_at')
           .order('created_at', ascending: false)
-          .limit(200);
+          .limit(300);
       _rows = List<Map<String, dynamic>>.from(data);
+
+      _reportsPerUser.clear();
       final ids = <String>{};
       for (final r in _rows) {
-        if (r['reported_id'] != null) ids.add(r['reported_id'] as String);
-        if (r['reporter_id'] != null) ids.add(r['reporter_id'] as String);
+        final reported = r['reported_id']?.toString();
+        if (reported != null) {
+          ids.add(reported);
+          if (r['status'] == 'pending') {
+            _reportsPerUser[reported] = (_reportsPerUser[reported] ?? 0) + 1;
+          }
+        }
+        if (r['reporter_id'] != null) ids.add(r['reporter_id'].toString());
       }
       if (ids.isNotEmpty) {
         final users = await _sb.from('accessible_user_profiles').select('id, name').inFilter('id', ids.toList());
         for (final u in (users as List)) {
           _userNames[u['id'] as String] = u['name']?.toString() ?? u['id'] as String;
         }
+        final susp = await _sb.from('suspended_users').select('user_id').inFilter('user_id', ids.toList());
+        _suspended
+          ..clear()
+          ..addAll((susp as List).map((e) => e['user_id'].toString()));
       }
       setState(() => _loading = false);
     } catch (e) {
       setState(() {
         _loading = false;
-        _error = 'No se pudo cargar reportes.\n\n$e';
+        _error = 'No se pudieron cargar las denuncias.\n\n'
+            'Si es la primera vez, corré supabase/migrations/057_moderacion.sql en el SQL Editor.\n\n$e';
       });
     }
   }
 
-  Future<void> _resolve(Map<String, dynamic> r) async {
+  Future<void> _run(String key, Future<void> Function() action, String done) async {
+    setState(() => _busy.add(key));
     try {
-      await _sb.from('user_reports').update({'status': 'resolved'}).eq('id', r['id']);
-      setState(() => r['status'] = 'resolved');
+      await action();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(done)));
+      await _load();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+    } finally {
+      if (mounted) setState(() => _busy.remove(key));
     }
+  }
+
+  Future<bool> _confirm(String title, String body, String cta) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: MployaTheme.danger),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(cta),
+          ),
+        ],
+      ),
+    );
+    return ok == true;
+  }
+
+  void _moderate(Map<String, dynamic> r, String action) async {
+    final name = _userNames[r['reported_id']] ?? 'esta cuenta';
+    if (action == 'suspend' &&
+        !await _confirm('¿Suspender a $name?',
+            'No va a poder usar Mploya y su video deja de verse. Lo podés revertir desde esta pestaña.',
+            'Suspender')) {
+      return;
+    }
+    if (action == 'hide_video' &&
+        !await _confirm('¿Ocultar el video de $name?',
+            'Deja de verse en el feed. Puede subir otro; si fue un error, lo podés restaurar.',
+            'Ocultar')) {
+      return;
+    }
+    final done = switch (action) {
+      'hide_video' => 'Video ocultado',
+      'suspend' => 'Cuenta suspendida',
+      _ => 'Denuncia descartada',
+    };
+    await _run(r['id'].toString(), () async {
+      await _sb.rpc('admin_moderate', params: {'p_report_id': r['id'], 'p_action': action});
+    }, done);
+  }
+
+  void _restore(Map<String, dynamic> r) => _run(r['id'].toString(), () async {
+        await _sb.rpc('admin_restore_video', params: {'p_report_id': r['id']});
+      }, 'Video restaurado');
+
+  void _unsuspend(Map<String, dynamic> r) => _run(r['id'].toString(), () async {
+        await _sb.rpc('admin_unsuspend', params: {'p_user_id': r['reported_id']});
+      }, 'Suspensión quitada');
+
+  String _ago(String? iso) {
+    final d = DateTime.tryParse(iso ?? '');
+    if (d == null) return '';
+    final diff = DateTime.now().difference(d.toLocal());
+    if (diff.inMinutes < 60) return 'hace ${diff.inMinutes} min';
+    if (diff.inHours < 24) return 'hace ${diff.inHours} h';
+    return 'hace ${diff.inDays} d';
   }
 
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) return _ErrorState(message: _error!, onRetry: _load);
-    if (_rows.isEmpty) return const _EmptyState(message: 'No hay reportes');
+
+    final pending = _rows.where((r) => r['status'] == 'pending').length;
+    final visible = _filter == 'pending'
+        ? _rows.where((r) => r['status'] == 'pending').toList()
+        : _rows;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Text('Reportes (${_rows.length})',
+        Text('Denuncias',
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: context.textPrimary)),
+        const SizedBox(width: 16),
+        SegmentedButton<String>(
+          segments: [
+            ButtonSegment(value: 'pending', label: Text('Pendientes ($pending)')),
+            ButtonSegment(value: 'all', label: Text('Todas (${_rows.length})')),
+          ],
+          selected: {_filter},
+          showSelectedIcon: false,
+          onSelectionChanged: (v) => setState(() => _filter = v.first),
+        ),
         const Spacer(),
-        IconButton(onPressed: _load, icon: const Icon(Icons.refresh)),
+        IconButton(onPressed: _load, tooltip: 'Actualizar', icon: const Icon(Icons.refresh)),
       ]),
+      const SizedBox(height: 6),
+      Text('Las tiendas piden revisar cada denuncia en menos de 24 horas.',
+          style: TextStyle(fontSize: 13, color: context.textSecondary)),
       const SizedBox(height: 16),
       Expanded(
-        child: ListView.separated(
-          itemCount: _rows.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
-          itemBuilder: (_, i) {
-            final r = _rows[i];
-            final resolved = r['status'] == 'resolved';
-            return _Card(child: Row(children: [
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Motivo: ${r['reason'] ?? '—'}',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: context.textPrimary)),
-                const SizedBox(height: 2),
-                Text('Reportado: ${_userNames[r['reported_id']] ?? r['reported_id'] ?? '—'}  ·  Reportó: ${_userNames[r['reporter_id']] ?? r['reporter_id'] ?? '—'}  ·  Estado: ${r['status'] ?? '—'}',
-                    style: TextStyle(fontSize: 12, color: context.textSecondary)),
-              ])),
-              if (!resolved)
-                FilledButton(onPressed: () => _resolve(r), child: const Text('Marcar resuelto'))
-              else
-                const Icon(Icons.check_circle, color: Colors.green),
-            ]));
-          },
-        ),
+        child: visible.isEmpty
+            ? _EmptyState(message: _filter == 'pending' ? 'No hay denuncias pendientes' : 'Todavía no hay denuncias')
+            : ListView.separated(
+                itemCount: visible.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                itemBuilder: (_, i) => _reportCard(visible[i]),
+              ),
       ),
     ]);
+  }
+
+  Widget _reportCard(Map<String, dynamic> r) {
+    final id = r['id'].toString();
+    final reportedId = r['reported_id']?.toString() ?? '';
+    final status = r['status']?.toString() ?? 'pending';
+    final action = r['action_taken']?.toString();
+    final busy = _busy.contains(id);
+    final isVideo = r['content_type'] == 'video';
+    final count = _reportsPerUser[reportedId] ?? 0;
+    final suspended = _suspended.contains(reportedId);
+    final reason = _reasonLabels[r['reason']] ?? r['reason']?.toString() ?? '—';
+    final details = r['details']?.toString().trim() ?? '';
+
+    final statusText = switch (status) {
+      'pending' => 'Pendiente',
+      'dismissed' => 'Descartada',
+      _ => switch (action) {
+          'hide_video' => 'Video ocultado',
+          'suspend' => 'Cuenta suspendida',
+          'restored' => 'Video restaurado',
+          _ => 'Resuelta',
+        },
+    };
+    final statusColor = status == 'pending'
+        ? MployaTheme.danger
+        : (status == 'dismissed' ? context.textTertiary : Colors.green);
+
+    return _Card(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Text(
+              '${_userNames[reportedId] ?? reportedId}${suspended ? '  (suspendida)' : ''}',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.textPrimary),
+            ),
+          ),
+          Text(statusText, style: TextStyle(fontWeight: FontWeight.w700, color: statusColor)),
+        ]),
+        const SizedBox(height: 4),
+        Text(
+          '${isVideo ? 'Video' : 'Cuenta'}  ·  $reason  ·  ${_ago(r['created_at']?.toString())}'
+          '${count > 1 ? '  ·  $count denuncias pendientes' : ''}',
+          style: TextStyle(fontSize: 13, color: context.textSecondary),
+        ),
+        if (details.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text('“$details”', style: TextStyle(fontSize: 13, color: context.textPrimary)),
+        ],
+        const SizedBox(height: 4),
+        Text('Denunció: ${_userNames[r['reporter_id']] ?? r['reporter_id'] ?? '—'}',
+            style: TextStyle(fontSize: 12, color: context.textTertiary)),
+        const SizedBox(height: 12),
+        if (busy)
+          const LinearProgressIndicator()
+        else
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            if (status == 'pending') ...[
+              FilledButton.tonal(
+                  onPressed: () => _moderate(r, 'hide_video'), child: const Text('Ocultar video')),
+              FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: MployaTheme.danger),
+                  onPressed: () => _moderate(r, 'suspend'),
+                  child: const Text('Suspender cuenta')),
+              OutlinedButton(
+                  onPressed: () => _moderate(r, 'dismiss'), child: const Text('Descartar')),
+            ],
+            if (status != 'pending' &&
+                r['hidden_video_url'] != null &&
+                action != 'restored')
+              OutlinedButton(onPressed: () => _restore(r), child: const Text('Restaurar video')),
+            if (suspended)
+              OutlinedButton(onPressed: () => _unsuspend(r), child: const Text('Quitar suspensión')),
+          ]),
+      ]),
+    );
   }
 }
 

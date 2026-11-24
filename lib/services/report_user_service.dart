@@ -42,6 +42,7 @@ class ReportUserService {
     required String reportedId,
     required ReportReason reason,
     String? details,
+    String contentType = 'perfil',
   }) async {
     try {
       final uid = _db.auth.currentUser?.id;
@@ -52,13 +53,14 @@ class ReportUserService {
         'reported_id': reportedId,
         'reason': reason.value,
         'details': details,
+        'content_type': contentType,
       });
 
       debugPrint('📋 Report submitted: ${reason.value} for $reportedId');
       return null;
     } catch (e) {
       debugPrint('❌ ReportUserService.reportUser: $e');
-      return 'Error al enviar reporte: $e';
+      return e.toString();
     }
   }
 }

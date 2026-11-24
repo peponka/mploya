@@ -51,36 +51,51 @@ class BlockUserService {
     }
   }
 
-  /// Bloquea un usuario. Elimina conexión y mensajes server-side.
+  /// Bloquea un usuario.
+  ///
+  /// Usa la RPC `block_user` si existe (además corta la conexión y los
+  /// mensajes server-side); si no está en la base, guarda el bloqueo directo
+  /// en `blocked_users` (migración 057).
   ///
   /// Retorna null en éxito, o un String de error.
   Future<String?> blockUser(String blockedId, {String? reason}) async {
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) return tr('Iniciá sesión para continuar.');
     try {
       final result = await _db.rpc('block_user', params: {
         'p_blocked_id': blockedId,
         if (reason != null) 'p_reason': reason,
       });
-
-      final map = Map<String, dynamic>.from(result as Map);
-      if (map.containsKey('error')) {
-        return map['error'].toString();
+      if (result is Map && result.containsKey('error')) {
+        throw Exception(result['error']);
       }
-
-      _blockedIds.add(blockedId);
-      return null;
     } catch (e) {
-      debugPrint('❌ BlockUserService.blockUser: $e');
-      return tr('Error al bloquear al usuario: {1}', {'1': e});
+      debugPrint('ℹ️ block_user RPC no disponible, uso la tabla: $e');
+      try {
+        await _db.from('blocked_users').upsert(
+          {'blocker_id': uid, 'blocked_id': blockedId},
+          onConflict: 'blocker_id,blocked_id',
+          ignoreDuplicates: true,
+        );
+      } catch (e2) {
+        debugPrint('❌ BlockUserService.blockUser: $e2');
+        return tr('Error al bloquear al usuario: {1}', {'1': e2});
+      }
     }
+    _blockedIds.add(blockedId);
+    return null;
   }
 
   /// Desbloquea un usuario.
   Future<String?> unblockUser(String blockedId) async {
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) return tr('Iniciá sesión para continuar.');
     try {
-      await _db.rpc('unblock_user', params: {
-        'p_blocked_id': blockedId,
-      });
-
+      await _db
+          .from('blocked_users')
+          .delete()
+          .eq('blocker_id', uid)
+          .eq('blocked_id', blockedId);
       _blockedIds.remove(blockedId);
       return null;
     } catch (e) {

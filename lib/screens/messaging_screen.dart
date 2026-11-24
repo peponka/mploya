@@ -27,6 +27,7 @@ import 'profile_screen.dart';
 import 'scheduling_screen.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
+import '../widgets/moderation_sheet.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MessagingScreen — inbox & matches reales (Premium "No-Line" Theme)
@@ -1410,6 +1411,22 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                           viewerAccountType: widget.viewerAccountType,
                         ),
                 )),
+              ),
+            ),
+            const SizedBox(width: 8),
+            _headerAction(
+              icon: CupertinoIcons.ellipsis,
+              label: tr('Más'),
+              onTap: () => showModerationSheet(
+                context,
+                userId: widget.otherUser.id,
+                displayName: _protectOtherIdentity
+                    ? tr('esta persona')
+                    : widget.otherUser.name,
+                contentType: 'perfil',
+                onBlocked: () {
+                  if (mounted) Navigator.of(context).maybePop();
+                },
               ),
             ),
           ],

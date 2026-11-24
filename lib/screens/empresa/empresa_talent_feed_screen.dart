@@ -8,10 +8,12 @@ import '../../models/models.dart';
 import '../../navigation/main_navigation.dart';
 import '../../providers/feed_provider.dart';
 import '../../services/ai_match_service.dart';
+import '../../services/block_user_service.dart';
 import '../../services/coach_mark_service.dart';
 import '../../services/video_preload_manager.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/empresa/talent_reel_card.dart';
+import '../../widgets/moderation_sheet.dart';
 import 'empresa_pipeline_screen.dart';
 import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_mapa_screen.dart';
@@ -90,6 +92,9 @@ class _EmpresaTalentFeedScreenState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(feedProvider.notifier).refreshFeed('empresa');
       _loadJobs();
+      BlockUserService.instance.loadBlockedUsers().then((_) {
+        if (mounted) setState(() {});
+      });
       // Coach mark (29/8/2026): explica que el Match IA necesita una
       // vacante elegida. Se ancla en el primer card, así que se dispara
       // recién cuando el feed ya renderizó al menos una fila.
@@ -255,7 +260,9 @@ class _EmpresaTalentFeedScreenState
           final isCandidate = type == 'candidato' ||
               type.startsWith('confidenc') ||
               type == 'stealth';
-          return isCandidate && video.isNotEmpty;
+          final blocked =
+              BlockUserService.instance.isBlocked(row['id']?.toString() ?? '');
+          return isCandidate && video.isNotEmpty && !blocked;
         })
         .toList();
   }
@@ -282,7 +289,35 @@ class _EmpresaTalentFeedScreenState
     return (rows[index]['match_percentage'] as num?)?.round();
   }
 
+  /// Nombre a mostrar al denunciar o bloquear: los confidenciales no
+  /// muestran el suyo.
+  String _moderationName(Map<String, dynamic> row) {
+    final type = row['account_type']?.toString().toLowerCase() ?? '';
+    final name = row['name']?.toString().trim() ?? '';
+    if (type.startsWith('confidenc') || type == 'stealth' || name.isEmpty) {
+      return tr('este candidato');
+    }
+    return name;
+  }
+
+  /// Después de bloquear: la persona desaparece del feed y se queda en la
+  /// misma posición (o en la última si era la última).
+  void _afterBlock() {
+    setState(() {
+      final total = _activeRows().length;
+      if (_currentPage >= total) _currentPage = total == 0 ? 0 : total - 1;
+    });
+    if (_pageController.hasClients) {
+      _pageController.jumpToPage(_currentPage);
+    }
+  }
+
   Future<void> _openMenu() async {
+    final rows = _activeRows();
+    final current = rows.isNotEmpty && _currentPage < rows.length
+        ? rows[_currentPage]
+        : null;
+    final currentId = current?['id']?.toString() ?? '';
     await showCupertinoModalPopup<void>(
       context: context,
       builder: (sheetContext) => CupertinoActionSheet(
@@ -319,6 +354,29 @@ class _EmpresaTalentFeedScreenState
             },
             child: Text(tr('Actualizar feed')),
           ),
+          if (current != null) ...[
+            CupertinoActionSheetAction(
+              isDestructiveAction: true,
+              onPressed: () {
+                Navigator.pop(sheetContext);
+                showReportSheet(context, userId: currentId, contentType: 'video');
+              },
+              child: Text(tr('Denunciar este video')),
+            ),
+            CupertinoActionSheetAction(
+              isDestructiveAction: true,
+              onPressed: () async {
+                Navigator.pop(sheetContext);
+                final ok = await confirmAndBlock(
+                  context,
+                  userId: currentId,
+                  displayName: _moderationName(current),
+                );
+                if (ok && mounted) _afterBlock();
+              },
+              child: Text(tr('Bloquear a este candidato')),
+            ),
+          ],
         ],
         cancelButton: CupertinoActionSheetAction(
           onPressed: () => Navigator.pop(sheetContext),

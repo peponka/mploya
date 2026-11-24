@@ -39,6 +39,7 @@ import '../providers/user_provider.dart';
 import '../providers/feed_provider.dart';
 import '../services/my_profile_service.dart';
 import '../services/coach_mark_service.dart';
+import '../widgets/suspended_account_view.dart';
 import '../services/connectivity_service.dart';
 import '../services/revenuecat_service.dart';
 import '../services/video_preload_manager.dart';
@@ -84,6 +85,7 @@ class _MainNavigationState extends State<MainNavigation> {
   int _unreadMessages = 0;
   String _accountType = 'candidato';
   int _fetchAccountTypeRetries = 0;
+  bool _suspended = false;
 
   StreamSubscription<List<Map<String, dynamic>>>? _notifSub;
   StreamSubscription<List<Map<String, dynamic>>>? _connSub;
@@ -173,6 +175,9 @@ class _MainNavigationState extends State<MainNavigation> {
     super.initState();
     _subscribeToCounters();
     _fetchAccountType();
+    isCurrentAccountSuspended().then((v) {
+      if (v && mounted) setState(() => _suspended = true);
+    });
     requestRoleSwitchNotifier.addListener(_onRoleSwitchRequested);
     requestEmpresaTabNotifier.addListener(_onEmpresaTabRequested);
 
@@ -684,6 +689,7 @@ class _MainNavigationState extends State<MainNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    if (_suspended) return const SuspendedAccountView();
     final width = MediaQuery.of(context).size.width;
     final isDesktopShell = kIsWeb && width >= 980;
     final navItems = _navItemsForAccount(_accountType);

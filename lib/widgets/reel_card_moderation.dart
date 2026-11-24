@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/models.dart';
-import '../services/content_moderation_service.dart';
+import '../services/block_user_service.dart';
+import 'moderation_sheet.dart';
 import '../services/error_handler.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -62,47 +62,10 @@ mixin ReelCardModerationMixin<T extends StatefulWidget> on State<T> {
     );
   }
 
-  /// Sub-menú con motivos de reporte.
+  /// Sub-menú con motivos de reporte (misma hoja que el resto de la app:
+  /// va a user_reports y aparece en el Panel de Administración).
   void showReportOptions(NexUser author, {String? contentId}) {
-    const reasons = [
-      'Contenido inapropiado o spam',
-      'Acoso o bullying',
-      'Discriminación u odio',
-      'Información falsa o engañosa',
-      'Violación de privacidad',
-    ];
-
-    showCupertinoModalPopup<void>(
-      context: context,
-      builder: (ctx) => CupertinoActionSheet(
-        title: const Text('¿Por qué estás reportando este video?'),
-        actions: reasons.map((reason) {
-          return CupertinoActionSheetAction(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final ok = await ContentModerationService.instance.reportContent(
-                contentId: contentId ?? author.id,
-                contentType: 'pitch',
-                reason: reason,
-              );
-              if (mounted) {
-                MployaErrorHandler.instance.showSuccess(
-                  context,
-                  ok
-                      ? 'Reporte enviado. Gracias por ayudar a la comunidad.'
-                      : 'No se pudo enviar el reporte. Inténtalo de nuevo.',
-                );
-              }
-            },
-            child: Text(reason),
-          );
-        }).toList(),
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(ctx),
-          child: const Text('Cancelar'),
-        ),
-      ),
-    );
+    showReportSheet(context, userId: author.id, contentType: 'video');
   }
 
   /// Diálogo de confirmación antes de bloquear a un usuario.
@@ -135,23 +98,14 @@ mixin ReelCardModerationMixin<T extends StatefulWidget> on State<T> {
     );
   }
 
-  /// Persiste el bloqueo en Supabase (tabla user_blocks).
+  /// Persiste el bloqueo (tabla blocked_users, migración 057).
   Future<void> blockUser(String blockedUserId) async {
-    final myId = Supabase.instance.client.auth.currentUser?.id;
-    if (myId == null) return;
-    try {
-      await Supabase.instance.client.from('user_blocks').upsert(
-        {'blocker_id': myId, 'blocked_id': blockedUserId},
-        onConflict: 'blocker_id,blocked_id',
+    final error = await BlockUserService.instance.blockUser(blockedUserId);
+    if (mounted && error == null) {
+      MployaErrorHandler.instance.showSuccess(
+        context,
+        'Usuario bloqueado correctamente.',
       );
-      if (mounted) {
-        MployaErrorHandler.instance.showSuccess(
-          context,
-          'Usuario bloqueado correctamente.',
-        );
-      }
-    } catch (e) {
-      debugPrint('❌ Error blocking user: $e');
     }
   }
 
