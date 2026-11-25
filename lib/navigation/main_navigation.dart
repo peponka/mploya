@@ -923,19 +923,6 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
   ];
 }
 
-String _roleLabel(String accountType) {
-  switch (accountType) {
-    case 'empresa':
-      return tr('Empresa');
-    case 'headhunter':
-      return 'Headhunter';
-    case 'confidencial':
-      return tr('Confidencial');
-    default:
-      return tr('Talento');
-  }
-}
-
 bool _supportsRoleToggle(String accountType) =>
     accountType == 'empresa' || accountType == 'candidato';
 
@@ -1032,20 +1019,21 @@ class _DesktopShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final expandedRail = width >= 1180;
     final d = MpDesk.of(context);
+    // Escritorio (25/11/2026): barra superior con íconos y etiquetas, como
+    // en las muestras (Glassdoor / LinkedIn), en lugar del menú lateral.
+    final showTitle = !(accountType == 'empresa' && currentIndex == 7) &&
+        !(accountType == 'headhunter' && currentIndex == 7);
 
     return ColoredBox(
       color: d.page,
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _DesktopRail(
+          _DesktopTopNav(
             accountType: accountType,
             navItems: navItems,
             currentIndex: currentIndex,
-            expanded: expandedRail,
             unreadNotifications: unreadNotifications,
             unreadMessages: unreadMessages,
             pendingConnections: pendingConnections,
@@ -1053,28 +1041,19 @@ class _DesktopShell extends StatelessWidget {
             onPrimaryAction: onPrimaryAction,
             onToggleRole: onToggleRole,
           ),
+          const OfflineBanner(),
+          if (showTitle)
+            _DesktopTopBar(
+              title: _screenTitle(accountType, currentIndex),
+              subtitle: _screenSubtitle(accountType, currentIndex),
+            ),
           Expanded(
-            child: Column(
-              children: [
-                const OfflineBanner(),
-                _DesktopTopBar(
-                  title: _screenTitle(accountType, currentIndex),
-                  subtitle: _screenSubtitle(accountType, currentIndex),
-                  accountType: accountType,
-                  onTap: onTap,
-                  unreadNotifications: unreadNotifications,
-                  unreadMessages: unreadMessages,
-                  pendingConnections: pendingConnections,
-                ),
-                Expanded(
-                  child: MpShellScope(
-                    child: _DesktopContentViewport(
-                      currentIndex: currentIndex,
-                      screens: screens,
-                    ),
-                  ),
-                ),
-              ],
+            child: MpShellScope(
+              child: _DesktopContentViewport(
+                currentIndex: currentIndex,
+                screens: screens,
+                topGap: !showTitle,
+              ),
             ),
           ),
         ],
@@ -1083,11 +1062,25 @@ class _DesktopShell extends StatelessWidget {
   }
 }
 
-class _DesktopRail extends StatelessWidget {
+/// Orden de la barra superior de escritorio: lo que no entra va a "Más".
+List<int> _topNavOrder(String accountType) => switch (accountType) {
+      'empresa' => const [7, 0, 6, 1, 5, 3],
+      'headhunter' => const [7, 1, 6, 2, 8, 9],
+      _ => const [0, 1, 2, 5, 9],
+    };
+
+String _topNavLabel(String accountType, _NavItemData item) {
+  if ((accountType == 'empresa' || accountType == 'headhunter') &&
+      item.index == 7) {
+    return tr('Inicio');
+  }
+  return item.shortLabel;
+}
+
+class _DesktopTopNav extends StatelessWidget {
   final String accountType;
   final List<_NavItemData> navItems;
   final int currentIndex;
-  final bool expanded;
   final int unreadNotifications;
   final int unreadMessages;
   final int pendingConnections;
@@ -1095,11 +1088,10 @@ class _DesktopRail extends StatelessWidget {
   final Future<void> Function() onPrimaryAction;
   final Future<void> Function()? onToggleRole;
 
-  const _DesktopRail({
+  const _DesktopTopNav({
     required this.accountType,
     required this.navItems,
     required this.currentIndex,
-    required this.expanded,
     required this.unreadNotifications,
     required this.unreadMessages,
     required this.pendingConnections,
@@ -1108,201 +1100,138 @@ class _DesktopRail extends StatelessWidget {
     this.onToggleRole,
   });
 
+  int _badge(int index) => _badgeCountFor(
+        index,
+        unreadNotifications: unreadNotifications,
+        unreadMessages: unreadMessages,
+        pendingConnections: pendingConnections,
+      );
+
+  Future<void> _openMore(BuildContext context, List<_NavItemData> rest) async {
+    const toggleValue = -100;
+    final picked = await showMpMenu<int>(
+      context,
+      cancelLabel: tr('Cancelar'),
+      items: [
+        for (final item in rest)
+          MpMenuItem<int>(
+            label: item.label,
+            value: item.index,
+            icon: item.inactiveIcon,
+            selected: item.index == currentIndex,
+          ),
+        if (onToggleRole != null && _supportsRoleToggle(accountType))
+          MpMenuItem<int>(
+            label: _roleToggleLabel(accountType),
+            value: toggleValue,
+            icon: CupertinoIcons.arrow_2_circlepath,
+          ),
+      ],
+    );
+    if (picked == null) return;
+    if (picked == toggleValue) {
+      await onToggleRole?.call();
+    } else {
+      onTap(picked);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = MpDesk.of(context);
-    final width = expanded ? 248.0 : 76.0;
-    final label = _roleLabel(accountType);
-    final hPad = expanded ? 16.0 : 14.0;
+    final width = MediaQuery.of(context).size.width;
+    final compact = width < 1240;
+    final order = _topNavOrder(accountType);
+    final byIndex = {for (final i in navItems) i.index: i};
+    final main = [
+      for (final i in order)
+        if (byIndex[i] != null) byIndex[i]!,
+    ];
+    final rest = [
+      for (final i in navItems)
+        if (!order.contains(i.index)) i,
+    ];
+    final moreActive = rest.any((i) => i.index == currentIndex);
 
     return Container(
-      width: width,
+      height: 68,
       decoration: BoxDecoration(
         color: d.surface,
-        border: Border(right: BorderSide(color: d.border)),
+        border: Border(bottom: BorderSide(color: d.border)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // ── Marca ──
-          Padding(
-            padding: EdgeInsets.fromLTRB(hPad + 4, 22, hPad, 18),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1360),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Row(
-              mainAxisAlignment:
-                  expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
               children: [
+                // ── Marca ──
                 Container(
-                  width: 30,
-                  height: 30,
+                  width: 32,
+                  height: 32,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    gradient: NexTheme.brandGradient,
-                    borderRadius: BorderRadius.circular(8),
+                    color: MpTokens.primary,
+                    borderRadius: BorderRadius.circular(9),
                   ),
                   child: const Text(
                     'm',
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w800,
-                      fontSize: 17,
+                      fontSize: 18,
                       height: 1.05,
                     ),
                   ),
                 ),
-                if (expanded) ...[
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Mploya',
-                          style: TextStyle(
-                            color: d.text,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.3,
-                          ),
-                        ),
-                        Text(
-                          label,
-                          style: TextStyle(
-                            color: d.text3,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                if (!compact) ...[
+                  const SizedBox(width: 9),
+                  Text(
+                    'mploya',
+                    style: TextStyle(
+                      color: d.text,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
                     ),
                   ),
                 ],
-              ],
-            ),
-          ),
-
-          // ── Acción principal ──
-          Padding(
-            padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 14),
-            child: _RailPrimaryButton(
-              label: _primaryActionLabel(accountType),
-              expanded: expanded,
-              onTap: () => onPrimaryAction(),
-            ),
-          ),
-
-          // ── Navegación ──
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(hPad - 4, 4, hPad - 4, 12),
-              children: [
-                for (final item in navItems)
-                  _DesktopRailItem(
-                    item: item,
-                    expanded: expanded,
-                    isActive: currentIndex == item.index,
-                    badgeCount: _badgeCountFor(
-                      item.index,
-                      unreadNotifications: unreadNotifications,
-                      unreadMessages: unreadMessages,
-                      pendingConnections: pendingConnections,
-                    ),
-                    onTap: () => onTap(item.index),
-                  ),
-              ],
-            ),
-          ),
-
-          // ── Pie: idioma y cambio de experiencia ──
-          Container(
-            padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 16),
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: d.border)),
-            ),
-            child: expanded
-                ? Row(
+                const SizedBox(width: 28),
+                // ── Destinos ──
+                Expanded(
+                  child: Row(
                     children: [
-                      const LanguagePill(),
-                      if (onToggleRole != null &&
-                          _supportsRoleToggle(accountType)) ...[
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _SidebarQuietButton(
-                            icon: CupertinoIcons.arrow_2_circlepath,
-                            label: _roleToggleLabel(accountType),
-                            onTap: () => onToggleRole!(),
+                      for (final item in main)
+                        _TopNavItem(
+                          icon: currentIndex == item.index
+                              ? item.icon
+                              : item.inactiveIcon,
+                          label: _topNavLabel(accountType, item),
+                          active: currentIndex == item.index,
+                          badge: _badge(item.index),
+                          onTap: () => onTap(item.index),
+                        ),
+                      if (rest.isNotEmpty || onToggleRole != null)
+                        Builder(
+                          builder: (ctx) => _TopNavItem(
+                            icon: CupertinoIcons.square_grid_2x2,
+                            label: tr('Más'),
+                            active: moreActive,
+                            badge: rest.fold(0, (a, i) => a + _badge(i.index)),
+                            onTap: () => _openMore(ctx, rest),
                           ),
                         ),
-                      ],
                     ],
-                  )
-                : const Center(child: LanguagePill()),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Botón principal de la barra lateral ("Publicar vacante"): azul sólido,
-/// sin brillo; en la barra angosta queda solo el ícono.
-class _RailPrimaryButton extends StatefulWidget {
-  final String label;
-  final bool expanded;
-  final VoidCallback onTap;
-
-  const _RailPrimaryButton({
-    required this.label,
-    required this.expanded,
-    required this.onTap,
-  });
-
-  @override
-  State<_RailPrimaryButton> createState() => _RailPrimaryButtonState();
-}
-
-class _RailPrimaryButtonState extends State<_RailPrimaryButton> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = _hover ? MpTokens.primaryDeep : MpTokens.primary;
-    return Semantics(
-      button: true,
-      label: widget.label,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            height: 38,
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: BorderRadius.circular(MpDesk.radiusSmall),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(CupertinoIcons.add, size: 16, color: Colors.white),
-                if (widget.expanded) ...[
-                  const SizedBox(width: 7),
-                  Flexible(
-                    child: Text(
-                      widget.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
                   ),
-                ],
+                ),
+                // ── Acción principal y idioma ──
+                _TopNavPrimary(
+                  label: _primaryActionLabel(accountType),
+                  onTap: () => onPrimaryAction(),
+                ),
+                const SizedBox(width: 12),
+                const LanguagePill(),
               ],
             ),
           ),
@@ -1312,63 +1241,157 @@ class _RailPrimaryButtonState extends State<_RailPrimaryButton> {
   }
 }
 
-/// Botón secundario del pie de la barra lateral oscura: mismo alto y borde
-/// que la pastilla de idioma, para que lean como un solo grupo.
-class _SidebarQuietButton extends StatefulWidget {
+class _TopNavItem extends StatefulWidget {
   final IconData icon;
   final String label;
+  final bool active;
+  final int badge;
   final VoidCallback onTap;
 
-  const _SidebarQuietButton({
+  const _TopNavItem({
     required this.icon,
     required this.label,
+    required this.active,
+    required this.badge,
     required this.onTap,
   });
 
   @override
-  State<_SidebarQuietButton> createState() => _SidebarQuietButtonState();
+  State<_TopNavItem> createState() => _TopNavItemState();
 }
 
-class _SidebarQuietButtonState extends State<_SidebarQuietButton> {
+class _TopNavItemState extends State<_TopNavItem> {
   bool _hover = false;
 
   @override
   Widget build(BuildContext context) {
     final d = MpDesk.of(context);
+    final color = widget.active || _hover ? d.text : d.text2;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            color: _hover ? d.hover : d.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: d.borderStrong),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(widget.icon, size: 14, color: d.text2),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
+      child: Semantics(
+        button: true,
+        selected: widget.active,
+        label: widget.label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 76),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: widget.active ? d.text : const Color(0x00000000),
+                  width: 2,
+                ),
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Icon(widget.icon, size: 22, color: color),
+                    if (widget.badge > 0)
+                      Positioned(
+                        right: -9,
+                        top: -5,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 17),
+                          height: 17,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: MpTokens.danger,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: d.surface, width: 2),
+                          ),
+                          child: Text(
+                            widget.badge > 99 ? '99+' : '${widget.badge}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                              height: 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
                   widget.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: d.text2,
+                    color: color,
+                    fontSize: 12,
+                    fontWeight:
+                        widget.active ? FontWeight.w600 : FontWeight.w500,
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "+ Publicar vacante": píldora negra, como los botones de mploya.ai.
+class _TopNavPrimary extends StatefulWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _TopNavPrimary({required this.label, required this.onTap});
+
+  @override
+  State<_TopNavPrimary> createState() => _TopNavPrimaryState();
+}
+
+class _TopNavPrimaryState extends State<_TopNavPrimary> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: Semantics(
+        button: true,
+        label: widget.label,
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            height: 42,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: _hover ? const Color(0xFF253047) : MpTokens.ink,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(CupertinoIcons.add, size: 17, color: Colors.white),
+                const SizedBox(width: 7),
+                Text(
+                  widget.label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1379,75 +1402,41 @@ class _SidebarQuietButtonState extends State<_SidebarQuietButton> {
 class _DesktopTopBar extends StatelessWidget {
   final String title;
   final String subtitle;
-  final String accountType;
-  final ValueChanged<int> onTap;
-  final int unreadNotifications;
-  final int unreadMessages;
-  final int pendingConnections;
 
-  const _DesktopTopBar({
-    required this.title,
-    required this.subtitle,
-    required this.accountType,
-    required this.onTap,
-    required this.unreadNotifications,
-    required this.unreadMessages,
-    required this.pendingConnections,
-  });
+  const _DesktopTopBar({required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
-    // Encabezado único de escritorio (24/11/2026): título y descripción de
-    // la sección a la izquierda, contadores a la derecha, directo sobre el
-    // fondo de la página. Las pantallas ya no repiten su propio encabezado.
+    // Título de la sección en serif, alineado con el contenido (máx. 1280).
     final d = MpDesk.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 26, 32, 20),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: d.text,
-                    fontFamily: 'Tinos',
-                    fontWeight: FontWeight.w400,
-                    fontSize: 30,
-                    letterSpacing: -0.6,
-                    height: 1.05,
-                  ),
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1304),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(32, 30, 32, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: TextStyle(
+                  color: d.text,
+                  fontFamily: 'Tinos',
+                  fontWeight: FontWeight.w400,
+                  fontSize: 34,
+                  letterSpacing: -0.7,
+                  height: 1.05,
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    color: d.text2,
-                    fontSize: 13.5,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: TextStyle(color: d.text2, fontSize: 14.5, height: 1.4),
+              ),
+            ],
           ),
-          const SizedBox(width: 18),
-          _UtilityCounter(
-            icon: CupertinoIcons.chat_bubble_2,
-            count: unreadMessages,
-            tooltip: tr('Mensajes'),
-            onTap: () => onTap(5),
-          ),
-          const SizedBox(width: 8),
-          _UtilityCounter(
-            icon: CupertinoIcons.bell,
-            count: unreadNotifications,
-            tooltip: tr('Alertas'),
-            onTap: () => onTap(3),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1457,9 +1446,12 @@ class _DesktopContentViewport extends StatelessWidget {
   final int currentIndex;
   final List<Widget> screens;
 
+  final bool topGap;
+
   const _DesktopContentViewport({
     required this.currentIndex,
     required this.screens,
+    this.topGap = false,
   });
 
   @override
@@ -1473,8 +1465,8 @@ class _DesktopContentViewport extends StatelessWidget {
     // más quedan alineadas con el título del encabezado (32 px).
     return Padding(
       padding: fullBleed
-          ? const EdgeInsets.fromLTRB(32, 0, 32, 24)
-          : const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          ? EdgeInsets.fromLTRB(32, topGap ? 24 : 0, 32, 24)
+          : EdgeInsets.fromLTRB(12, topGap ? 24 : 0, 12, 8),
       child: fullBleed
           ? IndexedStack(index: currentIndex, children: screens)
           : Align(
@@ -1484,131 +1476,6 @@ class _DesktopContentViewport extends StatelessWidget {
                 child: IndexedStack(index: currentIndex, children: screens),
               ),
             ),
-    );
-  }
-}
-
-class _DesktopRailItem extends StatefulWidget {
-  final _NavItemData item;
-  final bool expanded;
-  final bool isActive;
-  final int badgeCount;
-  final VoidCallback onTap;
-
-  const _DesktopRailItem({
-    required this.item,
-    required this.expanded,
-    required this.isActive,
-    required this.badgeCount,
-    required this.onTap,
-  });
-
-  @override
-  State<_DesktopRailItem> createState() => _DesktopRailItemState();
-}
-
-class _DesktopRailItemState extends State<_DesktopRailItem> {
-  bool _hovering = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final d = MpDesk.of(context);
-    final active = widget.isActive;
-    final color = active ? d.accent : d.text2;
-    final icon = Icon(
-      active ? widget.item.icon : widget.item.inactiveIcon,
-      color: color,
-      size: 18,
-    );
-
-    return Semantics(
-      button: true,
-      selected: active,
-      label: widget.item.label,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovering = true),
-        onExit: (_) => setState(() => _hovering = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            height: 38,
-            margin: const EdgeInsets.symmetric(vertical: 1),
-            padding: EdgeInsets.symmetric(horizontal: widget.expanded ? 10 : 0),
-            decoration: BoxDecoration(
-              color: active
-                  ? d.accentSoft
-                  : (_hovering ? d.hover : const Color(0x00000000)),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: widget.expanded
-                ? Row(
-                    children: [
-                      icon,
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Text(
-                          widget.item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: active ? d.accent : d.text,
-                            fontWeight:
-                                active ? FontWeight.w600 : FontWeight.w500,
-                            fontSize: 13.5,
-                          ),
-                        ),
-                      ),
-                      if (widget.badgeCount > 0)
-                        Container(
-                          constraints: const BoxConstraints(minWidth: 20),
-                          height: 20,
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: active ? d.accent : d.accentSoft,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            widget.badgeCount > 99
-                                ? '99+'
-                                : '${widget.badgeCount}',
-                            style: TextStyle(
-                              color: active ? Colors.white : d.accent,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                    ],
-                  )
-                : Center(
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        icon,
-                        if (widget.badgeCount > 0)
-                          Positioned(
-                            right: -4,
-                            top: -3,
-                            child: Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: d.accent,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: d.surface, width: 1.5),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1759,74 +1626,6 @@ class _MobileNavItem extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _UtilityCounter extends StatelessWidget {
-  final IconData icon;
-  final int count;
-  final String tooltip;
-  final VoidCallback? onTap;
-
-  const _UtilityCounter({
-    required this.icon,
-    required this.count,
-    required this.tooltip,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final d = MpDesk.of(context);
-    return Semantics(
-      button: true,
-      label: tooltip,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: d.surface,
-                  borderRadius: BorderRadius.circular(MpDesk.radiusSmall),
-                  border: Border.all(color: d.border),
-                ),
-                child: Icon(icon, size: 18, color: d.text2),
-              ),
-              if (count > 0)
-                Positioned(
-                  right: -5,
-                  top: -5,
-                  child: Container(
-                    constraints: const BoxConstraints(minWidth: 18),
-                    height: 18,
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: d.accent,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: d.page, width: 2),
-                    ),
-                    child: Text(
-                      count > 99 ? '99+' : '$count',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
       ),
     );
   }

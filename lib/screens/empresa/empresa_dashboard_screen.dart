@@ -1,10 +1,13 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../../widgets/ds/adaptive_sheet.dart';
 
+import 'package:flutter/services.dart' show SystemMouseCursors;
 import '../../services/coach_mark_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/ds/mp_desk.dart';
 import 'empresa_actividad_screen.dart';
+import 'empresa_busqueda_screen.dart';
+import 'empresa_video_pitch_screen.dart';
 import 'empresa_dashboard_data.dart';
 import 'empresa_entrevistas_screen.dart';
 import 'empresa_mensajes_screen.dart';
@@ -195,6 +198,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
   }
 
   Widget _content(bool wide) {
+    if (MpShellScope.isDesktop(context)) return _escritorio();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -240,6 +244,621 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         _trendCard(wide),
         SizedBox(height: wide ? MpTokens.space32 : MpTokens.space24),
         _quickActions(wide),
+      ],
+    );
+  }
+
+  // ── Escritorio (25/11/2026) ───────────────────────────────────────────────
+  //
+  // Composición de las muestras de Pedro (Glassdoor Recruiter, LinkedIn home,
+  // Claro personas): portada azul con saludo en serif, y debajo tres columnas
+  // — empresa a la izquierda, lo importante al centro, accesos a la derecha.
+  // Sólo datos reales de `EmpresaDashboardData`; nada inventado.
+
+  String _saludoHora() {
+    final h = DateTime.now().hour;
+    if (h < 12) return tr('Buen día');
+    if (h < 20) return tr('Buenas tardes');
+    return tr('Buenas noches');
+  }
+
+  Widget _escritorio() {
+    final d = MpDesk.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _portadaEscritorio(),
+          const SizedBox(height: 24),
+          LayoutBuilder(
+            builder: (context, c) {
+              final tres = c.maxWidth >= 1080;
+              final centro = _columnaCentro(d);
+              final derecha = _columnaDerecha(d);
+              if (!tres) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [centro, const SizedBox(height: 20), derecha],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 270, child: _columnaIzquierda(d)),
+                  const SizedBox(width: 20),
+                  Expanded(child: centro),
+                  const SizedBox(width: 20),
+                  SizedBox(width: 290, child: derecha),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _portadaEscritorio() {
+    final name =
+        _data.companyName.isEmpty ? tr('tu empresa') : _data.companyName;
+    final enProceso = _data.candidatosEnProceso;
+    final activas = _data.vacantesActivas;
+    return Container(
+      decoration: BoxDecoration(
+        color: MpTokens.primary,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.fromLTRB(44, 40, 32, 40),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${_saludoHora()}, $name',
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    color: Color(0xFFFFFFFF),
+                    fontSize: 46,
+                    height: 1.02,
+                    letterSpacing: -1.2,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  enProceso == 0 && activas == 0
+                      ? tr('Publicá tu primera vacante y empezá a recibir videos de candidatos.')
+                      : tr('Tenés {1} candidatos en proceso y {2} vacantes activas.', {
+                          '1': enProceso,
+                          '2': activas,
+                        }),
+                  style: const TextStyle(
+                    color: Color(0xE6FFFFFF),
+                    fontSize: 17,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    _PildoraPortada(
+                      label: enProceso > 0
+                          ? tr('Ver candidatos')
+                          : tr('Buscar candidatos'),
+                      relleno: true,
+                      onTap: () => _push(enProceso > 0
+                          ? const EmpresaPipelineScreen()
+                          : const EmpresaTalentFeedScreen()),
+                    ),
+                    _PildoraPortada(
+                      label: tr('Publicar vacante'),
+                      relleno: false,
+                      onTap: () => _push(const EmpresaPublicarVacanteScreen()),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 24),
+          const _IlustracionPortada(),
+        ],
+      ),
+    );
+  }
+
+  Widget _tarjeta(MpDesk d, {required Widget child, EdgeInsets? padding}) {
+    return Container(
+      padding: padding ?? const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: d.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: d.border),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _tituloSerif(MpDesk d, String t, {String? accion, VoidCallback? onAccion}) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            t,
+            style: TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 25,
+              letterSpacing: -0.4,
+              height: 1.1,
+              color: d.text,
+            ),
+          ),
+        ),
+        if (accion != null)
+          _EnlaceEscritorio(label: accion, onTap: onAccion),
+      ],
+    );
+  }
+
+  Widget _columnaIzquierda(MpDesk d) {
+    final name =
+        _data.companyName.isEmpty ? tr('Tu empresa') : _data.companyName;
+    final inicial = name.trim().isEmpty ? 'M' : name.trim()[0].toUpperCase();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: d.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: d.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(height: 64, color: const Color(0xFFFFF4D6)),
+              Transform.translate(
+                offset: const Offset(20, -28),
+                child: Container(
+                  width: 58,
+                  height: 58,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: MpTokens.ink,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: d.surface, width: 3),
+                  ),
+                  child: Text(
+                    inicial,
+                    style: const TextStyle(
+                      color: Color(0xFFFFFFFF),
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                child: Transform.translate(
+                  offset: const Offset(0, -16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: d.text,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      _filaDato(d, tr('Vacantes activas'), _data.vacantesActivas),
+                      _filaDato(d, tr('Candidatos en proceso'), _data.candidatosEnProceso),
+                      const SizedBox(height: 12),
+                      _EnlaceEscritorio(
+                        label: tr('Ver perfil de empresa'),
+                        onTap: () => _push(const EmpresaPerfilScreen()),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        _tarjeta(
+          d,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('Esta semana'),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: d.text),
+              ),
+              const SizedBox(height: 14),
+              _numeroGrande(d, _data.entrevistasSemana, tr('Entrevistas esta semana'),
+                  () => _push(const EmpresaEntrevistasScreen())),
+              const SizedBox(height: 12),
+              _numeroGrande(d, _data.contratacionesMes, tr('Ofertas aceptadas este mes'),
+                  () => _push(const EmpresaRendimientoScreen())),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _filaDato(MpDesk d, String label, int value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(label, style: TextStyle(fontSize: 13.5, color: d.text2)),
+          ),
+          Text(
+            '$value',
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: MpTokens.primary),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _numeroGrande(MpDesk d, int value, String label, VoidCallback onTap) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Row(
+          children: [
+            SizedBox(
+              width: 52,
+              child: Text(
+                '$value',
+                style: TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 36,
+                  height: 1,
+                  color: d.text,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(label, style: TextStyle(fontSize: 13.5, height: 1.35, color: d.text2)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _columnaCentro(MpDesk d) {
+    final pasos = <_PasoMejora>[
+      _PasoMejora(
+        titulo: tr('Completá el perfil de tu empresa'),
+        detalle: tr('Los candidatos saben quiénes son antes de postularse.'),
+        hecho: !_data.perfilIncompleto,
+        accion: tr('Completar'),
+        onTap: () => _push(const EmpresaPerfilScreen()),
+      ),
+      _PasoMejora(
+        titulo: tr('Publicá tu primera vacante'),
+        detalle: _data.vacantesActivas > 0
+            ? tr('Ya tenés {1} activas.', {'1': _data.vacantesActivas})
+            : tr('Es gratis y sin tarjeta.'),
+        hecho: _data.vacantesActivas > 0,
+        accion: tr('Publicar'),
+        onTap: () => _push(const EmpresaPublicarVacanteScreen()),
+      ),
+      _PasoMejora(
+        titulo: tr('Subí el video de tu empresa'),
+        detalle: tr('Mostrá el equipo y la oficina en 60 segundos.'),
+        hecho: false,
+        accion: tr('Subir'),
+        onTap: () => _push(const EmpresaVideoPitchScreen()),
+      ),
+    ];
+    pasos.sort((a, b) => (a.hecho ? 1 : 0) - (b.hecho ? 1 : 0));
+
+    final etapas = _data.funnel;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Mejorá tus resultados (como el checklist de Glassdoor).
+        Container(
+          decoration: BoxDecoration(
+            color: d.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: MpTokens.ink, width: 1.5),
+            boxShadow: MpTokens.hardShadow(),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                color: const Color(0xFFDDF6EA),
+                padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
+                child: _tituloSerif(d, tr('Mejorá tus resultados')),
+              ),
+              for (var i = 0; i < pasos.length; i++)
+                _filaPaso(d, pasos[i], i + 1, ultima: i == pasos.length - 1),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        MpStatRow(cards: [
+          MpStatCard(
+            label: tr('Vacantes activas'),
+            value: '${_data.vacantesActivas}',
+            icon: CupertinoIcons.briefcase,
+            accent: MpAccent.blue,
+            link: tr('Ver todas'),
+            onTap: () => _push(const EmpresaVacantesScreen()),
+          ),
+          MpStatCard(
+            label: tr('Candidatos en proceso'),
+            value: '${_data.candidatosEnProceso}',
+            icon: CupertinoIcons.person_2,
+            accent: MpAccent.teal,
+            link: tr('Ver candidatos'),
+            onTap: () => _push(const EmpresaPipelineScreen()),
+          ),
+          MpStatCard(
+            label: tr('Entrevistas esta semana'),
+            value: '${_data.entrevistasSemana}',
+            icon: CupertinoIcons.calendar,
+            accent: MpAccent.amber,
+            link: tr('Ver agenda'),
+            onTap: () => _push(const EmpresaEntrevistasScreen()),
+          ),
+        ]),
+        if (etapas.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          _tarjeta(
+            d,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _tituloSerif(d, tr('Tu proceso'),
+                    accion: tr('Abrir tablero'),
+                    onAccion: () => _push(const EmpresaPipelineScreen())),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    for (var i = 0; i < etapas.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 10),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                          decoration: BoxDecoration(
+                            color: const [
+                              Color(0xFFE8F0FF),
+                              Color(0xFFFFF4D6),
+                              Color(0xFFDDF6EA),
+                              Color(0xFFEDE7FF),
+                              Color(0xFFF1F4F8),
+                            ][i % 5],
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${etapas[i].value}',
+                                style: TextStyle(
+                                  fontFamily: MpTokens.serif,
+                                  fontSize: 32,
+                                  height: 1,
+                                  color: d.text,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                etapas[i].label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 13, color: d.text2),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 20),
+        // Barra de "Preguntale a Mploya": abre la búsqueda de talento.
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: () => _push(const EmpresaBusquedaScreen()),
+            child: Container(
+              height: 58,
+              padding: const EdgeInsets.only(left: 22, right: 8),
+              decoration: BoxDecoration(
+                color: d.surface,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: MpTokens.ink, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  const Icon(CupertinoIcons.sparkles, size: 19, color: MpTokens.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      tr('Buscá talento: "diseñadora UX con inglés en Asunción"'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 15, color: d.text3),
+                    ),
+                  ),
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: const BoxDecoration(
+                      color: MpTokens.ink,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(CupertinoIcons.arrow_right, size: 18, color: Color(0xFFFFFFFF)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _filaPaso(MpDesk d, _PasoMejora paso, int n, {required bool ultima}) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
+      decoration: BoxDecoration(
+        border: ultima ? null : Border(bottom: BorderSide(color: d.border)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: paso.hecho ? const Color(0xFF12A46B) : MpTokens.ink,
+              shape: BoxShape.circle,
+            ),
+            child: paso.hecho
+                ? const Icon(CupertinoIcons.checkmark, size: 15, color: Color(0xFFFFFFFF))
+                : Text(
+                    '$n',
+                    style: const TextStyle(
+                      color: Color(0xFFFFFFFF),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  paso.titulo,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: paso.hecho ? d.text3 : d.text,
+                    decoration: paso.hecho ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(paso.detalle, style: TextStyle(fontSize: 13.5, color: d.text2)),
+              ],
+            ),
+          ),
+          if (!paso.hecho) ...[
+            const SizedBox(width: 12),
+            MpButton(
+              label: paso.accion,
+              size: MpButtonSize.small,
+              onPressed: paso.onTap,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _columnaDerecha(MpDesk d) {
+    final accesos = <(IconData, String, Color, Color, VoidCallback)>[
+      (CupertinoIcons.play_rectangle, tr('Ver talento'), const Color(0xFFFFF4D6), const Color(0xFF7A5300),
+          () => _push(const EmpresaTalentFeedScreen())),
+      (CupertinoIcons.search, tr('Buscar con IA'), const Color(0xFFE8F0FF), MpTokens.primary,
+          () => _push(const EmpresaBusquedaScreen())),
+      (CupertinoIcons.calendar, tr('Entrevistas'), const Color(0xFFDDF6EA), const Color(0xFF0E7A4F),
+          () => _push(const EmpresaEntrevistasScreen())),
+      (CupertinoIcons.chart_bar_alt_fill, tr('Informes'), const Color(0xFFEDE7FF), const Color(0xFF5B3FD6),
+          () => _push(const EmpresaRendimientoScreen())),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _tarjeta(
+          d,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                tr('Accesos rápidos'),
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: d.text),
+              ),
+              const SizedBox(height: 14),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 1.15,
+                children: [
+                  for (final a in accesos)
+                    _AccesoRapido(icon: a.$1, label: a.$2, fondo: a.$3, color: a.$4, onTap: a.$5),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF4D6),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('Respondé en 48 horas'),
+                style: TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 24,
+                  height: 1.1,
+                  letterSpacing: -0.3,
+                  color: d.text,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                tr('Los candidatos que reciben respuesta rápido tienen más ganas de seguir en el proceso.'),
+                style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF4A3A10)),
+              ),
+              const SizedBox(height: 16),
+              MpButton(
+                label: tr('Ver mensajes'),
+                size: MpButtonSize.small,
+                onPressed: () => _push(const EmpresaMensajesScreen()),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -1031,4 +1650,230 @@ class _QuickAction {
     this.solid = false,
     this.coachKey,
   });
+}
+
+
+class _PasoMejora {
+  final String titulo;
+  final String detalle;
+  final bool hecho;
+  final String accion;
+  final VoidCallback onTap;
+
+  const _PasoMejora({
+    required this.titulo,
+    required this.detalle,
+    required this.hecho,
+    required this.accion,
+    required this.onTap,
+  });
+}
+
+/// Botón tipo píldora sobre la portada azul: blanco relleno o con borde.
+class _PildoraPortada extends StatefulWidget {
+  final String label;
+  final bool relleno;
+  final VoidCallback onTap;
+
+  const _PildoraPortada({required this.label, required this.relleno, required this.onTap});
+
+  @override
+  State<_PildoraPortada> createState() => _PildoraPortadaState();
+}
+
+class _PildoraPortadaState extends State<_PildoraPortada> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: widget.relleno
+                ? (_hover ? const Color(0xFFF2F4F7) : const Color(0xFFFFFFFF))
+                : (_hover ? const Color(0x1FFFFFFF) : const Color(0x00FFFFFF)),
+            borderRadius: BorderRadius.circular(999),
+            border: widget.relleno
+                ? null
+                : Border.all(color: const Color(0xFFFFFFFF), width: 1.5),
+          ),
+          child: Text(
+            widget.label,
+            style: TextStyle(
+              color: widget.relleno ? MpTokens.ink : const Color(0xFFFFFFFF),
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tarjetas de video apiladas de la portada (sin fotos de stock).
+class _IlustracionPortada extends StatelessWidget {
+  const _IlustracionPortada();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tarjeta(Color c, double angulo, {Widget? child}) => Transform.rotate(
+          angle: angulo,
+          child: Container(
+            width: 118,
+            height: 168,
+            decoration: BoxDecoration(
+              color: c,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: MpTokens.hardShadow(color: const Color(0xFF0A3A9A), y: 7),
+            ),
+            child: child,
+          ),
+        );
+    return SizedBox(
+      width: 300,
+      height: 190,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(left: 10, top: 14, child: tarjeta(const Color(0xFFFFC93C), -0.16)),
+          Positioned(
+            left: 92,
+            top: 0,
+            child: tarjeta(
+              const Color(0xFFFFFFFF),
+              0.05,
+              child: Center(
+                child: Container(
+                  width: 50,
+                  height: 50,
+                  decoration: const BoxDecoration(color: MpTokens.primary, shape: BoxShape.circle),
+                  child: const Icon(CupertinoIcons.play_fill, color: Color(0xFFFFFFFF), size: 22),
+                ),
+              ),
+            ),
+          ),
+          Positioned(left: 176, top: 20, child: tarjeta(const Color(0xFF7FE0B6), 0.2)),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: MpTokens.ink,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: const Text(
+                '92% match',
+                style: TextStyle(color: Color(0xFFFFFFFF), fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Enlace de texto con flecha ("Ver todos →").
+class _EnlaceEscritorio extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+
+  const _EnlaceEscritorio({required this.label, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final d = MpDesk.of(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: d.text),
+            ),
+            const SizedBox(width: 4),
+            Icon(CupertinoIcons.arrow_right, size: 13, color: d.text),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Mosaico de acceso rápido (estilo Claro personas): ícono en color suave.
+class _AccesoRapido extends StatefulWidget {
+  final IconData icon;
+  final String label;
+  final Color fondo;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _AccesoRapido({
+    required this.icon,
+    required this.label,
+    required this.fondo,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  State<_AccesoRapido> createState() => _AccesoRapidoState();
+}
+
+class _AccesoRapidoState extends State<_AccesoRapido> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = MpDesk.of(context);
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: d.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: _hover ? MpTokens.ink : d.border),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: widget.fondo, borderRadius: BorderRadius.circular(13)),
+                child: Icon(widget.icon, size: 21, color: widget.color),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                widget.label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: d.text, height: 1.25),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
