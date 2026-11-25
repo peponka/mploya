@@ -110,7 +110,7 @@ class NexTheme {
       ];
 
   static LinearGradient get brandGradient => const LinearGradient(
-        colors: [Color(0xFF1F5ED9), Color(0xFF65CDF3)],
+        colors: [Color(0xFF1F5ED9), Color(0xFF1F5ED9)], // plano (25/11/2026)
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       );

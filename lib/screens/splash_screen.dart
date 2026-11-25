@@ -504,11 +504,13 @@ class _SplashScreenState extends State<SplashScreen>
           Expanded(
             flex: 5,
             child: Container(
+              // Mismo fondo que la portada de mploya.ai.
               decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF378ADD), Color(0xFF0C447C)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+                gradient: RadialGradient(
+                  center: Alignment(0, -0.4),
+                  radius: 1.2,
+                  colors: [Color(0xFF2A3A5C), Color(0xFF141C2C), Color(0xFF0C111B)],
+                  stops: [0, 0.6, 1],
                 ),
               ),
               padding: const EdgeInsets.all(64),
@@ -527,15 +529,15 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                   const SizedBox(height: 40),
                   Text(
-                    tr('Mutea el papel.\nDale play a tu carrera.'),
+                    tr('Sí, el CV\nya no alcanza.'),
                     style: TextStyle(
-                      fontSize: 44,
-                      fontWeight: FontWeight.w900,
+                      fontSize: 72,
+                      fontWeight: FontWeight.w400,
                       color: Colors.white,
-                      height: 1.1,
-                      letterSpacing: -1,
+                      height: 0.98,
+                      letterSpacing: -2,
                       decoration: TextDecoration.none,
-                      fontFamily: 'Inter',
+                      fontFamily: 'Tinos',
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -543,7 +545,7 @@ class _SplashScreenState extends State<SplashScreen>
                     tr('La primera red profesional 100% en video. Grabá tu presentación en 60 segundos, conectá con empresas al instante y olvidate de los CVs.'),
                     style: TextStyle(
                       fontSize: 17,
-                      color: Color(0xFFE6F1FB),
+                      color: Color(0xE6FFFFFF),
                       height: 1.5,
                       decoration: TextDecoration.none,
                       fontWeight: FontWeight.w400,
@@ -976,12 +978,12 @@ class _WebBrandStat extends StatelessWidget {
         Text(
           value,
           style: const TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w900,
+            fontSize: 44,
+            fontWeight: FontWeight.w400,
             color: Colors.white,
             letterSpacing: -1,
             decoration: TextDecoration.none,
-            fontFamily: 'Inter',
+            fontFamily: 'Tinos',
           ),
         ),
         const SizedBox(height: 2),

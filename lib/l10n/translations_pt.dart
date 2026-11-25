@@ -2274,6 +2274,7 @@ const Map<String, String> translationsPt = {
   'SÁB': 'SÁB',
   'Sé claro, auténtico y breve': 'Seja claro, autêntico e breve',
   'Sí': 'Sim',
+  'Sí, el CV\nya no alcanza.': 'Sim, o currículo\njá não basta.',
   'Sólo las ve tu equipo': 'Só sua equipe vê',
   'Sólo perfiles verificados': 'Somente perfis verificados',
   'Sólo se listan entrevistas realmente agendadas.': 'Só aparecem entrevistas realmente agendadas.',

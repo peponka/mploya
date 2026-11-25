@@ -1524,24 +1524,18 @@ class _MobileNavigationBar extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // "+" como en el teléfono de mploya.ai: rectángulo azul.
                   Container(
-                    width: 58,
-                    height: 58,
+                    width: 54,
+                    height: 38,
                     decoration: BoxDecoration(
-                      gradient: context.primaryGradient,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: context.primaryAccent.withValues(alpha: 0.28),
-                          blurRadius: 22,
-                          offset: const Offset(0, 12),
-                        ),
-                      ],
+                      color: MpTokens.primary,
+                      borderRadius: BorderRadius.circular(13),
                     ),
                     child: const Icon(
                       CupertinoIcons.add,
                       color: Colors.white,
-                      size: 28,
+                      size: 24,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -1593,28 +1587,13 @@ class _MobileNavItem extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+          SizedBox(
             width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              gradient: isActive ? context.primaryGradient : null,
-              color: isActive ? null : Colors.transparent,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: isActive
-                  ? [
-                      BoxShadow(
-                        color: context.primaryAccent.withValues(alpha: 0.26),
-                        blurRadius: 18,
-                        offset: const Offset(0, 8),
-                      ),
-                    ]
-                  : null,
-            ),
+            height: 30,
             child: Icon(
               isActive ? item.icon : item.inactiveIcon,
-              size: 22,
-              color: isActive ? Colors.white : context.textTertiary,
+              size: 24,
+              color: isActive ? context.textPrimary : context.textTertiary,
             ),
           ),
           const SizedBox(height: 6),
@@ -1623,9 +1602,9 @@ class _MobileNavItem extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: isActive ? context.primaryAccent : context.textTertiary,
+              color: isActive ? context.textPrimary : context.textTertiary,
               fontSize: 10.5,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
               letterSpacing: -0.1,
             ),
           ),

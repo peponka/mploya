@@ -2274,6 +2274,7 @@ const Map<String, String> translationsEn = {
   'SÁB': 'SAT',
   'Sé claro, auténtico y breve': 'Be clear, authentic and brief',
   'Sí': 'Yes',
+  'Sí, el CV\nya no alcanza.': 'Yes, a résumé\nisn\'t enough.',
   'Sólo las ve tu equipo': 'Only your team sees them',
   'Sólo perfiles verificados': 'Verified profiles only',
   'Sólo se listan entrevistas realmente agendadas.': 'Only interviews actually scheduled are listed.',

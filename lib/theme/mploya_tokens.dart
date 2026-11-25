@@ -202,21 +202,21 @@ class MpTokens {
 
   /// CTA primario del producto (botones violeta, FAB central).
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [primary, primaryLight],
+    colors: [primary, primary], // plano, como mploya.ai (25/11/2026)
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   /// CTA de auth ("Iniciar sesión", "Crear cuenta"). Degradado VERTICAL.
   static const LinearGradient brandGradient = LinearGradient(
-    colors: [primary, sky],
+    colors: [primary, primary], // plano, como mploya.ai (25/11/2026)
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   /// Bloque hero lleno (banda de métricas del dashboard de headhunter).
   static const LinearGradient heroGradient = LinearGradient(
-    colors: [primaryDeep, primary],
+    colors: [primary, primary], // plano, como mploya.ai (25/11/2026)
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
