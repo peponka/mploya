@@ -242,9 +242,9 @@ class MpSegmentedFilter extends StatelessWidget {
     final bar = Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: s.fill,
-        borderRadius: BorderRadius.circular(MpTokens.radiusMD),
-        border: Border.all(color: s.border),
+        color: s.card,
+        borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+        border: Border.all(color: s.borderStrong),
       ),
       child: scrollable
           ? SingleChildScrollView(
@@ -287,9 +287,11 @@ class MpSegmentedFilter extends StatelessWidget {
           vertical: 8,
         ),
         decoration: BoxDecoration(
-          color: active ? s.card : const Color(0x00000000),
-          borderRadius: BorderRadius.circular(9),
-          boxShadow: active ? s.cardShadow : null,
+          // Estilo mploya.ai: la opción elegida es una píldora negra.
+          color: active
+              ? (s.isDark ? const Color(0xFFFFFFFF) : MpTokens.ink)
+              : const Color(0x00000000),
+          borderRadius: BorderRadius.circular(MpTokens.radiusPill),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -302,7 +304,9 @@ class MpSegmentedFilter extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: MpTokens.label.copyWith(
-                  color: active ? s.text : s.textSecondary,
+                  color: active
+                      ? (s.isDark ? MpTokens.ink : const Color(0xFFFFFFFF))
+                      : s.textSecondary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
