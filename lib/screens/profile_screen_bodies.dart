@@ -1555,8 +1555,9 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                                   Text(
                                     tr('¿Querés ver el portfolio completo?'),
                                     style: TextStyle(
+      fontFamily: 'Tinos',
                                       fontSize: 24,
-                                      fontWeight: FontWeight.w800,
+                                      fontWeight: FontWeight.w400,
                                       color: context.textPrimary,
                                     ),
                                   ),

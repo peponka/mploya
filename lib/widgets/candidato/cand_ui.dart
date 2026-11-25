@@ -609,11 +609,12 @@ class CandTarjeta extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: MpTokens.lightCard,
-        borderRadius: BorderRadius.circular(MpTokens.radiusLG),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: resaltada ? MpTokens.primary : MpTokens.lightBorder,
+          color: resaltada ? MpTokens.ink : MpTokens.lightBorder,
           width: resaltada ? 1.5 : 1,
         ),
+        boxShadow: resaltada ? MpTokens.hardShadow(y: 4) : null,
       ),
       child: child,
     );
@@ -733,10 +734,11 @@ class CandEncabezado extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 26,
-                    height: 1.15,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.7,
+                    fontFamily: MpTokens.serif,
+                    fontSize: 30,
+                    height: 1.08,
+                    fontWeight: FontWeight.w400,
+                    letterSpacing: -0.6,
                     color: MpTokens.lightText,
                   ),
                 ),
@@ -835,9 +837,9 @@ class CandBuscador extends StatelessWidget {
       height: 42,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: MpTokens.lightFill,
+        color: MpTokens.lightCard,
         borderRadius: BorderRadius.circular(MpTokens.radiusPill),
-        border: Border.all(color: MpTokens.lightBorder),
+        border: Border.all(color: MpTokens.lightBorderStrong),
       ),
       child: Row(
         children: [
@@ -905,10 +907,11 @@ class CandBoton extends StatelessWidget {
         height: alto,
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
-          color: secundario ? MpTokens.lightFill : MpTokens.primary,
-          borderRadius: BorderRadius.circular(MpTokens.radiusSM),
-          border:
-              secundario ? Border.all(color: MpTokens.lightBorderStrong) : null,
+          color: secundario ? MpTokens.lightCard : MpTokens.ink,
+          borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+          border: secundario
+              ? Border.all(color: MpTokens.ink, width: 1.5)
+              : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -932,7 +935,7 @@ class CandBoton extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 14.5,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                   color: frente,
                 ),
               ),
@@ -966,8 +969,8 @@ class CandTitulo extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontSize: tamano,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.3,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
         color: MpTokens.lightText,
       ),
     );
@@ -992,8 +995,10 @@ class CandTituloDesktop extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontSize: 27,
-            fontWeight: FontWeight.w800,
+            fontFamily: MpTokens.serif,
+            fontSize: 34,
+            height: 1.05,
+            fontWeight: FontWeight.w400,
             letterSpacing: -0.7,
             color: MpTokens.lightText,
           ),

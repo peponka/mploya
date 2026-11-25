@@ -1033,8 +1033,9 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
+      fontFamily: 'Tinos',
                           fontSize: 24,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w400,
                           letterSpacing: -0.5,
                           color: d.text,
                         ),

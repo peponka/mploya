@@ -365,10 +365,11 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                           Text(
                             title.isEmpty ? tr('Vacante sin título') : title,
                             style: const TextStyle(
+      fontFamily: 'Tinos',
                               color: Colors.white,
                               fontSize: 25,
                               height: 1.12,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w400,
                               letterSpacing: -0.5,
                             ),
                           ),

@@ -766,8 +766,9 @@ class _ProtectedCandidateProfile extends StatelessWidget {
               headhunterProtectedCandidateName,
               textAlign: TextAlign.center,
               style: TextStyle(
+      fontFamily: 'Tinos',
                 fontSize: 26,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w400,
                 color: context.textPrimary,
               ),
             ),

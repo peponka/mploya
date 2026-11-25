@@ -339,7 +339,8 @@ Responde SOLO en JSON válido:
       ),
       child: Row(children: [
         Container(width: 64, height: 64, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(16)),
-          child: Center(child: Text(p.initials, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)))),
+          child: Center(child: Text(p.initials, style: const TextStyle(
+      fontFamily: 'Tinos',fontSize: 24, fontWeight: FontWeight.w400, color: Colors.white)))),
         const SizedBox(width: 16),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(p.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.5)),

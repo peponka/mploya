@@ -93,9 +93,10 @@ class AssistantShell extends StatelessWidget {
                               Text(
                                 title,
                                 style: const TextStyle(
+      fontFamily: 'Tinos',
                                   color: _assistantText,
                                   fontSize: 30,
-                                  fontWeight: FontWeight.w800,
+                                  fontWeight: FontWeight.w400,
                                   letterSpacing: -0.9,
                                   height: 1.05,
                                 ),

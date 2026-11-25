@@ -80,6 +80,7 @@ const Map<String, String> translationsPt = {
   'Afinidad': 'Afinidade',
   'Afinidad de perfil': 'Afinidade de perfil',
   'Afinidad estimada': 'Afinidade estimada',
+  'Afiná la búsqueda': 'Refine sua busca',
   'Agenda de entrevistas': 'Agenda de entrevistas',
   'Agenda de\nentrevistas': 'Agenda de\nentrevistas',
   'Agenda del día': 'Agenda do dia',

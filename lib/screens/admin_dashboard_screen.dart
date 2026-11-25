@@ -684,8 +684,9 @@ class _KpiCard extends StatelessWidget {
         const SizedBox(height: 14),
         Text(display,
             style: TextStyle(
+      fontFamily: 'Tinos',
               fontSize: 30,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w400,
               color: context.textPrimary,
               letterSpacing: -1,
               height: 1,

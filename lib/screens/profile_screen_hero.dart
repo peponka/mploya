@@ -252,8 +252,9 @@ class _CandidateReferencesScreen extends StatelessWidget {
                             Text(
                               metric.value,
                               style: TextStyle(
+      fontFamily: 'Tinos',
                                 fontSize: 28,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w400,
                                 color: context.textPrimary,
                               ),
                             ),
@@ -496,9 +497,10 @@ class _OwnedHero extends StatelessWidget {
                       Text(
                         profile.name,
                         style: const TextStyle(
+      fontFamily: 'Tinos',
                           fontSize: 34,
                           height: 1.0,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w400,
                           color: Colors.white,
                         ),
                       ),
@@ -563,9 +565,10 @@ class _OwnedHero extends StatelessWidget {
                                 child: Text(
                                   profile.initials,
                                   style: const TextStyle(
+      fontFamily: 'Tinos',
                                     color: Colors.white,
                                     fontSize: 28,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w400,
                                   ),
                                 ),
                               )
@@ -682,9 +685,10 @@ class _PublicHero extends StatelessWidget {
                           child: Text(
                             profile.initials,
                             style: const TextStyle(
+      fontFamily: 'Tinos',
                               color: Colors.white,
                               fontSize: 34,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                         )
@@ -698,9 +702,10 @@ class _PublicHero extends StatelessWidget {
                       Text(
                         profile.name,
                         style: const TextStyle(
+      fontFamily: 'Tinos',
                           fontSize: 34,
                           height: 1.0,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w400,
                           color: Colors.white,
                         ),
                       ),

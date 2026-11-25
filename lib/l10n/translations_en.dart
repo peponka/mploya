@@ -80,6 +80,7 @@ const Map<String, String> translationsEn = {
   'Afinidad': 'Fit',
   'Afinidad de perfil': 'Profile fit',
   'Afinidad estimada': 'Estimated fit',
+  'Afiná la búsqueda': 'Refine your search',
   'Agenda de entrevistas': 'Interview schedule',
   'Agenda de\nentrevistas': 'Interview\nschedule',
   'Agenda del día': 'Day schedule',

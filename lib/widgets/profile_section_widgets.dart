@@ -350,7 +350,8 @@ class ProfileCompletionBar extends StatelessWidget {
               const Spacer(),
               Text(
                 '$pct',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: context.textPrimary),
+                style: TextStyle(
+      fontFamily: 'Tinos',fontSize: 24, fontWeight: FontWeight.w400, color: context.textPrimary),
               ),
               Text(
                 ' %',

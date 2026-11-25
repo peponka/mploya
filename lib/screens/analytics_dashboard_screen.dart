@@ -393,8 +393,9 @@ class _StatCard extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
+      fontFamily: 'Tinos',
               fontSize: 28,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w400,
               color: context.textPrimary,
               letterSpacing: -1,
             ),

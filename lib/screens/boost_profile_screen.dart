@@ -131,7 +131,8 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
               children: [
                 Text(
                   '$views',
-                  style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w900, height: 1),
+                  style: const TextStyle(
+      fontFamily: 'Tinos',color: Colors.white, fontSize: 36, fontWeight: FontWeight.w400, height: 1),
                 ),
                 const SizedBox(width: 8),
                 Padding(
@@ -231,8 +232,9 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                 isCompany ? tr('Multiplicá tus postulantes') : tr('Multiplicá tus entrevistas'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
+      fontFamily: 'Tinos',
                   fontSize: 28,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w400,
                   color: context.textPrimary,
                   letterSpacing: -0.5,
                 ),
@@ -327,8 +329,9 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                             Text(
                               opt['price'] as String,
                               style: TextStyle(
+      fontFamily: 'Tinos',
                                 fontSize: 24,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w400,
                                 color: context.textPrimary,
                               ),
                             ),

@@ -206,8 +206,9 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                               tr('¿Cómo querés usar\nMploya hoy?'),
                               textAlign: TextAlign.center,
                               style: TextStyle(
+      fontFamily: 'Tinos',
                                 fontSize: 38,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w400,
                                 letterSpacing: -1.4,
                                 height: 1.02,
                                 color: _textPrimary,
@@ -439,8 +440,9 @@ class _RoleCard extends StatelessWidget {
             Text(
               data.title,
               style: const TextStyle(
+      fontFamily: 'Tinos',
                 fontSize: 24,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w400,
                 color: _RoleSelectionScreenState._textPrimary,
                 letterSpacing: -0.8,
               ),
@@ -521,8 +523,9 @@ class _BrandLockup extends StatelessWidget {
         const Text(
           'mploya.ai',
           style: TextStyle(
+      fontFamily: 'Tinos',
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w400,
             letterSpacing: -0.9,
             color: _RoleSelectionScreenState._textPrimary,
           ),

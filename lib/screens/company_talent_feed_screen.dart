@@ -215,9 +215,10 @@ class _CompanyTalentFeedScreenState
                   : 'Todavía no hay candidatos listos para este contexto',
               textAlign: TextAlign.center,
               style: const TextStyle(
+      fontFamily: 'Tinos',
                 color: Colors.white,
                 fontSize: 24,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w400,
                 letterSpacing: -0.8,
               ),
             ),

@@ -41,7 +41,8 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 child: Column(children: [
                   const Icon(CupertinoIcons.gift_fill, color: Colors.white, size: 48),
                   const SizedBox(height: 16),
-                  Text(tr('Invitá y ganá'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Colors.white)),
+                  Text(tr('Invitá y ganá'), style: TextStyle(
+      fontFamily: 'Tinos',fontSize: 24, fontWeight: FontWeight.w400, color: Colors.white)),
                   const SizedBox(height: 4),
                   Text(tr('Cada amigo que se registre te da un boost de visibilidad'), style: TextStyle(fontSize: 14, color: Colors.white70), textAlign: TextAlign.center),
                   const SizedBox(height: 20),

@@ -1022,7 +1022,11 @@ class _DesktopShell extends StatelessWidget {
     final d = MpDesk.of(context);
     // Escritorio (25/11/2026): barra superior con íconos y etiquetas, como
     // en las muestras (Glassdoor / LinkedIn), en lugar del menú lateral.
-    final showTitle = !(accountType == 'empresa' && currentIndex == 7) &&
+    // Las pantallas del candidato traen su propio encabezado de escritorio.
+    final esCandidato =
+        accountType == 'candidato' || accountType == 'confidencial';
+    final showTitle = !esCandidato &&
+        !(accountType == 'empresa' && currentIndex == 7) &&
         !(accountType == 'headhunter' && currentIndex == 7);
 
     return ColoredBox(

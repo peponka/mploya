@@ -336,8 +336,9 @@ class _ScoreRing extends StatelessWidget {
               Text(
                 '$score%',
                 style: TextStyle(
+      fontFamily: 'Tinos',
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w400,
                   color: text,
                 ),
               ),
@@ -499,8 +500,9 @@ class _LargeMetric extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
+      fontFamily: 'Tinos',
               fontSize: 30,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w400,
               color: context.textPrimary,
             ),
           ),
@@ -637,8 +639,9 @@ class _ProfileLoadingScaffold extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
+      fontFamily: 'Tinos',
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w400,
                   color: context.textPrimary,
                 ),
               ),
@@ -697,8 +700,9 @@ class _ProfileErrorScaffold extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
+      fontFamily: 'Tinos',
                   fontSize: 24,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w400,
                   color: context.textPrimary,
                 ),
               ),

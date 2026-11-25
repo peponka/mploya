@@ -247,8 +247,9 @@ class _TalentOnboardingCompleteScreenState
             tr('Tu perfil está listo'),
             textAlign: TextAlign.center,
             style: TextStyle(
+      fontFamily: 'Tinos',
               fontSize: 34,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w400,
               letterSpacing: -1.0,
               height: 1.05,
               color: MpTokens.lightText,

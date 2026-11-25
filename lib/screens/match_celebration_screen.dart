@@ -75,7 +75,8 @@ class _MatchCelebrationScreenState extends State<MatchCelebrationScreen> with Si
                         child: const Icon(CupertinoIcons.bolt_fill, color: Colors.white, size: 32),
                       ),
                       const SizedBox(height: 22),
-                      const Text('¡Nuevo Match!', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: -0.5)),
+                      const Text('¡Nuevo Match!', style: TextStyle(
+      fontFamily: 'Tinos',color: Colors.white, fontSize: 32, fontWeight: FontWeight.w400, letterSpacing: -0.5)),
                       const SizedBox(height: 28),
                       // Avatar grande con anillo blanco
                       Container(

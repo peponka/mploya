@@ -183,8 +183,9 @@ class CandPerfilIdentidad extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
+                fontFamily: MpTokens.serif,
                       fontSize: 22,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w400,
                       letterSpacing: -0.6,
                       color: MpTokens.lightText,
                     ),

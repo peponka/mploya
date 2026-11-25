@@ -301,9 +301,10 @@ class MployaStatTile extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
+      fontFamily: 'Tinos',
               color: context.textPrimary,
               fontSize: 26,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w400,
               letterSpacing: -1.0,
             ),
           ),
@@ -352,9 +353,10 @@ class MployaSectionTitle extends StatelessWidget {
         Text(
           title,
           style: TextStyle(
+      fontFamily: 'Tinos',
             color: context.textPrimary,
             fontSize: 26,
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w400,
             letterSpacing: -1.1,
           ),
         ),

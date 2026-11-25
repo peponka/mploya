@@ -855,7 +855,8 @@ class _AtsDashboardScreenState extends State<AtsDashboardScreen> {
         slivers: [
           CupertinoSliverNavigationBar(
             transitionBetweenRoutes: false,
-            largeTitle: Text(tr('Candidatos'), style: TextStyle(color: context.textPrimary, fontSize: 26, letterSpacing: -0.4, fontWeight: FontWeight.w800)),
+            largeTitle: Text(tr('Candidatos'), style: TextStyle(
+      fontFamily: 'Tinos',color: context.textPrimary, fontSize: 26, letterSpacing: -0.4, fontWeight: FontWeight.w400)),
             backgroundColor: context.bgColor,
             border: null,
           ),

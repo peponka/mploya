@@ -114,9 +114,9 @@ class CandTarjetaVacante extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.3,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
                               color: MpTokens.lightText,
                             ),
                           ),
@@ -352,7 +352,17 @@ class CandPanelFiltros extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(child: CandTitulo('Filtros')),
+              Expanded(
+                child: Text(
+                  tr('Afiná la búsqueda'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 24,
+                    letterSpacing: -0.4,
+                    color: MpTokens.lightText,
+                  ),
+                ),
+              ),
               if (onLimpiar != null)
                 GestureDetector(
                   onTap: onLimpiar,
@@ -404,10 +414,10 @@ class CandPanelFiltros extends StatelessWidget {
                       width: 17,
                       height: 17,
                       decoration: BoxDecoration(
-                        color: o.activo ? MpTokens.primary : null,
+                        color: o.activo ? MpTokens.ink : null,
                         border: Border.all(
                           color: o.activo
-                              ? MpTokens.primary
+                              ? MpTokens.ink
                               : MpTokens.lightBorderStrong,
                           width: 1.5,
                         ),
@@ -530,10 +540,11 @@ class CandDetalleVacante extends StatelessWidget {
                   Text(
                     v.puesto,
                     style: const TextStyle(
-                      fontSize: 20,
-                      height: 1.2,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.5,
+                      fontFamily: MpTokens.serif,
+                      fontSize: 30,
+                      height: 1.08,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: -0.6,
                       color: MpTokens.lightText,
                     ),
                   ),
