@@ -56,12 +56,12 @@ class MpDesk {
   static const double radiusSmall = 9;
 
   static const MpDesk light = MpDesk._(
-    page: Color(0xFFF5F7FA),
+    page: Color(0xFFF7F7F4),
     surface: Color(0xFFFFFFFF),
-    border: Color(0xFFE4E8EE),
-    borderStrong: Color(0xFFD3DAE3),
-    text: Color(0xFF0F172A),
-    text2: Color(0xFF4A5568),
+    border: Color(0xFFE2E5EA),
+    borderStrong: Color(0xFFD6DAE1),
+    text: Color(0xFF0B1220),
+    text2: Color(0xFF3B4556),
     text3: Color(0xFF8792A2),
     accentSoft: Color(0xFFEDF3FE),
     hover: Color(0xFFF1F4F8),
@@ -92,10 +92,10 @@ class MpAccent {
   final Color color;
   final Color soft;
 
-  static const blue = MpAccent(Color(0xFF1F5ED9), Color(0xFFEAF1FD));
-  static const violet = MpAccent(Color(0xFF7C3AED), Color(0xFFF1EBFE));
-  static const teal = MpAccent(Color(0xFF0E9F87), Color(0xFFE3F6F1));
-  static const amber = MpAccent(Color(0xFFD97706), Color(0xFFFDF1DF));
+  static const blue = MpAccent(Color(0xFF1F5ED9), Color(0xFFE8F0FF));
+  static const violet = MpAccent(Color(0xFF5B3FD6), Color(0xFFEDE7FF));
+  static const teal = MpAccent(Color(0xFF0E7A4F), Color(0xFFDDF6EA));
+  static const amber = MpAccent(Color(0xFF9A6A00), Color(0xFFFFF4D6));
   static const rose = MpAccent(Color(0xFFE11D48), Color(0xFFFDE8EC));
   static const sky = MpAccent(Color(0xFF0284C7), Color(0xFFE2F2FB));
   static const slate = MpAccent(Color(0xFF64748B), Color(0xFFF1F4F8));
@@ -118,8 +118,8 @@ class MpAccent {
 const LinearGradient kMpHeroGradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF0A3FA8), Color(0xFF1F5ED9), Color(0xFF3B9AE8)],
-  stops: [0, 0.55, 1],
+  // Bloque azul plano, como en mploya.ai.
+  colors: [Color(0xFF1F5ED9), Color(0xFF1F5ED9)],
 );
 
 /// Tarjeta de métrica: ícono de color en un cuadrado suave, número grande,
@@ -165,31 +165,15 @@ class _MpStatCardState extends State<MpStatCard> {
       transform: Matrix4.translationValues(0, lifted ? -2 : 0, 0),
       decoration: BoxDecoration(
         color: d.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: lifted ? a.color.withValues(alpha: 0.35) : d.border),
-        boxShadow: [
-          BoxShadow(
-            color: lifted ? a.color.withValues(alpha: 0.14) : const Color(0x0A0F172A),
-            blurRadius: lifted ? 18 : 3,
-            offset: Offset(0, lifted ? 8 : 1),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: lifted ? const Color(0xFF0B1220) : d.border),
+        boxShadow: lifted
+            ? const [BoxShadow(color: Color(0xFF0B1220), offset: Offset(0, 4))]
+            : const [],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          Positioned(
-            right: -28,
-            top: -28,
-            child: Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(
-                color: a.color.withValues(alpha: 0.06),
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
             child: Column(
@@ -209,10 +193,11 @@ class _MpStatCardState extends State<MpStatCard> {
                 Text(
                   widget.value,
                   style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.9,
-                    height: 1.05,
+                    fontFamily: 'Tinos',
+                    fontSize: 38,
+                    fontWeight: FontWeight.w400,
+                    letterSpacing: -0.8,
+                    height: 1.0,
                     color: d.text,
                   ),
                 ),
@@ -320,30 +305,13 @@ class MpHeroBanner extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: kMpHeroGradient,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x331F5ED9),
-            blurRadius: 24,
-            offset: Offset(0, 10),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(26),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          Positioned(
-            right: -60,
-            top: -90,
-            child: _glow(260, 0.10),
-          ),
-          Positioned(
-            right: 140,
-            bottom: -120,
-            child: _glow(220, 0.07),
-          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(30, 28, 30, 28),
+            padding: const EdgeInsets.fromLTRB(36, 34, 36, 34),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -356,19 +324,20 @@ class MpHeroBanner extends StatelessWidget {
                         title,
                         style: const TextStyle(
                           color: Color(0xFFFFFFFF),
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.5,
-                          height: 1.2,
+                          fontFamily: 'Tinos',
+                          fontSize: 38,
+                          fontWeight: FontWeight.w400,
+                          letterSpacing: -0.8,
+                          height: 1.05,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         subtitle,
                         style: const TextStyle(
-                          color: Color(0xD9FFFFFF),
-                          fontSize: 14.5,
-                          height: 1.45,
+                          color: Color(0xE6FFFFFF),
+                          fontSize: 15.5,
+                          height: 1.5,
                         ),
                       ),
                       if (primaryLabel != null || secondaryLabel != null) ...[
@@ -440,7 +409,7 @@ class _HeroButtonState extends State<_HeroButton> {
 
   @override
   Widget build(BuildContext context) {
-    final fg = widget.filled ? MpTokens.primaryDeep : const Color(0xFFFFFFFF);
+    final fg = widget.filled ? MpTokens.ink : const Color(0xFFFFFFFF);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hover = true),
@@ -449,16 +418,16 @@ class _HeroButtonState extends State<_HeroButton> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
             color: widget.filled
-                ? (_hover ? const Color(0xFFF1F5FF) : const Color(0xFFFFFFFF))
-                : (_hover ? const Color(0x26FFFFFF) : const Color(0x14FFFFFF)),
-            borderRadius: BorderRadius.circular(10),
+                ? (_hover ? const Color(0xFFF2F4F7) : const Color(0xFFFFFFFF))
+                : (_hover ? const Color(0x1FFFFFFF) : const Color(0x00FFFFFF)),
+            borderRadius: BorderRadius.circular(999),
             border: widget.filled
                 ? null
-                : Border.all(color: const Color(0x59FFFFFF)),
+                : Border.all(color: const Color(0xFFFFFFFF), width: 1.5),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -501,10 +470,10 @@ class MpTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: accent.soft,
-        borderRadius: BorderRadius.circular(7),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -565,7 +534,6 @@ class _MpDeskCardState extends State<MpDeskCard> {
     final d = MpDesk.of(context);
     final clickable = widget.onTap != null;
     final lifted = _hover && clickable;
-    final accent = widget.accentOnHover ?? d.accent;
 
     final card = AnimatedContainer(
       duration: const Duration(milliseconds: 160),
@@ -574,17 +542,13 @@ class _MpDeskCardState extends State<MpDeskCard> {
       padding: widget.padding,
       decoration: BoxDecoration(
         color: d.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: lifted ? accent.withValues(alpha: 0.35) : d.border,
+          color: lifted ? const Color(0xFF0B1220) : d.border,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: lifted ? accent.withValues(alpha: 0.12) : const Color(0x0A0F172A),
-            blurRadius: lifted ? 18 : 3,
-            offset: Offset(0, lifted ? 8 : 1),
-          ),
-        ],
+        boxShadow: lifted
+            ? const [BoxShadow(color: Color(0xFF0B1220), offset: Offset(0, 4))]
+            : const [],
       ),
       child: widget.child,
     );
@@ -671,9 +635,10 @@ class MpDeskSection extends StatelessWidget {
           child: Text(
             title,
             style: TextStyle(
-              fontSize: 16.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+              fontFamily: 'Tinos',
+              fontSize: 24,
+              fontWeight: FontWeight.w400,
+              letterSpacing: -0.4,
               color: d.text,
             ),
           ),

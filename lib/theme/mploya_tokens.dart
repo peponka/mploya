@@ -103,7 +103,7 @@ class MpTokens {
   static const Color accentDeep = Color(0xFF009D82);
 
   /// Azul tinta (bloques oscuros, texto sobre celeste).
-  static const Color ink = Color(0xFF0D1A32);
+  static const Color ink = Color(0xFF0B1220);
 
   /// Celeste muy claro de fondos secundarios y botones secundarios.
   static const Color secondarySoft = Color(0xFFE5F5FD);
@@ -141,7 +141,7 @@ class MpTokens {
 
   /// Fondo de página. Medido: #F8F8FF (blanco fantasma, levísimo tinte violeta)
   /// — aparece masivamente en `crear vacante.png` y `creditos y planes.png`.
-  static const Color lightBg = Color(0xFFF5F7FA); // gris neutro: las tarjetas blancas se despegan (24/11/2026)
+  static const Color lightBg = Color(0xFFF7F7F4); // blanco cálido de mploya.ai (25/11/2026)
 
   /// Superficie de tarjeta: blanco puro. Es el neutral dominante de todas las
   /// pantallas claras (n≈110.000–127.000 por imagen).
@@ -151,18 +151,18 @@ class MpTokens {
   static const Color lightFill = Color(0xFFF1F4F8);
 
   /// Borde de tarjeta e input. Medido: #F0F0F8 / #F0F0FF.
-  static const Color lightBorder = Color(0xFFE4E8EE);
+  static const Color lightBorder = Color(0xFFE2E5EA);
 
   /// Borde algo más marcado (divisores, input enfocado en reposo).
-  static const Color lightBorderStrong = Color(0xFFD3DAE3);
+  static const Color lightBorderStrong = Color(0xFFD6DAE1);
 
   /// Texto principal. Los mockups tipografían los títulos en negro real: la
   /// rampa medida es #000000 → #202020 (puro antialiasing sobre blanco).
   /// Se usa un negro apenas desaturado para no vibrar en pantallas OLED.
-  static const Color lightText = Color(0xFF0F172A);
+  static const Color lightText = Color(0xFF0B1220);
 
   /// Texto secundario (subtítulos, descripciones).
-  static const Color lightTextSecondary = Color(0xFF4A5568);
+  static const Color lightTextSecondary = Color(0xFF3B4556);
 
   /// Texto terciario (timestamps, ayudas, placeholders).
   static const Color lightTextTertiary = Color(0xFF8792A2);
@@ -296,6 +296,11 @@ class MpTokens {
         ),
       ];
 
+  /// Sombra marcada (sin desenfoque) de las tarjetas destacadas de mploya.ai.
+  static List<BoxShadow> hardShadow({Color color = ink, double y = 5}) => [
+        BoxShadow(color: color, blurRadius: 0, offset: Offset(0, y)),
+      ];
+
   /// Halo de color bajo un CTA lleno. [tint] debe ser el color del botón.
   static List<BoxShadow> glow(Color tint) => [
         BoxShadow(
@@ -315,28 +320,34 @@ class MpTokens {
   // en oscuro.
   // ───────────────────────────────────────────────────────────────────────────
 
-  /// Titular de bienvenida ("Mutea el papel.").
+  /// Familia serif de los títulos grandes (igual que mploya.ai).
+  static const String serif = 'Tinos';
+
+  /// Titular de bienvenida ("Sí, el CV ya no alcanza.").
   static const TextStyle display = TextStyle(
-    fontSize: 30,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.8,
-    height: 1.15,
+    fontFamily: serif,
+    fontSize: 36,
+    fontWeight: FontWeight.w400,
+    letterSpacing: -0.9,
+    height: 1.05,
   );
 
   /// Título de pantalla ("Centro de Notificaciones", "Créditos & Planes").
   static const TextStyle h1 = TextStyle(
-    fontSize: 24,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.5,
-    height: 1.2,
+    fontFamily: serif,
+    fontSize: 30,
+    fontWeight: FontWeight.w400,
+    letterSpacing: -0.6,
+    height: 1.1,
   );
 
   /// Título de sección ("Pipeline general", "Actividad reciente").
   static const TextStyle h2 = TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.w700,
+    fontFamily: serif,
+    fontSize: 22,
+    fontWeight: FontWeight.w400,
     letterSpacing: -0.3,
-    height: 1.25,
+    height: 1.15,
   );
 
   /// Título de tarjeta o de fila ("Airbnb", "Product Manager Senior").
@@ -347,12 +358,13 @@ class MpTokens {
     height: 1.3,
   );
 
-  /// Número grande de métrica ("24", "156", "92%").
+  /// Número grande de métrica ("24", "156", "92%"), en serif como la web.
   static const TextStyle stat = TextStyle(
-    fontSize: 28,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.8,
-    height: 1.1,
+    fontFamily: serif,
+    fontSize: 34,
+    fontWeight: FontWeight.w400,
+    letterSpacing: -0.6,
+    height: 1.0,
   );
 
   /// Cuerpo de texto.

@@ -1350,7 +1350,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: context.textPrimary,
-                      fontFamily: 'Plus Jakarta Sans',
+                      fontFamily: 'Inter',
                     ),
                   ),
                   Row(
@@ -1595,7 +1595,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                         child: CupertinoTextField(
                           controller: _controller,
                           placeholder: tr('Escribí un mensaje…'),
-                          placeholderStyle: TextStyle(color: context.textTertiary, fontFamily: 'Plus Jakarta Sans'),
+                          placeholderStyle: TextStyle(color: context.textTertiary, fontFamily: 'Inter'),
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                           style: TextStyle(fontSize: 16, color: context.textPrimary),
                           maxLines: null,
@@ -1739,7 +1739,7 @@ class _EmptyChat extends StatelessWidget {
                 fontWeight: FontWeight.w800,
                 color: context.textPrimary,
                 letterSpacing: -0.5,
-                fontFamily: 'Plus Jakarta Sans',
+                fontFamily: 'Inter',
               ),
             ),
             const SizedBox(height: 16),
@@ -2014,7 +2014,7 @@ class _MessageBubble extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 16,
                                         color: isMe ? CupertinoColors.white : context.textPrimary,
-                                        fontFamily: 'Plus Jakarta Sans',
+                                        fontFamily: 'Inter',
                                         height: 1.35,
                                         letterSpacing: -0.2,
                                       ),

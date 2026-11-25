@@ -113,28 +113,29 @@ class MpButton extends StatelessWidget {
 
     switch (variant) {
       case MpButtonVariant.primary:
-        foreground = const Color(0xFFFFFFFF);
+        // Estilo mploya.ai: píldora negra (blanca sobre fondo oscuro), plana.
+        // Con color propio (p. ej. danger) se rellena con ese color.
+        final fill = color ?? (s.isDark ? const Color(0xFFFFFFFF) : MpTokens.ink);
+        foreground = color == null && s.isDark ? MpTokens.ink : const Color(0xFFFFFFFF);
         decoration = BoxDecoration(
-          // Con color propio no hay degradado definido: se rellena plano.
-          gradient: color == null ? s.accentGradient : null,
-          color: color,
-          borderRadius: BorderRadius.circular(radius),
-          boxShadow: enabled ? MpTokens.glow(accent) : null,
+          color: fill,
+          borderRadius: BorderRadius.circular(MpTokens.radiusPill),
         );
 
       case MpButtonVariant.outline:
-        foreground = accent;
+        final line = color ?? (s.isDark ? const Color(0xFFFFFFFF) : MpTokens.ink);
+        foreground = line;
         decoration = BoxDecoration(
-          color: s.tint(accent, alpha: s.isDark ? 0.14 : 0.06),
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: accent.withValues(alpha: 0.55)),
+          color: const Color(0x00000000),
+          borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+          border: Border.all(color: line, width: 1.5),
         );
 
       case MpButtonVariant.neutral:
         foreground = s.text;
         decoration = BoxDecoration(
           color: s.card,
-          borderRadius: BorderRadius.circular(radius),
+          borderRadius: BorderRadius.circular(pill ? MpTokens.radiusPill : radius),
           border: Border.all(color: s.borderStrong),
         );
 
@@ -162,8 +163,8 @@ class MpButton extends StatelessWidget {
             style: TextStyle(
               color: foreground,
               fontSize: _fontSize,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.1,
             ),
           ),
         ),

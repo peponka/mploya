@@ -39,7 +39,7 @@ void openReelCommentsSheet(
                   Center(child: Container(width: 36, height: 4, decoration: BoxDecoration(color: const Color(0xFFD1D1D6), borderRadius: BorderRadius.circular(2)))),
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: Text('Comentarios para ${author.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E), decoration: TextDecoration.none, fontFamily: 'Plus Jakarta Sans')),
+                    child: Text('Comentarios para ${author.name}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E), decoration: TextDecoration.none, fontFamily: 'Inter')),
                   ),
                   Expanded(
                     child: FutureBuilder<List<Map<String, dynamic>>>(

@@ -106,10 +106,33 @@ flutter:
     - assets/animations/
     - assets/videos/
 
-  # Tipografía de la app (desde 24/11/2026): Plus Jakarta Sans.
-  # Licencia: assets/fonts/plus_jakarta_sans/OFL.txt
-  # DM Sans queda registrada para textos que todavía la piden por nombre.
+  # Tipografía de la app (desde 25/11/2026), igual que mploya.ai:
+  #   · Inter para el texto (licencia: assets/fonts/inter/OFL.txt)
+  #   · Tinos para títulos grandes (licencia: assets/fonts/tinos/LICENSE.txt)
+  # Plus Jakarta Sans y DM Sans quedan registradas para textos que todavía las
+  # piden por nombre.
   fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/inter/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/inter/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/inter/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/inter/Inter-ExtraBold.ttf
+          weight: 800
+    - family: Tinos
+      fonts:
+        - asset: assets/fonts/tinos/Tinos-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/tinos/Tinos-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/tinos/Tinos-Bold.ttf
+          weight: 700
     - family: Plus Jakarta Sans
       fonts:
         - asset: assets/fonts/plus_jakarta_sans/PlusJakartaSans-Regular.ttf

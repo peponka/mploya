@@ -64,7 +64,7 @@ class LanguagePill extends StatelessWidget {
               Text(
                 appLanguage.value.toUpperCase(),
                 style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
+                  fontFamily: 'Inter',
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: fg,

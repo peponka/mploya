@@ -18,7 +18,7 @@ class NexTheme {
   static const Color shellDark = Color(0xFF0D1A32);
   static const Color shellDarkSoft = Color(0xFF152235);
   static const Color shellStrokeDark = Color(0xFF232E3F);
-  static const Color shellBg = Color(0xFFF5F7FA);
+  static const Color shellBg = Color(0xFFF7F7F4);
   static const Color shellBgSoft = Color(0xFFF5F7FA);
   static const Color shellCard = Color(0xFFFFFFFF);
   static const Color shellStroke = Color(0xFFE4E8EE);
@@ -40,8 +40,8 @@ class NexTheme {
 
   static const Color lightBg = shellBg;
   static const Color lightCard = shellCard;
-  static const Color lightText = Color(0xFF0F172A);
-  static const Color lightSecondary = Color(0xFF4A5568);
+  static const Color lightText = Color(0xFF0B1220);
+  static const Color lightSecondary = Color(0xFF3B4556);
   static const Color lightTertiary = Color(0xFF8792A2);
   static const Color lightDivider = shellStroke;
   static const Color lightNavBar = Color(0xF7FFFFFF);
@@ -206,7 +206,7 @@ class NexTheme {
   /// defecto de Material 3.
   static ThemeData materialTheme({required bool dark}) => ThemeData(
         useMaterial3: true,
-        fontFamily: 'Plus Jakarta Sans',
+        fontFamily: 'Inter',
         brightness: dark ? Brightness.dark : Brightness.light,
         colorScheme: ColorScheme.fromSeed(
           seedColor: brandAccent,
@@ -227,24 +227,24 @@ class NexTheme {
         textTheme: CupertinoTextThemeData(
           primaryColor: brandAccent,
           textStyle: TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: 'Inter',
             fontSize: 16,
             color: lightText,
             letterSpacing: -0.2,
           ),
           navTitleTextStyle: TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: 'Inter',
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: lightText,
             letterSpacing: -0.3,
           ),
           navLargeTitleTextStyle: TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
-            fontSize: 34,
-            fontWeight: FontWeight.w800,
+            fontFamily: 'Tinos',
+            fontSize: 36,
+            fontWeight: FontWeight.w400,
             color: lightText,
-            letterSpacing: -1.0,
+            letterSpacing: -0.8,
           ),
         ),
       );
@@ -258,24 +258,24 @@ class NexTheme {
         textTheme: CupertinoTextThemeData(
           primaryColor: brandAccentDark,
           textStyle: TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: 'Inter',
             fontSize: 16,
             color: darkText,
             letterSpacing: -0.2,
           ),
           navTitleTextStyle: TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
+            fontFamily: 'Inter',
             fontSize: 17,
             fontWeight: FontWeight.w700,
             color: darkText,
             letterSpacing: -0.3,
           ),
           navLargeTitleTextStyle: TextStyle(
-            fontFamily: 'Plus Jakarta Sans',
-            fontSize: 34,
-            fontWeight: FontWeight.w800,
+            fontFamily: 'Tinos',
+            fontSize: 36,
+            fontWeight: FontWeight.w400,
             color: darkText,
-            letterSpacing: -1.0,
+            letterSpacing: -0.8,
           ),
         ),
       );
