@@ -2,6 +2,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/ds/mp_desk.dart';
+import 'headhunter_publish_job_screen.dart';
+import 'headhunter_talent_pool_screen.dart';
 import '../../services/my_profile_service.dart';
 import 'headhunter_analytics_screen.dart';
 import 'headhunter_interviews_screen.dart';
@@ -209,6 +212,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
   }
 
   Widget _content(bool wide) {
+    if (MpShellScope.isDesktop(context)) return _escritorio();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -224,6 +228,109 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
         const SizedBox(height: MpTokens.space12),
         _recentJobs(),
       ],
+    );
+  }
+
+  // ── Escritorio (25/11/2026): mismo lenguaje que el panel de empresa ─────
+
+  Widget _escritorio() {
+    final d = MpDesk.of(context);
+    final h = DateTime.now().hour;
+    final saludo = h < 12
+        ? tr('Buen día')
+        : (h < 20 ? tr('Buenas tardes') : tr('Buenas noches'));
+    final nombre = _name.trim();
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MpHeroBanner(
+            title: nombre.isEmpty ? saludo : '$saludo, $nombre',
+            subtitle: tr('Tenés {1} búsquedas abiertas y {2} candidatos presentados.', {
+              '1': _activeJobs,
+              '2': _applications.length,
+            }),
+            primaryLabel: tr('Publicar búsqueda'),
+            primaryIcon: CupertinoIcons.add,
+            onPrimary: () => _push(const HeadhunterPublishJobScreen()),
+            secondaryLabel: tr('Ver talento'),
+            onSecondary: () => _push(const HeadhunterTalentPoolScreen()),
+          ),
+          const SizedBox(height: 24),
+          MpStatRow(cards: [
+            MpStatCard(
+              label: tr('Búsquedas activas'),
+              value: '$_activeJobs',
+              icon: CupertinoIcons.briefcase,
+              accent: MpAccent.blue,
+            ),
+            MpStatCard(
+              label: tr('Entrevistas'),
+              value: '${_interviews.length}',
+              icon: CupertinoIcons.calendar,
+              accent: MpAccent.amber,
+              link: tr('Ver agenda'),
+              onTap: () => _push(const HeadhunterInterviewsScreen()),
+            ),
+            MpStatCard(
+              label: tr('Colocaciones'),
+              value: '$_hired',
+              icon: CupertinoIcons.checkmark_alt_circle,
+              accent: MpAccent.teal,
+              link: tr('Ver métricas'),
+              onTap: () => _push(const HeadhunterAnalyticsScreen()),
+            ),
+          ]),
+          const SizedBox(height: 28),
+          MpDeskSection(title: tr('Vacantes recientes')),
+          const SizedBox(height: 14),
+          _jobs.isEmpty
+                ? _emptyJobsCard()
+                : Wrap(
+                    spacing: 16,
+                    runSpacing: 16,
+                    children: [
+                      for (final job in _jobs.take(6))
+                        SizedBox(
+                          width: 360,
+                          child: MpDeskCard(
+                            padding: const EdgeInsets.all(18),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: MpAccent.blue.soft,
+                                    borderRadius: BorderRadius.circular(13),
+                                  ),
+                                  child: const Icon(CupertinoIcons.briefcase,
+                                      size: 20, color: MpTokens.primary),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Text(
+                                    job['title']?.toString().trim().isNotEmpty == true
+                                        ? job['title'].toString()
+                                        : tr('Vacante sin título'),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: d.text,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+        ],
+      ),
     );
   }
 

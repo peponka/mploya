@@ -155,7 +155,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
             width: 360,
             decoration: BoxDecoration(
               color: d.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(color: d.border),
             ),
             child: Column(
@@ -213,7 +213,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
             child: Container(
               decoration: BoxDecoration(
                 color: d.surface,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: d.border),
               ),
               clipBehavior: Clip.antiAlias,
@@ -245,7 +245,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
             width: 64,
             height: 64,
             decoration: const BoxDecoration(
-              color: Color(0xFFEAF1FD),
+              color: Color(0xFFFFF4D6),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -258,8 +258,9 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
           Text(
             tr('Elegí una conversación'),
             style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
+              fontFamily: MpTokens.serif,
+              fontSize: 26,
+              letterSpacing: -0.4,
               color: d.text,
             ),
           ),
@@ -670,9 +671,9 @@ class _FilaHoverState extends State<_FilaHover> {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
             color: widget.selected
-                ? d.accentSoft
+                ? const Color(0xFFFFF4D6)
                 : (_hover ? d.hover : const Color(0x00000000)),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
           ),
           child: widget.child,
         ),

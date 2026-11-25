@@ -886,57 +886,50 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
   Widget _columna(EtapaPipeline etapa, List<CandidatoPipeline> gente) {
     final d = MpDesk.of(context);
     final a = _acentoEtapa(etapa);
+    // Columnas con el color suave de su etapa, como los bloques de
+    // mploya.ai; el contador va en píldora negra.
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFEEF1F5),
-        borderRadius: BorderRadius.circular(14),
+        color: a.soft,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            height: 3,
-            margin: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-            decoration: BoxDecoration(
-              color: a.color,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(3),
-              ),
-            ),
-          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 12, 10),
+            padding: const EdgeInsets.fromLTRB(16, 16, 14, 12),
             child: Row(
               children: [
-                Icon(etapa.icono, size: 15, color: a.color),
-                const SizedBox(width: 7),
+                Icon(etapa.icono, size: 16, color: a.color),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     etapa.etiqueta,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: MpTokens.serif,
+                      fontSize: 19,
+                      letterSpacing: -0.2,
                       color: d.text,
                     ),
                   ),
                 ),
                 Container(
-                  constraints: const BoxConstraints(minWidth: 22),
-                  height: 22,
-                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                  constraints: const BoxConstraints(minWidth: 26),
+                  height: 24,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: a.soft,
-                    borderRadius: BorderRadius.circular(11),
+                    color: MpTokens.ink,
+                    borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
                     '${gente.length}',
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: a.color,
+                      color: Color(0xFFFFFFFF),
                     ),
                   ),
                 ),
@@ -951,8 +944,8 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                       height: 72,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: d.borderStrong),
+                        color: const Color(0x80FFFFFF),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                       child: Text(
                         tr('Nadie en esta etapa'),
@@ -1001,8 +994,8 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
                         color: d.text,
                       ),
                     ),

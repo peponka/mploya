@@ -563,13 +563,13 @@ class EmpresaHerramientasScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        width: 42,
-                        height: 42,
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
                           color: destacada
                               ? const Color(0x26FFFFFF)
                               : accent.soft,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: Icon(
                           icon,
@@ -583,8 +583,10 @@ class EmpresaHerramientasScreen extends StatelessWidget {
                       Text(
                         titulo,
                         style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: MpTokens.serif,
+                          fontSize: 23,
+                          height: 1.1,
+                          letterSpacing: -0.3,
                           color: destacada ? const Color(0xFFFFFFFF) : d.text,
                         ),
                       ),
