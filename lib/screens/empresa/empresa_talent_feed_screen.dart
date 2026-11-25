@@ -478,8 +478,7 @@ class _EmpresaTalentFeedScreenState
                       SizedBox(
                         width: videoWidth,
                         child: ClipRRect(
-                          borderRadius:
-                              BorderRadius.circular(MpTokens.radiusLG),
+                          borderRadius: BorderRadius.circular(22),
                           child: MpSurface(
                             style: MpSurfaceStyle.dark,
                             child: ColoredBox(

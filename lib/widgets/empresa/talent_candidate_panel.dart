@@ -106,9 +106,11 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
     return Container(
       decoration: BoxDecoration(
         color: MpTokens.lightCard,
-        borderRadius: BorderRadius.circular(MpTokens.radiusLG),
-        border: Border.all(color: MpTokens.lightBorder),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: MpTokens.ink, width: 1.5),
+        boxShadow: MpTokens.hardShadow(),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -139,9 +141,12 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                                     name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: MpTokens.title.copyWith(
+                                    style: const TextStyle(
+                                      fontFamily: MpTokens.serif,
                                       color: MpTokens.lightText,
-                                      fontSize: 19,
+                                      fontSize: 30,
+                                      height: 1.05,
+                                      letterSpacing: -0.6,
                                     ),
                                   ),
                                 ),
@@ -269,7 +274,7 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                       child: MpButton(
                         label: tr('Mensaje'),
                         icon: CupertinoIcons.chat_bubble,
-                        variant: MpButtonVariant.neutral,
+                        variant: MpButtonVariant.outline,
                         expand: true,
                         onPressed: () =>
                             _push(ChatInmailScreen(targetUser: c)),
@@ -280,7 +285,7 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                       child: MpButton(
                         label: tr('Entrevista'),
                         icon: CupertinoIcons.calendar,
-                        variant: MpButtonVariant.neutral,
+                        variant: MpButtonVariant.outline,
                         expand: true,
                         onPressed: () =>
                             _push(const SchedulingScreen(isCompany: true)),
@@ -355,30 +360,31 @@ class _MatchBox extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: MpTokens.lightFill,
-            borderRadius: BorderRadius.circular(MpTokens.radiusMD),
+            color: const Color(0xFFF4F5F7),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             children: [
               Container(
-                width: 44,
                 height: 44,
+                constraints: const BoxConstraints(minWidth: 58),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: MpTokens.lightCard,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: MpTokens.lightBorder),
+                  color: MpTokens.ink,
+                  borderRadius: BorderRadius.circular(999),
                 ),
                 child: hasJob && match != null
                     ? Text(
                         '$match%',
-                        style: MpTokens.bodyStrong.copyWith(
-                          color: MpTokens.primary,
-                          fontWeight: FontWeight.w800,
+                        style: const TextStyle(
+                          color: Color(0xFFFFFFFF),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
                         ),
                       )
                     : const Icon(CupertinoIcons.sparkles,
-                        size: 19, color: MpTokens.primary),
+                        size: 19, color: Color(0xFFFFFFFF)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -460,10 +466,10 @@ class _Skill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: MpTokens.lightBorder),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: MpTokens.lightBorderStrong),
         ),
         child: Text(
           label,
@@ -541,7 +547,7 @@ class _IconSquareState extends State<_IconSquare> {
               color: widget.active
                   ? const Color(0x141F5ED9)
                   : (_hover ? MpTokens.lightFill : MpTokens.lightCard),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(999),
               border: Border.all(
                 color: widget.active ? MpTokens.primary : MpTokens.lightBorder,
               ),

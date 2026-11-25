@@ -196,13 +196,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                           const SizedBox(height: 18),
                           ..._listado(),
                           const SizedBox(height: 24),
-                          MpHeroBanner(
-                            title: tr('¿Querés publicar una nueva vacante?'),
-                            subtitle: tr('Creá una vacante y encontrá al talento ideal más rápido.'),
-                            primaryLabel: tr('Nueva vacante'),
-                            primaryIcon: CupertinoIcons.add,
-                            onPrimary: _nuevaVacante,
-                          ),
+                          _bannerIa(),
                         ] else ...[
                           const SizedBox(height: MpTokens.space16),
                           _buscador(),
@@ -861,6 +855,94 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Bloque azul de escritorio, como las tarjetas de pasos de Glassdoor
+  /// Recruiter: la IA de "Publicar vacante" redacta la descripción.
+  Widget _bannerIa() {
+    Widget paso(String texto, String negrita) => Container(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: MpTokens.ink, width: 1.5),
+            boxShadow: MpTokens.hardShadow(y: 4),
+          ),
+          child: Text.rich(
+            TextSpan(
+              style: const TextStyle(fontSize: 15, height: 1.4, color: MpTokens.ink),
+              children: [
+                TextSpan(text: texto),
+                TextSpan(text: negrita, style: const TextStyle(fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(40, 36, 36, 36),
+      decoration: BoxDecoration(
+        color: MpTokens.primary,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final texto = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('Dejá que Mploya escriba tu próxima vacante'),
+                style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  color: Color(0xFFFFFFFF),
+                  fontSize: 38,
+                  height: 1.05,
+                  letterSpacing: -0.8,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                tr('Contanos el puesto y la IA arma la descripción completa. Después la podés editar.'),
+                style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 16, height: 1.5),
+              ),
+            ],
+          );
+          final pasos = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              paso(tr('Decime '), tr('qué puesto buscás.')),
+              const SizedBox(height: 12),
+              paso(tr('Redacto '), tr('la descripción y los requisitos.')),
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: MpSurface(
+                  style: MpSurfaceStyle.light,
+                  child: MpButton(
+                    label: tr('Empezar'),
+                    trailingArrow: true,
+                    onPressed: _nuevaVacante,
+                  ),
+                ),
+              ),
+            ],
+          );
+          if (c.maxWidth < 760) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [texto, const SizedBox(height: 24), pasos],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: texto),
+              const SizedBox(width: 40),
+              SizedBox(width: 360, child: pasos),
+            ],
+          );
+        },
+      ),
     );
   }
 
