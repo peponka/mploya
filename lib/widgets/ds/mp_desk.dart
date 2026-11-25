@@ -204,7 +204,7 @@ class _MpStatCardState extends State<MpStatCard> {
                 const SizedBox(height: 4),
                 Text(
                   widget.label,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 13.5,

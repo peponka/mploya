@@ -1416,10 +1416,11 @@ class _DesktopTopBar extends StatelessWidget {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1304),
+        constraints: const BoxConstraints(maxWidth: 1304, minWidth: 1304),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(32, 30, 32, 20),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(

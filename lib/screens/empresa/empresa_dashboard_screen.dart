@@ -1695,8 +1695,7 @@ class _PildoraPortadaState extends State<_PildoraPortada> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
           height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 13),
           decoration: BoxDecoration(
             color: widget.relleno
                 ? (_hover ? const Color(0xFFF2F4F7) : const Color(0xFFFFFFFF))
