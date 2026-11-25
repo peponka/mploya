@@ -4,7 +4,7 @@
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",
-    "theme_color": "#1F5ED9",
+    "theme_color": "#F97316",
     "description": "La red profesional en video",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
