@@ -3,347 +3,437 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mploya — Dale play y mutea el papel</title>
-<meta name="description" content="Mploya reemplaza el CV en PDF por un video de 60 segundos. Los candidatos se presentan como son y las empresas contratan por quién es la persona.">
-<meta property="og:title" content="Mploya — Dale play y mutea el papel">
-<meta property="og:description" content="Empleo en video: 60 segundos en vez de un CV. Gratis para candidatos, primera vacante gratis para empresas.">
+<title>Mploya — Sí, el CV ya no alcanza</title>
+<meta name="description" content="Mploya reemplaza el CV en PDF por un video de 60 segundos. La IA te muestra por qué encajás y las empresas te escriben a vos.">
+<meta property="og:title" content="Mploya — Sí, el CV ya no alcanza">
+<meta property="og:description" content="Empleo en video para Latinoamérica: 60 segundos en vez de un CV. Gratis para candidatos, primera vacante gratis para empresas.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#1F5ED9">
+<meta name="theme-color" content="#141C2C">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>
-// Evita el parpadeo en español cuando el idioma es otro.
 (function(){try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('mploya_lang'),n=(navigator.language||'en').slice(0,2).toLowerCase(),l=q||s||n;if(l!=='es'){var h=document.documentElement;h.classList.add('i18n-wait');setTimeout(function(){h.classList.remove('i18n-wait')},1500)}}catch(e){}})();
 </script>
 <style>
-:root{
-  --blue:#1F5ED9; --blue-deep:#0A46B9; --sky:#65CDF3; --teal:#52D0B3; --teal-deep:#009D82;
-  --ink:#0D1A32; --text:#122032; --soft:#5C6B7A; --line:#D9E3EA; --wash:#EFF9FD; --paper:#FCFEFF;
-  --grad:linear-gradient(120deg,var(--blue),var(--sky));
-  --wrap:1120px;
-}
+:root{--ink:#0B1220;--text:#3B4556;--blue:#1F5ED9;--blue-deep:#0A3A9A;--page:#FAFAF8;--line:#D6DAE1;--yellow:#FFC93C;--mint:#7FE0B6;--mint-wash:#DDF6EA;--wrap:1240px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"DM Sans",system-ui,sans-serif;color:var(--text);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-img,svg{display:block}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
-h1,h2,h3{margin:0;color:var(--ink);letter-spacing:-0.02em;line-height:1.08}
-h1{font-size:clamp(2.5rem,5.6vw,4.4rem);font-weight:800}
-h2{font-size:clamp(1.9rem,3.6vw,2.9rem);font-weight:800}
-h3{font-size:1.25rem;font-weight:700;letter-spacing:-0.01em}
-p{margin:0}
-.lead{font-size:clamp(1.05rem,1.5vw,1.25rem);color:var(--soft);max-width:34em}
-:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:8px}
-
-/* Botones */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:16px;font:700 1rem/1 "DM Sans",sans-serif;text-decoration:none;border:0;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
-.btn:active{transform:scale(.98)}
-.btn-primary{background:var(--grad);color:#fff;box-shadow:0 10px 26px rgba(31,94,217,.28)}
-.btn-primary:hover{box-shadow:0 14px 32px rgba(31,94,217,.36)}
-.btn-ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--blue)}
-.btn-ink{background:#fff;color:var(--ink)}
-.btn small{font-weight:500;opacity:.85}
-
-/* Encabezado */
-.top{position:sticky;top:0;z-index:20;background:rgba(252,254,255,.86);backdrop-filter:blur(12px);border-bottom:1px solid transparent}
-.top.scrolled{border-color:var(--line)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.35rem;color:var(--ink);letter-spacing:-0.03em}
-.brand b{font-weight:800}
-.brand span{color:var(--blue)}
-.top nav{display:flex;align-items:center;gap:6px}
-.top nav a.link{padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:600;color:var(--soft)}
-.top nav a.link:hover{color:var(--ink);background:var(--wash)}
-.top .btn{min-height:44px;padding:0 18px;border-radius:13px;font-size:.95rem}
-
-/* Hero */
-.hero{position:relative;overflow:hidden;padding:56px 0 88px}
-.hero::before{content:"";position:absolute;inset:-20% -10% auto auto;width:780px;height:780px;border-radius:50%;background:radial-gradient(closest-side,rgba(101,205,243,.28),transparent 70%);pointer-events:none}
-.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center}
-.hero h1 .mute{display:block;color:var(--soft);font-weight:700;text-decoration:line-through;text-decoration-thickness:.075em;text-decoration-color:transparent;animation:strike .6s .5s ease forwards}
-@keyframes strike{to{text-decoration-color:var(--blue)}}
-.hero .lead{margin-top:22px}
-.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.fine{margin-top:16px;font-size:.93rem;color:var(--soft)}
-.fine a{color:var(--blue);font-weight:600;text-decoration:none}
-.fine a:hover{text-decoration:underline}
-
-/* Teléfono: el video-pitch de 60 segundos */
-.stage{position:relative;justify-self:center;width:min(320px,78vw)}
-.paper{position:absolute;left:-44px;top:46px;width:190px;height:250px;background:#fff;border:1px solid var(--line);border-radius:10px;transform:rotate(-9deg);padding:22px 18px;box-shadow:0 18px 40px rgba(13,26,50,.08);opacity:.75}
-.paper i{display:block;height:7px;border-radius:9px;background:#E4ECF2;margin-bottom:11px}
-.paper i:nth-child(1){width:55%;height:11px;background:#CBD8E2;margin-bottom:18px}
-.paper i:nth-child(3){width:82%}.paper i:nth-child(5){width:64%}.paper i:nth-child(7){width:74%}
-.paper b{position:absolute;right:-12px;top:-12px;width:38px;height:38px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
-.phone{position:relative;aspect-ratio:9/18.6;border-radius:42px;background:var(--ink);padding:9px;box-shadow:0 34px 70px rgba(13,26,50,.28),0 0 0 1px rgba(13,26,50,.9)}
-.screen{position:relative;height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(165deg,#2B6FE6 0%,#1A4FB8 38%,#0D1A32 100%);color:#fff}
-.screen::before{content:"";position:absolute;left:50%;top:26%;width:132px;height:132px;margin-left:-66px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#9ADFF7 0 30%,transparent 31%),radial-gradient(circle at 50% 118%,#9ADFF7 0 52%,transparent 53%);opacity:.9}
-.screen::after{content:"";position:absolute;inset:auto 0 0 0;height:52%;background:linear-gradient(to top,rgba(5,10,24,.82),transparent)}
-.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
-.screen.has-photo::before{display:none}
-.demo{position:absolute;z-index:2;left:16px;top:30px;font-size:.72rem;font-weight:700;background:rgba(5,10,24,.4);padding:4px 9px;border-radius:99px}
-.bar{position:absolute;z-index:2;left:16px;right:16px;top:16px;height:4px;border-radius:9px;background:rgba(255,255,255,.28);overflow:hidden}
-.bar s{display:block;height:100%;width:0;background:#fff;border-radius:9px;animation:run 12s linear infinite}
-@keyframes run{to{width:100%}}
-.clock{position:absolute;z-index:2;right:16px;top:30px;font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(5,10,24,.4);padding:4px 9px;border-radius:99px}
-.rail{position:absolute;z-index:2;right:12px;bottom:112px;display:grid;gap:16px;justify-items:center}
-.rail .ok{width:46px;height:46px;border-radius:50%;background:var(--blue);display:grid;place-items:center;box-shadow:0 8px 20px rgba(31,94,217,.55)}
-.who{position:absolute;z-index:2;left:18px;right:76px;bottom:26px}
-.who strong{display:block;font-size:1.18rem;font-weight:800;letter-spacing:-0.01em}
-.who em{display:block;font-style:normal;font-weight:600;color:var(--sky);font-size:.92rem;margin:1px 0 9px}
-.who span{display:inline-block;font-size:.74rem;font-weight:600;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:99px;margin-right:5px}
-.say{position:absolute;z-index:2;left:18px;right:18px;top:58%;font-size:.95rem;font-weight:600;line-height:1.3;min-height:2.6em;text-shadow:0 1px 8px rgba(0,0,0,.4)}
-.match{position:absolute;right:-26px;top:108px;z-index:3;background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;box-shadow:0 14px 32px rgba(13,26,50,.16);font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:8px}
-.match u{text-decoration:none;display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--teal)}
-
-/* Secciones */
-section{padding:84px 0}
-.tint{background:var(--wash)}
-.head{max-width:40em;margin-bottom:44px}
-.head p{margin-top:14px;color:var(--soft);font-size:1.1rem}
-
-/* Cómo funciona: una secuencia real de 4 pasos */
-.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:s}
-.steps li{position:relative;padding:26px 24px 0 0;counter-increment:s}
-.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--grad);color:#fff;font-weight:800;font-size:1.05rem;position:relative;z-index:1}
-.steps li::after{content:"";position:absolute;left:44px;right:0;top:47px;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
-.steps li:last-child::after{display:none}
-.steps h3{margin:18px 0 8px}
-.steps p{color:var(--soft);font-size:.98rem;max-width:17em}
-
-/* Dos públicos */
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.panel{border-radius:28px;padding:40px 36px;display:flex;flex-direction:column}
-.panel.cand{background:#fff;border:1px solid var(--line)}
-.panel.emp{background:var(--ink);color:#C9D6E6}
-.panel.emp h2,.panel.emp h3{color:#fff}
-.panel h2{font-size:clamp(1.6rem,2.6vw,2.15rem)}
-.panel > p{margin-top:14px;font-size:1.05rem;color:inherit}
-.panel.cand > p{color:var(--soft)}
-.panel ul{list-style:none;margin:26px 0 30px;padding:0;display:grid;gap:14px}
-.panel li{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;font-weight:500}
-.panel li svg{margin-top:2px}
-.panel .btn{margin-top:auto;align-self:flex-start}
-.offer{margin-top:14px;font-weight:700;color:var(--teal)}
-.panel.cand .offer{color:var(--teal-deep)}
-
-/* Confidencial */
-.conf .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:center}
-.blurcard{position:relative;border-radius:28px;background:#fff;border:1px solid var(--line);padding:26px;display:flex;gap:18px;align-items:center;box-shadow:0 20px 44px rgba(13,26,50,.07)}
-.blurface{flex:none;width:86px;height:86px;border-radius:24px;background:radial-gradient(circle at 50% 36%,#B7C6D4 0 26%,transparent 27%),radial-gradient(circle at 50% 110%,#B7C6D4 0 50%,transparent 51%),#DCE6EE;filter:blur(5px)}
-.blurcard strong{display:block;font-size:1.15rem;color:var(--ink)}
-.blurcard span{display:block;color:var(--soft);font-size:.95rem}
-.blurcard .tag{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:6px 12px;border-radius:99px;background:var(--wash);color:var(--blue-deep);font-weight:700;font-size:.82rem}
-
-/* Cierre */
-.closing{padding:0 0 84px}
-.closing .box{border-radius:32px;background:var(--grad);color:#fff;padding:64px 40px;text-align:center}
-.closing h2{color:#fff}
-.closing p{margin:14px auto 30px;max-width:30em;font-size:1.12rem;color:rgba(255,255,255,.92)}
-.closing .cta-row{justify-content:center;margin-top:0}
-
-footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--soft);font-size:.93rem}
-footer .wrap{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;justify-content:space-between}
-footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}
-footer a{text-decoration:none;font-weight:600}
-footer a:hover{color:var(--blue)}
-
-
-/* Contacto */
-.contact{padding:0 0 96px}
-.contact .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
-.contact .intro p{margin-top:14px;color:var(--soft);max-width:26em}
-.contact .intro ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:12px;color:var(--soft)}
-.contact .intro li{display:flex;gap:10px;align-items:flex-start}
-.contact .intro li::before{content:"";flex:0 0 8px;height:8px;margin-top:.55em;border-radius:50%;background:var(--teal)}
-.form{display:grid;gap:16px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px}
-.form .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.field{display:grid;gap:6px}
-.field label{font-weight:600;font-size:.93rem;color:var(--ink)}
-.field input,.field select,.field textarea{width:100%;font:500 1rem/1.4 "DM Sans",sans-serif;color:var(--text);background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;transition:border-color .15s ease}
-.field textarea{min-height:132px;resize:vertical}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue)}
-.field .hint{font-size:.85rem;color:var(--soft)}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.form .actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
-.form .legal{font-size:.85rem;color:var(--soft)}
-.form .legal a{color:var(--blue);font-weight:600}
-.status{border-radius:14px;padding:13px 16px;font-weight:600;display:none}
-.status.ok{display:block;background:#E6F8F3;color:#05664F}
-.status.err{display:block;background:#FDECEC;color:#9B1C1C}
-.btn[disabled]{opacity:.6;cursor:default;transform:none}
-@media (max-width:900px){
-  .contact .grid{grid-template-columns:1fr;gap:28px}
-  .hero{padding:32px 0 64px}
-  .hero .wrap{grid-template-columns:1fr;gap:44px}
-  .stage{order:2}
-  .paper{left:-18px}
-  .match{right:-8px}
-  .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 0}
-  .steps li:nth-child(2)::after{display:none}
-  .duo{grid-template-columns:1fr}
-  .conf .wrap{grid-template-columns:1fr;gap:32px}
-  section{padding:64px 0}
-  .top nav a.link{display:none}
-}
-@media (max-width:520px){
-  .form{padding:20px;border-radius:20px}
-  .form .row2{grid-template-columns:1fr}
-  .steps{grid-template-columns:1fr}
-  .steps li::after{display:none}
-  .steps li{padding-top:0}
-  .panel{padding:32px 24px}
-  .closing .box{padding:48px 22px;border-radius:26px}
-  .cta-row .btn{width:100%}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .bar s{animation:none;width:60%}
-  .hero h1 .mute{animation:none;text-decoration-color:var(--blue)}
-}
-
-/* Selector de idioma */
 html.i18n-wait body{visibility:hidden}
-[hidden]{display:none!important}
-.lang{display:inline-flex;padding:3px;border-radius:12px;background:var(--wash);gap:2px}
-.lang button{appearance:none;border:0;background:transparent;font:700 .8rem/1 "DM Sans",sans-serif;color:var(--soft);padding:8px 9px;border-radius:9px;cursor:pointer;letter-spacing:.02em}
-.lang button:hover{color:var(--ink)}
-.lang button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,26,50,.12)}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--page);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+h1,h2,h3,p{margin:0}
+.serif{font-family:Tinos,'Liberation Serif','Times New Roman',serif;font-weight:400}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 32px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;font-weight:600;font-size:15px;padding:14px 26px;border:1.5px solid transparent;cursor:pointer;font-family:inherit;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-line{border-color:var(--ink);color:var(--ink);background:transparent}
+.btn-blue{background:var(--blue);color:#fff;font-size:17px;padding:18px 36px}
+
+.top{position:absolute;top:0;left:0;right:0;z-index:10}
+.top .wrap{max-width:1320px;display:flex;align-items:center;gap:20px;padding-top:22px;padding-bottom:22px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:21px;letter-spacing:-.4px}
+.logo i{font-style:normal;width:34px;height:34px;border-radius:10px;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center}
+.pillnav{flex:1;display:flex;justify-content:center}
+.pillnav div{display:flex;gap:4px;border:1px solid rgba(255,255,255,.3);background:rgba(20,28,44,.72);backdrop-filter:blur(8px);border-radius:999px;padding:5px}
+.pillnav a{color:#fff;padding:9px 18px;border-radius:999px;font-size:14px}
+.pillnav a:hover{background:rgba(255,255,255,.14)}
+.signin{background:#fff;color:var(--ink);border-radius:999px;padding:10px 20px;font-weight:600;font-size:14px}
+.lang{display:flex;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px}
+.lang button{background:none;border:0;color:#fff;font:600 12px Inter,sans-serif;padding:7px 9px;border-radius:999px;cursor:pointer;opacity:.7}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink);opacity:1}
+
+.hero{position:relative;height:860px;overflow:hidden;background:radial-gradient(120% 80% at 50% 30%,#2A3A5C 0%,#141C2C 60%,#0C111B 100%);clip-path:polygon(0 0,100% 0,100% 88%,50% 100%,0 88%)}
+.papers{position:absolute;left:50%;top:0;width:1440px;height:860px;transform:translateX(-50%)}
+.paper{position:absolute;box-shadow:0 14px 30px rgba(0,0,0,.35);padding:16px 14px;opacity:.92}
+.paper b{display:block;font:700 9px Inter,sans-serif;letter-spacing:2px;color:#8A93A3;margin-bottom:10px}
+.paper span{display:block;height:5px;background:#C9CED6;border-radius:3px;margin-top:9px}
+.hero-copy{position:relative;z-index:2;text-align:center;padding:112px 24px 0}
+.hero h1{color:#fff;font-size:118px;line-height:.96;letter-spacing:-3px}
+.hero h1 em{font-style:italic}
+.hero-sub{margin-top:22px;color:#fff;font-size:34px;font-weight:500;letter-spacing:-.5px}
+.hero-phone{position:absolute;z-index:3;left:50%;bottom:118px;transform:translateX(-50%) rotate(-3deg);width:200px;height:270px;border-radius:34px;background:var(--ink);border:9px solid var(--ink);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.hero-phone .scr{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#FFC93C 0%,#F59E0B 100%)}
+.hero-phone .av{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:84px;height:84px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font:700 30px Inter,sans-serif}
+.hero-phone .who{position:absolute;left:16px;right:16px;bottom:18px}
+.hero-phone .who b{display:block;font-size:19px}
+.hero-phone .who small{display:block;font-size:14px;opacity:.8}
+.hero-phone .tag{margin-top:10px;display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.hero-phone .rec{position:absolute;top:18px;left:16px;background:rgba(11,18,32,.85);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600}
+.cta-float{position:absolute;left:50%;top:790px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;justify-content:center;gap:12px;width:560px;max-width:calc(100% - 32px);height:64px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;font-size:18px;font-weight:600;box-shadow:0 6px 24px rgba(11,18,32,.18)}
+.cta-float:hover{background:#F2F4F7}
+
+.intro{max-width:1100px;margin:0 auto;padding:110px 32px 40px;text-align:center;position:relative}
+.intro .doodle-l{position:absolute;left:40px;top:70px}
+.intro .doodle-r{position:absolute;right:40px;top:40px}
+.intro h2{font-size:68px;line-height:1.05;letter-spacing:-1.5px}
+.intro h2 em{font-style:italic}
+.intro p{margin:22px auto 0;max-width:640px;font-size:19px;line-height:1.6;color:var(--text)}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px;align-items:start;padding-top:60px;padding-bottom:40px}
+.step:nth-child(2){margin-top:90px}.step:nth-child(3){margin-top:40px}
+.art{height:380px;border-radius:22px;position:relative;overflow:hidden}
+.step h3{margin:26px 0 10px;font-size:40px;letter-spacing:-.8px}
+.step p{font-size:17px;line-height:1.6;color:var(--text)}
+
+.showcase{padding-top:110px}
+.show-box{background:var(--mint-wash);border-radius:32px;padding:72px 80px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:64px;align-items:center}
+.show-box h2{font-size:68px;line-height:1.02;letter-spacing:-1.5px}
+.show-box>div>p{margin-top:20px;max-width:460px;font-size:19px;line-height:1.6;color:#1E3A2E}
+.feats{margin-top:32px;display:flex;flex-direction:column;gap:14px;max-width:440px}
+.feat{display:flex;align-items:center;gap:14px;background:#fff;border-radius:16px;padding:14px 18px;font-size:16px}
+.feat i{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;font-style:normal;font-weight:700;font-size:13px}
+.app-phone-wrap{position:relative;justify-self:center}
+.chip{position:absolute;z-index:3;font-weight:600;font-size:14px;white-space:nowrap}
+.chip.msg{left:-70px;top:120px;background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);padding:10px 14px;transform:rotate(-5deg)}
+.chip.match{right:-64px;top:210px;background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;transform:rotate(4deg);box-shadow:0 5px 0 #12A46B}
+.app-phone{width:320px;height:660px;border-radius:52px;background:var(--ink);padding:12px;box-shadow:0 30px 60px rgba(11,18,32,.28)}
+.app-scr{position:relative;width:100%;height:100%;border-radius:41px;overflow:hidden;background:#16264A;color:#fff}
+.app-scr>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.app-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,18,32,.55) 0%,rgba(11,18,32,0) 22%,rgba(11,18,32,0) 42%,rgba(11,18,32,.88) 72%,#0B1220 100%)}
+.island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:96px;height:26px;border-radius:999px;background:var(--ink);z-index:4}
+.status{position:absolute;top:14px;left:26px;right:26px;display:flex;justify-content:space-between;font-size:12px;font-weight:600;z-index:3}
+.feedtabs{position:absolute;top:50px;left:0;right:0;display:flex;justify-content:center;gap:20px;font-size:14px;z-index:3}
+.feedtabs span:first-child{opacity:.65}
+.feedtabs span:last-child{font-weight:700;border-bottom:2px solid #fff;padding-bottom:4px}
+.progress{position:absolute;left:16px;right:16px;top:84px;height:3px;border-radius:2px;background:rgba(255,255,255,.25);z-index:3}
+.progress span{display:block;width:55%;height:3px;border-radius:2px;background:#fff}
+.side{position:absolute;right:12px;top:280px;display:flex;flex-direction:column;gap:16px;align-items:center;z-index:3;font-size:11px;font-weight:600;text-align:center}
+.side div div{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+.job{position:absolute;left:16px;right:66px;bottom:150px;z-index:3}
+.co{display:flex;align-items:center;gap:8px;font-size:14px}
+.co i{font-style:normal;width:30px;height:30px;border-radius:9px;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.co small{font-size:11px;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:2px 8px}
+.job h4{margin:10px 0 0;font-size:19px;line-height:1.2}
+.job .meta{margin-top:4px;font-size:13px;opacity:.85}
+.job .pay{margin-top:2px;font-size:13px;font-weight:600}
+.fit{margin-top:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(127,224,182,.2);border:1px solid rgba(127,224,182,.6);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;color:#BDF3DA}
+.apply{position:absolute;left:16px;right:16px;bottom:88px;z-index:3;height:46px;border-radius:999px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px}
+.apply::before{content:"";width:10px;height:10px;border-radius:50%;background:#E5484D}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:72px;background:var(--ink);display:flex;justify-content:space-around;align-items:center;padding-bottom:8px;font-size:10px;z-index:3}
+.tabbar span{text-align:center;opacity:.6}
+.tabbar span svg{margin:0 auto 3px}
+.tabbar span:first-child{opacity:1;font-weight:700}
+.tabbar .plus{opacity:1;width:46px;height:32px;border-radius:11px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600}
+
+.action{text-align:center;padding-top:110px;padding-bottom:40px}
+.action h2{font-size:72px;letter-spacing:-1.6px}
+.action>p{margin:10px 0 40px;font-size:30px;color:var(--text)}
+.profile{background:#fff;border:2px solid var(--ink);border-radius:26px;box-shadow:0 12px 0 var(--ink);padding:28px;text-align:left;display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:center}
+.pvid{height:460px;border-radius:22px;background:#13203A;position:relative;overflow:hidden}
+.pvid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.pvid .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.55) 100%)}
+.pvid .play{position:absolute;left:18px;bottom:34px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center}
+.pvid .rec{position:absolute;top:16px;left:16px;background:rgba(11,18,32,.8);color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600}
+.pvid .bar{position:absolute;left:18px;right:18px;bottom:18px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+.pvid .bar span{display:block;width:40%;height:4px;border-radius:2px;background:#fff}
+.badge{display:inline-block;background:#E8F0FF;color:#0A2A6B;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.profile h3{margin:14px 0 8px;font-size:44px;letter-spacing:-.8px}
+.profile .role{font-size:18px;color:var(--text)}
+.why{margin-top:22px;background:#F4F5F7;border-radius:16px;padding:18px;display:flex;align-items:center;gap:16px;font-size:16px;line-height:1.45}
+.why b.pct{background:var(--ink);color:#fff;border-radius:999px;padding:9px 15px;font-size:20px;flex:none}
+.skills{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.skills span{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px}
+.acts{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.acts span{border:1.5px solid var(--ink);border-radius:999px;padding:13px 24px;font-weight:600;font-size:15px}
+.acts span:first-child{background:var(--ink);color:#fff}
+
+.works{background:var(--blue);margin-top:110px;overflow:hidden}
+.works .wrap{padding-top:100px;padding-bottom:100px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.cards3{position:relative;height:420px}
+.cards3 div{position:absolute;border-radius:24px;box-shadow:0 12px 0 var(--blue-deep)}
+.works h2{color:#fff;font-size:72px;line-height:1.02;letter-spacing:-1.6px;text-align:right}
+.stats{margin-top:36px;display:flex;flex-direction:column;gap:22px;color:#fff}
+.stat{display:flex;align-items:center;justify-content:flex-end;gap:24px;border-top:1px solid rgba(255,255,255,.3);padding-top:20px}
+.stat span{font-size:17px;opacity:.9;text-align:right}
+.stat b{font-family:Tinos,'Times New Roman',serif;font-weight:400;font-size:64px;min-width:170px;text-align:right}
+
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-top:110px;padding-bottom:40px}
+.duo>div{border-radius:26px;padding:44px}
+.duo small{display:block;font-size:14px;font-weight:600}
+.duo h3{margin:12px 0 14px;font-size:44px;line-height:1.08;letter-spacing:-.8px}
+.duo p{margin-bottom:26px;font-size:17px;line-height:1.6}
+.duo-c{background:#FFF4D6;color:#4A3A10}.duo-c small{color:#7A5300}.duo-c h3{color:var(--ink)}
+.duo-e{background:#E8F0FF;color:#13264A}.duo-e small{color:#0A2A6B}.duo-e h3{color:var(--ink)}
+.duo .more{display:inline-block;margin-left:16px;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+.contact .wrap{padding-top:100px;padding-bottom:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.contact h2{font-size:56px;letter-spacing:-1.2px;line-height:1.05}
+.contact .wrap>div>p{margin-top:16px;font-size:17px;line-height:1.6;color:var(--text);max-width:420px}
+.contact ul{margin:20px 0 0;padding-left:20px;color:var(--text);font-size:16px;line-height:1.8}
+.form{background:#fff;border:2px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:28px;display:flex;flex-direction:column;gap:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#F7F8FA;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.field textarea{min-height:120px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+.hint{display:block;margin-top:6px;font-size:13px;color:#6B7585}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.st{font-size:15px;font-weight:600;min-height:1px}
+.st.ok{color:#0E7A4F}.st.err{color:#B42318}
+.form-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.legal{font-size:13px;color:#6B7585}.legal a{text-decoration:underline}
+
+.final{max-width:1000px;margin:0 auto;padding:100px 32px 140px;text-align:center}
+.final h2{font-size:80px;line-height:1.02;letter-spacing:-2px}
+.final h2 em{font-style:italic}
+.final p{margin:22px 0 34px;font-size:20px;color:var(--text)}
+
+footer{background:var(--ink);color:rgba(255,255,255,.7)}
+footer .wrap{padding-top:56px;padding-bottom:56px;display:flex;gap:40px;flex-wrap:wrap;align-items:flex-start}
+footer .brand{flex:1 1 260px}
+footer .brand .logo i{background:var(--blue);color:#fff;width:32px;height:32px;border-radius:9px}
+footer .brand p{margin-top:14px;font-size:14px;line-height:1.6;max-width:280px}
+footer nav{display:flex;flex-direction:column;gap:10px;font-size:14px}
+footer nav b{color:#fff}
+footer a:hover{color:#fff}
+.copy{border-top:1px solid rgba(255,255,255,.12)}
+.copy .wrap{display:block;padding-top:18px;padding-bottom:18px;font-size:13px}
+
+@media (max-width:1100px){
+  .hero h1{font-size:92px}
+  .show-box{padding:56px 48px;gap:40px}
+  .chip.msg{left:-30px}.chip.match{right:-30px}
+  .profile{grid-template-columns:260px minmax(0,1fr)}
+}
+@media (max-width:860px){
+  .wrap{padding:0 20px}
+  .pillnav{display:none}
+  .top .wrap{gap:10px;padding-top:16px;padding-bottom:16px}
+  .top .logo{margin-right:auto}
+  .signin{padding:9px 14px}
+  .hero{height:720px;clip-path:polygon(0 0,100% 0,100% 92%,50% 100%,0 92%)}
+  .papers{transform:translateX(-50%) scale(.7);transform-origin:50% 0}
+  .hero-copy{padding-top:110px}
+  .hero h1{font-size:58px;letter-spacing:-1.5px;line-height:1}
+  .hero-sub{font-size:21px;margin-top:16px}
+  .hero-phone{bottom:110px;width:160px;height:220px;border-radius:28px;border-width:7px}
+  .hero-phone .scr{border-radius:21px}
+  .hero-phone .av{top:44px;width:64px;height:64px;font-size:24px}
+  .hero-phone .who b{font-size:15px}.hero-phone .who small{font-size:12px}
+  .hero-phone .who{left:12px;right:12px;bottom:12px}
+  .hero-phone .tag{font-size:11px;margin-top:6px}
+  .cta-float{top:660px;height:56px;font-size:17px}
+  .intro{padding:90px 20px 20px}
+  .intro .doodle-l,.intro .doodle-r{display:none}
+  .intro h2{font-size:44px;letter-spacing:-1px}
+  .intro p{font-size:17px}
+  .steps{grid-template-columns:1fr;gap:48px}
+  .step:nth-child(2),.step:nth-child(3){margin-top:0}
+  .step h3{font-size:32px}
+  .showcase{padding-top:80px}
+  .show-box{grid-template-columns:1fr;padding:44px 24px;border-radius:26px}
+  .show-box h2{font-size:44px}
+  .show-box>div>p{font-size:17px}
+  .app-phone-wrap{transform:scale(.88);transform-origin:50% 0;margin-bottom:-70px}
+  .chip.msg{left:-16px}.chip.match{right:-16px}
+  .action{padding-top:80px}
+  .action h2{font-size:46px}
+  .action>p{font-size:21px;margin-bottom:28px}
+  .profile{grid-template-columns:1fr;padding:18px;border-radius:22px;box-shadow:0 8px 0 var(--ink)}
+  .pvid{height:380px}
+  .profile h3{font-size:34px}
+  .why{flex-direction:column;align-items:flex-start}
+  .works{margin-top:80px}
+  .works .wrap{grid-template-columns:1fr;padding-top:70px;padding-bottom:70px}
+  .cards3{height:300px;transform:scale(.72);transform-origin:0 0;margin-bottom:-90px}
+  .works h2{font-size:48px;text-align:left}
+  .stat{justify-content:space-between}
+  .stat span{text-align:left}
+  .stat b{font-size:48px;min-width:0}
+  .duo{grid-template-columns:1fr;padding-top:80px}
+  .duo>div{padding:32px 24px}
+  .duo h3{font-size:34px}
+  .duo .more{display:block;margin:16px 0 0}
+  .contact .wrap{grid-template-columns:1fr;gap:28px;padding-top:80px}
+  .contact h2{font-size:42px}
+  .row2{grid-template-columns:1fr}
+  .form{padding:20px}
+  .final{padding:80px 20px 110px}
+  .final h2{font-size:48px;letter-spacing:-1px}
+  .final p{font-size:17px}
+}
+@media (max-width:400px){
+  .lang button{padding:6px 7px}
+  .hero h1{font-size:50px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.btn:hover{transition:none;transform:none}}
 </style>
 </head>
 <body>
-
-<header class="top" id="top">
-  <div class="wrap">
-    <a class="brand" href="#top" aria-label="Mploya, inicio">
-      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1F5ED9"/><stop offset="1" stop-color="#65CDF3"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><path fill="#fff" d="M20.68,7.2c-1.82,0-3.48,0.74-4.68,1.95c-1.2-1.2-2.86-1.95-4.68-1.95c-3.65,0-6.62,2.97-6.62,6.62v10.56c0,0.24,0.19,0.43,0.43,0.43h3c0.24,0,0.43-0.19,0.43-0.43V13.81c0-1.63,1.44-2.94,3.11-2.72c1.38,0.18,2.38,1.42,2.38,2.82v6.33c0,0.24,0.19,0.43,0.43,0.43h3c0.24,0,0.43-0.19,0.43-0.43v-6.42c0-1.63,1.43-2.94,3.11-2.72c1.39,0.18,2.39,1.42,2.39,2.82v2.55c0,0.16,0.08,0.3,0.22,0.38l3,1.74c0.29,0.17,0.65-0.04,0.65-0.38v-4.38C27.3,10.16,24.34,7.2,20.68,7.2z"/><path fill="#fff" d="M27.07,21.04l-4.6-2.65c-0.32-0.18-0.71,0.05-0.71,0.41v5.31c0,0.37,0.4,0.59,0.71,0.41l4.6-2.65C27.38,21.68,27.38,21.22,27.07,21.04z"/></svg>
-      <b>mploya<span>.ai</span></b>
-    </a>
-    <nav aria-label="Principal">
-      <a class="link" href="#como-funciona" data-i18n>Cómo funciona</a>
-      <a class="link" href="#candidatos" data-i18n>Candidatos</a>
-      <a class="link" href="#empresas" data-i18n>Empresas</a>
-      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" value="es" lang="es" aria-label="Español">ES</button><button type="button" value="pt" lang="pt" aria-label="Português">PT</button><button type="button" value="en" lang="en" aria-label="English">EN</button></div>
-      <a class="btn btn-ghost" data-app href="https://app.mploya.ai/" data-i18n>Entrar</a>
-    </nav>
-  </div>
+<header class="top">
+<div class="wrap">
+  <a class="logo" href="/" aria-label="Mploya"><i>m</i>mploya</a>
+  <nav class="pillnav" aria-label="Principal"><div>
+    <a href="#candidatos" data-i18n>Para candidatos</a>
+    <a href="#empresas" data-i18n>Para empresas</a>
+    <a href="#como-funciona" data-i18n>Cómo funciona</a>
+  </div></nav>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" value="es" lang="es" aria-label="Español">ES</button><button type="button" value="pt" lang="pt" aria-label="Português">PT</button><button type="button" value="en" lang="en" aria-label="English">EN</button></div>
+  <a class="signin" data-app href="https://app.mploya.ai/" data-i18n>Entrar</a>
+</div>
 </header>
 
 <main>
 <section class="hero">
-  <div class="wrap">
-    <div>
-      <h1 data-i18n>Dale play<span class="mute">y mutea el papel.</span></h1>
-      <p class="lead" data-i18n>En Mploya nadie manda un CV en PDF. Cada persona se presenta con un video de 60 segundos, y las empresas eligen por cómo es, no por cómo redacta.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" data-app="candidato" href="https://app.mploya.ai/?rol=candidato" data-i18n>Busco trabajo</a>
-        <a class="btn btn-ghost" data-app="empresa" href="https://app.mploya.ai/?rol=empresa" data-i18n>Busco talento</a>
-      </div>
-      <p class="fine" data-i18n>Gratis para candidatos. Primera vacante gratis para empresas, sin tarjeta. <a href="#como-funciona">Mirá cómo funciona</a></p>
-    </div>
+  <div class="papers" aria-hidden="true" id="papers"></div>
+  <div class="hero-copy">
+    <h1 class="serif" data-i18n><em>Sí,</em> el CV<br>ya no alcanza.</h1>
+    <p class="hero-sub" data-i18n>Mostrate en un video de 60 segundos.</p>
+  </div>
+  <div class="hero-phone" aria-hidden="true"><div class="scr">
+    <div class="av">LM</div>
+    <div class="who"><b>Lucía Martínez</b><small data-i18n>Diseñadora UX · Asunción</small><span class="tag" data-i18n>92% match</span></div>
+    <div class="rec">● 1:00</div>
+  </div></div>
+</section>
+<a class="cta-float" data-app href="https://app.mploya.ai/"><span data-i18n>Empezar gratis</span> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
 
-    <div class="stage" aria-hidden="true">
-      <div class="paper"><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        <b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></b>
+<section class="intro" id="como-funciona">
+  <svg class="doodle-l" width="220" height="110" viewBox="0 0 220 110" aria-hidden="true"><g fill="#fff" stroke="#0B1220" stroke-width="2.5"><path d="M20 20c0-8 8-14 40-14s44 6 44 26-14 26-44 26c-6 0-12 0-17-1l-17 14 5-18C24 49 20 42 20 32z"/><path d="M110 28c0-8 10-14 42-14s44 6 44 26-14 26-44 26c-6 0-12 0-17-1l-17 14 5-18c-9-4-13-11-13-21z"/></g><path d="M52 22l18 12-18 12z" fill="#0B1220"/><path d="M138 41l10 10 20-22" fill="none" stroke="#0B1220" stroke-width="5" stroke-linecap="round"/><path d="M200 8l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#0B1220"/></svg>
+  <svg class="doodle-r" width="160" height="80" viewBox="0 0 160 80" aria-hidden="true"><rect x="10" y="12" width="140" height="44" rx="22" fill="#fff" stroke="#0B1220" stroke-width="2.5"/><path d="M60 56l-6 16 18-16" fill="#fff" stroke="#0B1220" stroke-width="2.5"/><g fill="#FFC93C" stroke="#0B1220" stroke-width="2"><path d="M34 24l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path d="M80 24l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path d="M126 24l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></g></svg>
+  <h2 class="serif" data-i18n>Menos papeles.<br><em>Más personas.</em></h2>
+  <p data-i18n>Las empresas te conocen antes de la entrevista: cómo hablás, cómo pensás, quién sos. Y vos ves a qué equipo te sumás antes de postularte.</p>
+</section>
+
+<section class="wrap steps">
+  <div class="step">
+    <div class="art" style="background:#F26B3A" aria-hidden="true">
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);width:170px;height:300px;border-radius:30px;background:#0B1220;padding:9px;box-shadow:0 18px 30px rgba(0,0,0,.3)"><div style="width:100%;height:100%;border-radius:22px;background:#FFE7D6;position:relative"><div style="position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:54px;height:54px;border-radius:50%;border:4px solid #fff;background:#E5484D"></div><div style="position:absolute;left:50%;top:70px;transform:translateX(-50%);width:70px;height:70px;border-radius:50%;background:#F26B3A"></div></div></div>
+      <div style="position:absolute;right:26px;top:26px;background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px">REC 1:00</div>
+    </div>
+    <h3 class="serif" data-i18n>Grabá 60 segundos</h3>
+    <p data-i18n>Contá quién sos y qué sabés hacer. La IA te da consejos para que salga mejor. <b>Sin CV interminables.</b></p>
+  </div>
+  <div class="step">
+    <div class="art" style="background:#12A46B" aria-hidden="true">
+      <div style="position:absolute;left:14%;top:70px;width:150px;height:200px;border-radius:18px;background:#fff;transform:rotate(-8deg);box-shadow:0 14px 24px rgba(0,0,0,.25);padding:16px"><div style="width:46px;height:46px;border-radius:50%;background:#FFC93C"></div><div style="height:8px;width:80%;background:#0B1220;border-radius:4px;margin-top:16px"></div><div style="height:6px;width:55%;background:#C9CED6;border-radius:3px;margin-top:8px"></div></div>
+      <div style="position:absolute;right:14%;top:110px;width:150px;height:200px;border-radius:18px;background:#fff;transform:rotate(7deg);box-shadow:0 14px 24px rgba(0,0,0,.25);padding:16px"><div style="width:46px;height:46px;border-radius:12px;background:#1F5ED9"></div><div style="height:8px;width:70%;background:#0B1220;border-radius:4px;margin-top:16px"></div><div style="height:6px;width:60%;background:#C9CED6;border-radius:3px;margin-top:8px"></div></div>
+      <div style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);background:#0B1220;color:#fff;border-radius:999px;padding:12px 18px;font-weight:700;font-size:20px;box-shadow:0 0 0 6px #12A46B">92%</div>
+    </div>
+    <h3 class="serif" data-i18n>La IA hace el match</h3>
+    <p data-i18n>Cruzamos tu video, tus habilidades y lo que buscás con cada vacante, y <b>te explicamos por qué encajás.</b></p>
+  </div>
+  <div class="step">
+    <div class="art" style="background:#3E8EE8" aria-hidden="true">
+      <div style="position:absolute;left:15%;top:80px;width:180px;height:120px;background:#FFC93C;transform:rotate(-12deg);box-shadow:0 14px 24px rgba(0,0,0,.25)"><div style="position:absolute;inset:0;background:linear-gradient(160deg,transparent 49%,rgba(0,0,0,.12) 50%)"></div></div>
+      <div style="position:absolute;right:12%;top:150px;width:180px;height:120px;background:#FFB6C8;transform:rotate(10deg);box-shadow:0 14px 24px rgba(0,0,0,.25)"><div style="position:absolute;inset:0;background:linear-gradient(200deg,transparent 49%,rgba(0,0,0,.12) 50%)"></div></div>
+      <div style="position:absolute;left:28%;top:230px;width:180px;height:110px;background:#fff;transform:rotate(-3deg);box-shadow:0 14px 24px rgba(0,0,0,.25);padding:16px;font-weight:600;font-size:14px" data-i18n>¡Hola Lucía! Nos encantó tu video. ¿Charlamos?</div>
+    </div>
+    <h3 class="serif" data-i18n>Te escriben a vos</h3>
+    <p data-i18n>Las empresas que conectan con tu video te contactan directo. Si preferís, <b>buscá en modo confidencial.</b></p>
+  </div>
+</section>
+
+<section class="wrap showcase">
+  <div class="show-box">
+    <div>
+      <h2 class="serif" data-i18n>Así se ve Mploya.</h2>
+      <p data-i18n>Deslizás vacantes en video como en cualquier red social. Ves al equipo, el sueldo y por qué encajás, y te postulás con tu propio video en un toque.</p>
+      <div class="feats">
+        <div class="feat"><i style="background:#FFC93C"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0B1220" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i><span data-i18n><b>Vacantes en video</b>, contadas por el propio equipo</span></div>
+        <div class="feat"><i style="background:#0B1220;color:#fff">%</i><span data-i18n><b>Tu match explicado</b>, no un número suelto</span></div>
+        <div class="feat"><i style="background:#1F5ED9"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i><span data-i18n><b>Chat directo</b> con quien contrata</span></div>
       </div>
-      <div class="phone">
-        <div class="screen">
-          <img class="shot" alt="" width="640" height="1240" src="https://images.unsplash.com/photo-1758273706443-a47ffc6a578b?w=640&h=1240&fit=crop&crop=faces&q=75&fm=jpg" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
-          <div class="bar"><s></s></div>
-          <div class="demo" data-i18n>Perfil de ejemplo</div>
-          <div class="clock" id="clock">0:00</div>
-          <p class="say" id="say">Hola, soy Rocío. Hace cuatro años que hago frontend.</p>
-          <div class="rail">
-            <div class="ok"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11M15 5.9 14 10h5.8a2 2 0 0 1 2 2.5l-2.3 7a2 2 0 0 1-2 1.5H7V10l4-8a2 2 0 0 1 4 1.9z"/></svg></div>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
-          </div>
-          <div class="who"><strong>Rocío Duarte</strong><em>Frontend Developer</em><span>React</span><span>TypeScript</span></div>
+    </div>
+    <div class="app-phone-wrap" aria-hidden="true">
+      <div class="chip msg" data-i18n>💬 ¡Nos encantó tu video!</div>
+      <div class="chip match" data-i18n>92% match</div>
+      <div class="app-phone"><div class="app-scr">
+        <img src="/img/vacante-video.jpg" alt="" width="296" height="636">
+        <div class="app-shade"></div>
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+        <div class="feedtabs"><span data-i18n>Siguiendo</span><span data-i18n>Para vos</span></div>
+        <div class="progress"><span></span></div>
+        <div class="side">
+          <div><div><svg width="20" height="20" viewBox="0 0 24 24" fill="#FF5A7A"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.2 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 6 3.7 4.5 7.3C19.5 16.4 12 21 12 21z"/></svg></div>1,2 k</div>
+          <div><div><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div>48</div>
+          <div><div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div><span data-i18n>Guardar</span></div>
         </div>
-      </div>
-      <div class="match"><u></u>87% match</div>
+        <div class="job">
+          <div class="co"><i>N</i><b>Nexo Digital</b><small data-i18n>Seguir</small></div>
+          <h4 data-i18n>Diseñador/a UX</h4>
+          <div class="meta" data-i18n>Asunción · Híbrido</div>
+          <div class="pay">US$ 1.200–1.600</div>
+          <div class="fit" data-i18n>✓ Encajás por Figma e inglés</div>
+        </div>
+        <div class="apply" data-i18n>Postularme con mi video</div>
+        <div class="tabbar">
+          <span><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg><span data-i18n>Inicio</span></span>
+          <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span data-i18n>Búsquedas</span></span>
+          <span class="plus">+</span>
+          <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span data-i18n>Mensajes</span></span>
+          <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span data-i18n>Perfil</span></span>
+        </div>
+      </div></div>
     </div>
   </div>
 </section>
 
-<section class="tint" id="como-funciona">
-  <div class="wrap">
-    <div class="head">
-      <h2 data-i18n>De mirar a contratar, en cuatro pasos</h2>
-      <p data-i18n>Podés mirar sin crear una cuenta. Te pedimos registrarte recién cuando quieras postularte, publicar o escribirle a alguien.</p>
-    </div>
-    <ol class="steps">
-      <li><h3 data-i18n>Elegí tu perfil</h3><p data-i18n>Candidato, candidato confidencial, empresa o headhunter. Cada uno tiene su propio espacio.</p></li>
-      <li><h3 data-i18n>Grabá o publicá</h3><p data-i18n>Los candidatos graban su video de 60 segundos. Las empresas publican la vacante, también en video.</p></li>
-      <li><h3 data-i18n>Hacé match</h3><p data-i18n>Mploya calcula la afinidad entre cada persona y cada vacante, y te muestra primero lo que mejor encaja.</p></li>
-      <li><h3 data-i18n>Conectá</h3><p data-i18n>Mensajes, entrevista y oferta dentro de la app, hasta que la contratación quede cerrada.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section>
-  <div class="wrap duo">
-    <article class="panel cand" id="candidatos">
-      <h2 data-i18n>Mostrate como sos, no como un PDF</h2>
-      <p data-i18n>Tu forma de hablar, tus ganas y lo que sabés hacer no entran en una hoja. En un minuto de video, sí.</p>
-      <ul>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Grabá 60 segundos y dejá que las empresas te encuentren.</span></li>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Mirá las vacantes en video, deslizando, como en tus redes.</span></li>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#009D82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Seguí cada postulación y respondé las ofertas desde el celular.</span></li>
-      </ul>
-      <a class="btn btn-primary" data-app="candidato" href="https://app.mploya.ai/?rol=candidato" data-i18n>Grabar mi video gratis</a>
-      <p class="offer" data-i18n>Siempre gratis para candidatos.</p>
-    </article>
-
-    <article class="panel emp" id="empresas">
-      <h2 data-i18n>Contratá por quién es la persona</h2>
-      <p data-i18n>Antes de la primera entrevista ya sabés cómo se comunica cada candidato. Menos CVs para leer, mejores conversaciones.</p>
-      <ul>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Publicá una vacante y recibí candidatos con su porcentaje de match.</span></li>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Seguí a cada persona por etapas, desde que se postula hasta que la contratás.</span></li>
-        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#52D0B3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg><span data-i18n>Enviá la oferta y cerrala sin salir de Mploya.</span></li>
-      </ul>
-      <a class="btn btn-ink" data-app="empresa" href="https://app.mploya.ai/?rol=empresa" data-i18n>Publicar mi primera vacante gratis</a>
-      <p class="offer" data-i18n>Sin tarjeta, sin vueltas.</p>
-    </article>
-  </div>
-</section>
-
-<section class="tint conf">
-  <div class="wrap">
-    <div class="blurcard" aria-hidden="true">
-      <div class="blurface"></div>
-      <div><strong data-i18n>Candidato confidencial</strong><span data-i18n>Product Manager, 7 años de experiencia</span>
-        <span class="tag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i18n>Identidad oculta</span></span></div>
+<section class="wrap action">
+  <h2 class="serif" data-i18n>Mirala en acción.</h2>
+  <p class="serif" data-i18n>Así ven las empresas a sus candidatos.</p>
+  <div class="profile">
+    <div class="pvid">
+      <img src="/img/candidato-juan.jpg" alt="" width="300" height="460">
+      <div class="shade"></div>
+      <span class="rec">● 1:00</span>
+      <span class="play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="#0B1220"><path d="M8 5v14l11-7z"/></svg></span>
+      <div class="bar"><span></span></div>
     </div>
     <div>
-      <h2 data-i18n>¿Tenés trabajo y querés mirar afuera?</h2>
-      <p class="lead" style="margin-top:16px" data-i18n>Entrá como candidato confidencial. Es el mismo perfil de candidato, pero tu nombre y tu cara quedan ocultos hasta que vos decidas mostrarlos. Tu empleador actual no se entera.</p>
-      <div class="cta-row"><a class="btn btn-ghost" data-app="confidencial" href="https://app.mploya.ai/?rol=confidencial" data-i18n>Buscar con privacidad</a></div>
+      <span class="badge" data-i18n>Para empresas</span>
+      <h3 class="serif">Juan Pérez</h3>
+      <div class="role" data-i18n>Flutter developer senior · Buenos Aires</div>
+      <div class="why"><b class="pct">88%</b><span data-i18n>Coincide con <b>Desarrollador mobile</b>: 6 años con Flutter y experiencia en apps de pagos.</span></div>
+      <div class="skills"><span>Flutter</span><span>Dart</span><span>Firebase</span><span data-i18n>Inglés fluido</span></div>
+      <div class="acts" aria-hidden="true"><span data-i18n>Me interesa</span><span data-i18n>Mensaje</span><span data-i18n>Agendar entrevista</span></div>
     </div>
   </div>
 </section>
 
-<section class="closing" style="padding-top:84px">
+<section class="works">
   <div class="wrap">
-    <div class="box">
-      <h2 data-i18n>Empezá hoy. Es gratis.</h2>
-      <p data-i18n>Los candidatos no pagan nunca. Las empresas publican su primera vacante gratis.</p>
-      <div class="cta-row">
-        <a class="btn btn-ink" data-app href="https://app.mploya.ai/" data-i18n>Elegir mi perfil</a>
+    <div class="cards3" aria-hidden="true">
+      <div style="left:30px;top:40px;width:200px;height:300px;background:#FFC93C;transform:rotate(-10deg)"></div>
+      <div style="left:170px;top:10px;width:210px;height:330px;background:#fff;transform:rotate(4deg);display:flex;align-items:center;justify-content:center"><span style="width:76px;height:76px;border-radius:50%;background:#1F5ED9;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div>
+      <div style="left:330px;top:70px;width:180px;height:280px;background:#7FE0B6;transform:rotate(12deg)"></div>
+    </div>
+    <div>
+      <h2 class="serif" data-i18n>Por qué<br>funciona.</h2>
+      <div class="stats">
+        <div class="stat"><span data-i18n>para que te conozcan<br>de verdad</span><b>60 s</b></div>
+        <div class="stat"><span data-i18n>español, portugués<br>e inglés</span><b>3</b></div>
+        <div class="stat"><span data-i18n>para candidatos, siempre.<br>Primera vacante gratis</span><b>$0</b></div>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="wrap duo">
+  <div class="duo-c" id="candidatos">
+    <small data-i18n>Para candidatos</small>
+    <h3 class="serif" data-i18n>Que te elijan por quién sos, no por un PDF.</h3>
+    <p data-i18n>Video de presentación, match con IA, entrevistas de práctica y modo confidencial si ya tenés trabajo: tu nombre y tu cara quedan ocultos hasta que vos decidas.</p>
+    <a class="btn btn-ink" data-app="candidato" href="https://app.mploya.ai/?rol=candidato" data-i18n>Crear mi video</a><a class="more" data-app="confidencial" href="https://app.mploya.ai/?rol=confidencial" data-i18n>Buscar con privacidad</a>
+  </div>
+  <div class="duo-e" id="empresas">
+    <small data-i18n>Para empresas</small>
+    <h3 class="serif" data-i18n>Conocé a la persona antes de la entrevista.</h3>
+    <p data-i18n>Publicá vacantes con IA, mirá videos de talento que encaja y gestioná todo el proceso en un tablero. La primera vacante es gratis, sin tarjeta.</p>
+    <a class="btn btn-ink" data-app="empresa" href="https://app.mploya.ai/?rol=empresa" data-i18n>Publicar mi primera vacante</a><a class="more" data-app="headhunter" href="https://app.mploya.ai/?rol=headhunter" data-i18n>Soy headhunter</a>
   </div>
 </section>
 
 <section class="contact" id="contacto">
-  <div class="wrap grid">
-    <div class="intro">
-      <h2 data-i18n>Escribinos</h2>
+  <div class="wrap">
+    <div>
+      <h2 class="serif" data-i18n>Escribinos</h2>
       <p data-i18n>Si tenés una duda, querés sumar a tu empresa o encontraste algo que no anda, contanos. Respondemos al correo que dejes.</p>
       <ul>
         <li data-i18n>Empresas que quieren publicar más de una vacante.</li>
@@ -353,93 +443,57 @@ html.i18n-wait body{visibility:hidden}
     </div>
     <form class="form" id="contact-form" novalidate>
       <div class="row2">
-        <div class="field">
-          <label for="c-name" data-i18n>Nombre</label>
-          <input id="c-name" name="name" autocomplete="name" required minlength="2" maxlength="120">
-        </div>
-        <div class="field">
-          <label for="c-email" data-i18n>Correo</label>
-          <input id="c-email" name="email" type="email" autocomplete="email" required maxlength="200">
-        </div>
+        <div class="field"><label for="c-name" data-i18n>Nombre</label><input id="c-name" name="name" autocomplete="name" required minlength="2" maxlength="120"></div>
+        <div class="field"><label for="c-email" data-i18n>Correo</label><input id="c-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
       </div>
-      <div class="field">
-        <label for="c-kind" data-i18n>Te escribo como</label>
-        <select id="c-kind" name="kind">
-          <option value="candidato" data-i18n>Candidato</option>
-          <option value="empresa" data-i18n>Empresa</option>
-          <option value="otro" selected data-i18n>Otro</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="c-msg" data-i18n>Mensaje</label>
-        <textarea id="c-msg" name="message" required minlength="10" maxlength="2000"></textarea>
-        <span class="hint" data-i18n>Entre 10 y 2000 caracteres.</span>
-      </div>
+      <div class="field"><label for="c-kind" data-i18n>Te escribo como</label>
+        <select id="c-kind" name="kind"><option value="candidato" data-i18n>Candidato</option><option value="empresa" data-i18n>Empresa</option><option value="otro" selected data-i18n>Otro</option></select></div>
+      <div class="field"><label for="c-msg" data-i18n>Mensaje</label><textarea id="c-msg" name="message" required minlength="10" maxlength="2000"></textarea><span class="hint" data-i18n>Entre 10 y 2000 caracteres.</span></div>
       <div class="hp" aria-hidden="true"><label for="c-web">No completar</label><input id="c-web" name="website" tabindex="-1" autocomplete="off"></div>
-      <div class="status" id="c-status" role="status" aria-live="polite"></div>
-      <div class="actions">
-        <button class="btn btn-primary" type="submit" id="c-send" data-i18n>Enviar mensaje</button>
-        <span class="legal" data-i18n>Usamos tus datos solo para responderte. <a href="/privacy" data-i18n>Privacidad</a>.</span>
+      <div class="st" id="c-status" role="status" aria-live="polite"></div>
+      <div class="form-actions">
+        <button class="btn btn-ink" type="submit" id="c-send" data-i18n>Enviar mensaje</button>
+        <span class="legal" data-i18n>Usamos tus datos solo para responderte. <a href="/privacy">Privacidad</a>.</span>
       </div>
     </form>
   </div>
+</section>
+
+<section class="final">
+  <h2 class="serif" data-i18n>Buscar trabajo puede ser <em>humano</em> otra vez.</h2>
+  <p data-i18n>Mploya es gratis para empezar. En Paraguay, Argentina y toda Latinoamérica.</p>
+  <a class="btn btn-blue" data-app href="https://app.mploya.ai/" data-i18n>Empezar gratis</a>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>© <span id="yr">2026</span><span data-i18n> Mploya. Empleo en video para Latinoamérica. Foto de ejemplo: Vitaly Gariev en Unsplash.</span></span>
-    <nav aria-label="Pie">
-      <a href="#como-funciona" data-i18n>Cómo funciona</a>
-      <a data-app="headhunter" href="https://app.mploya.ai/?rol=headhunter" data-i18n>Soy headhunter</a>
-      <a href="#contacto" data-i18n>Contacto</a>
-      <a href="/terms" data-i18n>Términos</a>
-      <a href="/privacy" data-i18n>Privacidad</a>
-      <a data-app href="https://app.mploya.ai/" data-i18n>Entrar</a>
-    </nav>
+    <div class="brand"><a class="logo" href="/"><i>m</i>mploya</a><p data-i18n>La app de empleo con video para Latinoamérica.</p></div>
+    <nav aria-label="Producto"><b data-i18n>Producto</b><a href="#candidatos" data-i18n>Para candidatos</a><a href="#empresas" data-i18n>Para empresas</a><a href="#como-funciona" data-i18n>Cómo funciona</a><a data-app href="https://app.mploya.ai/" data-i18n>Entrar</a></nav>
+    <nav aria-label="Legal"><b data-i18n>Legal</b><a href="/terms" data-i18n>Términos</a><a href="/privacy" data-i18n>Privacidad</a><a href="#contacto" data-i18n>Contacto</a></nav>
   </div>
+  <div class="copy"><div class="wrap">© <span id="yr">2026</span> Mploya · <span data-i18n>Latinoamérica</span></div></div>
 </footer>
 
-<script>window.MPLOYA_I18N = {"en": {"Cómo funciona": "How it works", "Candidatos": "Candidates", "Empresas": "Companies", "Entrar": "Sign in", "Dale play<span class=\"mute\">y mutea el papel.</span>": "Hit play<span class=\"mute\">and mute the paper.</span>", "En Mploya nadie manda un CV en PDF. Cada persona se presenta con un video de 60 segundos, y las empresas eligen por cómo es, no por cómo redacta.": "On Mploya nobody sends a PDF résumé. Each person introduces themselves with a 60-second video, and companies choose by who they are, not by how they write.", "Busco trabajo": "I'm looking for a job", "Busco talento": "I'm hiring", "Gratis para candidatos. Primera vacante gratis para empresas, sin tarjeta. <a href=\"#como-funciona\">Mirá cómo funciona</a>": "Free for candidates. First job post free for companies, no card needed. <a href=\"#como-funciona\">See how it works</a>", "Perfil de ejemplo": "Sample profile", "De mirar a contratar, en cuatro pasos": "From watching to hiring, in four steps", "Podés mirar sin crear una cuenta. Te pedimos registrarte recién cuando quieras postularte, publicar o escribirle a alguien.": "You can browse without creating an account. We only ask you to sign up when you want to apply, post or message someone.", "Elegí tu perfil": "Choose your profile", "Candidato, candidato confidencial, empresa o headhunter. Cada uno tiene su propio espacio.": "Candidate, confidential candidate, company or headhunter. Each one has its own space.", "Grabá o publicá": "Record or post", "Los candidatos graban su video de 60 segundos. Las empresas publican la vacante, también en video.": "Candidates record their 60-second video. Companies post the job, also on video.", "Hacé match": "Match", "Mploya calcula la afinidad entre cada persona y cada vacante, y te muestra primero lo que mejor encaja.": "Mploya calculates the fit between each person and each job, and shows you the best matches first.", "Conectá": "Connect", "Mensajes, entrevista y oferta dentro de la app, hasta que la contratación quede cerrada.": "Messages, interview and offer inside the app, until the hire is closed.", "Mostrate como sos, no como un PDF": "Show who you are, not a PDF", "Tu forma de hablar, tus ganas y lo que sabés hacer no entran en una hoja. En un minuto de video, sí.": "The way you speak, your drive and what you can do don't fit on a page. In one minute of video, they do.", "Grabá 60 segundos y dejá que las empresas te encuentren.": "Record 60 seconds and let companies find you.", "Mirá las vacantes en video, deslizando, como en tus redes.": "Watch jobs on video, swiping, like on your social apps.", "Seguí cada postulación y respondé las ofertas desde el celular.": "Track every application and answer offers from your phone.", "Grabar mi video gratis": "Record my video for free", "Siempre gratis para candidatos.": "Always free for candidates.", "Contratá por quién es la persona": "Hire for who the person is", "Antes de la primera entrevista ya sabés cómo se comunica cada candidato. Menos CVs para leer, mejores conversaciones.": "Before the first interview you already know how each candidate communicates. Fewer résumés to read, better conversations.", "Publicá una vacante y recibí candidatos con su porcentaje de match.": "Post a job and get candidates with their match percentage.", "Seguí a cada persona por etapas, desde que se postula hasta que la contratás.": "Follow each person stage by stage, from application to hire.", "Enviá la oferta y cerrala sin salir de Mploya.": "Send the offer and close it without leaving Mploya.", "Publicar mi primera vacante gratis": "Post my first job for free", "Sin tarjeta, sin vueltas.": "No card, no hassle.", "Candidato confidencial": "Confidential candidate", "Product Manager, 7 años de experiencia": "Product Manager, 7 years of experience", "Identidad oculta": "Identity hidden", "¿Tenés trabajo y querés mirar afuera?": "Have a job and want to look around?", "Entrá como candidato confidencial. Es el mismo perfil de candidato, pero tu nombre y tu cara quedan ocultos hasta que vos decidas mostrarlos. Tu empleador actual no se entera.": "Join as a confidential candidate. It's the same candidate profile, but your name and face stay hidden until you decide to show them. Your current employer won't find out.", "Buscar con privacidad": "Search privately", "Empezá hoy. Es gratis.": "Start today. It's free.", "Los candidatos no pagan nunca. Las empresas publican su primera vacante gratis.": "Candidates never pay. Companies post their first job for free.", "Elegir mi perfil": "Choose my profile", "Escribinos": "Contact us", "Si tenés una duda, querés sumar a tu empresa o encontraste algo que no anda, contanos. Respondemos al correo que dejes.": "If you have a question, want to bring your company on board or found something that isn't working, tell us. We reply to the email you leave.", "Empresas que quieren publicar más de una vacante.": "Companies that want to post more than one job.", "Candidatos con problemas para grabar o subir su video.": "Candidates having trouble recording or uploading their video.", "Pedidos para ver, corregir o borrar tus datos.": "Requests to see, correct or delete your data.", "Nombre": "Name", "Correo": "Email", "Te escribo como": "I'm writing as", "Candidato": "Candidate", "Empresa": "Company", "Otro": "Other", "Mensaje": "Message", "Entre 10 y 2000 caracteres.": "Between 10 and 2000 characters.", "Enviar mensaje": "Send message", "Usamos tus datos solo para responderte. <a href=\"/privacy\">Privacidad</a>.": "We only use your data to reply to you. <a href=\"/privacy\">Privacy</a>.", " Mploya. Empleo en video para Latinoamérica. Foto de ejemplo: Vitaly Gariev en Unsplash.": " Mploya. Jobs on video for Latin America. Sample photo: Vitaly Gariev on Unsplash.", "Soy headhunter": "I'm a headhunter", "Contacto": "Contact", "Términos": "Terms", "Privacidad": "Privacy", "Mploya — Dale play y mutea el papel": "Mploya — Hit play and mute the paper", "Mploya reemplaza el CV en PDF por un video de 60 segundos. Los candidatos se presentan como son y las empresas contratan por quién es la persona.": "Mploya replaces the PDF résumé with a 60-second video. Candidates show who they are and companies hire for who the person is.", "Hola, soy Rocío. Hace cuatro años que hago frontend.": "Hi, I'm Rocío. I've been doing frontend for four years.", "Trabajé en dos productos SaaS, enfocada en performance.": "I worked on two SaaS products, focused on performance.", "Me gusta armar sistemas de componentes que duren.": "I like building component systems that last.", "Busco un equipo donde pueda seguir aprendiendo.": "I'm looking for a team where I can keep learning.", "Mensaje enviado. Te respondemos por correo.": "Message sent. We'll reply by email.", "Escribí tu nombre.": "Enter your name.", "Revisá el correo: no parece válido.": "Check the email: it doesn't look valid.", "El mensaje necesita al menos 10 caracteres.": "The message needs at least 10 characters.", "Enviando…": "Sending…", "Mensaje enviado. Te respondemos a {email}.": "Message sent. We'll reply to {email}.", "No se pudo enviar. Probá de nuevo en unos minutos.": "Couldn't send. Try again in a few minutes."}, "pt": {"Cómo funciona": "Como funciona", "Candidatos": "Candidatos", "Empresas": "Empresas", "Entrar": "Entrar", "Dale play<span class=\"mute\">y mutea el papel.</span>": "Dê play<span class=\"mute\">e silencie o papel.</span>", "En Mploya nadie manda un CV en PDF. Cada persona se presenta con un video de 60 segundos, y las empresas eligen por cómo es, no por cómo redacta.": "No Mploya ninguém manda currículo em PDF. Cada pessoa se apresenta com um vídeo de 60 segundos, e as empresas escolhem por quem ela é, não por como escreve.", "Busco trabajo": "Procuro emprego", "Busco talento": "Quero contratar", "Gratis para candidatos. Primera vacante gratis para empresas, sin tarjeta. <a href=\"#como-funciona\">Mirá cómo funciona</a>": "Grátis para candidatos. Primeira vaga grátis para empresas, sem cartão. <a href=\"#como-funciona\">Veja como funciona</a>", "Perfil de ejemplo": "Perfil de exemplo", "De mirar a contratar, en cuatro pasos": "De assistir a contratar, em quatro passos", "Podés mirar sin crear una cuenta. Te pedimos registrarte recién cuando quieras postularte, publicar o escribirle a alguien.": "Você pode olhar sem criar conta. Só pedimos o cadastro quando você quiser se candidatar, publicar ou escrever para alguém.", "Elegí tu perfil": "Escolha seu perfil", "Candidato, candidato confidencial, empresa o headhunter. Cada uno tiene su propio espacio.": "Candidato, candidato confidencial, empresa ou headhunter. Cada um tem seu próprio espaço.", "Grabá o publicá": "Grave ou publique", "Los candidatos graban su video de 60 segundos. Las empresas publican la vacante, también en video.": "Os candidatos gravam seu vídeo de 60 segundos. As empresas publicam a vaga, também em vídeo.", "Hacé match": "Dê match", "Mploya calcula la afinidad entre cada persona y cada vacante, y te muestra primero lo que mejor encaja.": "O Mploya calcula a afinidade entre cada pessoa e cada vaga, e mostra primeiro o que mais combina.", "Conectá": "Conecte-se", "Mensajes, entrevista y oferta dentro de la app, hasta que la contratación quede cerrada.": "Mensagens, entrevista e oferta dentro do app, até fechar a contratação.", "Mostrate como sos, no como un PDF": "Mostre quem você é, não um PDF", "Tu forma de hablar, tus ganas y lo que sabés hacer no entran en una hoja. En un minuto de video, sí.": "Seu jeito de falar, sua vontade e o que você sabe fazer não cabem em uma folha. Em um minuto de vídeo, cabem.", "Grabá 60 segundos y dejá que las empresas te encuentren.": "Grave 60 segundos e deixe as empresas encontrarem você.", "Mirá las vacantes en video, deslizando, como en tus redes.": "Veja as vagas em vídeo, deslizando, como nas suas redes.", "Seguí cada postulación y respondé las ofertas desde el celular.": "Acompanhe cada candidatura e responda às ofertas pelo celular.", "Grabar mi video gratis": "Gravar meu vídeo grátis", "Siempre gratis para candidatos.": "Sempre grátis para candidatos.", "Contratá por quién es la persona": "Contrate por quem a pessoa é", "Antes de la primera entrevista ya sabés cómo se comunica cada candidato. Menos CVs para leer, mejores conversaciones.": "Antes da primeira entrevista você já sabe como cada candidato se comunica. Menos currículos para ler, conversas melhores.", "Publicá una vacante y recibí candidatos con su porcentaje de match.": "Publique uma vaga e receba candidatos com a porcentagem de match.", "Seguí a cada persona por etapas, desde que se postula hasta que la contratás.": "Acompanhe cada pessoa por etapas, da candidatura à contratação.", "Enviá la oferta y cerrala sin salir de Mploya.": "Envie a oferta e feche sem sair do Mploya.", "Publicar mi primera vacante gratis": "Publicar minha primeira vaga grátis", "Sin tarjeta, sin vueltas.": "Sem cartão, sem enrolação.", "Candidato confidencial": "Candidato confidencial", "Product Manager, 7 años de experiencia": "Product Manager, 7 anos de experiência", "Identidad oculta": "Identidade oculta", "¿Tenés trabajo y querés mirar afuera?": "Tem emprego e quer olhar o mercado?", "Entrá como candidato confidencial. Es el mismo perfil de candidato, pero tu nombre y tu cara quedan ocultos hasta que vos decidas mostrarlos. Tu empleador actual no se entera.": "Entre como candidato confidencial. É o mesmo perfil de candidato, mas seu nome e seu rosto ficam ocultos até você decidir mostrá-los. Seu empregador atual não fica sabendo.", "Buscar con privacidad": "Buscar com privacidade", "Empezá hoy. Es gratis.": "Comece hoje. É grátis.", "Los candidatos no pagan nunca. Las empresas publican su primera vacante gratis.": "Candidatos nunca pagam. As empresas publicam a primeira vaga grátis.", "Elegir mi perfil": "Escolher meu perfil", "Escribinos": "Fale com a gente", "Si tenés una duda, querés sumar a tu empresa o encontraste algo que no anda, contanos. Respondemos al correo que dejes.": "Se você tem uma dúvida, quer trazer sua empresa ou encontrou algo que não funciona, conte para a gente. Respondemos no e-mail que você deixar.", "Empresas que quieren publicar más de una vacante.": "Empresas que querem publicar mais de uma vaga.", "Candidatos con problemas para grabar o subir su video.": "Candidatos com problemas para gravar ou enviar o vídeo.", "Pedidos para ver, corregir o borrar tus datos.": "Pedidos para ver, corrigir ou apagar seus dados.", "Nombre": "Nome", "Correo": "E-mail", "Te escribo como": "Escrevo como", "Candidato": "Candidato", "Empresa": "Empresa", "Otro": "Outro", "Mensaje": "Mensagem", "Entre 10 y 2000 caracteres.": "Entre 10 e 2000 caracteres.", "Enviar mensaje": "Enviar mensagem", "Usamos tus datos solo para responderte. <a href=\"/privacy\">Privacidad</a>.": "Usamos seus dados só para responder. <a href=\"/privacy\">Privacidade</a>.", " Mploya. Empleo en video para Latinoamérica. Foto de ejemplo: Vitaly Gariev en Unsplash.": " Mploya. Emprego em vídeo para a América Latina. Foto de exemplo: Vitaly Gariev no Unsplash.", "Soy headhunter": "Sou headhunter", "Contacto": "Contato", "Términos": "Termos", "Privacidad": "Privacidade", "Mploya — Dale play y mutea el papel": "Mploya — Dê play e silencie o papel", "Mploya reemplaza el CV en PDF por un video de 60 segundos. Los candidatos se presentan como son y las empresas contratan por quién es la persona.": "O Mploya troca o currículo em PDF por um vídeo de 60 segundos. Os candidatos se mostram como são e as empresas contratam por quem a pessoa é.", "Hola, soy Rocío. Hace cuatro años que hago frontend.": "Oi, sou a Rocío. Faço frontend há quatro anos.", "Trabajé en dos productos SaaS, enfocada en performance.": "Trabalhei em dois produtos SaaS, com foco em performance.", "Me gusta armar sistemas de componentes que duren.": "Gosto de montar sistemas de componentes que duram.", "Busco un equipo donde pueda seguir aprendiendo.": "Procuro uma equipe onde eu possa continuar aprendendo.", "Mensaje enviado. Te respondemos por correo.": "Mensagem enviada. Respondemos por e-mail.", "Escribí tu nombre.": "Escreva seu nome.", "Revisá el correo: no parece válido.": "Confira o e-mail: não parece válido.", "El mensaje necesita al menos 10 caracteres.": "A mensagem precisa de pelo menos 10 caracteres.", "Enviando…": "Enviando…", "Mensaje enviado. Te respondemos a {email}.": "Mensagem enviada. Respondemos em {email}.", "No se pudo enviar. Probá de nuevo en unos minutos.": "Não foi possível enviar. Tente novamente em alguns minutos."}};</script>
+<script>window.MPLOYA_I18N = {"en": {"Mploya — Sí, el CV ya no alcanza": "Mploya — Yes, a résumé isn't enough anymore", "Mploya reemplaza el CV en PDF por un video de 60 segundos. La IA te muestra por qué encajás y las empresas te escriben a vos.": "Mploya replaces the PDF résumé with a 60-second video. AI shows you why you fit and companies reach out to you.", "Para candidatos": "For candidates", "Para empresas": "For companies", "Cómo funciona": "How it works", "Entrar": "Sign in", "<em>Sí,</em> el CV<br>ya no alcanza.": "<em>Yes,</em> a résumé<br>isn't enough.", "Mostrate en un video de 60 segundos.": "Show who you are in a 60-second video.", "Diseñadora UX · Asunción": "UX designer · Asunción", "92% match": "92% match", "Empezar gratis": "Start for free", "Menos papeles.<br><em>Más personas.</em>": "Less paper.<br><em>More people.</em>", "Las empresas te conocen antes de la entrevista: cómo hablás, cómo pensás, quién sos. Y vos ves a qué equipo te sumás antes de postularte.": "Companies get to know you before the interview: how you speak, how you think, who you are. And you see which team you're joining before you apply.", "Grabá 60 segundos": "Record 60 seconds", "Contá quién sos y qué sabés hacer. La IA te da consejos para que salga mejor. <b>Sin CV interminables.</b>": "Tell them who you are and what you can do. AI gives you tips so it comes out better. <b>No endless résumés.</b>", "La IA hace el match": "AI does the matching", "Cruzamos tu video, tus habilidades y lo que buscás con cada vacante, y <b>te explicamos por qué encajás.</b>": "We compare your video, your skills and what you're looking for with every job, and <b>explain why you fit.</b>", "¡Hola Lucía! Nos encantó tu video. ¿Charlamos?": "Hi Lucía! We loved your video. Shall we talk?", "Te escriben a vos": "They reach out to you", "Las empresas que conectan con tu video te contactan directo. Si preferís, <b>buscá en modo confidencial.</b>": "Companies that connect with your video contact you directly. If you prefer, <b>search in confidential mode.</b>", "Así se ve Mploya.": "This is Mploya.", "Deslizás vacantes en video como en cualquier red social. Ves al equipo, el sueldo y por qué encajás, y te postulás con tu propio video en un toque.": "Swipe through video jobs like on any social app. See the team, the salary and why you fit, and apply with your own video in one tap.", "<b>Vacantes en video</b>, contadas por el propio equipo": "<b>Video jobs</b>, told by the team itself", "<b>Tu match explicado</b>, no un número suelto": "<b>Your match explained</b>, not just a number", "<b>Chat directo</b> con quien contrata": "<b>Direct chat</b> with the hiring person", "💬 ¡Nos encantó tu video!": "💬 We loved your video!", "Siguiendo": "Following", "Para vos": "For you", "Guardar": "Save", "Seguir": "Follow", "Diseñador/a UX": "UX designer", "Asunción · Híbrido": "Asunción · Hybrid", "✓ Encajás por Figma e inglés": "✓ You fit: Figma and English", "Postularme con mi video": "Apply with my video", "Inicio": "Home", "Búsquedas": "Search", "Mensajes": "Messages", "Perfil": "Profile", "Mirala en acción.": "See it in action.", "Así ven las empresas a sus candidatos.": "This is how companies see their candidates.", "Flutter developer senior · Buenos Aires": "Senior Flutter developer · Buenos Aires", "Coincide con <b>Desarrollador mobile</b>: 6 años con Flutter y experiencia en apps de pagos.": "Matches <b>Mobile developer</b>: 6 years with Flutter and experience in payment apps.", "Inglés fluido": "Fluent English", "Me interesa": "Interested", "Mensaje": "Message", "Agendar entrevista": "Schedule interview", "Por qué<br>funciona.": "Why it<br>works.", "para que te conozcan<br>de verdad": "so they really<br>get to know you", "español, portugués<br>e inglés": "Spanish, Portuguese<br>and English", "para candidatos, siempre.<br>Primera vacante gratis": "for candidates, always.<br>First job post free", "Que te elijan por quién sos, no por un PDF.": "Get chosen for who you are, not for a PDF.", "Video de presentación, match con IA, entrevistas de práctica y modo confidencial si ya tenés trabajo: tu nombre y tu cara quedan ocultos hasta que vos decidas.": "Intro video, AI matching, practice interviews and confidential mode if you already have a job: your name and face stay hidden until you decide.", "Crear mi video": "Create my video", "Buscar con privacidad": "Search privately", "Conocé a la persona antes de la entrevista.": "Meet the person before the interview.", "Publicá vacantes con IA, mirá videos de talento que encaja y gestioná todo el proceso en un tablero. La primera vacante es gratis, sin tarjeta.": "Post jobs with AI, watch videos from talent that fits and manage the whole process on one board. Your first job post is free, no card needed.", "Publicar mi primera vacante": "Post my first job", "Soy headhunter": "I'm a headhunter", "Escribinos": "Contact us", "Si tenés una duda, querés sumar a tu empresa o encontraste algo que no anda, contanos. Respondemos al correo que dejes.": "If you have a question, want to bring your company on board or found something that isn't working, tell us. We reply to the email you leave.", "Empresas que quieren publicar más de una vacante.": "Companies that want to post more than one job.", "Candidatos con problemas para grabar o subir su video.": "Candidates having trouble recording or uploading their video.", "Pedidos para ver, corregir o borrar tus datos.": "Requests to see, correct or delete your data.", "Nombre": "Name", "Correo": "Email", "Te escribo como": "I'm writing as", "Candidato": "Candidate", "Empresa": "Company", "Otro": "Other", "Entre 10 y 2000 caracteres.": "Between 10 and 2000 characters.", "Enviar mensaje": "Send message", "Usamos tus datos solo para responderte. <a href=\"/privacy\">Privacidad</a>.": "We only use your data to reply to you. <a href=\"/privacy\">Privacy</a>.", "Buscar trabajo puede ser <em>humano</em> otra vez.": "Job hunting can be <em>human</em> again.", "Mploya es gratis para empezar. En Paraguay, Argentina y toda Latinoamérica.": "Mploya is free to start. In Paraguay, Argentina and all of Latin America.", "La app de empleo con video para Latinoamérica.": "The video job app for Latin America.", "Producto": "Product", "Legal": "Legal", "Términos": "Terms", "Privacidad": "Privacy", "Contacto": "Contact", "Latinoamérica": "Latin America", "Mensaje enviado. Te respondemos por correo.": "Message sent. We'll reply by email.", "Escribí tu nombre.": "Enter your name.", "Revisá el correo: no parece válido.": "Check the email: it doesn't look valid.", "El mensaje necesita al menos 10 caracteres.": "The message needs at least 10 characters.", "Enviando…": "Sending…", "Mensaje enviado. Te respondemos a {email}.": "Message sent. We'll reply to {email}.", "No se pudo enviar. Probá de nuevo en unos minutos.": "Couldn't send. Try again in a few minutes."}, "pt": {"Mploya — Sí, el CV ya no alcanza": "Mploya — Sim, o currículo já não basta", "Mploya reemplaza el CV en PDF por un video de 60 segundos. La IA te muestra por qué encajás y las empresas te escriben a vos.": "O Mploya troca o currículo em PDF por um vídeo de 60 segundos. A IA mostra por que você combina e as empresas escrevem para você.", "Para candidatos": "Para candidatos", "Para empresas": "Para empresas", "Cómo funciona": "Como funciona", "Entrar": "Entrar", "<em>Sí,</em> el CV<br>ya no alcanza.": "<em>Sim,</em> o currículo<br>já não basta.", "Mostrate en un video de 60 segundos.": "Mostre quem você é em um vídeo de 60 segundos.", "Diseñadora UX · Asunción": "Designer UX · Assunção", "92% match": "92% match", "Empezar gratis": "Começar grátis", "Menos papeles.<br><em>Más personas.</em>": "Menos papel.<br><em>Mais pessoas.</em>", "Las empresas te conocen antes de la entrevista: cómo hablás, cómo pensás, quién sos. Y vos ves a qué equipo te sumás antes de postularte.": "As empresas conhecem você antes da entrevista: como você fala, como pensa, quem você é. E você vê em qual equipe vai entrar antes de se candidatar.", "Grabá 60 segundos": "Grave 60 segundos", "Contá quién sos y qué sabés hacer. La IA te da consejos para que salga mejor. <b>Sin CV interminables.</b>": "Conte quem você é e o que sabe fazer. A IA dá dicas para ficar melhor. <b>Sem currículos intermináveis.</b>", "La IA hace el match": "A IA faz o match", "Cruzamos tu video, tus habilidades y lo que buscás con cada vacante, y <b>te explicamos por qué encajás.</b>": "Cruzamos seu vídeo, suas habilidades e o que você busca com cada vaga, e <b>explicamos por que você combina.</b>", "¡Hola Lucía! Nos encantó tu video. ¿Charlamos?": "Oi Lucía! Adoramos seu vídeo. Vamos conversar?", "Te escriben a vos": "Elas escrevem para você", "Las empresas que conectan con tu video te contactan directo. Si preferís, <b>buscá en modo confidencial.</b>": "As empresas que se identificam com seu vídeo falam direto com você. Se preferir, <b>busque no modo confidencial.</b>", "Así se ve Mploya.": "Assim é o Mploya.", "Deslizás vacantes en video como en cualquier red social. Ves al equipo, el sueldo y por qué encajás, y te postulás con tu propio video en un toque.": "Deslize vagas em vídeo como em qualquer rede social. Veja a equipe, o salário e por que você combina, e se candidate com seu próprio vídeo em um toque.", "<b>Vacantes en video</b>, contadas por el propio equipo": "<b>Vagas em vídeo</b>, contadas pela própria equipe", "<b>Tu match explicado</b>, no un número suelto": "<b>Seu match explicado</b>, não um número solto", "<b>Chat directo</b> con quien contrata": "<b>Chat direto</b> com quem contrata", "💬 ¡Nos encantó tu video!": "💬 Adoramos seu vídeo!", "Siguiendo": "Seguindo", "Para vos": "Para você", "Guardar": "Salvar", "Seguir": "Seguir", "Diseñador/a UX": "Designer UX", "Asunción · Híbrido": "Assunção · Híbrido", "✓ Encajás por Figma e inglés": "✓ Você combina: Figma e inglês", "Postularme con mi video": "Candidatar-me com meu vídeo", "Inicio": "Início", "Búsquedas": "Buscas", "Mensajes": "Mensagens", "Perfil": "Perfil", "Mirala en acción.": "Veja em ação.", "Así ven las empresas a sus candidatos.": "É assim que as empresas veem seus candidatos.", "Flutter developer senior · Buenos Aires": "Desenvolvedor Flutter sênior · Buenos Aires", "Coincide con <b>Desarrollador mobile</b>: 6 años con Flutter y experiencia en apps de pagos.": "Combina com <b>Desenvolvedor mobile</b>: 6 anos com Flutter e experiência em apps de pagamento.", "Inglés fluido": "Inglês fluente", "Me interesa": "Tenho interesse", "Mensaje": "Mensagem", "Agendar entrevista": "Agendar entrevista", "Por qué<br>funciona.": "Por que<br>funciona.", "para que te conozcan<br>de verdad": "para que conheçam<br>você de verdade", "español, portugués<br>e inglés": "espanhol, português<br>e inglês", "para candidatos, siempre.<br>Primera vacante gratis": "para candidatos, sempre.<br>Primeira vaga grátis", "Que te elijan por quién sos, no por un PDF.": "Seja escolhido por quem você é, não por um PDF.", "Video de presentación, match con IA, entrevistas de práctica y modo confidencial si ya tenés trabajo: tu nombre y tu cara quedan ocultos hasta que vos decidas.": "Vídeo de apresentação, match com IA, entrevistas de treino e modo confidencial se você já tem emprego: seu nome e seu rosto ficam ocultos até você decidir.", "Crear mi video": "Criar meu vídeo", "Buscar con privacidad": "Buscar com privacidade", "Conocé a la persona antes de la entrevista.": "Conheça a pessoa antes da entrevista.", "Publicá vacantes con IA, mirá videos de talento que encaja y gestioná todo el proceso en un tablero. La primera vacante es gratis, sin tarjeta.": "Publique vagas com IA, veja vídeos de talentos que combinam e gerencie todo o processo em um painel. A primeira vaga é grátis, sem cartão.", "Publicar mi primera vacante": "Publicar minha primeira vaga", "Soy headhunter": "Sou headhunter", "Escribinos": "Fale com a gente", "Si tenés una duda, querés sumar a tu empresa o encontraste algo que no anda, contanos. Respondemos al correo que dejes.": "Se você tem uma dúvida, quer trazer sua empresa ou encontrou algo que não funciona, conte para a gente. Respondemos no e-mail que você deixar.", "Empresas que quieren publicar más de una vacante.": "Empresas que querem publicar mais de uma vaga.", "Candidatos con problemas para grabar o subir su video.": "Candidatos com problemas para gravar ou enviar o vídeo.", "Pedidos para ver, corregir o borrar tus datos.": "Pedidos para ver, corrigir ou apagar seus dados.", "Nombre": "Nome", "Correo": "E-mail", "Te escribo como": "Escrevo como", "Candidato": "Candidato", "Empresa": "Empresa", "Otro": "Outro", "Entre 10 y 2000 caracteres.": "Entre 10 e 2000 caracteres.", "Enviar mensaje": "Enviar mensagem", "Usamos tus datos solo para responderte. <a href=\"/privacy\">Privacidad</a>.": "Usamos seus dados só para responder. <a href=\"/privacy\">Privacidade</a>.", "Buscar trabajo puede ser <em>humano</em> otra vez.": "Procurar emprego pode ser <em>humano</em> de novo.", "Mploya es gratis para empezar. En Paraguay, Argentina y toda Latinoamérica.": "O Mploya é grátis para começar. No Paraguai, na Argentina e em toda a América Latina.", "La app de empleo con video para Latinoamérica.": "O app de emprego com vídeo para a América Latina.", "Producto": "Produto", "Legal": "Legal", "Términos": "Termos", "Privacidad": "Privacidade", "Contacto": "Contato", "Latinoamérica": "América Latina", "Mensaje enviado. Te respondemos por correo.": "Mensagem enviada. Respondemos por e-mail.", "Escribí tu nombre.": "Escreva seu nome.", "Revisá el correo: no parece válido.": "Confira o e-mail: não parece válido.", "El mensaje necesita al menos 10 caracteres.": "A mensagem precisa de pelo menos 10 caracteres.", "Enviando…": "Enviando…", "Mensaje enviado. Te respondemos a {email}.": "Mensagem enviada. Respondemos em {email}.", "No se pudo enviar. Probá de nuevo en unos minutos.": "Não foi possível enviar. Tente novamente em alguns minutos."}};</script>
 <script src="/i18n.js"></script>
 <script>
-// Un solo lugar para cambiar la dirección de la app (por ejemplo a app.mploya.ai).
 var APP_URL = 'https://app.mploya.ai/';
 document.querySelectorAll('a[data-app]').forEach(function (a) {
   var rol = a.getAttribute('data-app');
   a.href = APP_URL + (rol ? '?rol=' + rol : '');
 });
 document.getElementById('yr').textContent = new Date().getFullYear();
-var top_ = document.getElementById('top');
-addEventListener('scroll', function () { top_.classList.toggle('scrolled', scrollY > 8); }, { passive: true });
 
-// El video-pitch del teléfono: 60 segundos comprimidos en 12, con sus frases.
+// Los CV volando de la portada.
 (function () {
-  var clock = document.getElementById('clock'), say = document.getElementById('say');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    clock.textContent = '0:36';
-    var first = say.textContent;
-    say.textContent = Mploya.t(first);
-    document.addEventListener('mploya:lang', function () { say.textContent = Mploya.t(first); });
-    return;
-  }
-  var t = Mploya.t, last = -1;
-  var linesEs = [
-    'Hola, soy Rocío. Hace cuatro años que hago frontend.',
-    'Trabajé en dos productos SaaS, enfocada en performance.',
-    'Me gusta armar sistemas de componentes que duren.',
-    'Busco un equipo donde pueda seguir aprendiendo.'
-  ];
-  var lines = linesEs.map(function (l) { return t(l); });
-  document.addEventListener('mploya:lang', function () { lines = linesEs.map(function (l) { return t(l); }); last = -1; });
-  var start = performance.now();
-  (function tick(now) {
-    var p = ((now - start) % 12000) / 12000, s = Math.floor(p * 60);
-    clock.textContent = '0:' + (s < 10 ? '0' : '') + s;
-    var i = Math.min(lines.length - 1, Math.floor(p * lines.length));
-    if (i !== last) { say.textContent = lines[i]; last = i; }
-    requestAnimationFrame(tick);
-  })(start);
+  var spots = [{"x": -40, "y": 40, "w": 110, "r": 3, "l": [85, 90, 90, 90, 60], "c": "#FFFFFF"}, {"x": 60, "y": 300, "w": 110, "r": 26, "l": [90, 90, 85, 85, 90], "c": "#FFFFFF"}, {"x": 170, "y": 80, "w": 150, "r": -27, "l": [85, 90, 90, 75, 90], "c": "#FFFFFF"}, {"x": 1180, "y": 60, "w": 110, "r": -32, "l": [90, 75, 60, 85, 75], "c": "#FFFFFF"}, {"x": 1290, "y": 280, "w": 130, "r": 35, "l": [75, 90, 75, 60, 90], "c": "#FFFFFF"}, {"x": 1100, "y": 420, "w": 110, "r": 34, "l": [75, 85, 85, 60, 85], "c": "#FFFFFF"}, {"x": -20, "y": 520, "w": 130, "r": 8, "l": [75, 75, 75, 90, 60], "c": "#FFFFFF"}, {"x": 240, "y": 560, "w": 150, "r": 5, "l": [85, 60, 90, 90, 85], "c": "#FFFFFF"}, {"x": 1250, "y": 560, "w": 110, "r": 5, "l": [85, 85, 90, 90, 60], "c": "#F3EFE6"}, {"x": 980, "y": -30, "w": 150, "r": 6, "l": [85, 85, 90, 90, 60], "c": "#FFFFFF"}, {"x": 520, "y": 500, "w": 130, "r": 21, "l": [75, 90, 85, 90, 75], "c": "#F3EFE6"}, {"x": 860, "y": 520, "w": 150, "r": -22, "l": [75, 85, 85, 85, 90], "c": "#FFFFFF"}], box = document.getElementById('papers'), html = '';
+  spots.forEach(function (p) {
+    var lines = '';
+    p.l.forEach(function (w) { lines += '<span style="width:' + w + '%"></span>'; });
+    html += '<div class="paper" style="left:' + p.x + 'px;top:' + p.y + 'px;width:' + p.w + 'px;height:' + Math.round(p.w * 1.3) + 'px;background:' + p.c + ';transform:rotate(' + p.r + 'deg)"><b>CURRICULUM</b>' + lines + '</div>';
+  });
+  box.innerHTML = html;
 })();
 
 // Formulario de contacto: guarda el mensaje en Supabase (tabla
@@ -450,7 +504,7 @@ addEventListener('scroll', function () { top_.classList.toggle('scrolled', scrol
   var form = document.getElementById('contact-form');
   var status = document.getElementById('c-status');
   var send = document.getElementById('c-send');
-  function show(kind, text) { status.className = 'status ' + kind; status.textContent = text; }
+  function show(kind, text) { status.className = 'st ' + kind; status.textContent = text; }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (form.website.value) { show('ok', Mploya.t('Mensaje enviado. Te respondemos por correo.')); form.reset(); return; }
@@ -458,7 +512,7 @@ addEventListener('scroll', function () { top_.classList.toggle('scrolled', scrol
     if (name.length < 2) { show('err', Mploya.t('Escribí tu nombre.')); form.name.focus(); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { show('err', Mploya.t('Revisá el correo: no parece válido.')); form.email.focus(); return; }
     if (message.length < 10) { show('err', Mploya.t('El mensaje necesita al menos 10 caracteres.')); form.message.focus(); return; }
-    send.disabled = true; send.textContent = Mploya.t('Enviando…'); status.className = 'status';
+    send.disabled = true; send.textContent = Mploya.t('Enviando…'); status.className = 'st';
     fetch(SB_URL + '/rest/v1/contact_messages', {
       method: 'POST',
       headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
