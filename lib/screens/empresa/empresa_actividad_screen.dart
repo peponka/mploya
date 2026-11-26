@@ -1,3 +1,4 @@
+import '../notifications_screen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -197,6 +198,12 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Compu (26/11/2026): Alertas con el diseño nuevo, que vive en
+    // NotificationsScreen (mismas notificaciones, en vivo, mismas categorías:
+    // Candidatos, Entrevistas, Vacantes y Sistema).
+    if (MpShellScope.isDesktop(context) && widget.previewData == null) {
+      return const NotificationsScreen();
+    }
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: SafeArea(

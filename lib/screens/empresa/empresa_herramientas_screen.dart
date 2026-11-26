@@ -76,6 +76,12 @@ class EmpresaHerramientasScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MpShellScope.isDesktop(context)) {
+      return const MpSurface(
+        style: MpSurfaceStyle.light,
+        child: _HerramientasEscritorio(),
+      );
+    }
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: SafeArea(
@@ -872,4 +878,698 @@ class _Acceso {
     required this.pie,
     required this.destino,
   });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Herramientas en compu (muestra aprobada 26/11/2026)
+//
+// Bloque azul con un buscador ("¿Qué querés hacer?") y atajos; cuatro afiches
+// de IA; y tres grupos por lo que la empresa necesita: Contratar, Encontrar
+// talento y Tu empresa. Todas las filas abren pantallas que existen.
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _Herr {
+  final IconData icon;
+  final String titulo;
+  final String detalle;
+  final Widget destino;
+  const _Herr(this.icon, this.titulo, this.detalle, this.destino);
+}
+
+class _HerramientasEscritorio extends StatefulWidget {
+  const _HerramientasEscritorio();
+
+  @override
+  State<_HerramientasEscritorio> createState() =>
+      _HerramientasEscritorioState();
+}
+
+class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
+  final _ctrl = TextEditingController();
+  String _q = '';
+
+  static const _ink = MpTokens.ink;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _push(Widget screen) =>
+      Navigator.of(context).push(CupertinoPageRoute(builder: (_) => screen));
+
+  List<_Herr> get _contratar => [
+        _Herr(CupertinoIcons.speaker_2_fill, tr('Publicar vacante'),
+            tr('Creá una nueva búsqueda'), const EmpresaPublicarVacanteScreen()),
+        _Herr(CupertinoIcons.briefcase, tr('Mis vacantes'),
+            tr('Las que tenés publicadas'), const EmpresaVacantesScreen()),
+        _Herr(CupertinoIcons.calendar, tr('Entrevistas'), tr('Tu agenda'),
+            const EmpresaEntrevistasScreen()),
+        _Herr(CupertinoIcons.paperplane, tr('Ofertas'),
+            tr('Candidatos con oferta'), const EmpresaOfertasScreen()),
+        _Herr(CupertinoIcons.check_mark_circled, tr('Contrataciones'),
+            tr('Personas que contrataste'), const EmpresaContratacionesScreen()),
+      ];
+
+  List<_Herr> get _talento => [
+        _Herr(CupertinoIcons.person_2, tr('Mis candidatos'),
+            tr('Tu proceso de selección'), const EmpresaPipelineScreen()),
+        _Herr(CupertinoIcons.bookmark, tr('Base de talento'),
+            tr('Candidatos guardados'), const EmpresaGuardadosScreen()),
+        _Herr(CupertinoIcons.slider_horizontal_3, tr('Filtros avanzados'),
+            tr('Habilidad, ciudad y distancia'), const EmpresaFiltrosScreen()),
+        _Herr(CupertinoIcons.lock, tr('Talento confidencial'),
+            tr('Perfiles reservados'), const EmpresaConfidencialesScreen()),
+      ];
+
+  List<_Herr> get _empresa => [
+        _Herr(CupertinoIcons.building_2_fill, tr('Perfil de empresa'),
+            tr('Así te ven los candidatos'), const EmpresaPerfilScreen()),
+        _Herr(CupertinoIcons.videocam, tr('Video de tu empresa'),
+            tr('Contales quiénes son en 60 segundos'),
+            const EmpresaVideoPitchScreen()),
+        _Herr(CupertinoIcons.checkmark_seal, tr('Verificación'),
+            tr('Tu nivel y su historial'), const EmpresaVerificacionScreen()),
+        _Herr(CupertinoIcons.creditcard, tr('Créditos'),
+            tr('Saldo y desbloqueos'), const EmpresaCreditosScreen()),
+        _Herr(CupertinoIcons.chart_bar, tr('Métricas'),
+            tr('Rendimiento de tus vacantes'), const EmpresaRendimientoScreen()),
+        _Herr(CupertinoIcons.gear, tr('Configuración de empresa'),
+            tr('Notificaciones y preferencias'),
+            const EmpresaConfiguracionScreen()),
+        _Herr(CupertinoIcons.person_crop_circle, tr('Cuenta y seguridad'),
+            tr('Contraseña, privacidad y sesión'), const SettingsScreen()),
+      ];
+
+  List<_Herr> get _ia => [
+        _Herr(CupertinoIcons.sparkles, tr('Match IA'),
+            tr('Encontrá candidatos ideales para cada vacante.'),
+            const EmpresaTalentFeedScreen()),
+        _Herr(CupertinoIcons.doc_text, tr('Redacción con IA'),
+            tr('Descripciones de puesto en segundos.'),
+            const EmpresaPublicarVacanteScreen()),
+        _Herr(CupertinoIcons.search, tr('Buscar talento'),
+            tr('Por habilidad, o dejá que la IA te recomiende.'),
+            const EmpresaBusquedaScreen()),
+        _Herr(CupertinoIcons.chart_bar_alt_fill, tr('Seguimiento'),
+            tr('En qué etapa está cada proceso abierto.'),
+            const EmpresaPipelineScreen()),
+      ];
+
+  static String _norm(String s) => s
+      .toLowerCase()
+      .replaceAll('á', 'a')
+      .replaceAll('é', 'e')
+      .replaceAll('í', 'i')
+      .replaceAll('ó', 'o')
+      .replaceAll('ú', 'u');
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _norm(_q.trim());
+    final todos = [..._ia, ..._contratar, ..._talento, ..._empresa];
+    final vistos = <String>{};
+    final resultados = q.isEmpty
+        ? const <_Herr>[]
+        : todos
+            .where((h) =>
+                (_norm(h.titulo).contains(q) || _norm(h.detalle).contains(q)) &&
+                vistos.add(h.titulo))
+            .toList();
+
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+              MpTokens.screenPadding, 0, MpTokens.screenPadding, 48),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate([
+              _hero(),
+              if (kPagosActivos) ...[
+                const SizedBox(height: 18),
+                _premium(),
+              ],
+              if (q.isNotEmpty) ...[
+                _titulo(
+                  tr('Resultados'),
+                  resultados.isEmpty
+                      ? tr('No encontramos una herramienta con esas palabras.')
+                      : tr('Tocá una para entrar.'),
+                ),
+                if (resultados.isNotEmpty)
+                  _grupo(
+                    tr('Para "{1}"', {'1': _q.trim()}),
+                    tr('{1} herramientas', {'1': resultados.length}),
+                    const Color(0xFFE8F0FF),
+                    MpTokens.primary,
+                    resultados,
+                  ),
+              ] else ...[
+                _titulo(tr('Con inteligencia artificial'),
+                    tr('Te ahorran tiempo en cada paso.')),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < _ia.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 18),
+                      Expanded(child: _afiche(_ia[i], i)),
+                    ],
+                  ],
+                ),
+                _titulo(tr('Por lo que necesitás'),
+                    tr('Elegí qué querés hacer y entrá directo.')),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _grupo(
+                        tr('Contratar'),
+                        tr('Publicá, entrevistá y ofertá.'),
+                        const Color(0xFFFFF4D6),
+                        const Color(0xFF7A5300),
+                        _contratar,
+                      ),
+                    ),
+                    const SizedBox(width: 18),
+                    Expanded(
+                      child: _grupo(
+                        tr('Encontrar talento'),
+                        tr('Buscá y guardá candidatos.'),
+                        const Color(0xFFE8F0FF),
+                        MpTokens.primary,
+                        _talento,
+                      ),
+                    ),
+                    const SizedBox(width: 18),
+                    Expanded(
+                      child: _grupo(
+                        tr('Tu empresa'),
+                        tr('Cómo te ven y tu cuenta.'),
+                        const Color(0xFFDDF6EA),
+                        const Color(0xFF0E7A4F),
+                        _empresa,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _hero() {
+    Widget atajo(String label, Widget destino) => MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: () => _push(destino),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: const Color(0x73FFFFFF)),
+              ),
+              child: Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFFFFFFFF),
+                ),
+              ),
+            ),
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(40, 36, 40, 36),
+      decoration: BoxDecoration(
+        color: MpTokens.primary,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            right: 150,
+            top: -6,
+            child: _hoja(const Color(0xFFFFC93C), -0.17,
+                CupertinoIcons.briefcase_fill),
+          ),
+          Positioned(
+            right: 20,
+            top: 14,
+            child: _hoja(
+                const Color(0xFF7FE0B6), 0.16, CupertinoIcons.sparkles),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('Herramientas'),
+                style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 48,
+                  height: 1,
+                  letterSpacing: -1,
+                  color: Color(0xFFFFFFFF),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                tr('Todo lo que podés hacer en Mploya, ordenado por lo que necesitás.'),
+                style: const TextStyle(
+                  fontSize: 16.5,
+                  color: Color(0xE0FFFFFF),
+                ),
+              ),
+              const SizedBox(height: 22),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Container(
+                  height: 60,
+                  padding: const EdgeInsets.fromLTRB(22, 0, 7, 0),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: _ink, width: 1.5),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(CupertinoIcons.search,
+                          size: 19, color: MpTokens.lightTextTertiary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: CupertinoTextField(
+                          controller: _ctrl,
+                          placeholder:
+                              tr('¿Qué querés hacer? Ej.: "publicar una vacante"'),
+                          placeholderStyle: const TextStyle(
+                            fontSize: 16,
+                            color: MpTokens.lightTextTertiary,
+                          ),
+                          style: const TextStyle(fontSize: 16, color: _ink),
+                          decoration: null,
+                          padding: EdgeInsets.zero,
+                          onChanged: (v) => setState(() => _q = v),
+                        ),
+                      ),
+                      if (_q.isNotEmpty)
+                        GestureDetector(
+                          onTap: () {
+                            _ctrl.clear();
+                            setState(() => _q = '');
+                          },
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 10),
+                            child: Icon(CupertinoIcons.xmark_circle_fill,
+                                size: 20, color: MpTokens.lightTextTertiary),
+                          ),
+                        ),
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: const BoxDecoration(
+                          color: _ink,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(CupertinoIcons.arrow_right,
+                            size: 18, color: Color(0xFFFFFFFF)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  atajo(tr('Publicar vacante'),
+                      const EmpresaPublicarVacanteScreen()),
+                  atajo(tr('Ver entrevistas'), const EmpresaEntrevistasScreen()),
+                  atajo(tr('Créditos'), const EmpresaCreditosScreen()),
+                  atajo(tr('Verificar empresa'),
+                      const EmpresaVerificacionScreen()),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hoja(Color color, double angle, IconData icon) => Transform.rotate(
+        angle: angle,
+        child: Container(
+          width: 150,
+          height: 190,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: const [
+              BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 7)),
+            ],
+          ),
+          child: Icon(icon, size: 46, color: _ink),
+        ),
+      );
+
+  Widget _premium() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(24, 18, 18, 18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEDE7FF),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          const Icon(CupertinoIcons.star_fill, size: 22, color: Color(0xFF5B3FD6)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              tr('Pasate a Premium y desbloqueá más candidatos.'),
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: _ink,
+              ),
+            ),
+          ),
+          MpButton(
+            label: tr('Ver planes'),
+            size: MpButtonSize.small,
+            trailingArrow: true,
+            onPressed: () => _push(const PremiumPaywallScreen()),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _titulo(String titulo, String sub) => Padding(
+        padding: const EdgeInsets.only(top: 34, bottom: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              titulo,
+              style: const TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 30,
+                letterSpacing: -0.5,
+                color: _ink,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              sub,
+              style: const TextStyle(
+                fontSize: 14.5,
+                color: MpTokens.lightTextSecondary,
+              ),
+            ),
+          ],
+        ),
+      );
+
+  static const _posters = [
+    Color(0xFFFFC93C),
+    Color(0xFF7FE0B6),
+    Color(0xFF3E8EE8),
+    Color(0xFFB9A7FF),
+  ];
+
+  Widget _afiche(_Herr h, int i) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => _push(h.destino),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: _ink, width: 1.5),
+            boxShadow: MpTokens.hardShadow(),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 130,
+                child: ColoredBox(
+                  color: _posters[i % _posters.length],
+                  child: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      Positioned(
+                        right: 30,
+                        top: 20,
+                        child: Transform.rotate(
+                          angle: -0.21,
+                          child: Container(
+                            width: 80,
+                            height: 100,
+                            decoration: BoxDecoration(
+                              color: const Color(0x4DFFFFFF),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: -14,
+                        top: 6,
+                        child: Transform.rotate(
+                          angle: 0.24,
+                          child: Container(
+                            width: 60,
+                            height: 80,
+                            decoration: BoxDecoration(
+                              color: const Color(0x33FFFFFF),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 14,
+                        top: 14,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: _ink,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Text(
+                            'IA',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFFFFFFF),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 18,
+                        bottom: 16,
+                        child: Container(
+                          width: 68,
+                          height: 68,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFFFFF),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: _ink, width: 2),
+                          ),
+                          child: Icon(h.icon, size: 28, color: _ink),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      h.titulo,
+                      style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 26,
+                        height: 1.05,
+                        letterSpacing: -0.4,
+                        color: _ink,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      height: 42,
+                      child: Text(
+                        h.detalle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 1.45,
+                          color: MpTokens.lightTextSecondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${tr('Abrir')} →',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: _ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _grupo(String titulo, String sub, Color suave, Color fuerte,
+      List<_Herr> filas) {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: suave,
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  titulo,
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 26,
+                    letterSpacing: -0.4,
+                    color: _ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  sub,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: fuerte,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          for (final h in filas) _fila(h, suave, fuerte),
+        ],
+      ),
+    );
+  }
+
+  Widget _fila(_Herr h, Color suave, Color fuerte) {
+    return _FilaHerr(
+      onTap: () => _push(h.destino),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: suave,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(h.icon, size: 19, color: fuerte),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  h.titulo,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: _ink,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  h.detalle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF6B7585),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(CupertinoIcons.chevron_right,
+              size: 16, color: Color(0xFFA0A8B4)),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilaHerr extends StatefulWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  const _FilaHerr({required this.child, required this.onTap});
+
+  @override
+  State<_FilaHerr> createState() => _FilaHerrState();
+}
+
+class _FilaHerrState extends State<_FilaHerr> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          decoration: BoxDecoration(
+            color: _hover ? const Color(0xFFF7F7F4) : null,
+            border: const Border(top: BorderSide(color: Color(0xFFEEF0F3))),
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
 }

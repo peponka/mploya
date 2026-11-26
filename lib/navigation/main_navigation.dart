@@ -904,8 +904,10 @@ class _DesktopShell extends StatelessWidget {
     final showTitle = !esCandidato &&
         !(accountType == 'empresa' && currentIndex == 7) &&
         !(accountType == 'headhunter' && currentIndex == 7) &&
-        // Alertas trae su propio bloque azul con el título (26/11/2026).
-        currentIndex != 3;
+        // Alertas y Herramientas (empresa) traen su propio bloque azul con
+        // el título (26/11/2026).
+        currentIndex != 3 &&
+        !(accountType == 'empresa' && currentIndex == 8);
 
     return ColoredBox(
       color: d.page,
