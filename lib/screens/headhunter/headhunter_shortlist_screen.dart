@@ -8,6 +8,7 @@ import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/headhunter/headhunter_candidate_thumb.dart';
 import 'headhunter_shortlist_feedback_screen.dart';
 import '../../l10n/tr.dart';
+import '../../widgets/headhunter/hh_desk_ui.dart';
 
 /// Shortlist (Headhunter) — dos modos sobre la misma pantalla.
 ///
@@ -189,6 +190,9 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.of(context).size.width >= 1100) {
+      return widget._isCrear ? _deskCrear() : _deskVer();
+    }
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: CupertinoPageScaffold(
@@ -197,6 +201,314 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
           bottom: false,
           child: widget._isCrear ? _crearBody() : _verBody(),
         ),
+      ),
+    );
+  }
+
+  // ── Compu (muestra aprobada 26/11/2026) ─────────────────────────────────
+
+  Widget _deskHero({required String titulo, required String bajada, required Widget derecha}) =>
+      Container(
+        padding: const EdgeInsets.fromLTRB(32, 28, 32, 28),
+        decoration: cpTarjeta(poster: true, color: cpVioleta, radio: 28),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+                right: 140,
+                top: -80,
+                child: hhCarta(const Color(0x66FFFFFF), 0.24, w: 170, h: 200)),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      hhChip('📋 ${tr('Shortlist')}', cpInk, const Color(0xFFFFFFFF)),
+                      const SizedBox(height: 8),
+                      Text(titulo,
+                          style: const TextStyle(
+                              fontFamily: MpTokens.serif,
+                              fontSize: 46,
+                              height: 1,
+                              letterSpacing: -1,
+                              color: cpInk)),
+                      const SizedBox(height: 6),
+                      Text(bajada, style: const TextStyle(fontSize: 15, color: cpInk)),
+                    ],
+                  ),
+                ),
+                derecha,
+              ],
+            ),
+          ],
+        ),
+      );
+
+  Widget _deskContador(int n, String t) => Container(
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: cpInk, width: 1.5),
+        ),
+        child: Column(
+          children: [
+            Text('$n',
+                style: const TextStyle(
+                    fontFamily: MpTokens.serif, fontSize: 44, height: 1, color: cpInk)),
+            Text(t,
+                style: const TextStyle(
+                    fontSize: 13, fontWeight: FontWeight.w700, color: cpInk)),
+          ],
+        ),
+      );
+
+  Widget _deskBarra(List<Widget> hijos) => Container(
+        margin: const EdgeInsets.only(top: 24),
+        padding: const EdgeInsets.fromLTRB(22, 16, 16, 16),
+        decoration: BoxDecoration(
+          color: cpInk,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(children: hijos),
+      );
+
+  Widget _deskGrilla(List<Widget> tarjetas) => LayoutBuilder(builder: (context, c) {
+        const gap = 18.0;
+        final w = (c.maxWidth - gap * 2) / 3;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [for (final t in tarjetas) SizedBox(width: w, child: t)],
+        );
+      });
+
+  Widget _deskTarjeta(Map<String, dynamic> c, int i,
+      {bool? elegido, VoidCallback? onTap, bool conNota = false}) {
+    final profile = (c['profile'] as Map<String, dynamic>?) ?? const {};
+    final name = (profile['name'] as String?)?.trim().isNotEmpty == true
+        ? profile['name'].toString()
+        : tr('Candidato');
+    final headline = (profile['headline'] as String?)?.trim() ?? '';
+    final avatar = (profile['avatar_url'] as String?)?.trim();
+    final match = c['match_score'] as num?;
+    final note = (c['note'] as String?)?.trim() ?? '';
+    final on = elegido == true;
+    return cpClic(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+              color: on ? cpInk : const Color(0xFFE2E5EA), width: on ? 2 : 1),
+          boxShadow: on ? const [BoxShadow(color: cpInk, offset: Offset(0, 5))] : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                hhAvatar(name, foto: avatar, tam: 56, fondo: hhSuaves[i % hhSuaves.length]),
+                const Spacer(),
+                if (elegido != null)
+                  Container(
+                    width: 28,
+                    height: 28,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: on ? cpInk : const Color(0xFFFFFFFF),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: cpInk, width: 1.5),
+                    ),
+                    child: on
+                        ? const Icon(CupertinoIcons.checkmark,
+                            size: 15, color: Color(0xFFFFFFFF))
+                        : null,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
+            Text(headline.isEmpty ? ' ' : headline,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13.5, color: Color(0xFF6B7585))),
+            if (match != null) ...[
+              const SizedBox(height: 10),
+              hhChip('✦ ${tr('Match IA')} ${(match * 100).round()}%',
+                  const Color(0xFFDDF6EA), const Color(0xFF065F46)),
+            ],
+            if (conNota) ...[
+              if (note.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F5F7),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text('📝 $note',
+                      style: const TextStyle(
+                          fontSize: 13.5, height: 1.45, color: cpTexto2)),
+                ),
+              ],
+              const SizedBox(height: 10),
+              cpClic(
+                onTap: () => _editarNota(c),
+                child: Text(note.isEmpty ? tr('+ Agregar nota') : tr('Editar nota'),
+                    style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: MpTokens.primary)),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _deskCrear() {
+    final candidatos = _sortedPipeline;
+    return CandPaginaCompu(
+      titulo: tr('Crear shortlist'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _deskHero(
+            titulo: tr('Crear shortlist'),
+            bajada: tr('Seleccioná los mejores candidatos para presentar a tu cliente.'),
+            derecha: _deskContador(_selected.length, tr('seleccionados')),
+          ),
+          const SizedBox(height: 24),
+          if (candidatos.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(36),
+              decoration: cpTarjeta(),
+              child: Column(
+                children: [
+                  cpIcono('👥', tam: 60, fondo: const Color(0xFFEDE7FF)),
+                  const SizedBox(height: 14),
+                  Text(tr('Sin candidatos en el pipeline'),
+                      style: const TextStyle(
+                          fontFamily: MpTokens.serif, fontSize: 28, color: cpInk)),
+                  const SizedBox(height: 6),
+                  Text(tr('Agregá candidatos a esta búsqueda antes de armar una shortlist.'),
+                      style: const TextStyle(fontSize: 15, color: cpTexto2)),
+                ],
+              ),
+            )
+          else
+            _deskGrilla([
+              for (var i = 0; i < candidatos.length; i++)
+                Builder(builder: (_) {
+                  final id = candidatos[i]['id'].toString();
+                  final on = _selected.contains(id);
+                  return _deskTarjeta(candidatos[i], i,
+                      elegido: on,
+                      onTap: () => setState(
+                          () => on ? _selected.remove(id) : _selected.add(id)));
+                }),
+            ]),
+          _deskBarra([
+            Text(
+                tr(_selected.length == 1 ? '1 seleccionado' : '{1} seleccionados',
+                    {'1': _selected.length}),
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFFFFFFFF))),
+            const Spacer(),
+            cpPildora(tr('Cancelar'), () => Navigator.of(context).maybePop(), alto: 46),
+            const SizedBox(width: 10),
+            cpPildora('${tr('Continuar')} →', _selected.isEmpty ? null : _continuar,
+                alto: 46, fondo: cpAmarillo, cargando: _guardando),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  Widget _deskVer() {
+    if (_loadingVer) {
+      return const CupertinoPageScaffold(
+        backgroundColor: cpFondo,
+        child: Center(child: CupertinoActivityIndicator(radius: 15)),
+      );
+    }
+    final shortlist = _shortlist;
+    if (shortlist == null) {
+      return CandPaginaCompu(
+        titulo: tr('Shortlist'),
+        child: Text(tr('No se encontró la shortlist.'),
+            style: const TextStyle(fontSize: 16, color: cpInk)),
+      );
+    }
+    final enviada = (shortlist['status'] as String? ?? 'draft') == 'sent';
+    return CandPaginaCompu(
+      titulo: tr('Shortlist'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _deskHero(
+            titulo: (_jobTitle ?? '').trim().isEmpty ? tr('Shortlist') : _jobTitle!,
+            bajada: enviada
+                ? tr('Enviada al cliente. Registrá su feedback cuando te responda.')
+                : tr('Cuando se la mandes al cliente, marcala como enviada.'),
+            derecha: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                hhChip(enviada ? tr('Enviada') : tr('Borrador'),
+                    enviada ? const Color(0xFFDDF6EA) : const Color(0xFFFFFFFF),
+                    enviada ? const Color(0xFF065F46) : cpInk),
+                const SizedBox(height: 10),
+                _deskContador(_shortlistCandidates.length, tr('candidatos')),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          _deskGrilla([
+            for (var i = 0; i < _shortlistCandidates.length; i++)
+              _deskTarjeta(_shortlistCandidates[i], i, conNota: true),
+          ]),
+          _deskBarra([
+            Expanded(
+              child: Text(
+                enviada
+                    ? tr('Registrá el feedback una vez que tengas la respuesta del cliente.')
+                    : tr('Cuando se la mandes al cliente, marcala como enviada y después registrá su feedback.'),
+                style: const TextStyle(fontSize: 14, color: Color(0xBFFFFFFF)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            if (enviada) ...[
+              cpPildora(tr('Enviar recordatorio'),
+                  _enviandoRecordatorio ? null : _enviarRecordatorio,
+                  alto: 46, cargando: _enviandoRecordatorio),
+              const SizedBox(width: 10),
+              cpPildora(
+                  '${tr('Ver feedback')} →',
+                  () => Navigator.of(context).push(
+                        CupertinoPageRoute(
+                          builder: (_) => HeadhunterShortlistFeedbackScreen(
+                              shortlistId: widget.shortlistId!),
+                        ),
+                      ),
+                  alto: 46,
+                  fondo: cpAmarillo),
+            ] else
+              cpPildora('${tr('Marcar como enviada')} →', _marcarEnviada,
+                  alto: 46, fondo: cpAmarillo),
+          ]),
+        ],
       ),
     );
   }

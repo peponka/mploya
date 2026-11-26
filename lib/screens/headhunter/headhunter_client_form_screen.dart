@@ -4,6 +4,7 @@ import '../../widgets/ds/adaptive_sheet.dart';
 import '../../services/headhunter_clients_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../l10n/tr.dart';
+import '../../widgets/headhunter/hh_desk_ui.dart';
 
 /// Alta de cliente de Headhunter — wizard de 4 pasos.
 ///
@@ -283,10 +284,218 @@ class _HeadhunterClientFormScreenState
     if (resultado != null) onPick(resultado);
   }
 
+  // ── Compu (muestra aprobada 26/11/2026) ─────────────────────────────────
+  // Marco nuevo (pasos a la izquierda, consejos a la derecha). Los campos de
+  // cada paso son los mismos de siempre (_pasoActual), así no cambia nada
+  // de lo que se guarda.
+
+  Widget _desk() {
+    final pasos = [
+      (tr('Información básica'), tr('La empresa')),
+      (tr('Contacto principal'), tr('Con quién hablás')),
+      (tr('Preferencias de trabajo'), tr('Cómo colaboran')),
+      (tr('Revisión'), tr('Confirmá y guardá')),
+    ];
+    final ultimo = _paso == _pasos.length - 1;
+
+    bool puedeIr(int i) =>
+        i <= _paso ||
+        (i == 1 && _paso1Listo) ||
+        (i >= 2 && _paso1Listo && _paso2Listo);
+
+    return CandPaginaCompu(
+      titulo: widget._isEdit ? tr('Editar cliente') : tr('Agregar cliente'),
+      anchoMax: 1376,
+      onCerrar: () => Navigator.of(context).maybePop(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          cpTitular(
+            widget._isEdit ? tr('Editar cliente') : tr('Agregar nuevo cliente'),
+            bajada: _subtitulo,
+          ),
+          const SizedBox(height: 28),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 280,
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: cpTarjeta(radio: 22),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < pasos.length; i++)
+                        cpClic(
+                          onTap: puedeIr(i)
+                              ? () {
+                                  FocusScope.of(context).unfocus();
+                                  setState(() => _paso = i);
+                                }
+                              : null,
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: _paso == i ? const Color(0xFFFFF4D6) : null,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 34,
+                                  height: 34,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: i < _paso
+                                        ? cpInk
+                                        : (_paso == i ? cpAmarillo : const Color(0xFFFFFFFF)),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: cpInk, width: 1.5),
+                                  ),
+                                  child: i < _paso
+                                      ? const Icon(CupertinoIcons.checkmark,
+                                          size: 15, color: Color(0xFFFFFFFF))
+                                      : Text('${i + 1}',
+                                          style: const TextStyle(
+                                              fontFamily: MpTokens.serif,
+                                              fontSize: 17,
+                                              color: cpInk)),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(pasos[i].$1,
+                                          style: const TextStyle(
+                                              fontSize: 14.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: cpInk)),
+                                      Text(pasos[i].$2,
+                                          style: const TextStyle(
+                                              fontSize: 12, color: Color(0xFF6B7585))),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 26),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(26),
+                  decoration: cpTarjeta(poster: true, radio: 26),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ..._pasoActual(),
+                      if (_error != null) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFE4DA),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text('⚠️ ${_error!}',
+                              style: const TextStyle(fontSize: 14, color: cpInk)),
+                        ),
+                      ],
+                      const SizedBox(height: 22),
+                      Row(
+                        children: [
+                          cpPildora(_paso == 0 ? tr('Cancelar') : '← ${tr('Anterior')}',
+                              _retroceder),
+                          const Spacer(),
+                          ultimo
+                              ? cpPildora(
+                                  widget._isEdit
+                                      ? tr('Guardar cambios')
+                                      : tr('Guardar cliente'),
+                                  (_paso1Listo && _paso2Listo) ? _guardar : null,
+                                  lleno: true,
+                                  alto: 50,
+                                  cargando: _guardando)
+                              : cpPildora('${tr('Siguiente')} →',
+                                  _puedeAvanzar ? _avanzar : null,
+                                  lleno: true, alto: 50),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 26),
+              SizedBox(
+                width: 340,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: cpTarjeta(poster: true, color: cpVerde, radio: 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('💡', style: TextStyle(fontSize: 26)),
+                          const SizedBox(height: 6),
+                          Text(tr('Consejo Mploya'),
+                              style: const TextStyle(
+                                  fontFamily: MpTokens.serif,
+                                  fontSize: 24,
+                                  color: cpInk)),
+                          const SizedBox(height: 6),
+                          Text(
+                              tr('Cuanta más claridad tengas sobre sus preferencias, mejores candidatos y resultados vas a lograr.'),
+                              style: const TextStyle(
+                                  fontSize: 14, height: 1.5, color: cpInk)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: cpTarjeta(radio: 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('🔒', style: TextStyle(fontSize: 22)),
+                          const SizedBox(height: 6),
+                          Text(tr('Confidencialidad'),
+                              style: const TextStyle(
+                                  fontFamily: MpTokens.serif,
+                                  fontSize: 22,
+                                  color: cpInk)),
+                          const SizedBox(height: 6),
+                          Text(
+                              tr('Los datos de tus clientes solo los ves vos desde tu cuenta.'),
+                              style: const TextStyle(
+                                  fontSize: 14, height: 1.5, color: cpTexto2)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   // ── Build ───────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.of(context).size.width >= 1100) {
+      return MpSurface(style: MpSurfaceStyle.light, child: _desk());
+    }
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: CupertinoPageScaffold(

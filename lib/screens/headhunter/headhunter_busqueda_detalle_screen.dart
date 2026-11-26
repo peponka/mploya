@@ -12,6 +12,7 @@ import '../../widgets/headhunter/headhunter_candidate_thumb.dart';
 import '../profile_screen.dart';
 import 'headhunter_shortlist_screen.dart';
 import '../../l10n/tr.dart';
+import '../../widgets/headhunter/hh_desk_ui.dart';
 
 /// Detalle de una búsqueda (Headhunter) — tabs Candidatos y Pipeline.
 ///
@@ -133,8 +134,422 @@ class _HeadhunterBusquedaDetalleScreenState
     );
   }
 
+  // ── Compu (muestra aprobada 26/11/2026) ─────────────────────────────────
+
+  Widget _desk() {
+    final title = (widget.job['title'] as String?)?.trim() ?? '';
+    final cliente = (widget.job['client_name'] as String?)?.trim() ?? '';
+    final lugar = (widget.job['location'] as String?)?.trim() ?? '';
+    final estado = hhEstadoBusqueda(widget.job['search_status'] as String?, tr);
+    final avance = ((widget.job['progress'] as num?) ?? 0).toDouble();
+    final creada = DateTime.tryParse('${widget.job['created_at'] ?? ''}');
+    final dias = creada == null ? null : DateTime.now().difference(creada).inDays;
+    final publicada = dias == null
+        ? null
+        : dias <= 0
+            ? tr('Publicada hoy')
+            : dias == 1
+                ? tr('Publicada ayer')
+                : tr('Publicada hace {1} días', {'1': dias});
+    final visibles = _visibleCandidates;
+
+    Widget filtro(String t, int idx, int n) {
+      final on = _stageFilter == idx;
+      return cpClic(
+        onTap: () => setState(() => _stageFilter = idx),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: on ? cpInk : const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: on ? cpInk : const Color(0xFFD6DAE1)),
+          ),
+          child: Text('$t $n',
+              style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: on ? const Color(0xFFFFFFFF) : cpInk)),
+        ),
+      );
+    }
+
+    return CandPaginaCompu(
+      titulo: tr('Búsqueda'),
+      anchoMax: 1440,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            decoration: cpTarjeta(poster: true, radio: 28),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  color: cpAmarillo,
+                  padding: const EdgeInsets.fromLTRB(32, 26, 32, 26),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Positioned(
+                          right: 50,
+                          top: -76,
+                          child: hhCarta(const Color(0x66FFFFFF), 0.24, w: 180, h: 200)),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              hhLogo(cliente.isEmpty ? title : cliente),
+                              const SizedBox(width: 12),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (cliente.isNotEmpty)
+                                    Text(cliente,
+                                        style: const TextStyle(
+                                            fontSize: 17,
+                                            fontWeight: FontWeight.w700,
+                                            color: cpInk)),
+                                  Text(
+                                    [if (lugar.isNotEmpty) lugar, if (publicada != null) publicada]
+                                        .join(' · '),
+                                    style: const TextStyle(fontSize: 14, color: cpInk),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            title.isEmpty ? tr('Búsqueda') : title,
+                            style: const TextStyle(
+                              fontFamily: MpTokens.serif,
+                              fontSize: 52,
+                              height: 1,
+                              letterSpacing: -1.2,
+                              color: cpInk,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(32, 16, 32, 16),
+                  child: Row(
+                    children: [
+                      hhChip('● ${estado.$1}', estado.$2, estado.$3),
+                      const SizedBox(width: 8),
+                      hhChip(
+                          tr(_candidates.length == 1 ? '1 candidato' : '{1} candidatos',
+                              {'1': _candidates.length}),
+                          const Color(0xFFE8F0FF),
+                          const Color(0xFF1E40AF)),
+                      if (widget.job['progress'] != null) ...[
+                        const SizedBox(width: 8),
+                        hhChip(tr('Avance {1}%', {'1': (avance * 100).round()}),
+                            const Color(0xFFFFF4D6), const Color(0xFF7A4B00)),
+                      ],
+                      const Spacer(),
+                      cpPildora('✦ ${tr('Descubrir matches')}', _descubrirMatches, alto: 46),
+                      const SizedBox(width: 10),
+                      cpPildora('+ ${tr('Agregar candidato')}', _agregarCandidato, alto: 46),
+                      const SizedBox(width: 10),
+                      cpPildora('${tr('Crear shortlist')} →',
+                          _candidates.isEmpty ? null : _crearShortlist,
+                          lleno: true, alto: 46),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    filtro(tr('Todos'), -1, _candidates.length),
+                    for (var i = 0; i < kPipelineStages.length; i++)
+                      filtro(
+                          pipelineStageLabel(kPipelineStages[i]),
+                          i,
+                          _candidates
+                              .where((c) => c['stage'] == kPipelineStages[i])
+                              .length),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 300,
+                child: Container(
+                  height: 42,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F2F4),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(CupertinoIcons.search,
+                          size: 16, color: MpTokens.lightTextTertiary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: CupertinoTextField(
+                          controller: _search,
+                          placeholder: tr('Buscar candidato por nombre…'),
+                          placeholderStyle: const TextStyle(
+                              fontSize: 14, color: MpTokens.lightTextTertiary),
+                          style: const TextStyle(fontSize: 14, color: cpInk),
+                          decoration: null,
+                          padding: EdgeInsets.zero,
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(40),
+              child: Center(child: CupertinoActivityIndicator(radius: 15)),
+            )
+          else if (_candidates.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(36),
+              decoration: cpTarjeta(),
+              child: Column(
+                children: [
+                  cpIcono('👥', tam: 60, fondo: const Color(0xFFE8F0FF)),
+                  const SizedBox(height: 14),
+                  Text(tr('Todavía no hay candidatos en esta búsqueda'),
+                      style: const TextStyle(
+                          fontFamily: MpTokens.serif, fontSize: 28, color: cpInk)),
+                  const SizedBox(height: 6),
+                  Text(tr('Descubrí matches con IA o agregá candidatos a mano.'),
+                      style: const TextStyle(fontSize: 15, color: cpTexto2)),
+                  const SizedBox(height: 18),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      cpPildora('✦ ${tr('Descubrir matches')}', _descubrirMatches,
+                          lleno: true),
+                      const SizedBox(width: 10),
+                      cpPildora('+ ${tr('Agregar candidato')}', _agregarCandidato),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < kPipelineStages.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(child: _deskColumna(kPipelineStages[i], visibles, i)),
+                ],
+              ],
+            ),
+          const SizedBox(height: 22),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: cpTarjeta(radio: 22),
+                  child: Row(
+                    children: [
+                      cpIcono('📋', fondo: const Color(0xFFEDE7FF), tam: 48),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(tr('Shortlists'),
+                                style: const TextStyle(
+                                    fontFamily: MpTokens.serif,
+                                    fontSize: 24,
+                                    color: cpInk)),
+                            Text(tr('Los candidatos que elegís para presentarle al cliente.'),
+                                style: const TextStyle(
+                                    fontSize: 13.5, color: Color(0xFF6B7585))),
+                          ],
+                        ),
+                      ),
+                      cpPildora(tr('Ver shortlists'), _verShortlists, alto: 42),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: cpTarjeta(poster: true, color: cpVerde, radio: 22),
+                  child: Row(
+                    children: [
+                      cpIcono('🎉', tam: 48),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(tr('¿Contrataron a alguien?'),
+                                style: const TextStyle(
+                                    fontFamily: MpTokens.serif,
+                                    fontSize: 24,
+                                    color: cpInk)),
+                            Text(
+                                tr('Arrastrá su tarjeta a «Colocado» y registrás la colocación con el fee.'),
+                                style: const TextStyle(fontSize: 13.5, color: cpInk)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _deskColumna(String stage, List<Map<String, dynamic>> visibles, int i) {
+    final rows = visibles.where((c) => c['stage'] == stage).toList();
+    return DragTarget<Map<String, dynamic>>(
+      onWillAcceptWithDetails: (d) => d.data['stage'] != stage,
+      onAcceptWithDetails: (d) => _cambiarEtapa(d.data, stage),
+      builder: (context, cand, _) {
+        final sobre = cand.isNotEmpty;
+        return Container(
+          constraints: const BoxConstraints(minHeight: 420),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: sobre ? const Color(0xFFE8F0FF) : const Color(0xFFEFF0F2),
+            borderRadius: BorderRadius.circular(18),
+            border: sobre ? Border.all(color: MpTokens.primary, width: 1.5) : null,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(pipelineStageLabel(stage),
+                          style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: cpInk)),
+                    ),
+                    Text('${rows.length}',
+                        style: const TextStyle(fontSize: 13, color: Color(0xFF6B7585))),
+                  ],
+                ),
+              ),
+              if (rows.isEmpty && stage == 'colocado')
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFB8BEC8), width: 1.5),
+                  ),
+                  child: Text(tr('Arrastrá acá al candidato contratado'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 12, color: Color(0xFF6B7585))),
+                ),
+              for (var j = 0; j < rows.length; j++) ...[
+                _deskTarjeta(rows[j], i + j),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _deskTarjeta(Map<String, dynamic> c, int k) {
+    final profile = (c['profile'] as Map<String, dynamic>?) ?? const {};
+    final name = (profile['name'] as String?)?.trim().isNotEmpty == true
+        ? profile['name'].toString()
+        : tr('Candidato');
+    final headline = (profile['headline'] as String?)?.trim() ?? '';
+    final avatar = (profile['avatar_url'] as String?)?.trim();
+    final match = c['match_score'] as num?;
+    final tarjeta = Container(
+      padding: const EdgeInsets.all(11),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E5EA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              hhAvatar(name,
+                  foto: avatar, tam: 34, fondo: hhSuaves[k % hhSuaves.length]),
+              const Spacer(),
+              Semantics(
+                button: true,
+                label: tr('Mover a etapa'),
+                child: cpClic(
+                  onTap: () => _moverEtapa(c),
+                  child: const Padding(
+                    padding: EdgeInsets.all(4),
+                    child: Icon(CupertinoIcons.ellipsis,
+                        size: 16, color: Color(0xFF8A93A3)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 13.5, fontWeight: FontWeight.w700, color: cpInk)),
+          if (headline.isNotEmpty)
+            Text(headline,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7585))),
+          if (match != null) ...[
+            const SizedBox(height: 8),
+            hhChip('✦ ${tr('{1}% match', {'1': (match * 100).round()})}',
+                const Color(0xFFDDF6EA), const Color(0xFF065F46)),
+          ],
+        ],
+      ),
+    );
+    return Draggable<Map<String, dynamic>>(
+      data: c,
+      feedback: SizedBox(width: 160, child: tarjeta),
+      childWhenDragging: Opacity(opacity: 0.35, child: tarjeta),
+      child: cpClic(onTap: () => _openProfile(c), child: tarjeta),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.of(context).size.width >= 1100) return _desk();
     final s = context.mp;
     final title = (widget.job['title'] as String?)?.trim() ?? '';
     final clientName = (widget.job['client_name'] as String?)?.trim();

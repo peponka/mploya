@@ -7,6 +7,7 @@ import '../../utils/user_columns.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_interview_flow_screen.dart';
 import '../../l10n/tr.dart';
+import '../../widgets/headhunter/hh_desk_ui.dart';
 
 /// Lista de entrevistas de Headhunter.
 ///
@@ -187,6 +188,9 @@ class _HeadhunterInterviewsScreenState
         .where((item) => item.status == 'completed')
         .length;
 
+    if (MediaQuery.of(context).size.width >= 1100) {
+      return _desk(pending, inProgress, completed);
+    }
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: CupertinoPageScaffold(
@@ -221,6 +225,194 @@ class _HeadhunterInterviewsScreenState
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  // ── Compu (muestra aprobada 26/11/2026) ─────────────────────────────────
+
+  String? _filtroDesk; // null = todas
+
+  Widget _desk(int pendientes, int enCurso, int completas) {
+    final items = _data.items
+        .where((i) => _filtroDesk == null || i.status == _filtroDesk)
+        .toList();
+    final grupos = <String, List<HeadhunterInterviewItem>>{};
+    for (final it in items) {
+      grupos.putIfAbsent(it.jobTitle, () => []).add(it);
+    }
+    final filtros = [
+      (null, tr('Todas'), _data.items.length),
+      ('pending', tr('Pendientes'), pendientes),
+      ('in_progress', tr('En curso'), enCurso),
+      ('completed', tr('Completadas'), completas),
+    ];
+    const fondos = [
+      Color(0xFFFFF4D6),
+      Color(0xFFDDF6EA),
+      Color(0xFFEDE7FF),
+      Color(0xFFE8F0FF),
+    ];
+    const emojis = ['💼', '💻', '📈', '🧾'];
+
+    return CandPaginaCompu(
+      titulo: tr('Entrevistas'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          cpTitular(tr('Entrevistas'),
+              bajada: tr('El seguimiento de las entrevistas de cada búsqueda.')),
+          const SizedBox(height: 22),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final f in filtros)
+                hhNumero('${f.$3}', f.$2,
+                    activo: _filtroDesk == f.$1,
+                    onTap: () => setState(() => _filtroDesk = f.$1)),
+            ],
+          ),
+          const SizedBox(height: 20),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(40),
+              child: Center(child: CupertinoActivityIndicator()),
+            )
+          else if (_data.error || items.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(36),
+              decoration: cpTarjeta(),
+              child: Column(
+                children: [
+                  cpIcono(_data.error ? '⚠️' : '📅', tam: 60, fondo: const Color(0xFFEDE7FF)),
+                  const SizedBox(height: 14),
+                  Text(
+                      _data.error
+                          ? tr('No pudimos cargar las entrevistas')
+                          : tr('Todavía no hay entrevistas'),
+                      style: const TextStyle(
+                          fontFamily: MpTokens.serif, fontSize: 28, color: cpInk)),
+                  const SizedBox(height: 6),
+                  Text(
+                      _data.error
+                          ? tr('Revisá tu conexión y probá de nuevo.')
+                          : tr('Las entrevistas de tus vacantes van a aparecer acá.'),
+                      style: const TextStyle(fontSize: 15, color: cpTexto2)),
+                ],
+              ),
+            )
+          else
+            for (final (gi, e) in grupos.entries.indexed) ...[
+              Container(
+                decoration: cpTarjeta(radio: 22),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      color: fondos[gi % fondos.length],
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                      child: Row(
+                        children: [
+                          cpIcono(emojis[gi % emojis.length], tam: 44),
+                          const SizedBox(width: 12),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(e.key,
+                                  style: const TextStyle(
+                                      fontFamily: MpTokens.serif,
+                                      fontSize: 24,
+                                      color: cpInk)),
+                              Text(
+                                  tr(e.value.length == 1
+                                          ? '1 entrevista'
+                                          : '{1} entrevistas',
+                                      {'1': e.value.length}),
+                                  style: const TextStyle(fontSize: 13, color: cpTexto2)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    for (var i = 0; i < e.value.length; i++) _deskFila(e.value[i], i),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _deskFila(HeadhunterInterviewItem item, int i) {
+    final conf = item.isConfidential;
+    final nombre = conf ? headhunterProtectedCandidateName : item.candidate.name;
+    final (estado, fondo, tinta) = switch (item.status) {
+      'completed' => (tr('Completada'), const Color(0xFFDDF6EA), const Color(0xFF065F46)),
+      'in_progress' => (tr('En curso'), const Color(0xFFE8F0FF), const Color(0xFF1E40AF)),
+      _ => (tr('Pendiente'), const Color(0xFFFFF4D6), const Color(0xFF7A4B00)),
+    };
+    void abrir() => Navigator.of(context).push(
+          CupertinoPageRoute(
+            builder: (_) => HeadhunterInterviewFlowScreen(interviewId: item.id),
+          ),
+        );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Color(0xFFEEF0F3))),
+      ),
+      child: Row(
+        children: [
+          conf
+              ? Container(
+                  width: 42,
+                  height: 42,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEDE7FF),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: cpInk, width: 2),
+                  ),
+                  child: const Text('🔒', style: TextStyle(fontSize: 16)),
+                )
+              : hhAvatar(nombre,
+                  foto: item.candidate.avatarUrl,
+                  tam: 42,
+                  fondo: hhSuaves[i % hhSuaves.length]),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(nombre,
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.w700, color: cpInk)),
+                Text(
+                  conf
+                      ? tr('Perfil protegido')
+                      : (item.candidate.headline.trim().isEmpty
+                          ? item.jobTitle
+                          : item.candidate.headline),
+                  style: const TextStyle(fontSize: 13, color: Color(0xFF6B7585)),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            _dateLabel(item.completedAt ?? item.createdAt,
+                completed: item.completedAt != null),
+            style: const TextStyle(fontSize: 13, color: Color(0xFF6B7585)),
+          ),
+          const SizedBox(width: 14),
+          hhChip(estado, fondo, tinta),
+          const SizedBox(width: 12),
+          cpPildora('${tr('Abrir entrevista')} →', item.id.isEmpty ? null : abrir,
+              alto: 40),
+        ],
       ),
     );
   }

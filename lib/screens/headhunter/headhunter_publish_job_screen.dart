@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/ai_match_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../l10n/tr.dart';
+import '../../widgets/headhunter/hh_desk_ui.dart';
 
 /// Publicar vacante de Headhunter.
 ///
@@ -228,8 +229,414 @@ class _HeadhunterPublishJobScreenState
     }
   }
 
+  // ── Compu (muestra aprobada 26/11/2026) ─────────────────────────────────
+
+  Widget _campo(String label, TextEditingController c, String placeholder,
+          {int maxLines = 1, String? ayuda}) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 16),
+          Text.rich(
+            TextSpan(children: [
+              TextSpan(text: label),
+              if (ayuda != null)
+                TextSpan(
+                  text: '  $ayuda',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w500, color: Color(0xFF8A93A3)),
+                ),
+            ]),
+            style: const TextStyle(
+                fontSize: 13.5, fontWeight: FontWeight.w700, color: cpInk),
+          ),
+          const SizedBox(height: 6),
+          CupertinoTextField(
+            controller: c,
+            placeholder: placeholder,
+            maxLines: maxLines,
+            minLines: maxLines > 1 ? maxLines : null,
+            onChanged: (_) => setState(() {}),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+            style: const TextStyle(fontSize: 15, height: 1.45, color: cpInk),
+            placeholderStyle:
+                const TextStyle(fontSize: 15, color: Color(0xFF8A93A3)),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFFFF),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFD6DAE1)),
+            ),
+          ),
+        ],
+      );
+
+  Widget _pildorasDesk(String label, List<String> valores, String? elegido,
+          ValueChanged<String> onElegir) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 16),
+          Text(label,
+              style: const TextStyle(
+                  fontSize: 13.5, fontWeight: FontWeight.w700, color: cpInk)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final v in valores)
+                cpClic(
+                  onTap: () => onElegir(v),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: elegido == v ? cpInk : const Color(0xFFFFFFFF),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                          color: elegido == v ? cpInk : const Color(0xFFD6DAE1)),
+                    ),
+                    child: Text(tr(v),
+                        style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: elegido == v
+                                ? const Color(0xFFFFFFFF)
+                                : cpInk)),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      );
+
+  Widget _desk(BuildContext context) {
+    final titulo = _title.text.trim();
+    final desc = _description.text.trim();
+    final etiquetas = [
+      if (_employmentType != null) tr(_employmentType!),
+      if (_salary.text.trim().isNotEmpty) _salary.text.trim(),
+      ..._tagList.take(3),
+    ];
+
+    return CandPaginaCompu(
+      titulo: tr('Publicar búsqueda'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          cpTitular(
+            tr('Publicá una búsqueda'),
+            bajada: tr('Escribí el puesto y dejá que la IA arme el resto. Revisás todo antes de publicar.'),
+          ),
+          const SizedBox(height: 28),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(26),
+                  decoration: cpTarjeta(poster: true, radio: 26),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_message != null)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 6),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: _success
+                                ? const Color(0xFFDDF6EA)
+                                : const Color(0xFFFFE4DA),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Text(
+                            '${_success ? '✓' : '⚠️'} ${_message!}',
+                            style: const TextStyle(fontSize: 14, color: cpInk),
+                          ),
+                        ),
+                      _campo(tr('Título del puesto *'), _title,
+                          tr('Ej: Flutter Developer')),
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEDE7FF),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Row(
+                          children: [
+                            cpIcono('✨', tam: 42),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(tr('Completar con IA'),
+                                      style: const TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: cpInk)),
+                                  Text(
+                                      tr('La IA completa los campos y podés editar todo antes de guardar.'),
+                                      style: const TextStyle(
+                                          fontSize: 13, color: Color(0xFF4C1D95))),
+                                ],
+                              ),
+                            ),
+                            cpPildora('✨ ${tr('Completar')}',
+                                _generating ? null : _generate,
+                                lleno: true, alto: 42, cargando: _generating),
+                          ],
+                        ),
+                      ),
+                      _campo(tr('Descripción'), _description,
+                          tr('Responsabilidades y requisitos del puesto'),
+                          maxLines: 6),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                              child: _campo(tr('Rango salarial'), _salary,
+                                  tr('Ej: Gs. 12.000.000 – 15.000.000'),
+                                  ayuda: tr('(opcional)'))),
+                          const SizedBox(width: 14),
+                          Expanded(
+                              child: _campo(tr('Horario'), _schedule,
+                                  tr('Ej: Lunes a viernes, 8 a 17 h'),
+                                  ayuda: tr('(opcional)'))),
+                        ],
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                              child: _campo('Skills', _tags, tr('Separadas por coma'))),
+                          const SizedBox(width: 14),
+                          Expanded(
+                              child: _campo(tr('Extras'), _extras,
+                                  tr('Ej: Seguro médico, bono anual'),
+                                  ayuda: tr('(opcional)'))),
+                        ],
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _pildorasDesk(
+                                tr('Jornada'),
+                                const ['Completa', 'Parcial', 'Por horas'],
+                                _employmentType,
+                                (v) => setState(() => _employmentType = v)),
+                          ),
+                          Expanded(
+                            child: _pildorasDesk(
+                                tr('Experiencia'),
+                                const ['Sin experiencia', 'Se valora', 'Imprescindible'],
+                                _experienceLevel,
+                                (v) => setState(() => _experienceLevel = v)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF4F5F7),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            const Text('🕶️', style: TextStyle(fontSize: 22)),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(tr('Vacante confidencial'),
+                                      style: const TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: cpInk)),
+                                  Text(tr('Oculta quién publica la vacante.'),
+                                      style: const TextStyle(
+                                          fontSize: 13, color: Color(0xFF6B7585))),
+                                ],
+                              ),
+                            ),
+                            CupertinoSwitch(
+                              value: _confidential,
+                              onChanged: (v) => setState(() => _confidential = v),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                                tr('La búsqueda queda asociada a tu cuenta Headhunter.'),
+                                style: const TextStyle(
+                                    fontSize: 13, color: Color(0xFF6B7585))),
+                          ),
+                          cpPildora(tr('Cancelar'),
+                              () => Navigator.of(context).maybePop()),
+                          const SizedBox(width: 10),
+                          cpPildora('${tr('Publicar búsqueda')} →',
+                              _publishing ? null : _publish,
+                              lleno: true, alto: 50, cargando: _publishing),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 28),
+              SizedBox(
+                width: 400,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(tr('Así la ven los candidatos'),
+                        style: const TextStyle(
+                            fontFamily: MpTokens.serif, fontSize: 24, color: cpInk)),
+                    const SizedBox(height: 12),
+                    Container(
+                      decoration: cpTarjeta(radio: 22),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Container(
+                            color: cpVerde,
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    _confidential
+                                        ? cpIcono('🕶️', tam: 44)
+                                        : hhLogo(tr('Headhunter'), tam: 44),
+                                    const SizedBox(width: 10),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                            _confidential
+                                                ? tr('Empresa confidencial')
+                                                : tr('Tu cuenta Headhunter'),
+                                            style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w700,
+                                                color: cpInk)),
+                                        Text(tr('Publicada hoy'),
+                                            style: const TextStyle(
+                                                fontSize: 12.5, color: cpInk)),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  titulo.isEmpty ? tr('Título del puesto') : titulo,
+                                  style: TextStyle(
+                                    fontFamily: MpTokens.serif,
+                                    fontSize: 32,
+                                    height: 1,
+                                    color: titulo.isEmpty
+                                        ? const Color(0x800B1220)
+                                        : cpInk,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(18),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (etiquetas.isNotEmpty)
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: [
+                                      for (var i = 0; i < etiquetas.length; i++)
+                                        hhChip(etiquetas[i],
+                                            hhSuaves[i % hhSuaves.length], cpInk),
+                                    ],
+                                  ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  desc.isEmpty
+                                      ? tr('La descripción aparece acá…')
+                                      : desc,
+                                  maxLines: 4,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      height: 1.5,
+                                      color: desc.isEmpty
+                                          ? const Color(0xFF8A93A3)
+                                          : cpTexto2),
+                                ),
+                                const SizedBox(height: 14),
+                                Container(
+                                  height: 42,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: cpInk,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text('🎥 ${tr('Postularme con mi video')}',
+                                      style: const TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFFFFFFFF))),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF4D6),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(tr('Revisá esto'),
+                              style: const TextStyle(
+                                  fontFamily: MpTokens.serif,
+                                  fontSize: 22,
+                                  color: cpInk)),
+                          const SizedBox(height: 6),
+                          Text(
+                              tr('Si la IA completó la descripción, leela antes de publicar. Los candidatos se postulan con su video.'),
+                              style: const TextStyle(
+                                  fontSize: 14, height: 1.5, color: Color(0xFF3A2A00))),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.of(context).size.width >= 1100) return _desk(context);
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: Builder(
