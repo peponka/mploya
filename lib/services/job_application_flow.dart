@@ -6,6 +6,8 @@ import '../screens/camera_screen.dart';
 import 'ghost_apply_service.dart';
 import 'my_profile_service.dart';
 import '../l10n/tr.dart';
+import '../widgets/candidato/cand_postular_dialog.dart';
+import '../widgets/candidato/cand_ui.dart' show candFormatoDe, CandFormato;
 
 /// Flujo único de postulación para cualquier entrada a una vacante.
 ///
@@ -69,7 +71,21 @@ class JobApplicationFlow {
     final hasPitch =
         (profile?['video_url']?.toString().trim().isNotEmpty ?? false);
     var recordNewPitch = !hasPitch;
-    if (hasPitch) {
+    final esConfidencial =
+        accountType == 'confidencial' || accountType == 'stealth';
+    // Compu: un solo diálogo para el video y el modo anónimo.
+    String? modoCompu;
+    if (candFormatoDe(context) == CandFormato.desktop) {
+      final eleccion = await mostrarEleccionPostulacion(
+        context,
+        puesto: jobTitle,
+        tieneVideo: hasPitch,
+        esConfidencial: esConfidencial,
+      );
+      if (eleccion == null || !context.mounted) return false;
+      recordNewPitch = eleccion.videoNuevo;
+      modoCompu = eleccion.anonimo ? 'ghost' : 'normal';
+    } else if (hasPitch) {
       final choice = await showCupertinoDialog<String>(
         context: context,
         builder: (dialogContext) => CupertinoAlertDialog(
@@ -103,7 +119,7 @@ class JobApplicationFlow {
     // se completa esa grabación y la postulación continúa con identidad.
     if (!recordNewPitch &&
         (accountType == 'confidencial' || accountType == 'stealth')) {
-      final mode = await showCupertinoModalPopup<String>(
+      final mode = modoCompu ?? await showCupertinoModalPopup<String>(
         context: context,
         builder: (sheetContext) => CupertinoActionSheet(
           title: Text(tr('Modo de postulación')),

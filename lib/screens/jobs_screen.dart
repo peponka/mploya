@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/user_provider.dart';
 import 'camera_screen.dart';
 import '../widgets/candidato/cand_ui.dart';
+import '../widgets/candidato/cand_postular_dialog.dart';
 import '../widgets/candidato/cand_vacantes.dart';
 import '../services/ghost_apply_service.dart';
 import '../services/saved_jobs_service.dart';
@@ -898,9 +899,31 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         accountType == 'confidencial' || accountType == 'stealth';
 
     bool forceCamera = false;
+    bool anonimoCompu = false;
 
     if (!mounted) return;
-    if (hasPitch) {
+    final esCompu = candFormatoDe(context) == CandFormato.desktop;
+    if (esCompu) {
+      // Compu: un solo diálogo para elegir video y modo anónimo.
+      String? empresa;
+      for (final j in _jobs) {
+        if (j['id']?.toString() == jobId) {
+          empresa = (j['users'] as Map?)?['name']?.toString() ??
+              j['company_name']?.toString();
+          break;
+        }
+      }
+      final eleccion = await mostrarEleccionPostulacion(
+        context,
+        puesto: jobTitle,
+        empresa: empresa,
+        tieneVideo: hasPitch,
+        esConfidencial: isConfidential,
+      );
+      if (eleccion == null) return;
+      forceCamera = eleccion.videoNuevo;
+      anonimoCompu = eleccion.anonimo;
+    } else if (hasPitch) {
       final reuse = await showCupertinoDialog<bool>(
         context: context,
         builder: (ctx) => CupertinoAlertDialog(
@@ -936,7 +959,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     // Offer Ghost Apply for confidential candidates
     if (!mounted) return;
     if (isConfidential && !forceCamera) {
-      final ghostChoice = await showCupertinoModalPopup<String>(
+      final ghostChoice = esCompu
+          ? (anonimoCompu ? 'ghost' : 'normal')
+          : await showCupertinoModalPopup<String>(
         context: context,
         builder: (ctx) => CupertinoActionSheet(
           title: Text(tr('Cómo postularte')),
