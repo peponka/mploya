@@ -903,9 +903,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     bool anonimoCompu = false;
 
     if (!mounted) return;
-    final esCompu = candFormatoDe(context) == CandFormato.desktop;
+    // Compu y celular usan el mismo diálogo (en celular sube como hoja).
+    const esCompu = true;
     if (esCompu) {
-      // Compu: un solo diálogo para elegir video y modo anónimo.
+      // Un solo diálogo para elegir video y modo anónimo.
       String? empresa;
       for (final j in _jobs) {
         if (j['id']?.toString() == jobId) {

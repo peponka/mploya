@@ -74,6 +74,8 @@ class _DialogoPostularState extends State<_DialogoPostular> {
   Widget build(BuildContext context) {
     final empresa = (widget.empresa ?? '').trim();
     final anonimoPosible = widget.esConfidencial && !_nuevo;
+    // Celular: hoja que sube desde abajo (boceto 45).
+    final movil = MediaQuery.sizeOf(context).width < 700;
 
     Widget opcion({
       required bool elegida,
@@ -107,7 +109,7 @@ class _DialogoPostularState extends State<_DialogoPostular> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Container(
-                      height: 160,
+                      height: movil ? 92 : 160,
                       color: fondo,
                       child: Stack(
                         children: [
@@ -131,15 +133,17 @@ class _DialogoPostularState extends State<_DialogoPostular> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                      padding: movil
+                          ? const EdgeInsets.fromLTRB(12, 10, 12, 12)
+                          : const EdgeInsets.fromLTRB(18, 16, 18, 18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             titulo,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 25,
+                              fontSize: movil ? 19 : 25,
                               height: 1.05,
                               color: cpInk,
                             ),
@@ -147,8 +151,10 @@ class _DialogoPostularState extends State<_DialogoPostular> {
                           const SizedBox(height: 6),
                           Text(
                             detalle,
-                            style: const TextStyle(
-                                fontSize: 14, height: 1.4, color: cpTexto2),
+                            style: TextStyle(
+                                fontSize: movil ? 12.5 : 14,
+                                height: 1.4,
+                                color: cpTexto2),
                           ),
                           if (etiqueta != null) ...[
                             const SizedBox(height: 10),
@@ -180,8 +186,8 @@ class _DialogoPostularState extends State<_DialogoPostular> {
         );
 
     Widget circulo(IconData icono, {bool blanco = true}) => Container(
-          width: 64,
-          height: 64,
+          width: movil ? 50 : 64,
+          height: movil ? 50 : 64,
           decoration: BoxDecoration(
             color: blanco ? const Color(0xFFFFFFFF) : const Color(0x26FFFFFF),
             shape: BoxShape.circle,
@@ -190,13 +196,19 @@ class _DialogoPostularState extends State<_DialogoPostular> {
           child: Icon(icono, size: 28, color: cpInk),
         );
 
-    return Center(
+    return Align(
+      alignment: movil ? Alignment.bottomCenter : Alignment.center,
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: movil
+            ? EdgeInsets.fromLTRB(
+                10, 0, 10, MediaQuery.paddingOf(context).bottom + 10)
+            : const EdgeInsets.all(24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
           child: Container(
-            padding: const EdgeInsets.fromLTRB(30, 28, 30, 30),
+            padding: movil
+                ? const EdgeInsets.fromLTRB(18, 16, 18, 18)
+                : const EdgeInsets.fromLTRB(30, 28, 30, 30),
             decoration: BoxDecoration(
               color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(28),
@@ -254,9 +266,9 @@ class _DialogoPostularState extends State<_DialogoPostular> {
                 cpTitular(
                   tr('¿Con qué video te postulás?'),
                   bajada: tr('La empresa va a ver tu video primero. Podés mandar el de tu perfil o grabar uno pensado para esta vacante.'),
-                  tamano: 38,
+                  tamano: movil ? 26 : 38,
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: movil ? 14 : 20),
                 IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -273,7 +285,7 @@ class _DialogoPostularState extends State<_DialogoPostular> {
                         etiqueta: widget.tieneVideo ? tr('Más rápido') : null,
                         onTap: () => setState(() => _nuevo = false),
                       ),
-                      const SizedBox(width: 16),
+                      SizedBox(width: movil ? 10 : 16),
                       opcion(
                         elegida: _nuevo,
                         habilitada: true,
@@ -339,11 +351,11 @@ class _DialogoPostularState extends State<_DialogoPostular> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 22),
+                SizedBox(height: movil ? 16 : 22),
                 Row(
                   children: [
                     cpPildora(tr('Cancelar'), () => Navigator.of(context).pop(),
-                        alto: 54),
+                        alto: movil ? 48 : 54),
                     const SizedBox(width: 12),
                     Expanded(
                       child: cpPildora(
@@ -357,7 +369,7 @@ class _DialogoPostularState extends State<_DialogoPostular> {
                           ),
                         ),
                         lleno: true,
-                        alto: 54,
+                        alto: movil ? 48 : 54,
                       ),
                     ),
                   ],
