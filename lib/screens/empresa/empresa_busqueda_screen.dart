@@ -181,8 +181,6 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
       // Ritmo vertical: cada bloque respira más que sus elementos internos, así
       // se leen como secciones y no como una lista continua.
       _encabezado(),
-      const SizedBox(height: MpTokens.space20),
-      _buscadorWidget(),
       if (_recientes.isNotEmpty) ...[
         const SizedBox(height: MpTokens.space20),
         _busquedasRecientes(),
@@ -197,44 +195,42 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
   }
 
   Widget _encabezado() {
-    final s = context.mp;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // Boceto 73: bloque azul con el título y el buscador adentro.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (Navigator.of(context).canPop()) ...[
-          MpIconButton(
-            icon: CupertinoIcons.chevron_left,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-          const SizedBox(width: MpTokens.space12),
+          Row(children: [
+            MpIconButton(
+              icon: CupertinoIcons.chevron_left,
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ]),
+          const SizedBox(height: MpTokens.space12),
         ],
-        Expanded(
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: MpTokens.primary,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: MpTokens.ink, width: 1.5),
+            boxShadow: const [BoxShadow(color: MpTokens.ink, offset: Offset(0, 5))],
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Text(
-                    tr('Buscar talento'),
-                    style: MpTokens.h1.copyWith(color: s.text),
-                  ),
-                  const SizedBox(width: MpTokens.space8),
-                  const Icon(
-                    CupertinoIcons.sparkles,
-                    size: 20,
-                    color: MpTokens.primary,
-                  ),
-                ],
+              Text(
+                tr('Buscá tu próximo candidato'),
+                style: MpTokens.h1.copyWith(color: const Color(0xFFFFFFFF)),
               ),
               const SizedBox(height: MpTokens.space4),
               Text(
                 tr('Encontrá el talento ideal más rápido.'),
                 style: MpTokens.body.copyWith(
-                  color: s.textSecondary,
-                  fontSize: 14,
-                ),
+                    color: const Color(0xE6FFFFFF), fontSize: 14),
               ),
+              const SizedBox(height: MpTokens.space12),
+              _buscadorWidget(),
             ],
           ),
         ),
