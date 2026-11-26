@@ -274,138 +274,215 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
   void _showPostRecordingSheet(XFile? file, int recordedSeconds) {
     if (!mounted) return;
 
+    // Rediseño 26/11/2026: la hoja era oscura, a todo el ancho, y en la compu
+    // el video ocupaba toda la pantalla y tapaba los botones. Ahora es clara
+    // (estilo mploya.ai), el video entra siempre en la pantalla y en la compu
+    // va al lado de las opciones. Las cuatro acciones son las mismas de antes.
     showCupertinoModalPopup<void>(
       context: context,
-      builder: (ctx) => ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Color(0xF2111111),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-              border: Border(top: BorderSide(color: Color(0x22FFFFFF), width: 0.5)),
-            ),
-            padding: EdgeInsets.fromLTRB(24, 20, 24, MediaQuery.of(ctx).padding.bottom + 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 40, height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                // Header
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: MpTokens.primary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(CupertinoIcons.checkmark_circle_fill, color: MpTokens.primary, size: 24),
+      builder: (ctx) {
+        final size = MediaQuery.sizeOf(ctx);
+        final ancho = size.width >= 900;
+        const ink = Color(0xFF0B1220);
+
+        void cerrarY(VoidCallback accion) {
+          Navigator.pop(ctx);
+          accion();
+        }
+
+        final encabezado = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(10, 5, 12, 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDDF6EA),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(CupertinoIcons.checkmark_circle_fill,
+                      size: 15, color: Color(0xFF0E7A4F)),
+                  const SizedBox(width: 6),
+                  Text(
+                    tr('Video de {1} segundos listo', {'1': recordedSeconds}),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF0E7A4F),
                     ),
-                    const SizedBox(width: 16),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              tr('¡Video grabado!'),
+              style: const TextStyle(
+                fontFamily: 'Tinos',
+                fontSize: 34,
+                height: 1.05,
+                fontWeight: FontWeight.w700,
+                color: ink,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              tr('Miralo antes de publicarlo. Si no te convence, grabalo de nuevo.'),
+              style: const TextStyle(
+                fontSize: 14.5,
+                height: 1.45,
+                color: MpTokens.lightTextSecondary,
+              ),
+            ),
+          ],
+        );
+
+        final acciones = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _SheetActionButton(
+              icon: CupertinoIcons.arrow_up_circle_fill,
+              label: tr('Subir video directo'),
+              subtitle: tr('Publicar sin análisis de IA'),
+              principal: true,
+              onTap: () => cerrarY(() {
+                if (file != null) _uploadAndUsePitch(file);
+              }),
+            ),
+            const SizedBox(height: 10),
+            _SheetActionButton(
+              icon: CupertinoIcons.wand_stars,
+              label: tr('Analizar con IA'),
+              subtitle: tr('Recibí sugerencias para mejorar tu video'),
+              tinte: const Color(0xFFFFE7A3),
+              onTap: () => cerrarY(() {
+                if (file != null) _analyzeWithIACoach(file, recordedSeconds);
+              }),
+            ),
+            const SizedBox(height: 10),
+            _SheetActionButton(
+              icon: CupertinoIcons.sparkles,
+              label: tr('Analizar con IA avanzada'),
+              subtitle: tr('Análisis más profundo con IA avanzada'),
+              tinte: const Color(0xFFCFE2FA),
+              onTap: () => cerrarY(() {
+                if (file != null) {
+                  _showClaudeTranscriptionSheet(file, recordedSeconds);
+                }
+              }),
+            ),
+            const SizedBox(height: 6),
+            CupertinoButton(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              onPressed: () => cerrarY(() => setState(() => _seconds = 0)),
+              child: Text(
+                tr('Descartar'),
+                style: const TextStyle(
+                  color: MpTokens.lightTextSecondary,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        );
+
+        final altoVideo = ancho ? size.height * 0.62 : size.height * 0.40;
+        final video = file == null
+            ? const SizedBox.shrink()
+            : _PitchPreviewPlayer(
+                file: file,
+                altoMaximo: altoVideo,
+                anchoMaximo: ancho ? 440 : size.width - 44,
+              );
+
+        final contenido = ancho
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  video,
+                  const SizedBox(width: 32),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          tr('¡Video grabado!'),
-                          style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
-                        ),
-                        Text(
-                          tr('Video de {1} segundos listo', {'1': recordedSeconds}),
-                          style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 14),
-                        ),
+                        encabezado,
+                        const SizedBox(height: 24),
+                        acciones,
                       ],
                     ),
+                  ),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  encabezado,
+                  const SizedBox(height: 16),
+                  if (file != null) ...[
+                    Center(child: video),
+                    const SizedBox(height: 18),
+                  ],
+                  acciones,
+                ],
+              );
+
+        return Align(
+          alignment: ancho ? Alignment.center : Alignment.bottomCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: ancho ? 880 : double.infinity,
+              maxHeight: size.height * (ancho ? 0.9 : 0.94),
+            ),
+            child: Container(
+              margin: ancho ? const EdgeInsets.all(24) : EdgeInsets.zero,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF7F7F4),
+                borderRadius: ancho
+                    ? BorderRadius.circular(28)
+                    : const BorderRadius.vertical(top: Radius.circular(28)),
+                border: ancho ? Border.all(color: ink, width: 1.5) : null,
+                boxShadow: ancho
+                    ? const [BoxShadow(color: ink, offset: Offset(0, 6))]
+                    : null,
+              ),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  ancho ? 32 : 22,
+                  ancho ? 32 : 12,
+                  ancho ? 32 : 22,
+                  (ancho ? 24 : MediaQuery.of(ctx).padding.bottom + 12),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!ancho) ...[
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: const Color(0x330B1220),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    contenido,
                   ],
                 ),
-                const SizedBox(height: 20),
-
-                // ── Preview real del video recién grabado — CANDIDATO TANDA 3.
-                // Antes el sheet aparecía sin mostrar el video; ahora el
-                // candidato lo ve (play/pausa/scrub/duración) antes de elegir
-                // qué hacer, como en `revisa tu video candidato.png`. Si el
-                // archivo no se puede reproducir (por ejemplo, en una
-                // plataforma sin soporte), el preview se omite solo y el
-                // resto del flujo sigue exactamente igual que antes.
-                if (file != null) ...[
-                  _PitchPreviewPlayer(file: file),
-                  const SizedBox(height: 20),
-                ],
-
-                // ── IA Coach Button (primary) ──
-                _SheetActionButton(
-                  icon: CupertinoIcons.wand_stars,
-                  label: tr('Analizar con IA'),
-                  subtitle: tr('Recibí sugerencias para mejorar tu video'),
-                  gradient: MpTokens.primaryGradient,
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    if (file != null) {
-                      _analyzeWithIACoach(file, recordedSeconds);
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-
-                // ── Claude AI Coach ──
-                _SheetActionButton(
-                  icon: CupertinoIcons.sparkles,
-                  label: tr('Analizar con IA avanzada'),
-                  subtitle: tr('Análisis más profundo con IA avanzada'),
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF1F5ED9), Color(0xFF3D84EA)],
-                  ),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    if (file != null) {
-                      _showClaudeTranscriptionSheet(file, recordedSeconds);
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-
-                // ── Subir sin analizar ──
-                _SheetActionButton(
-                  icon: CupertinoIcons.arrow_up_circle_fill,
-                  label: tr('Subir video directo'),
-                  subtitle: tr('Publicar sin análisis de IA'),
-                  backgroundColor: Colors.white.withValues(alpha: 0.06),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    if (file != null) {
-                      _uploadAndUsePitch(file);
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-
-                // ── Descartar ──
-                CupertinoButton(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    setState(() => _seconds = 0);
-                  },
-                  child: Text(
-                    tr('Descartar'),
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.4),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -1425,7 +1502,16 @@ class _RoleRow extends StatelessWidget {
 /// silencio: el resto del sheet sigue funcionando exactamente igual que antes
 /// de este cambio, nunca bloquea el flujo de publicar/analizar/descartar.
 class _PitchPreviewPlayer extends StatefulWidget {
-  const _PitchPreviewPlayer({required this.file});
+  /// El video nunca pasa de este alto: así entra en la pantalla y deja
+  /// ver los botones, sea vertical (celular) u horizontal (compu).
+  final double altoMaximo;
+  const _PitchPreviewPlayer({
+    required this.file,
+    this.altoMaximo = 420,
+    this.anchoMaximo = 460,
+  });
+
+  final double anchoMaximo;
   final XFile file;
 
   @override
@@ -1489,15 +1575,35 @@ class _PitchPreviewPlayerState extends State<_PitchPreviewPlayer> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    if (_failed || controller == null) {
-      return const SizedBox.shrink();
+    if (_failed) return const SizedBox.shrink();
+    if (controller == null) {
+      // Mientras carga, el lugar del video ya ocupa su espacio: así la hoja
+      // no salta cuando aparece.
+      final alto = widget.altoMaximo;
+      return Container(
+        height: alto,
+        width: (alto * 9 / 16).clamp(0, widget.anchoMaximo).toDouble(),
+        decoration: BoxDecoration(
+          color: const Color(0xFF13203A),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: const Center(
+          child: CupertinoActivityIndicator(color: Colors.white),
+        ),
+      );
     }
 
     final aspect = controller.value.aspectRatio;
-    return ClipRRect(
+    final relacion = aspect == 0 ? 9 / 16 : aspect;
+    var ancho = widget.altoMaximo * relacion;
+    if (ancho > widget.anchoMaximo) ancho = widget.anchoMaximo;
+    return SizedBox(
+      height: ancho / relacion,
+      width: ancho,
+      child: ClipRRect(
       borderRadius: BorderRadius.circular(18),
       child: AspectRatio(
-        aspectRatio: aspect == 0 ? 9 / 16 : aspect,
+        aspectRatio: relacion,
         child: Stack(
           alignment: Alignment.center,
           fit: StackFit.expand,
@@ -1590,6 +1696,7 @@ class _PitchPreviewPlayerState extends State<_PitchPreviewPlayer> {
           ],
         ),
       ),
+      ),
     );
   }
 }
@@ -1598,75 +1705,87 @@ class _SheetActionButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final String subtitle;
-  final Gradient? gradient;
-  final Color? backgroundColor;
   final VoidCallback onTap;
+
+  /// La acción principal va en negro; el resto, en blanco con borde.
+  final bool principal;
+
+  /// Color del cuadradito del ícono en las acciones secundarias.
+  final Color tinte;
 
   const _SheetActionButton({
     required this.icon,
     required this.label,
     required this.subtitle,
     required this.onTap,
-    this.gradient,
-    this.backgroundColor,
+    this.principal = false,
+    this.tinte = const Color(0xFFEFF1F4),
   });
+
+  static const _ink = Color(0xFF0B1220);
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: gradient,
-          color: gradient == null ? (backgroundColor ?? Colors.white.withValues(alpha: 0.06)) : null,
-          borderRadius: BorderRadius.circular(16),
-          border: gradient == null
-              ? Border.all(color: Colors.white.withValues(alpha: 0.08))
-              : null,
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: gradient != null ? 0.2 : 0.08),
-                borderRadius: BorderRadius.circular(12),
+    final texto = principal ? Colors.white : _ink;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(14, 13, 16, 13),
+          decoration: BoxDecoration(
+            color: principal ? _ink : Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _ink, width: 1.5),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: principal ? const Color(0xFFFFC93C) : tinte,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: _ink, size: 20),
               ),
-              child: Icon(icon, color: Colors.white, size: 22),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: TextStyle(
+                        color: texto,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: gradient != null ? 0.8 : 0.45),
-                      fontSize: 13,
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: principal
+                            ? Colors.white.withValues(alpha: 0.75)
+                            : MpTokens.lightTextSecondary,
+                        fontSize: 13,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Icon(
-              CupertinoIcons.chevron_forward,
-              size: 16,
-              color: Colors.white.withValues(alpha: 0.5),
-            ),
-          ],
+              Icon(
+                CupertinoIcons.chevron_forward,
+                size: 16,
+                color: principal
+                    ? Colors.white.withValues(alpha: 0.7)
+                    : MpTokens.lightTextSecondary,
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1652,6 +1652,7 @@ const Map<String, String> translationsPt = {
   'Mid-Level': 'Pleno',
   'Miembro desde': 'Membro desde',
   'Mientras tanto podés buscar candidatos compatibles con la shortlist inteligente.': 'Enquanto isso, você pode buscar candidatos compatíveis com a shortlist inteligente.',
+  'Miralo antes de publicarlo. Si no te convence, grabalo de nuevo.': 'Assista antes de publicar. Se não gostar, grave de novo.',
   'Mirá a la cámara': 'Olhe para a câmera',
   'Mirá cómo quedó. Podés sumarle un texto corto.': 'Veja como ficou. Você pode adicionar um texto curto.',
   'Mirá esta oferta de empleo en Mploya: {1} en {2}': 'Veja esta vaga no Mploya: {1} na {2}',

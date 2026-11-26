@@ -1652,6 +1652,7 @@ const Map<String, String> translationsEn = {
   'Mid-Level': 'Mid-level',
   'Miembro desde': 'Member since',
   'Mientras tanto podés buscar candidatos compatibles con la shortlist inteligente.': 'Meanwhile, you can find compatible candidates with the smart shortlist.',
+  'Miralo antes de publicarlo. Si no te convence, grabalo de nuevo.': 'Watch it before you publish it. If you don\'t like it, record it again.',
   'Mirá a la cámara': 'Look at the camera',
   'Mirá cómo quedó. Podés sumarle un texto corto.': 'See how it turned out. You can add a short text.',
   'Mirá esta oferta de empleo en Mploya: {1} en {2}': 'Check out this job on Mploya: {1} at {2}',
