@@ -77,9 +77,9 @@ class EmpresaHerramientasScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (MpShellScope.isDesktop(context)) {
-      return const MpSurface(
+      return MpSurface(
         style: MpSurfaceStyle.light,
-        child: _HerramientasEscritorio(),
+        child: const _HerramientasEscritorio(),
       );
     }
     return MpSurface(
