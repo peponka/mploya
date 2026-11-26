@@ -17,6 +17,9 @@ import 'micro_pitch_web_stub.dart'
 import '../navigation/main_navigation.dart';
 import 'talent_onboarding_complete_screen.dart';
 import '../l10n/tr.dart';
+import '../theme/mploya_tokens.dart';
+import '../widgets/candidato/cand_pagina.dart';
+import '../widgets/candidato/cand_ui.dart' show candFormatoDe, CandFormato;
 
 class OnboardingPitchScreen extends StatefulWidget {
   final bool isCompany;
@@ -325,6 +328,296 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
     super.dispose();
   }
 
+  // ── Compu (muestra aprobada 26/11/2026) ─────────────────────────────────
+
+  Future<void> _subirDeLaCompu() async {
+    final file = await ImagePicker().pickVideo(
+      source: ImageSource.gallery,
+      maxDuration: const Duration(seconds: 60),
+    );
+    if (file != null && mounted) await _handleVideoReady(file);
+  }
+
+  Widget _desk() {
+    final pasos = [
+      ('1', cpAmarillo, tr('Quién sos'), tr('Tu nombre y a qué te dedicás.'), '0 – 15 s'),
+      ('2', cpVerde, tr('Qué sabés hacer'), tr('Dónde generás más valor, con un ejemplo.'), '15 – 40 s'),
+      ('3', cpVioleta, tr('Qué buscás'), tr('Puesto, industria o modalidad que te interesa.'), '40 – 60 s'),
+    ];
+    final consejos = [
+      ('💡', tr('Buena luz de frente'), const Color(0xFFFFF4D6)),
+      ('👀', tr('Mirá a la cámara'), const Color(0xFFE8F0FF)),
+      ('🤫', tr('Lugar silencioso'), const Color(0xFFDDF6EA)),
+    ];
+
+    return CandPaginaCompu(
+      titulo: widget.isCompany
+          ? tr('Video de presentación')
+          : tr('Tu video de presentación'),
+      onCerrar: _isUploading ? () {} : null,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 380,
+            child: AspectRatio(
+              aspectRatio: 9 / 17,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: MpTokens.primary,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: cpInk, width: 2),
+                  boxShadow: const [
+                    BoxShadow(color: cpInk, offset: Offset(0, 6)),
+                  ],
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 18,
+                      top: 18,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0x590B1220),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          '● 0:00 / 1:00',
+                          style: TextStyle(
+                            color: Color(0xFFFFFFFF),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Center(
+                      child: _isUploading
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const CupertinoActivityIndicator(
+                                    radius: 16, color: Color(0xFFFFFFFF)),
+                                const SizedBox(height: 14),
+                                Text(
+                                  tr('Subiendo tu video…'),
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFFFFFFFF),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Container(
+                              width: 120,
+                              height: 120,
+                              decoration: BoxDecoration(
+                                color: const Color(0x26FFFFFF),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: const Color(0x80FFFFFF), width: 2),
+                              ),
+                              child: const Icon(CupertinoIcons.videocam_fill,
+                                  size: 52, color: Color(0xFFFFFFFF)),
+                            ),
+                    ),
+                    Positioned(
+                      left: 18,
+                      right: 18,
+                      bottom: 18,
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xF2FFFFFF),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${tr('Paso 1')} · 0 – 15 s',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: MpTokens.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              tr('Contá quién sos y a qué te dedicás'),
+                              style: const TextStyle(
+                                fontFamily: MpTokens.serif,
+                                fontSize: 21,
+                                height: 1.15,
+                                color: cpInk,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 56),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 8),
+                cpTitular(
+                  tr('Presentate en un minuto'),
+                  bajada: tr('Es lo primero que ven las empresas. Seguí estos 3 pasos y listo.'),
+                  tamano: 46,
+                ),
+                const SizedBox(height: 22),
+                for (final p in pasos) ...[
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                    decoration: cpTarjeta(radio: 20),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 46,
+                          height: 46,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: p.$2,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: cpInk, width: 1.5),
+                          ),
+                          child: Text(
+                            p.$1,
+                            style: const TextStyle(
+                              fontFamily: MpTokens.serif,
+                              fontSize: 22,
+                              color: cpInk,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(p.$3,
+                                  style: const TextStyle(
+                                      fontSize: 16.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: cpInk)),
+                              Text(p.$4,
+                                  style: const TextStyle(
+                                      fontSize: 14, color: cpTexto2)),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF4F5F7),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            p.$5,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: cpInk,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final c in consejos)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 13, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: c.$3,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '${c.$1} ${c.$2}',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: cpInk,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 26),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: cpClic(
+                        onTap: _isUploading ? null : _toggleRecording,
+                        child: Opacity(
+                          opacity: _isUploading ? 0.5 : 1,
+                          child: Container(
+                            height: 56,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEF4136),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: cpInk, width: 1.5),
+                              boxShadow: const [
+                                BoxShadow(color: cpInk, offset: Offset(0, 5)),
+                              ],
+                            ),
+                            child: Text(
+                              '● ${tr('Grabar ahora')}',
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFFFFFFF),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: cpPildora(
+                        '⬆ ${tr('Subir un video que ya tengo')}',
+                        _isUploading ? null : _subirDeLaCompu,
+                        alto: 56,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  tr('Máximo 1 minuto. Lo podés regrabar cuando quieras.'),
+                  style: const TextStyle(fontSize: 13.5, color: cpTexto2),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   String _formatTime(int sec) {
     final m = (sec / 60).floor().toString().padLeft(2, '0');
     final s = (sec % 60).toString().padLeft(2, '0');
@@ -333,6 +626,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (candFormatoDe(context) == CandFormato.desktop) return _desk();
     return CupertinoPageScaffold(
       backgroundColor: const Color(0xFFE5F5FD),
       child: SafeArea(
