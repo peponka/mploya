@@ -243,9 +243,15 @@ class _MainNavigationState extends State<MainNavigation> {
   }
 
   void _applyAccountType(String newType) {
-    final nextIndex = _isIndexAllowedForAccount(newType, _currentIndex)
-        ? _currentIndex
-        : _defaultIndexForAccount(newType);
+    // Si el rol cambia (al arrancar siempre se parte de 'candidato'), se va
+    // a la pestaña de inicio de ESE rol. Antes se conservaba la ranura 0
+    // porque también es válida para Headhunter, y el headhunter caía en el
+    // feed de videos (sin pestaña marcada) en vez de su Inicio.
+    final cambiaRol = newType != _accountType;
+    final nextIndex =
+        !cambiaRol && _isIndexAllowedForAccount(newType, _currentIndex)
+            ? _currentIndex
+            : _defaultIndexForAccount(newType);
     if (!mounted) return;
     setState(() {
       _accountType = newType;
