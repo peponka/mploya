@@ -1370,7 +1370,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       child: _isLoading
           ? _cargandoCandidato(formato)
           : switch (formato) {
-              CandFormato.desktop => _candidatoDesktop(),
+              CandFormato.desktop => _candidatoDesktopNuevo(),
               CandFormato.tablet => _candidatoAncho(padding: 24),
               // Descubrir vacantes es un feed, no una lista de formularios.
               // En móvil se navega una oportunidad por vez, con swipe vertical
@@ -1566,6 +1566,881 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             ),
         const SizedBox(height: 12),
       ],
+    );
+  }
+
+  // ── Compu: Vacantes del candidato (muestra aprobada 26/11/2026) ──────────
+
+  static const _vInk = Color(0xFF0B1220);
+  static const _vColores = [
+    Color(0xFFFFC93C),
+    Color(0xFF7FE0B6),
+    Color(0xFF3E8EE8),
+    Color(0xFFF26B3A),
+    Color(0xFFB9A7FF),
+  ];
+  static const _vSuaves = [
+    Color(0xFFE8F0FF),
+    Color(0xFFEDE7FF),
+    Color(0xFFDDF6EA),
+    Color(0xFFFFF4D6),
+  ];
+
+  static String _vInicial(String s) {
+    final p = s.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (p.isEmpty) return '?';
+    if (p.length == 1) return p.first[0].toUpperCase();
+    return (p[0][0] + p[1][0]).toUpperCase();
+  }
+
+  Widget _candidatoDesktopNuevo() {
+    final visible = _visibleJobs;
+    final seleccionada = visible.firstWhere(
+      (j) => j['id']?.toString() == _selectedJobId,
+      orElse: () => visible.isEmpty ? <String, dynamic>{} : visible.first,
+    );
+    final hayDetalle = seleccionada.isNotEmpty;
+    final grupos = _gruposFiltro();
+    final colorSel = hayDetalle
+        ? _vColores[visible.indexOf(seleccionada) % _vColores.length]
+        : _vColores.first;
+
+    return SingleChildScrollView(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1304),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 26, 32, 48),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _vHero(visible.length, grupos),
+                const SizedBox(height: 26),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: 250, child: _vFiltros(grupos)),
+                    const SizedBox(width: 22),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            tr(visible.length == 1 ? '1 vacante' : '{1} vacantes',
+                                {'1': visible.length}),
+                            style: const TextStyle(
+                              fontFamily: MpTokens.serif,
+                              fontSize: 30,
+                              letterSpacing: -0.5,
+                              color: _vInk,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          if (visible.isEmpty)
+                            _vacioCandidato()
+                          else
+                            for (var i = 0; i < visible.length; i++)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: _vTarjeta(
+                                  visible[i],
+                                  _vColores[i % _vColores.length],
+                                  seleccionada: identical(visible[i], seleccionada),
+                                ),
+                              ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 22),
+                    SizedBox(
+                      width: 400,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (hayDetalle) _vDetalle(seleccionada, colorSel),
+                          const SizedBox(height: 16),
+                          _vCerca(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _vHero(int cantidad, List<CandGrupoFiltro> grupos) {
+    Widget atajo(String label, VoidCallback? onTap, {bool blanco = false}) =>
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              decoration: BoxDecoration(
+                color: blanco ? const Color(0xFFFFFFFF) : null,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: blanco
+                      ? const Color(0xFFFFFFFF)
+                      : const Color(0x73FFFFFF),
+                ),
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: blanco ? _vInk : const Color(0xFFFFFFFF),
+                ),
+              ),
+            ),
+          ),
+        );
+
+    final modalidades =
+        grupos.isNotEmpty ? grupos.first.opciones : const <CandOpcionFiltro>[];
+
+    Widget hoja(String chip, String titulo, Color c, double ang) =>
+        Transform.rotate(
+          angle: ang,
+          child: Container(
+            width: 170,
+            height: 200,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: c,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: const [
+                BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 7)),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  chip,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: _vInk,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  titulo,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 26,
+                    height: 1.05,
+                    color: _vInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+    final primeras = _jobs.take(2).toList();
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(40, 34, 40, 34),
+      decoration: BoxDecoration(
+        color: MpTokens.primary,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          if (primeras.isNotEmpty)
+            Positioned(
+              right: 150,
+              top: -6,
+              child: hoja(
+                tr('Nueva'),
+                primeras.first['title']?.toString() ?? '',
+                const Color(0xFFFFC93C),
+                -0.16,
+              ),
+            ),
+          if (primeras.length > 1)
+            Positioned(
+              right: 0,
+              top: 12,
+              child: hoja(
+                _jobModality(primeras[1]),
+                primeras[1]['title']?.toString() ?? '',
+                const Color(0xFF7FE0B6),
+                0.14,
+              ),
+            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('Encontrá tu próximo trabajo'),
+                style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 46,
+                  height: 1,
+                  letterSpacing: -1,
+                  color: Color(0xFFFFFFFF),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                '${_subtitulo(cantidad)}. ${tr('Postulate con tu video en un toque.')}',
+                style: const TextStyle(
+                  fontSize: 16.5,
+                  color: Color(0xE0FFFFFF),
+                ),
+              ),
+              const SizedBox(height: 20),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 780),
+                child: Container(
+                  height: 60,
+                  padding: const EdgeInsets.fromLTRB(22, 0, 8, 0),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: _vInk, width: 1.5),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(CupertinoIcons.search,
+                          size: 19, color: MpTokens.lightTextTertiary),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: CupertinoTextField(
+                          controller: _searchController,
+                          placeholder: tr('Puesto, empresa o habilidad'),
+                          placeholderStyle: const TextStyle(
+                            fontSize: 16,
+                            color: MpTokens.lightTextTertiary,
+                          ),
+                          style: const TextStyle(fontSize: 16, color: _vInk),
+                          decoration: null,
+                          padding: EdgeInsets.zero,
+                          onChanged: (v) => setState(() => _titleSearch = v),
+                        ),
+                      ),
+                      Container(
+                        height: 46,
+                        padding: const EdgeInsets.symmetric(horizontal: 22),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _vInk,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          tr('Buscar'),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFFFFFFF),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final m in modalidades)
+                    atajo('${m.etiqueta} · ${m.cantidad}', m.onTap,
+                        blanco: m.activo),
+                  atajo('🏢 ${tr('Empresas cerca tuyo')}', _abrirCerca),
+                  atajo('🔖 ${tr('Guardados')}', _abrirGuardados),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _vFiltros(List<CandGrupoFiltro> grupos) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('Afiná la búsqueda'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 24,
+                    letterSpacing: -0.4,
+                    color: _vInk,
+                  ),
+                ),
+              ),
+              if (_hayFiltrosActivos)
+                GestureDetector(
+                  onTap: _limpiarFiltros,
+                  child: Text(
+                    tr('Limpiar'),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: MpTokens.primary,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          for (final g in grupos)
+            if (g.opciones.isNotEmpty) ...[
+              const SizedBox(height: 18),
+              Text(
+                g.titulo,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: MpTokens.lightTextSecondary,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final o in g.opciones)
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: o.onTap,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: o.activo ? _vInk : null,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: o.activo ? _vInk : MpTokens.lightBorderStrong,
+                            ),
+                          ),
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: o.etiqueta),
+                                TextSpan(
+                                  text: '  ${o.cantidad}',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    color: o.activo
+                                        ? const Color(0xB3FFFFFF)
+                                        : MpTokens.lightTextTertiary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: o.activo ? const Color(0xFFFFFFFF) : _vInk,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+        ],
+      ),
+    );
+  }
+
+  Widget _vLogo(CandVacanteVista v, double size) {
+    final logo = v.logoEmpresa;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(size * 0.29),
+        border: Border.all(color: _vInk, width: 2),
+        image: logo != null
+            ? DecorationImage(image: NetworkImage(logo), fit: BoxFit.cover)
+            : null,
+      ),
+      child: logo != null
+          ? null
+          : Text(
+              _vInicial(v.empresa),
+              style: TextStyle(
+                fontSize: size * 0.35,
+                fontWeight: FontWeight.w800,
+                color: _vInk,
+              ),
+            ),
+    );
+  }
+
+  Widget _vTarjeta(Map<String, dynamic> job, Color color,
+      {required bool seleccionada}) {
+    final v = _vista(job);
+    final guardada = _savedJobIds.contains(v.id);
+    final postulada = _appliedJobIds.contains(v.id);
+    final sal = v.salario;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedJobId = v.id),
+        child: Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: seleccionada ? _vInk : MpTokens.lightBorder,
+              width: seleccionada ? 1.5 : 1,
+            ),
+            boxShadow: seleccionada
+                ? const [BoxShadow(color: _vInk, offset: Offset(0, 5))]
+                : const [],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  width: 150,
+                  color: color,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _vLogo(v, 52),
+                      const SizedBox(height: 18),
+                      Text(
+                        sal.isEmpty ? tr('A convenir') : sal,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: MpTokens.serif,
+                          fontSize: sal.length > 10 ? 20 : 30,
+                          height: 1,
+                          color: _vInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    v.puesto,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontFamily: MpTokens.serif,
+                                      fontSize: 28,
+                                      height: 1.02,
+                                      letterSpacing: -0.5,
+                                      color: _vInk,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    [v.empresa, if (v.ubicacion.isNotEmpty) v.ubicacion]
+                                        .join(' · '),
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: MpTokens.lightTextSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            _vRedondo(
+                              guardada
+                                  ? CupertinoIcons.bookmark_fill
+                                  : CupertinoIcons.bookmark,
+                              () => _toggleSaved(v.id),
+                              activo: guardada,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            if (v.modalidad.isNotEmpty) _vEtiqueta(v.modalidad, 0),
+                            for (var i = 0; i < v.etiquetas.take(4).length; i++)
+                              _vEtiqueta(v.etiquetas[i], i + 1),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Text(
+                              v.publicada,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: Color(0xFF6B7585),
+                              ),
+                            ),
+                            if (v.match != null) ...[
+                              const SizedBox(width: 10),
+                              Text(
+                                tr('{1}% match', {'1': v.match}),
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF0E7A4F),
+                                ),
+                              ),
+                            ],
+                            const Spacer(),
+                            _vPildora(
+                              postulada ? tr('Ya te postulaste') : '${tr('Postularme')} →',
+                              postulada
+                                  ? null
+                                  : () => _applyToJob(v.id, v.puesto),
+                              lleno: seleccionada && !postulada,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _vEtiqueta(String t, int i) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        decoration: BoxDecoration(
+          color: _vSuaves[i % _vSuaves.length],
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          t,
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: _vInk,
+          ),
+        ),
+      );
+
+  Widget _vRedondo(IconData icon, VoidCallback onTap, {bool activo = false}) =>
+      MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: activo ? const Color(0xFFFFF4D6) : null,
+              shape: BoxShape.circle,
+              border: Border.all(color: _vInk, width: 1.5),
+            ),
+            child: Icon(icon, size: 16, color: _vInk),
+          ),
+        ),
+      );
+
+  Widget _vPildora(String label, VoidCallback? onTap,
+      {bool lleno = false, double alto = 42, bool expandir = false}) {
+    return MouseRegion(
+      cursor: onTap == null ? SystemMouseCursors.basic : SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: alto,
+          width: expandir ? double.infinity : null,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: onTap == null
+                ? const Color(0xFFF4F5F7)
+                : (lleno ? _vInk : const Color(0xFFFFFFFF)),
+            borderRadius: BorderRadius.circular(999),
+            border: lleno || onTap == null
+                ? null
+                : Border.all(color: _vInk, width: 1.5),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: onTap == null
+                  ? MpTokens.lightTextSecondary
+                  : (lleno ? const Color(0xFFFFFFFF) : _vInk),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _vDetalle(Map<String, dynamic> job, Color color) {
+    final v = _vista(job);
+    final guardada = _savedJobIds.contains(v.id);
+    final postulada = _appliedJobIds.contains(v.id);
+    Widget dato(String k, String val) => Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF4F5F7),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(k,
+                  style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7585))),
+              const SizedBox(height: 2),
+              Text(
+                val.isEmpty ? '—' : val,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: _vInk,
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _vInk, width: 1.5),
+        boxShadow: const [BoxShadow(color: _vInk, offset: Offset(0, 6))],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            color: color,
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _vLogo(v, 56),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            v.empresa,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: _vInk,
+                            ),
+                          ),
+                          if (v.ubicacion.isNotEmpty)
+                            Text(
+                              v.ubicacion,
+                              style: const TextStyle(fontSize: 13, color: _vInk),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  v.puesto,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 40,
+                    height: 1,
+                    letterSpacing: -0.8,
+                    color: _vInk,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 2.6,
+                  children: [
+                    dato(tr('Sueldo'), v.salario),
+                    dato(tr('Modalidad'), v.modalidad),
+                    dato(tr('Lugar'), v.ubicacion),
+                    dato(tr('Publicada'), v.publicada),
+                  ],
+                ),
+                if (v.descripcion.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    v.descripcion,
+                    maxLines: 5,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, height: 1.55, color: _vInk),
+                  ),
+                ],
+                if (v.etiquetas.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (var i = 0; i < v.etiquetas.take(6).length; i++)
+                        _vEtiqueta(v.etiquetas[i], i + 1),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 18),
+                _vPildora(
+                  postulada
+                      ? tr('Ya te postulaste')
+                      : '🎥 ${tr('Postularme con mi video')} →',
+                  postulada ? null : () => _applyToJob(v.id, v.puesto),
+                  lleno: true,
+                  alto: 48,
+                  expandir: true,
+                ),
+                const SizedBox(height: 10),
+                _vPildora(
+                  guardada ? tr('Vacante guardada') : tr('Guardar vacante'),
+                  () => _toggleSaved(v.id),
+                  alto: 48,
+                  expandir: true,
+                ),
+                const SizedBox(height: 10),
+                _vPildora(
+                  tr('Ver ficha completa'),
+                  () => _abrirDetalle(job),
+                  alto: 48,
+                  expandir: true,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _vCerca() {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: _abrirCerca,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFDDF6EA),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFFFF),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Text('🏢', style: TextStyle(fontSize: 18)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('Empresas cerca tuyo'),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: _vInk,
+                      ),
+                    ),
+                    Text(
+                      _detalleCerca(),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFF1E3A2E),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                '${tr('Ver')} →',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: _vInk,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
