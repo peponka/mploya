@@ -907,7 +907,7 @@ class _DesktopShell extends StatelessWidget {
         // Alertas y Herramientas (empresa) traen su propio bloque azul con
         // el título (26/11/2026).
         currentIndex != 3 &&
-        !(accountType == 'empresa' && currentIndex == 8);
+        !(accountType == 'empresa' && (currentIndex == 8 || currentIndex == 4));
 
     return ColoredBox(
       color: d.page,
