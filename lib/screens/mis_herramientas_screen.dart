@@ -25,6 +25,8 @@ import '../widgets/web_ui.dart';
 import '../services/my_profile_service.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
+import '../widgets/candidato/cand_pagina.dart';
+import '../widgets/candidato/cand_ui.dart' show candFormatoDe, CandFormato;
 import '../config/features.dart';
 
 /// Pantalla privada del usuario: todas las herramientas que usa él mismo,
@@ -44,6 +46,9 @@ class MisHerramientasScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!_isCompany && candFormatoDe(context) == CandFormato.desktop) {
+      return _HerramientasDesk(profile: profile, isAdmin: isAdmin);
+    }
     final wide = isWebWide(context);
     final sections = _isCompany ? _companySections(context) : _candidateSections(context);
 
@@ -537,4 +542,570 @@ class ConfidentialModeCardState extends State<ConfidentialModeCard> {
       ),
     );
   }
+}
+
+// ── Compu del candidato (muestra aprobada 26/11/2026) ────────────────────────
+
+class _Herramienta {
+  const _Herramienta(this.emoji, this.titulo, this.detalle, this.onTap,
+      {this.ia = false});
+  final String emoji;
+  final String titulo;
+  final String detalle;
+  final VoidCallback onTap;
+  final bool ia;
+}
+
+class _Grupo {
+  const _Grupo(this.titulo, this.bajada, this.fondo, this.tinta, this.items);
+  final String titulo;
+  final String bajada;
+  final Color fondo;
+  final Color tinta;
+  final List<_Herramienta> items;
+}
+
+class _HerramientasDesk extends StatefulWidget {
+  const _HerramientasDesk({required this.profile, required this.isAdmin});
+  final NexUser profile;
+  final bool isAdmin;
+
+  @override
+  State<_HerramientasDesk> createState() => _HerramientasDeskState();
+}
+
+class _HerramientasDeskState extends State<_HerramientasDesk> {
+  final _buscador = TextEditingController();
+  String _q = '';
+  late bool _confidencial = widget.profile.accountType == 'confidencial' ||
+      widget.profile.accountType == 'stealth';
+  bool _cambiandoModo = false;
+
+  @override
+  void dispose() {
+    _buscador.dispose();
+    super.dispose();
+  }
+
+  void _ir(Widget w) =>
+      Navigator.of(context).push(CupertinoPageRoute(builder: (_) => w));
+
+  Future<void> _modo(bool confidencial) async {
+    if (confidencial == _confidencial || _cambiandoModo) return;
+    setState(() => _cambiandoModo = true);
+    try {
+      await setMyCandidatePrivacy(confidencial);
+      if (mounted) setState(() => _confidencial = confidencial);
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(e, st,
+          reason: 'mis_herramientas_screen: modo compu', fatal: false);
+    } finally {
+      if (mounted) setState(() => _cambiandoModo = false);
+    }
+  }
+
+  List<_Grupo> get _grupos {
+    final p = widget.profile;
+    return [
+      _Grupo(tr('Mostrate'), tr('Tu carta de presentación'),
+          const Color(0xFFFFF4D6), const Color(0xFF7A4B00), [
+        _Herramienta('🎥', tr('Actualizar mi video'),
+            tr('Grabá o reemplazá tu video de 1 minuto'),
+            () => _ir(const OnboardingPitchScreen(isCompany: false))),
+        _Herramienta('📄', tr('CV con IA'), tr('Un CV de respaldo automático'),
+            () => _ir(const ResumeBuilderScreen()),
+            ia: true),
+      ]),
+      _Grupo(tr('Que te descubran'), tr('Aparecé ante más empresas'),
+          const Color(0xFFE8F0FF), MpTokens.primary, [
+        _Herramienta('🚀', tr('Impulsar mi perfil'),
+            tr('Aparecé primero en el feed'),
+            () => _ir(const BoostProfileScreen(isCompany: false))),
+        _Herramienta('👀', tr('Quién vio mi perfil'),
+            tr('Empresas que te miraron'),
+            () => _ir(const ProfileViewersScreen())),
+        _Herramienta('📊', tr('Estadísticas'), tr('Vistas y alcance de tu perfil'),
+            () => _ir(const ProfileAnalyticsDashboardScreen())),
+        _Herramienta('🔖', tr('Guardados'),
+            tr('Empresas y ofertas que marcaste'),
+            () => _ir(const SavedProfilesScreen())),
+      ]),
+      _Grupo(tr('Preparate y crecé'), tr('Llegá listo a la entrevista'),
+          const Color(0xFFDDF6EA), const Color(0xFF0F7A4F), [
+        _Herramienta('✅', tr('Validá tus habilidades'),
+            tr('Certificalas con IA'), () => _ir(const SkillAssessmentScreen()),
+            ia: true),
+        _Herramienta('🎤', tr('Practicá entrevistas'),
+            tr('Simulá una entrevista con IA'),
+            () => _ir(InterviewPrepScreen(
+                  jobTitle: p.headline,
+                  candidateSkills: p.skills,
+                )),
+            ia: true),
+        _Herramienta('🏆', tr('Desafío de video'),
+            tr('Mejorá tu video con desafíos'),
+            () => _ir(const PitchChallengeScreen())),
+      ]),
+      _Grupo(tr('Conectá'), tr('Hacé crecer tu red'), const Color(0xFFEDE7FF),
+          const Color(0xFF5B21B6), [
+        _Herramienta('🤝', tr('Invitá y sumá contactos'),
+            tr('Compartí Mploya con tu red'), () => _ir(const ReferralScreen())),
+      ]),
+    ];
+  }
+
+  static String _plano(String s) {
+    const de = 'áéíóúüñ';
+    const a = 'aeiouun';
+    final b = StringBuffer();
+    for (final ch in s.toLowerCase().split('')) {
+      final i = de.indexOf(ch);
+      b.write(i >= 0 ? a[i] : ch);
+    }
+    return b.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _plano(_q.trim());
+    final grupos = _grupos
+        .map((g) => _Grupo(
+              g.titulo,
+              g.bajada,
+              g.fondo,
+              g.tinta,
+              q.isEmpty
+                  ? g.items
+                  : g.items
+                      .where((h) =>
+                          _plano('${h.titulo} ${h.detalle} ${g.titulo}')
+                              .contains(q))
+                      .toList(),
+            ))
+        .where((g) => g.items.isNotEmpty)
+        .toList();
+
+    return CandPaginaCompu(
+      titulo: tr('Mis herramientas'),
+      anchoMax: 1304,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _hero(),
+          const SizedBox(height: 20),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 7, child: _tarjetaModo()),
+                const SizedBox(width: 20),
+                Expanded(flex: 4, child: _tarjetaBoost()),
+              ],
+            ),
+          ),
+          const SizedBox(height: 36),
+          Text(
+            q.isEmpty ? tr('Por lo que necesitás') : tr('Lo que encontramos'),
+            style: const TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 32,
+              letterSpacing: -0.6,
+              color: cpInk,
+            ),
+          ),
+          const SizedBox(height: 16),
+          if (grupos.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(28),
+              decoration: cpTarjeta(),
+              child: Text(
+                tr('No encontramos herramientas con "{1}". Probá con otra palabra.',
+                    {'1': _q.trim()}),
+                style: const TextStyle(fontSize: 15, color: cpTexto2),
+              ),
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < grupos.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 18),
+                  Expanded(child: _grupo(grupos[i])),
+                ],
+                for (var i = grupos.length; i < 4; i++) ...[
+                  const SizedBox(width: 18),
+                  const Expanded(child: SizedBox.shrink()),
+                ],
+              ],
+            ),
+          const SizedBox(height: 28),
+          _cuenta(),
+        ],
+      ),
+    );
+  }
+
+  Widget _hero() {
+    Widget carta(Color c, String emoji, double angulo) => Transform.rotate(
+          angle: angulo,
+          child: Container(
+            width: 150,
+            height: 200,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: c,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Text(emoji, style: const TextStyle(fontSize: 46)),
+          ),
+        );
+
+    return Container(
+      height: 226,
+      decoration: BoxDecoration(
+        color: MpTokens.primary,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+              right: 170, top: 22, child: carta(cpAmarillo, '🎥', -0.12)),
+          Positioned(right: 30, top: 40, child: carta(cpVerde, '✨', 0.08)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(40, 34, 40, 34),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('Mis herramientas'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 48,
+                    height: 1,
+                    letterSpacing: -1,
+                    color: Color(0xFFFFFFFF),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  tr('Todo lo que usás para mostrarte y crecer, en un solo lugar.'),
+                  style: const TextStyle(
+                      fontSize: 17, color: Color(0xE6FFFFFF)),
+                ),
+                const Spacer(),
+                Container(
+                  width: 700,
+                  height: 56,
+                  padding: const EdgeInsets.fromLTRB(20, 0, 6, 0),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: cpInk, width: 1.5),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(CupertinoIcons.search,
+                          size: 18, color: MpTokens.lightTextTertiary),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: CupertinoTextField(
+                          controller: _buscador,
+                          placeholder: tr('¿Qué querés hacer? Ej.: "practicar una entrevista"'),
+                          placeholderStyle: const TextStyle(
+                              fontSize: 16, color: MpTokens.lightTextTertiary),
+                          style: const TextStyle(fontSize: 16, color: cpInk),
+                          decoration: null,
+                          padding: EdgeInsets.zero,
+                          onChanged: (v) => setState(() => _q = v),
+                        ),
+                      ),
+                      if (_q.isNotEmpty)
+                        cpClic(
+                          onTap: () {
+                            _buscador.clear();
+                            setState(() => _q = '');
+                          },
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: const BoxDecoration(
+                              color: cpInk,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(CupertinoIcons.xmark,
+                                size: 16, color: Color(0xFFFFFFFF)),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tarjetaModo() {
+    Widget seg(String t, bool valor) {
+      final on = _confidencial == valor;
+      return cpClic(
+        onTap: _cambiandoModo ? null : () => _modo(valor),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          decoration: BoxDecoration(
+            color: on ? cpInk : null,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            t,
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: on ? const Color(0xFFFFFFFF) : cpTexto2,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: cpTarjeta(poster: true),
+      child: Row(
+        children: [
+          cpIcono('🕶️', fondo: const Color(0xFFEDE7FF), tam: 56),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  tr('Modo de tu perfil'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 26,
+                    color: cpInk,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _confidencial
+                      ? tr('Confidencial: tu identidad queda oculta y solo te ven las empresas que te desbloquean.')
+                      : tr('Normal: las empresas ven tu nombre y tu foto. Pasá a Confidencial si hoy trabajás en otro lado.'),
+                  style: const TextStyle(
+                      fontSize: 14, height: 1.45, color: cpTexto2),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          _cambiandoModo
+              ? const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 40),
+                  child: CupertinoActivityIndicator(),
+                )
+              : Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F5F7),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      seg(tr('Normal'), false),
+                      seg(tr('Confidencial'), true),
+                    ],
+                  ),
+                ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tarjetaBoost() => Container(
+        padding: const EdgeInsets.all(22),
+        decoration: cpTarjeta(poster: true, color: cpAmarillo),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '🚀 ${tr('Boost tu perfil')}',
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 26,
+                      color: cpInk,
+                    ),
+                  ),
+                  Text(
+                    tr('Aparecé primero ante las empresas.'),
+                    style: const TextStyle(
+                        fontSize: 14, color: Color(0xFF3A2A00)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            cpPildora('${tr('Ver Boost')} →',
+                () => _ir(const BoostProfileScreen(isCompany: false)),
+                lleno: true),
+          ],
+        ),
+      );
+
+  Widget _grupo(_Grupo g) => Container(
+        decoration: cpTarjeta(),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              color: g.fondo,
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    g.titulo,
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 26,
+                      color: cpInk,
+                    ),
+                  ),
+                  Text(
+                    g.bajada,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: g.tinta,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            for (var i = 0; i < g.items.length; i++)
+              cpClic(
+                onTap: g.items[i].onTap,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(18, 14, 14, 14),
+                  decoration: BoxDecoration(
+                    border: i == 0
+                        ? null
+                        : const Border(
+                            top: BorderSide(color: Color(0xFFEDEEF1))),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: g.fondo,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(g.items[i].emoji,
+                            style: const TextStyle(fontSize: 18)),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    g.items[i].titulo,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: cpInk,
+                                    ),
+                                  ),
+                                ),
+                                if (g.items[i].ia) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6, vertical: 1),
+                                    decoration: BoxDecoration(
+                                      color: cpInk,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: const Text(
+                                      'IA',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w800,
+                                        color: Color(0xFFFFFFFF),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              g.items[i].detalle,
+                              style: const TextStyle(
+                                  fontSize: 13, color: cpTexto2),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(CupertinoIcons.chevron_right,
+                          size: 15, color: Color(0xFF9AA1AD)),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+
+  Widget _cuenta() => Container(
+        padding: const EdgeInsets.fromLTRB(22, 16, 16, 16),
+        decoration: cpTarjeta(),
+        child: Row(
+          children: [
+            Text(
+              '⚙️ ${tr('Cuenta')}',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: cpInk,
+              ),
+            ),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Text(
+                tr('Privacidad, notificaciones, idioma y cerrar sesión'),
+                style: const TextStyle(fontSize: 14, color: cpTexto2),
+              ),
+            ),
+            if (widget.isAdmin) ...[
+              cpPildora(tr('Panel de administración'),
+                  () => _ir(const AdminDashboardScreen()),
+                  alto: 44),
+              const SizedBox(width: 10),
+            ],
+            cpPildora('${tr('Configuración')} →',
+                () => _ir(const SettingsScreen()),
+                alto: 44),
+          ],
+        ),
+      );
 }
