@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/ds/mp_nav.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
@@ -270,7 +271,7 @@ class _HeadhunterTalentPoolScreenState
     );
   }
 
-  Widget _deskPersona(Map<String, dynamic> row, int i) {
+  Widget _deskPersona(Map<String, dynamic> row, int i, {bool compacto = false}) {
     final name = (row['pin_name'] ?? row['name'] ?? tr('Talento')).toString();
     final headline = (row['pin_headline'] ?? row['headline'] ?? '').toString();
     final avatar = row['avatar_url']?.toString() ?? '';
@@ -283,22 +284,24 @@ class _HeadhunterTalentPoolScreenState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: 124,
+            height: compacto ? 92 : 124,
             child: Stack(
               children: [
                 Positioned(
                   left: 0,
                   right: 0,
                   top: 0,
-                  height: 92,
+                  height: compacto ? 64 : 92,
                   child: Container(
                     color: hhPoster[i % hhPoster.length],
                     alignment: Alignment.topRight,
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(compacto ? 8 : 12),
                     child: distance == null
                         ? null
                         : hhChip(
-                            '📍 ${tr('a {1} km de Asunción', {'1': distance.round()})}',
+                            compacto
+                                ? '📍 ${distance.round()} km'
+                                : '📍 ${tr('a {1} km de Asunción', {'1': distance.round()})}',
                             const Color(0xEBFFFFFF),
                             cpInk),
                   ),
@@ -307,22 +310,26 @@ class _HeadhunterTalentPoolScreenState
                   left: 16,
                   bottom: 0,
                   child: hhAvatar(name,
-                      foto: avatar, tam: 68, fondo: hhSuaves[i % hhSuaves.length]),
+                      foto: avatar,
+                      tam: compacto ? 52 : 68,
+                      fondo: hhSuaves[i % hhSuaves.length]),
                 ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+            padding: compacto
+                ? const EdgeInsets.fromLTRB(12, 8, 12, 12)
+                : const EdgeInsets.fromLTRB(18, 10, 18, 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 25,
+                        fontSize: compacto ? 18 : 25,
                         height: 1.05,
                         color: cpInk)),
                 Text(
@@ -330,11 +337,15 @@ class _HeadhunterTalentPoolScreenState
                       .join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13.5, color: Color(0xFF6B7585)),
+                  style: TextStyle(
+                      fontSize: compacto ? 12 : 13.5,
+                      color: const Color(0xFF6B7585)),
                 ),
-                const SizedBox(height: 14),
-                cpPildora('${tr('Ver perfil y video')} →', () => _openProfile(row),
-                    alto: 42),
+                SizedBox(height: compacto ? 10 : 14),
+                cpPildora(
+                    compacto ? tr('Ver perfil') : '${tr('Ver perfil y video')} →',
+                    () => _openProfile(row),
+                    alto: compacto ? 36 : 42),
               ],
             ),
           ),
@@ -346,6 +357,110 @@ class _HeadhunterTalentPoolScreenState
   @override
   Widget build(BuildContext context) {
     if (MpShellScope.isDesktop(context)) return _desk();
+    return _movil();
+  }
+
+  // ── Celular (boceto 49, aprobado 26/11/2026) ────────────────────────────
+  Widget _movil() {
+    final filas = _visibleRows;
+    final abajo = MpBottomNav.totalHeight(context) + 16;
+    return ColoredBox(
+      color: cpFondo,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(
+            18, MediaQuery.paddingOf(context).top + 8, 18, abajo),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: MpTokens.primary,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(tr('Talent Pool'),
+                    style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 32,
+                        height: 1,
+                        color: Color(0xFFFFFFFF))),
+                const SizedBox(height: 4),
+                Text(tr('Talento público de Mploya.'),
+                    style: const TextStyle(
+                        fontSize: 13, color: Color(0xE6FFFFFF))),
+                const SizedBox(height: 12),
+                hhBuscador(
+                  controller: _searchController,
+                  placeholder: tr('Nombre o especialidad'),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              hhChip('🔒 ${tr('Privacidad')}', const Color(0xFFEDE7FF),
+                  const Color(0xFF5B21B6)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(tr('Los perfiles confidenciales no aparecen.'),
+                    style: const TextStyle(fontSize: 11.5, color: cpTexto2)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.all(40),
+              child: Center(child: CupertinoActivityIndicator()),
+            )
+          else if (_error || filas.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(22),
+              decoration: cpTarjeta(),
+              child: Column(
+                children: [
+                  cpIcono(_error ? '⚠️' : '👥',
+                      tam: 50, fondo: const Color(0xFFE8F0FF)),
+                  const SizedBox(height: 10),
+                  Text(
+                    _error
+                        ? tr('No pudimos cargar el Talent Pool')
+                        : (_query.isEmpty
+                            ? tr('No hay talento público en esta zona')
+                            : tr('No encontramos coincidencias')),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        fontFamily: MpTokens.serif, fontSize: 22, color: cpInk),
+                  ),
+                ],
+              ),
+            )
+          else
+            LayoutBuilder(builder: (context, c) {
+              const gap = 10.0;
+              final w = (c.maxWidth - gap) / 2;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (var i = 0; i < filas.length; i++)
+                    SizedBox(
+                        width: w,
+                        child: _deskPersona(filas[i], i, compacto: true)),
+                ],
+              );
+            }),
+        ],
+      ),
+    );
+  }
+
+  // Versión anterior de celular (se deja por si hay que volver atrás).
+  // ignore: unused_element
+  Widget _movilAnterior(BuildContext context) {
     final rows = _visibleRows;
     return MpSurface(
       style: MpSurfaceStyle.light,

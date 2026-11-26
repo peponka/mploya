@@ -958,8 +958,8 @@ class _ProfileShell extends StatelessWidget {
 
     // Perfil PROPIO de headhunter en compu (muestra aprobada 26/11/2026).
     if (isOwnProfile &&
-        profile.accountType.toLowerCase() == 'headhunter' &&
-        MpShellScope.isDesktop(context)) {
+        profile.accountType.toLowerCase() == 'headhunter') {
+      // Compu y celular (boceto 49).
       return CupertinoPageScaffold(
         backgroundColor: cpFondo,
         child: _HhPerfilDesk(
@@ -969,6 +969,7 @@ class _ProfileShell extends StatelessWidget {
           onOpenVideoPitch: onOpenVideoPitch,
           onPickAvatar: onPickAvatar,
           onShare: onShare,
+          movil: !MpShellScope.isDesktop(context),
         ),
       );
     }

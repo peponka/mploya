@@ -3352,6 +3352,7 @@ class _HhPerfilDesk extends StatefulWidget {
     required this.onOpenVideoPitch,
     required this.onPickAvatar,
     required this.onShare,
+    this.movil = false,
   });
 
   final NexUser profile;
@@ -3360,6 +3361,7 @@ class _HhPerfilDesk extends StatefulWidget {
   final VoidCallback onOpenVideoPitch;
   final VoidCallback onPickAvatar;
   final VoidCallback onShare;
+  final bool movil;
 
   @override
   State<_HhPerfilDesk> createState() => _HhPerfilDeskState();
@@ -3391,8 +3393,300 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
   void _ir(Widget w) =>
       Navigator.of(context).push(CupertinoPageRoute(builder: (_) => w));
 
+  // ── Celular (boceto 49, aprobado 26/11/2026) ────────────────────────────
+  Widget _movil(BuildContext context) {
+    final tieneVideo = (p.videoUrl ?? '').trim().isNotEmpty;
+    final consultora = (p.company ?? '').trim();
+    final ubicacion = (p.location ?? '').trim();
+    final about = (p.about ?? '').trim();
+    final top = MediaQuery.paddingOf(context).top;
+    final ini = p.name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((e) => e.isNotEmpty)
+        .take(2)
+        .map((e) => e[0].toUpperCase())
+        .join();
+    final foto = (p.avatarUrl ?? '').isNotEmpty;
+
+    Widget carta(Color c, double a) => Transform.rotate(
+          angle: a,
+          child: Container(
+            width: 80,
+            height: 100,
+            decoration: BoxDecoration(
+                color: c, borderRadius: BorderRadius.circular(16)),
+          ),
+        );
+    Widget numero(int? n, String t, Color c) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            decoration: BoxDecoration(
+                color: c, borderRadius: BorderRadius.circular(16)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(n == null ? '–' : '$n',
+                    style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 28,
+                        height: 1,
+                        color: cpInk)),
+                Text(t,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: cpInk)),
+              ],
+            ),
+          ),
+        );
+    Widget fila(String a, String b, bool primera) => Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            border: primera
+                ? null
+                : const Border(top: BorderSide(color: Color(0xFFEEF0F3))),
+          ),
+          child: Row(
+            children: [
+              Text(a,
+                  style: const TextStyle(
+                      fontSize: 13, color: Color(0xFF6B7585))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(b,
+                    textAlign: TextAlign.right,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: cpInk)),
+              ),
+            ],
+          ),
+        );
+    final datos = <(String, String)>[
+      if (consultora.isNotEmpty) (tr('Consultora'), consultora),
+      if (p.headline.trim().isNotEmpty) (tr('Especialidad'), p.headline.trim()),
+      if (ubicacion.isNotEmpty) (tr('Ubicación'), ubicacion),
+    ];
+    final banda = 96.0 + top;
+
+    return ListView(
+      padding: EdgeInsets.only(bottom: MpBottomNav.totalHeight(context) + 16),
+      children: [
+        SizedBox(
+          height: banda + 44,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: banda,
+                child: ClipRect(
+                  child: ColoredBox(
+                    color: MpTokens.primary,
+                    child: Stack(children: [
+                      Positioned(
+                          right: 90,
+                          top: top + 14,
+                          child: carta(cpAmarillo, -0.1)),
+                      Positioned(
+                          right: -12,
+                          top: top + 8,
+                          child: carta(cpVioleta, 0.14)),
+                    ]),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 16,
+                top: top + 10,
+                child: cpCirculo(CupertinoIcons.gear, widget.onOpenSettings,
+                    etiqueta: tr('Configuración'),
+                    fondo: const Color(0xFFFFFFFF)),
+              ),
+              Positioned(
+                left: 18,
+                top: banda - 44,
+                child: GestureDetector(
+                  onTap: widget.onPickAvatar,
+                  child: Container(
+                    width: 88,
+                    height: 88,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE8F0FF),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: cpInk, width: 3),
+                      boxShadow: const [
+                        BoxShadow(color: cpInk, offset: Offset(0, 5))
+                      ],
+                      image: foto
+                          ? DecorationImage(
+                              image: NetworkImage(p.avatarUrl!),
+                              fit: BoxFit.cover)
+                          : null,
+                    ),
+                    child: foto
+                        ? null
+                        : Text(ini.isEmpty ? '?' : ini,
+                            style: const TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w800,
+                                color: MpTokens.primary)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(p.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 32,
+                      height: 1.05,
+                      letterSpacing: -0.6,
+                      color: cpInk)),
+              Text(
+                [tr('Headhunter'), if (consultora.isNotEmpty) consultora]
+                    .join(' · '),
+                style: const TextStyle(fontSize: 14, color: cpTexto2),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  hhChip('⭐ ${tr('Plan Headhunter')}', cpInk,
+                      const Color(0xFFFFFFFF)),
+                  if (ubicacion.isNotEmpty)
+                    hhChip('📍 $ubicacion', const Color(0xFFDDF6EA),
+                        const Color(0xFF065F46)),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                      child: cpPildora('✎ ${tr('Editar perfil')}',
+                          widget.onOpenEdit,
+                          lleno: true, alto: 44)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                      child: cpPildora('↗ ${tr('Compartir')}', widget.onShare,
+                          alto: 44)),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  numero(_colocaciones, tr('colocaciones'), cpAmarillo),
+                  const SizedBox(width: 8),
+                  numero(_activas, tr('búsquedas'), cpVerde),
+                  const SizedBox(width: 8),
+                  numero(_clientes, tr('clientes'), cpVioleta),
+                ],
+              ),
+              if (datos.isNotEmpty || about.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: cpTarjeta(radio: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(tr('Tu carta de presentación'),
+                          style: const TextStyle(
+                              fontFamily: MpTokens.serif,
+                              fontSize: 20,
+                              color: cpInk)),
+                      if (about.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(about,
+                            style: const TextStyle(
+                                fontSize: 13.5, height: 1.45, color: cpTexto2)),
+                      ],
+                      const SizedBox(height: 6),
+                      for (var i = 0; i < datos.length; i++)
+                        fila(datos[i].$1, datos[i].$2, i == 0),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              GestureDetector(
+                onTap: widget.onOpenVideoPitch,
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F0FF),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: cpInk, width: 1.5),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: MpTokens.primary,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(CupertinoIcons.play_fill,
+                            color: Color(0xFFFFFFFF), size: 18),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(tr('Tu video de presentación'),
+                                style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: cpInk)),
+                            Text(
+                                tieneVideo
+                                    ? tr('Publicado')
+                                    : tr('Todavía sin video'),
+                                style: const TextStyle(
+                                    fontSize: 12, color: cpTexto2)),
+                          ],
+                        ),
+                      ),
+                      Text(tieneVideo ? '${tr('Ver')} →' : '${tr('Grabar')} →',
+                          style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: cpInk)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.movil) return _movil(context);
     final tieneVideo = (p.videoUrl ?? '').trim().isNotEmpty;
     final consultora = (p.company ?? '').trim();
     final ubicacion = (p.location ?? '').trim();
