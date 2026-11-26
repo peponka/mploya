@@ -146,6 +146,17 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
   @override
   Widget build(BuildContext context) {
     if (widget.embedded) return _buildEmbedded();
+    // Celular (boceto 48/70): misma conversación que la compu, a pantalla
+    // completa y con botón de volver.
+    return CupertinoPageScaffold(
+      backgroundColor: const Color(0xFFFBFBF9),
+      child: _buildEmbedded(movil: true),
+    );
+  }
+
+  // Versión anterior de celular (se deja por si hay que volver atrás).
+  // ignore: unused_element
+  Widget _movilAnterior(BuildContext context) {
     final authorName = widget.targetUser?.name ?? tr('Talento confidencial');
     final myId = _supabase.auth.currentUser?.id;
     
@@ -226,7 +237,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
 
   String _fechaCorta(DateTime d) => '${d.day} ${tr(_meses[d.month - 1])}';
 
-  Widget _buildEmbedded() {
+  Widget _buildEmbedded({bool movil = false}) {
     final user = widget.targetUser;
     final name = user?.name ?? tr('Talento confidencial');
     final headline = (user?.headline ?? '').trim();
@@ -240,7 +251,10 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
         // Franja de color con nombre y acciones.
         Container(
           color: widget.headerColor,
-          padding: const EdgeInsets.fromLTRB(22, 18, 18, 18),
+          padding: movil
+              ? EdgeInsets.fromLTRB(
+                  14, MediaQuery.paddingOf(context).top + 10, 14, 14)
+              : const EdgeInsets.fromLTRB(22, 18, 18, 18),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -261,9 +275,17 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
               ),
               Row(
                 children: [
+                  if (movil) ...[
+                    _whiteRound(
+                      icon: CupertinoIcons.chevron_back,
+                      label: tr('Volver'),
+                      onTap: () => Navigator.of(context).maybePop(),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                   Container(
-                    width: 52,
-                    height: 52,
+                    width: movil ? 42 : 52,
+                    height: movil ? 42 : 52,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -294,9 +316,9 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Tinos',
-                            fontSize: 30,
+                            fontSize: movil ? 21 : 30,
                             height: 1,
                             letterSpacing: -0.5,
                             color: _ink,
@@ -360,7 +382,9 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                   }
                 }
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(28, 24, 28, 16),
+                  padding: movil
+                      ? const EdgeInsets.fromLTRB(16, 16, 16, 12)
+                      : const EdgeInsets.fromLTRB(28, 24, 28, 16),
                   children: [
                     ...items,
                     const SizedBox(height: 12),
@@ -372,7 +396,11 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
           ),
         ),
         Container(
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+          padding: EdgeInsets.fromLTRB(
+              movil ? 12 : 18,
+              movil ? 10 : 14,
+              movil ? 12 : 18,
+              (movil ? 10 : 14) + (movil ? MediaQuery.paddingOf(context).bottom : 0)),
           decoration: const BoxDecoration(
             color: Colors.white,
             border: Border(top: BorderSide(color: Color(0xFFE2E5EA))),
