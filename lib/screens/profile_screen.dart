@@ -13,7 +13,8 @@ import 'package:flutter/material.dart'
 import 'package:flutter/services.dart' show SystemMouseCursors, MouseCursor;
 import 'package:video_player/video_player.dart';
 import 'boost_profile_screen.dart';
-import '../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
+import '../navigation/main_navigation.dart'
+    show requestEmpresaTabNotifier, currentMainTabNotifier;
 import '../services/headhunter_clients_service.dart';
 import '../services/headhunter_searches_service.dart';
 import '../widgets/ds/mp_desk.dart' show MpShellScope;

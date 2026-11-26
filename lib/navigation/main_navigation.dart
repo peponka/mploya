@@ -145,8 +145,15 @@ class _MainNavigationState extends State<MainNavigation> {
     _accountType == 'empresa'
         ? const EmpresaPerfilScreen()
         : const SizedBox.shrink(),
-    // 5 · Mensajes
-    _accountType == 'empresa' ? const EmpresaMensajesScreen() : _messages,
+    // 5 · Mensajes. El headhunter en la compu usa la bandeja nueva (la de
+    // Empresa: lista, conversación y ficha); en el celular sigue la suya,
+    // porque la cabecera móvil de Empresa trae el acceso "Tu empresa".
+    _accountType == 'empresa' ||
+            (_accountType == 'headhunter' &&
+                kIsWeb &&
+                MediaQuery.sizeOf(context).width >= 980)
+        ? const EmpresaMensajesScreen()
+        : _messages,
     // 6 · Empresa: Vacantes · Headhunter: Búsquedas · Candidato: vacía, porque
     //     sus Vacantes pasaron a la ranura 1 y montar `JobsScreen` dos veces
     //     dispararía dos veces la carga de vacantes.

@@ -1877,6 +1877,13 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
       if (mounted) setState(() => _error = true);
     });
     _c.addListener(_cambio);
+    // La pantalla de perfil vive en un IndexedStack: al cambiar de pestaña
+    // no se destruye, así que el video seguía sonando (p. ej. en Mensajes).
+    currentMainTabNotifier.addListener(_pausarAlSalir);
+  }
+
+  void _pausarAlSalir() {
+    if (_listo && _c.value.isPlaying) _c.pause();
   }
 
   void _cambio() {
@@ -1885,6 +1892,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
 
   @override
   void dispose() {
+    currentMainTabNotifier.removeListener(_pausarAlSalir);
     _c.removeListener(_cambio);
     _c.dispose();
     super.dispose();
@@ -1993,6 +2001,27 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                   ),
                 ),
               ),
+            // Mientras suena, un botón de pausa visible (antes sólo se podía
+            // pausar tocando el video, sin nada que lo indicara).
+            if (sonando)
+              Positioned(
+                right: 16,
+                bottom: 22,
+                child: _clic(
+                  onTap: () => _c.pause(),
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFFFFF),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _pInk, width: 1.5),
+                    ),
+                    child: const Icon(CupertinoIcons.pause_fill,
+                        size: 22, color: _pInk),
+                  ),
+                ),
+              ),
             if (_listo && !sonando)
               Center(
                 child: Container(
@@ -2032,7 +2061,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
               ),
             Positioned(
               left: 22,
-              right: 22,
+              right: 84,
               bottom: 22,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
