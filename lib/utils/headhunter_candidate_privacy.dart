@@ -32,22 +32,18 @@ NexUser protectCandidateForHeadhunter(
     return candidate;
   }
 
+  // 26/11/2026 (Pedro): el headhunter ve al confidencial IGUAL que una
+  // empresa — video, puesto, experiencia, estudios y habilidades a la vista;
+  // lo que lo identifica (nombre, foto, portada, empresa actual) queda oculto
+  // hasta que lo desbloquea pagando, como la empresa. Antes se borraba casi
+  // todo, video incluido, y la tarjeta del feed quedaba vacía.
   final protected = Map<String, dynamic>.from(candidate.toJson())
     ..['name'] = headhunterProtectedCandidateName
-    ..['headline'] = ''
     ..['company'] = null
-    ..['location'] = null
     ..['avatar_url'] = null
     ..['banner_url'] = null
-    ..['video_url'] = null
-    ..['about'] = null
-    ..['experience'] = const <Map<String, dynamic>>[]
-    ..['education'] = const <Map<String, dynamic>>[]
     ..['latitude'] = null
-    ..['longitude'] = null
-    ..['salary_expectation'] = null
-    ..['profile_views'] = 0
-    ..['match_percentage'] = 0;
+    ..['longitude'] = null;
 
   return NexUser.fromJson(protected);
 }

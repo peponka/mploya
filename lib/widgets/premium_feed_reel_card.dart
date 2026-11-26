@@ -11,9 +11,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 
 import '../models/models.dart';
 import '../navigation/main_navigation.dart';
-import '../providers/user_provider.dart';
 import '../theme/mploya_tokens.dart';
-import '../utils/headhunter_candidate_privacy.dart';
 import '../screens/profile_screen.dart';
 import '../services/coach_mark_service.dart';
 import '../services/social_service.dart';
@@ -442,12 +440,6 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     final author = widget.post.author;
     // `valueOrNull` y no `value`: con la sesión en error, `value` relanza la
     // excepción y tira abajo el render de la tarjeta entera.
-    final currentUser = widget.esPreview
-        ? null
-        : ref.watch(currentUserProvider).valueOrNull;
-    final viewerType =
-        (widget.viewerAccountType ?? currentUser?.accountType ?? 'candidato')
-            .toLowerCase();
     final isCompany = author.accountType.toLowerCase() == 'empresa';
     final isHeadhunter = author.accountType.toLowerCase() == 'headhunter';
     // Sin match calculado no se dibuja el badge. Antes caía en un 82 % fijo:
@@ -474,9 +466,6 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     // (tests, capturas): ahí queda siempre en el fondo violeta de espera.
     final mostrarFondoIdle =
         (author.videoUrl ?? '').isNotEmpty && !_isInitialized && !_hasError;
-    final protectedForHeadhunter =
-        viewerType == 'headhunter' &&
-        isConfidentialAccountType(author.accountType);
 
     // Los cuatro botones de la composición aprobada son Guardar, Match,
     // Comentar y Compartir. Comentar se deja afuera a propósito: no hay
@@ -571,38 +560,9 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _onVideoTap,
-          child: protectedForHeadhunter
-              ? DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF14233A), Color(0xFF24476D)],
-                    ),
-                  ),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          CupertinoIcons.lock_shield_fill,
-                          size: 54,
-                          color: Color(0xFFD6E7F7),
-                        ),
-                        SizedBox(height: 12),
-                        Text(
-                          tr('Identidad protegida'),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : mostrarFondoIdle
+          // 26/11/2026: el confidencial muestra su video también al
+          // headhunter, como a la empresa; sólo se oculta su identidad.
+          child: mostrarFondoIdle
               ? _fondoVideoIdle()
               : ReelVideoBackground(
                   author: author,
@@ -654,7 +614,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
             ],
           )),
         ),
-        if (mostrarFondoIdle || protectedForHeadhunter)
+        if (mostrarFondoIdle)
           const SizedBox.shrink()
         else if (!_hasError && !_isInitialized)
           const Center(
