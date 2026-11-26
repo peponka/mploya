@@ -1273,19 +1273,26 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     ];
     final actual = pasos.indexOf(c.etapa); // -1 = descartado
 
-    final (String accion, VoidCallback onAccion) = switch (c.etapa) {
-      EtapaPipeline.nuevos => (
-          tr('Pasar a "Visto"'),
-          () => _moverEtapa(c, nombre),
-        ),
-      EtapaPipeline.vistos => (
-          tr('Invitar a entrevista'),
-          () => _moverEtapa(c, nombre),
-        ),
-      EtapaPipeline.entrevista => (tr('Hacer una oferta'), () => _oferta(c, nombre)),
-      EtapaPipeline.oferta => (tr('Ver la oferta'), () => _oferta(c, nombre)),
-      _ => (tr('Ver historial'), () => _verHistorial(c)),
-    };
+    final String accion;
+    final VoidCallback onAccion;
+    switch (c.etapa) {
+      case EtapaPipeline.nuevos:
+        accion = tr('Pasar a "Visto"');
+        onAccion = () => _moverEtapa(c, nombre);
+      case EtapaPipeline.vistos:
+        accion = tr('Invitar a entrevista');
+        onAccion = () => _moverEtapa(c, nombre);
+      case EtapaPipeline.entrevista:
+        accion = tr('Hacer una oferta');
+        onAccion = () => _oferta(c, nombre);
+      case EtapaPipeline.oferta:
+        accion = tr('Ver la oferta');
+        onAccion = () => _oferta(c, nombre);
+      case EtapaPipeline.contratados:
+      case EtapaPipeline.descartados:
+        accion = tr('Ver historial');
+        onAccion = () => _verHistorial(c);
+    }
 
     final avatarUrl = c.usuario.avatarUrl;
     final tieneFoto = !confidencial && (avatarUrl?.isNotEmpty ?? false);

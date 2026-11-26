@@ -4,6 +4,7 @@ import '../utils/headhunter_candidate_privacy.dart';
 import 'package:flutter/cupertino.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 import '../models/models.dart';

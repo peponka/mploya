@@ -4,6 +4,7 @@ import '../widgets/ds/adaptive_sheet.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 import '../services/auth_service.dart';
