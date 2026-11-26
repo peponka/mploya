@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -284,18 +285,11 @@ Responde SOLO en JSON válido:
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(tr('CV con IA')),
-        previousPageTitle: 'Perfil',
-        trailing: CupertinoButton(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('CV con IA'), acciones: [CupertinoButton(
           padding: EdgeInsets.zero,
           child: const Icon(CupertinoIcons.share, size: 20),
           onPressed: () { HapticFeedback.mediumImpact(); _copyResume(); },
-        ),
-      ),
-      child: _loading
+        )]), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: _loading
           ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : _profile == null
               ? _emptyState()
@@ -315,8 +309,7 @@ Responde SOLO en JSON válido:
                     _actionButtons(),
                     const SizedBox(height: 100),
                   ],
-                ))),
-    );
+                )))))]),);
   }
 
   Widget _emptyState() => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [

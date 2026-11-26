@@ -44,7 +44,7 @@ class NexTheme {
   static const Color lightSecondary = Color(0xFF3B4556);
   static const Color lightTertiary = Color(0xFF8792A2);
   static const Color lightDivider = shellStroke;
-  static const Color lightNavBar = Color(0xF7FFFFFF);
+  static const Color lightNavBar = Color(0xF2F7F7F4); // fondo cálido mploya.ai
   static const Color lightSurface = Color(0xFFFFFFFF);
 
   static const Color darkBg = Color(0xFF040D1C);

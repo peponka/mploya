@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../services/profile_analytics_service.dart';
@@ -26,10 +27,7 @@ class _ProfileAnalyticsDashboardScreenState extends State<ProfileAnalyticsDashbo
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(middle: Text(tr('Métricas')), previousPageTitle: tr('Perfil')),
-      child: _loading ? const Center(child: CupertinoActivityIndicator(radius: 16))
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Métricas')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: _loading ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : SafeArea(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.all(16), children: [
               // Header
               Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(
@@ -84,8 +82,7 @@ class _ProfileAnalyticsDashboardScreenState extends State<ProfileAnalyticsDashbo
                   ]),
                 ])),
               const SizedBox(height: 100),
-            ])),
-    );
+            ]))))]),);
   }
 
   Widget _kpiCard(String label, String value, IconData icon) => Expanded(child: Container(

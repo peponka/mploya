@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:mploya/models/models.dart';
@@ -1354,23 +1355,7 @@ class _CandidateProfileFormScreenState
           _headlineController.text.trim().isNotEmpty ||
           _aboutController.text.trim().isNotEmpty ||
           _selectedSkills.isNotEmpty,
-      child: CupertinoPageScaffold(
-        backgroundColor: widget.isEditing
-            ? MpSurfaceStyle.light.bg
-            : const Color(0xFFFFFBF7),
-        navigationBar: widget.isEditing
-            ? CupertinoNavigationBar(
-                backgroundColor: MpSurfaceStyle.light.bg,
-                border: null,
-                middle: Text(tr('Editar perfil')),
-                leading: CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: const Icon(CupertinoIcons.chevron_back),
-                ),
-              )
-            : null,
-        child: _isLoading
+      child: CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Editar perfil')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: _isLoading
             ? const Center(child: CupertinoActivityIndicator(radius: 16))
             : widget.isEditing
             ? MpSurface(
@@ -1404,8 +1389,7 @@ class _CandidateProfileFormScreenState
                   isBusy: _isLoading,
                 ),
                 child: _buildStepContent(),
-              ),
-      ),
+              )))]),),
     );
   }
 }

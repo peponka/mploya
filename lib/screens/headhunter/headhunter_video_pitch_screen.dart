@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/candidato/cand_pagina.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:video_player/video_player.dart';
 
@@ -155,14 +156,7 @@ class _HeadhunterVideoPitchScreenState
       child: Builder(
         builder: (context) {
           final s = context.mp;
-          return CupertinoPageScaffold(
-            backgroundColor: s.bg,
-            navigationBar: CupertinoNavigationBar(
-              middle: Text(tr('Tu video de presentación')),
-              previousPageTitle: tr('Perfil'),
-              backgroundColor: s.card,
-              border: null,
-              trailing: _data.hasVideo && !_loading
+          return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Tu video de presentación'), acciones: [_data.hasVideo && !_loading
                   ? CupertinoButton(
                       padding: EdgeInsets.zero,
                       onPressed: _remove,
@@ -170,14 +164,11 @@ class _HeadhunterVideoPitchScreenState
                           ? const CupertinoActivityIndicator()
                           : const Icon(CupertinoIcons.trash, size: 20),
                     )
-                  : null,
-            ),
-            child: SafeArea(
+                  : null]), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
               child: _loading
                   ? const Center(child: CupertinoActivityIndicator(radius: 15))
                   : _body(context),
-            ),
-          );
+            )))]),);
         },
       ),
     );
@@ -393,13 +384,7 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
   Widget build(BuildContext context) {
     final controller = _controller;
     final ready = controller?.value.isInitialized == true;
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.black,
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(tr('Video de presentación')),
-        backgroundColor: CupertinoColors.black,
-      ),
-      child: Center(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Video de presentación')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: Center(
         child: _error
             ? Text(
                 tr('No pudimos reproducir el video.'),
@@ -418,7 +403,6 @@ class _VideoPlayerPageState extends State<_VideoPlayerPage> {
                   child: VideoPlayer(controller),
                 ),
               ),
-      ),
-    );
+      )))]),);
   }
 }

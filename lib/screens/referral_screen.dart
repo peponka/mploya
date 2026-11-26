@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -28,10 +29,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(middle: Text(tr('Invitar amigos')), previousPageTitle: tr('Atrás')),
-      child: _loading ? const Center(child: CupertinoActivityIndicator(radius: 16))
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Invitar amigos')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: _loading ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : SafeArea(child: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
               // Header
               Container(padding: const EdgeInsets.all(24), decoration: BoxDecoration(
@@ -86,7 +84,6 @@ class _ReferralScreenState extends State<ReferralScreen> {
                   Expanded(child: Text(tr('Cada persona que se suma con tu código hace crecer la comunidad y te da más visibilidad en Mploya.'),
                     style: TextStyle(fontSize: 13, color: Color(0xFF6D4C00), height: 1.3))),
                 ])),
-            ]))),
-    );
+            ])))))]),);
   }
 }

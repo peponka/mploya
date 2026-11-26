@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/safe_profile_query_service.dart';
 import '../widgets/candidato/cand_ui.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import '../widgets/ds/mploya_ds.dart';
 import '../l10n/tr.dart';
 
@@ -220,22 +221,10 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
     // Pantalla empujada (push) desde Mi Perfil, no un destino de tab: usa
     // `CupertinoNavigationBar` con back explícito, el mismo patrón que ya
     // usa `CandidateProfileFormScreen` en modo edición.
-    return CupertinoPageScaffold(
-      backgroundColor: MpSurfaceStyle.light.bg,
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: MpSurfaceStyle.light.bg,
-        border: null,
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.of(context).maybePop(),
-          child: const Icon(CupertinoIcons.chevron_back),
-        ),
-      ),
-      child: MpSurface(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Mis postulaciones')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: MpSurface(
         style: MpSurfaceStyle.light,
         child: _buildCuerpo(context),
-      ),
-    );
+      )))]),);
   }
 
   Widget _buildCuerpo(BuildContext context) {
@@ -268,8 +257,6 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tr('Mis postulaciones'), style: MpTokens.h1.copyWith(fontSize: 28, color: s.text)),
-              const SizedBox(height: MpTokens.space4),
               Text(
                 tr('Seguimiento de tus postulaciones'),
                 style: MpTokens.body.copyWith(color: s.textTertiary),
@@ -342,7 +329,7 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
         (estado.etiqueta, conteos[estado] ?? 0, estado.icono, estado.color),
     ];
     return SizedBox(
-      height: 96,
+      height: 76,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -357,36 +344,33 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
   }
 
   Widget _statTile(String label, int valor, IconData icono, Color color) {
-    return CandTarjeta(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
-      child: SizedBox(
-        height: 72,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 26,
-                  height: 26,
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.14), shape: BoxShape.circle),
-                  child: Icon(icono, size: 13, color: color),
-                ),
-                const SizedBox(width: MpTokens.space8),
-                Text('$valor', style: MpTokens.stat.copyWith(fontSize: 20, color: color)),
-              ],
-            ),
-            const SizedBox(height: MpTokens.space4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.visible,
-              softWrap: false,
-              style: MpTokens.micro.copyWith(color: MpTokens.lightTextTertiary),
-            ),
-          ],
-        ),
+    // Boceto 53: casilla de color con número serif.
+    return Container(
+      width: 104,
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('$valor',
+              style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 28,
+                  height: 1,
+                  color: cpInk)),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+                fontSize: 11.5, fontWeight: FontWeight.w700, color: cpInk),
+          ),
+        ],
       ),
     );
   }

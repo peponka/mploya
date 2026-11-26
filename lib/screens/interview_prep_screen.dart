@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
@@ -31,10 +32,7 @@ class _InterviewPrepScreenState extends State<InterviewPrepScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(middle: Text(tr('Preparar entrevistas')), previousPageTitle: tr('Atrás')),
-      child: _loading
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Preparar entrevistas')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: _loading
           ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               CupertinoActivityIndicator(radius: 16), SizedBox(height: 16),
               Text(tr('Generando preguntas con IA…'), style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93)))]))
@@ -116,7 +114,6 @@ class _InterviewPrepScreenState extends State<InterviewPrepScreen> {
                     ]))).toList())),
               ],
               const SizedBox(height: 100),
-            ])),
-    );
+            ]))))]),);
   }
 }

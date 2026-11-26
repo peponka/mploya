@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -117,23 +118,17 @@ class _PitchChallengeScreenState extends State<PitchChallengeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(tr('Desafío de video')),
-        trailing: CupertinoButton(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Desafío de video'), acciones: [CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _loadChallenge,
           child: Icon(CupertinoIcons.refresh, size: 20, color: context.brandAccent),
-        ),
-      ),
-      child: SafeArea(
+        )]), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
         child: _isLoading
             ? const Center(child: CupertinoActivityIndicator(radius: 14))
             : _challenge == null
                 ? _buildNoChallenge()
                 : _buildChallengeContent(),
-      ),
-    );
+      )))]),);
   }
 
   Widget _buildNoChallenge() {

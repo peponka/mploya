@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/candidato/cand_pagina.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_interview_data.dart';
@@ -83,19 +84,11 @@ class _HeadhunterInterviewFlowScreenState
   Widget build(BuildContext context) {
     return MpSurface(
       style: MpSurfaceStyle.light,
-      child: CupertinoPageScaffold(
-        backgroundColor: const Color(0x00000000),
-        navigationBar: CupertinoNavigationBar(
-          middle: Text(tr('Detalle de entrevista')),
-          previousPageTitle: tr('Entrevistas'),
-          border: null,
-        ),
-        child: SafeArea(
+      child: CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Detalle de entrevista')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
           child: _loading
               ? const Center(child: CupertinoActivityIndicator(radius: 15))
               : _body(),
-        ),
-      ),
+        )))]),),
     );
   }
 

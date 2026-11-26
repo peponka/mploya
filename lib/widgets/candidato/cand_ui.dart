@@ -454,10 +454,16 @@ class CandChip extends StatelessWidget {
         horizontal: compacto ? 9 : 13,
         vertical: compacto ? 4 : 7,
       ),
+      // Bocetos de celular: activa negra, inactiva blanca con borde.
       decoration: BoxDecoration(
-        color: activo ? c : MpTokens.lightFill,
+        color: activo
+            ? (color == null ? MpTokens.ink : c)
+            : const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(MpTokens.radiusPill),
-        border: Border.all(color: activo ? c : MpTokens.lightBorderStrong),
+        border: Border.all(
+            color: activo
+                ? (color == null ? MpTokens.ink : c)
+                : MpTokens.lightBorderStrong),
       ),
       child: Text(
         tr(texto),
@@ -466,7 +472,7 @@ class CandChip extends StatelessWidget {
         style: TextStyle(
           fontSize: compacto ? 11 : 13,
           fontWeight: activo ? FontWeight.w700 : FontWeight.w600,
-          color: activo ? CupertinoColors.white : MpTokens.lightTextSecondary,
+          color: activo ? CupertinoColors.white : MpTokens.ink,
         ),
       ),
     );
@@ -609,7 +615,7 @@ class CandTarjeta extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: MpTokens.lightCard,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: resaltada ? MpTokens.ink : MpTokens.lightBorder,
           width: resaltada ? 1.5 : 1,
@@ -735,8 +741,8 @@ class CandEncabezado extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 30,
-                    height: 1.08,
+                    fontSize: 34,
+                    height: 1.05,
                     fontWeight: FontWeight.w400,
                     letterSpacing: -0.6,
                     color: MpTokens.lightText,
@@ -780,13 +786,14 @@ class _BotonAccion extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Container(
-            width: 36,
-            height: 36,
-            decoration: const BoxDecoration(
-              color: MpTokens.lightFill,
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFFFF),
               shape: BoxShape.circle,
+              border: Border.all(color: MpTokens.ink, width: 1.5),
             ),
-            child: Icon(accion.icono, size: 18, color: MpTokens.lightText),
+            child: Icon(accion.icono, size: 17, color: MpTokens.ink),
           ),
           if (accion.badge > 0)
             Positioned(
@@ -795,7 +802,7 @@ class _BotonAccion extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
-                  color: MpTokens.danger,
+                  color: const Color(0xFFF26B3A),
                   borderRadius: BorderRadius.circular(MpTokens.radiusPill),
                 ),
                 child: Text(
@@ -834,7 +841,7 @@ class CandBuscador extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 42,
+      height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: MpTokens.lightCard,

@@ -642,22 +642,13 @@ class _HeadhunterPublishJobScreenState
       child: Builder(
         builder: (context) {
           final s = context.mp;
-          return CupertinoPageScaffold(
-            backgroundColor: s.bg,
-            navigationBar: CupertinoNavigationBar(
-              middle: Text(tr('Publicar vacante')),
-              backgroundColor: s.card,
-              border: null,
-              trailing: CupertinoButton(
+          return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Publicar vacante'), acciones: [CupertinoButton(
                 padding: EdgeInsets.zero,
                 onPressed: _publishing ? null : _publish,
                 child: _publishing
                     ? const CupertinoActivityIndicator(radius: 8)
                     : Text(tr('Publicar')),
-              ),
-            ),
-            child: SafeArea(child: _content(context)),
-          );
+              )]), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(child: _content(context))))]),);
         },
       ),
     );

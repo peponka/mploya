@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/my_profile_service.dart';
@@ -254,19 +255,7 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: MpSurfaceStyle.light.bg,
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: MpSurfaceStyle.light.bg,
-        border: null,
-        middle: Text(tr('Preferencias laborales')),
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.of(context).maybePop(),
-          child: const Icon(CupertinoIcons.chevron_back),
-        ),
-      ),
-      child: MpSurface(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Preferencias laborales')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: MpSurface(
         style: MpSurfaceStyle.light,
         child: _cargando
             ? const Center(child: CupertinoActivityIndicator(radius: 16))
@@ -276,8 +265,7 @@ class _PreferenciasLaboralesScreenState extends State<PreferenciasLaboralesScree
                   _buildBarraGuardar(context),
                 ],
               ),
-      ),
-    );
+      )))]),);
   }
 
   Widget _buildForm(BuildContext context) {

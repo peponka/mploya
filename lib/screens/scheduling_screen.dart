@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import '../widgets/candidato/cand_pagina.dart';
 import '../widgets/ds/adaptive_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -33,12 +34,8 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(middle: Text(tr('Entrevistas')), previousPageTitle: tr('Atrás'),
-        trailing: widget.isCompany ? CupertinoButton(padding: EdgeInsets.zero,
-          onPressed: _showAddSlot, child: const Icon(CupertinoIcons.plus_circle_fill, size: 24)) : null),
-      child: _loading ? const Center(child: CupertinoActivityIndicator(radius: 16))
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Entrevistas'), acciones: [widget.isCompany ? CupertinoButton(padding: EdgeInsets.zero,
+          onPressed: _showAddSlot, child: const Icon(CupertinoIcons.plus_circle_fill, size: 24)) : null]), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: _loading ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : SafeArea(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.all(16), children: [
               // Upcoming interviews
               if (_interviews.isNotEmpty) ...[
@@ -114,8 +111,7 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                   Text(tr('Sin entrevistas agendadas'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF8E8E93))),
                 ])),
               const SizedBox(height: 100),
-            ])),
-    );
+            ]))))]),);
   }
 
   void _showAddSlot() {

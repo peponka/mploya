@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' show Colors;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -109,11 +110,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(tr('Recuperar contraseña')),
-      ),
-      child: SafeArea(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Recuperar contraseña')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
         child: FadeTransition(
           opacity: _fadeIn,
           child: Padding(
@@ -121,8 +118,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             child: _sent ? _buildSuccessState() : _buildFormState(),
           ),
         ),
-      ),
-    );
+      )))]),);
   }
 
   Widget _buildFormState() {

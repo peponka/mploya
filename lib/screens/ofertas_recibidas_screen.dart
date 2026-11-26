@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/job_offer_service.dart';
@@ -154,20 +155,7 @@ class _OfertasRecibidasScreenState extends State<OfertasRecibidasScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: MpSurfaceStyle.light.bg,
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: MpSurfaceStyle.light.bg,
-        border: null,
-        middle: Text(tr('Ofertas recibidas')),
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.of(context).maybePop(),
-          child: const Icon(CupertinoIcons.chevron_back),
-        ),
-      ),
-      child: MpSurface(style: MpSurfaceStyle.light, child: _buildCuerpo(context)),
-    );
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Ofertas recibidas')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: MpSurface(style: MpSurfaceStyle.light, child: _buildCuerpo(context))))]),);
   }
 
   Widget _buildCuerpo(BuildContext context) {

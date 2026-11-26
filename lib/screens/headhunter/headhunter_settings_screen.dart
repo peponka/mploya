@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/candidato/cand_pagina.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -294,15 +295,7 @@ class _HeadhunterSettingsScreenState extends State<HeadhunterSettingsScreen> {
       child: Builder(
         builder: (context) {
           final s = context.mp;
-          return CupertinoPageScaffold(
-            backgroundColor: s.bg,
-            navigationBar: CupertinoNavigationBar(
-              middle: Text(tr('Configuración')),
-              backgroundColor: s.card,
-              border: null,
-            ),
-            child: SafeArea(child: _body(context)),
-          );
+          return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Configuración')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(child: _body(context))))]),);
         },
       ),
     );

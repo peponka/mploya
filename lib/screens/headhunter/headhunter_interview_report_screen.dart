@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/candidato/cand_pagina.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_interview_data.dart';
@@ -84,24 +85,11 @@ class _HeadhunterInterviewReportScreenState
       child: Builder(
         builder: (context) {
           final s = context.mp;
-          return CupertinoPageScaffold(
-            backgroundColor: s.bg,
-            navigationBar: CupertinoNavigationBar(
-              leading: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => Navigator.of(context).maybePop(),
-                child: Icon(CupertinoIcons.chevron_back, color: s.text),
-              ),
-              middle: Text(tr('Informe de entrevista'), style: TextStyle(color: s.text)),
-              backgroundColor: s.bg,
-              border: null,
-            ),
-            child: SafeArea(
+          return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Informe de entrevista')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
               child: _loading
                   ? Center(child: CupertinoActivityIndicator(color: s.text))
                   : _body(context),
-            ),
-          );
+            )))]),);
         },
       ),
     );

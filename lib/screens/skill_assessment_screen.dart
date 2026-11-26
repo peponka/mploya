@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
@@ -32,10 +33,7 @@ class _SkillAssessmentScreenState extends State<SkillAssessmentScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(middle: Text(tr('Evaluación de habilidades')), previousPageTitle: tr('Perfil')),
-      child: _isLoading
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Evaluación de habilidades')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: _isLoading
           ? const Center(child: CupertinoActivityIndicator(radius: 16))
           : SafeArea(child: ListView(physics: const BouncingScrollPhysics(), padding: const EdgeInsets.all(16), children: [
               _headerCard(),
@@ -56,8 +54,7 @@ class _SkillAssessmentScreenState extends State<SkillAssessmentScreen> {
                 ..._catalog.where((s) => s.category == 'soft').map(_skillCard),
               ],
               const SizedBox(height: 100),
-            ])),
-    );
+            ]))))]),);
   }
 
   Widget _headerCard() => Container(
@@ -243,11 +240,7 @@ class _QuizScreenState extends State<_QuizScreen> {
   @override
   Widget build(BuildContext context) {
     if (_result != null) return _resultUI();
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
-      navigationBar: CupertinoNavigationBar(middle: Text(widget.skill.skillName),
-        trailing: Text(_fmt(_secs), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: MployaTheme.brandAccent))),
-      child: _loading ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, widget.skill.skillName, acciones: [Text(_fmt(_secs), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: MployaTheme.brandAccent))]), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: _loading ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         CupertinoActivityIndicator(radius: 16), SizedBox(height: 16),
         Text(tr('Generando el quiz con IA…'), style: TextStyle(fontSize: 14, color: Color(0xFF8E8E93)))]))
           : SafeArea(child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
@@ -260,8 +253,7 @@ class _QuizScreenState extends State<_QuizScreen> {
                 onPressed: _sel != null ? _next : null,
                 child: Text(_qi < (_quiz!.questions.length - 1) ? tr('Siguiente') : tr('Finalizar'),
                   style: TextStyle(fontWeight: FontWeight.w700, color: _sel != null ? Colors.white : const Color(0xFFAEAEB2))))),
-            ]))),
-    );
+            ])))))]),);
   }
 
   Widget _progress() {

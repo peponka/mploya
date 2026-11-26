@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/cupertino.dart';
+import '../../widgets/candidato/cand_pagina.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:video_player/video_player.dart';
 import 'package:video_thumbnail/video_thumbnail.dart';
@@ -81,24 +82,11 @@ class _CompanyCulturaScreenState extends State<CompanyCulturaScreen> {
       child: Builder(
         builder: (context) {
           final s = context.mp;
-          return CupertinoPageScaffold(
-            backgroundColor: s.bg,
-            navigationBar: CupertinoNavigationBar(
-              leading: CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => Navigator.of(context).maybePop(),
-                child: Icon(CupertinoIcons.chevron_back, color: s.text),
-              ),
-              middle: Text(tr('Cultura de la empresa'), style: TextStyle(color: s.text)),
-              backgroundColor: s.bg,
-              border: null,
-            ),
-            child: SafeArea(
+          return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Cultura de la empresa')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
               child: _cargando
                   ? const Center(child: CupertinoActivityIndicator())
                   : _body(context),
-            ),
-          );
+            )))]),);
         },
       ),
     );

@@ -193,13 +193,7 @@ class _HeadhunterInterviewsScreenState
     }
     return MpSurface(
       style: MpSurfaceStyle.light,
-      child: CupertinoPageScaffold(
-        backgroundColor: const Color(0x00000000),
-        navigationBar: CupertinoNavigationBar(
-          middle: Text(tr('Entrevistas')),
-          border: null,
-        ),
-        child: SafeArea(
+      child: CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Entrevistas')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -224,8 +218,7 @@ class _HeadhunterInterviewsScreenState
               Expanded(child: _body()),
             ],
           ),
-        ),
-      ),
+        )))]),),
     );
   }
 

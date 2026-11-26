@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/candidato/cand_pagina.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/my_profile_service.dart';
 import '../../l10n/tr.dart';
@@ -198,22 +199,13 @@ class _HeadhunterEditProfileScreenState
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFFF6F8FB),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(tr('Editar perfil')),
-        backgroundColor: CupertinoColors.white,
-        border: null,
-        trailing: CupertinoButton(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Editar perfil'), acciones: [CupertinoButton(
           padding: EdgeInsets.zero,
           onPressed: _saving || _loading ? null : _save,
           child: _saving
               ? const CupertinoActivityIndicator(radius: 8)
               : Text(tr('Guardar')),
-        ),
-      ),
-      child: SafeArea(child: _body()),
-    );
+        )]), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(child: _body())))]),);
   }
 
   Widget _body() {

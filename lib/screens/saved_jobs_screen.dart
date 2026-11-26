@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import '../utils/user_columns.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -256,21 +257,10 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_roleLoaded) {
-      return CupertinoPageScaffold(
-        navigationBar: CupertinoNavigationBar(
-          backgroundColor: context.bgColor.withValues(alpha: 0.9),
-          middle: Text(tr('Guardados')),
-        ),
-        child: SafeArea(child: MployaShimmer.listTile(count: 4)),
-      );
+      return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Guardados')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(child: MployaShimmer.listTile(count: 4))))]),);
     }
 
-    return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: context.bgColor.withValues(alpha: 0.9),
-        middle: Text(_isCompany ? tr('Candidatos guardados') : tr('Guardados')),
-      ),
-      child: SafeArea(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, _isCompany ? tr('Candidatos guardados') : tr('Guardados')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
         child: _isCompany
             // Empresas: solo lista de candidatos guardados, sin tabs
             ? _buildProfilesTab()
@@ -307,8 +297,7 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
                   ),
                 ],
               ),
-      ),
-    );
+      )))]),);
   }
 
   Widget _buildTab(String label, int index, int count) {

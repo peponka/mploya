@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import '../utils/user_columns.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
@@ -128,10 +129,7 @@ class _SavedProfilesScreenState extends State<SavedProfilesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(tr('Guardados')),
-        trailing: _savedProfiles.isNotEmpty
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Guardados'), acciones: [_savedProfiles.isNotEmpty
             ? Text(
                 '${_savedProfiles.length}',
                 style: TextStyle(
@@ -140,16 +138,13 @@ class _SavedProfilesScreenState extends State<SavedProfilesScreen> {
                   fontSize: 15,
                 ),
               )
-            : null,
-      ),
-      child: SafeArea(
+            : null]), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
         child: _isLoading
             ? const Center(child: CupertinoActivityIndicator(radius: 16))
             : _savedProfiles.isEmpty
                 ? _buildEmptyState(context)
                 : _buildProfileList(context),
-      ),
-    );
+      )))]),);
   }
 
   Widget _buildEmptyState(BuildContext context) {

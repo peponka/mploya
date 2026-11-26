@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import '../widgets/candidato/cand_pagina.dart';
 import '../widgets/ds/adaptive_sheet.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
@@ -180,17 +181,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     // Muestra spinner mientras SharedPreferences carga (evita flash de valores incorrectos)
     if (!_prefsLoaded) {
-      return CupertinoPageScaffold(
-        navigationBar: CupertinoNavigationBar(middle: Text(tr('Configuración'))),
-        child: Center(child: CupertinoActivityIndicator()),
-      );
+      return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Configuración')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: Center(child: CupertinoActivityIndicator())))]),);
     }
 
-    return CupertinoPageScaffold(
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(tr('Configuración')),
-      ),
-      child: SafeArea(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Configuración')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
         child: ListView(
           physics: const BouncingScrollPhysics(),
           children: [
@@ -475,8 +469,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 40),
           ],
         ),
-      ),
-    );
+      )))]),);
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

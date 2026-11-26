@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/models.dart';
@@ -181,19 +182,7 @@ class _OfertaDetalleCandidatoScreenState
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: MpSurfaceStyle.light.bg,
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: MpSurfaceStyle.light.bg,
-        border: null,
-        middle: Text(tr('Oferta')),
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.of(context).maybePop(),
-          child: const Icon(CupertinoIcons.chevron_back),
-        ),
-      ),
-      child: MpSurface(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Oferta')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: MpSurface(
         style: MpSurfaceStyle.light,
         child: _cargando
             ? const CandCargandoLista()
@@ -204,8 +193,7 @@ class _OfertaDetalleCandidatoScreenState
                     onReintentar: _cargar,
                   )
                 : _cuerpo(),
-      ),
-    );
+      )))]),);
   }
 
   Widget _cuerpo() {
