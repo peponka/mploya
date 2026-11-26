@@ -222,8 +222,10 @@ class _MainNavigationState extends State<MainNavigation> {
       // Dashboard (7).
       case 'empresa':
         return 0;
+      // 26/11/2026 (pedido de Pedro): el headhunter también arranca en los
+      // videos tipo TikTok. Su panel sigue en la barra como "Panel".
       case 'headhunter':
-        return 7;
+        return 0;
       default:
         return 0;
     }
@@ -565,7 +567,9 @@ class _MainNavigationState extends State<MainNavigation> {
         // Empresa (nov 2026): Talento · Vacantes · (+) · Pipeline · Mensajes,
         // igual que la barra de la web.
         'empresa' => const [0, 6, 1, 5],
-        'headhunter' => const [7, 1, 6, 8],
+        // Headhunter: Inicio (videos) · Panel · (+) · Búsquedas · Herramientas.
+        // Clientes queda en el Panel y en Herramientas.
+        'headhunter' => const [0, 7, 6, 8],
         _ => const [0, 1, 5, 8],
       };
       return EmpresaShell(
@@ -936,13 +940,16 @@ class _DesktopShell extends StatelessWidget {
 /// Orden de la barra superior de escritorio: lo que no entra va a "Más".
 List<int> _topNavOrder(String accountType) => switch (accountType) {
       'empresa' => const [7, 0, 6, 1, 5, 3],
-      'headhunter' => const [7, 1, 6, 2, 8, 9],
+      'headhunter' => const [0, 7, 1, 6, 2, 8, 9],
       _ => const [0, 1, 2, 5, 9],
     };
 
 String _topNavLabel(String accountType, _NavItemData item) {
-  if ((accountType == 'empresa' || accountType == 'headhunter') &&
-      item.index == 7) {
+  if (accountType == 'headhunter') {
+    if (item.index == 0) return tr('Inicio');
+    if (item.index == 7) return tr('Panel');
+  }
+  if (accountType == 'empresa' && item.index == 7) {
     return tr('Inicio');
   }
   return item.shortLabel;

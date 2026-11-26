@@ -1497,6 +1497,7 @@ const Map<String, String> translationsEn = {
   'Las contraseñas no coinciden.': 'Passwords don\'t match.',
   'Las elegimos con tu perfil, tus habilidades y tu rubro.': 'Picked using your profile, skills and field.',
   'Las empresas con video reciben más postulaciones porque se entiende quiénes son.': 'Companies with a video get more applications because people understand who they are.',
+  'Las empresas para las que buscás': 'The companies you recruit for',
   'Las empresas para las que reclutás y sus búsquedas.': 'The companies you recruit for and their searches.',
   'Las empresas publicarán oportunidades pronto. ¡Mantené tu perfil actualizado!': 'Companies will post opportunities soon. Keep your profile up to date!',
   'Las empresas ven tu nombre y foto.': 'Companies see your name and photo.',

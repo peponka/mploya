@@ -245,6 +245,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
       (tr('Comunicación'), tr('Hablá con candidatos y clientes'),
           const Color(0xFFE8F0FF), MpTokens.primary, [
         ('💬', tr('Mensajes'), tr('Conversaciones activas'), () => _tab(5)),
+        ('🏢', tr('Clientes'), tr('Las empresas para las que buscás'), () => _tab(1)),
         ('📅', tr('Entrevistas'), tr('Tu agenda de entrevistas'),
             () => _ir(const HeadhunterInterviewsScreen())),
       ]),

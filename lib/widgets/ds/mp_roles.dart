@@ -98,8 +98,8 @@ extension MpRolePattern on MpRole {
       ),
     ],
     MpRole.headhunter => [
+      MpNavItem(icon: CupertinoIcons.play_rectangle, label: tr('Inicio')),
       MpNavItem(icon: CupertinoIcons.house_fill, label: tr('Panel')),
-      MpNavItem(icon: CupertinoIcons.building_2_fill, label: tr('Clientes')),
       MpNavItem(icon: CupertinoIcons.scope, label: tr('Búsquedas')),
       MpNavItem(
         icon: CupertinoIcons.square_grid_2x2,
