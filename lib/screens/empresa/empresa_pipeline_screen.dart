@@ -452,25 +452,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
             ),
             const SizedBox(width: MpTokens.space12),
           ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tr('Mis candidatos'),
-                  style: MpTokens.h1.copyWith(color: s.text),
-                ),
-                const SizedBox(height: MpTokens.space4),
-                Text(
-                  tr('Seguí a cada persona desde que se postula hasta que la contratás.'),
-                  style: MpTokens.body.copyWith(
-                    color: s.textSecondary,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          const Spacer(),
           const SizedBox(width: MpTokens.space8),
           const EmpresaHeaderActions(),
         ],

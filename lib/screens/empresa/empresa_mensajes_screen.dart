@@ -206,15 +206,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  tr('Tus conversaciones con candidatos.'),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: MpTokens.lightTextSecondary,
-                  ),
-                ),
-              ),
+              const Spacer(),
               if (sinLeer > 0)
                 Container(
                   padding:

@@ -581,15 +581,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Expanded(
-          child: Text(
-            tr('Tus vacantes publicadas y quiénes se postularon.'),
-            style: const TextStyle(
-              fontSize: 15,
-              color: MpTokens.lightTextSecondary,
-            ),
-          ),
-        ),
+        const Spacer(),
         if (_data.soportaEstados) ...[
           chip('${_data.activas}', tr('activas')),
           const SizedBox(width: 10),

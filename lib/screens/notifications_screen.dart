@@ -21,6 +21,8 @@ import 'interview_flow_screen.dart';
 import 'headhunter/headhunter_interview_flow_screen.dart';
 import 'scheduling_screen.dart';
 import '../l10n/tr.dart';
+import '../widgets/ds/mp_desk.dart' show MpShellScope;
+import '../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
 
 /// Id de la entrevista con IA a la que invita una notificación
 /// `interview_request`.
@@ -1529,7 +1531,763 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     },
   ];
 
+  // ── Alertas en compu (muestra aprobada 26/11/2026) ─────────────────────────
+  //
+  // Izquierda: bloque azul con la campana y cuántas novedades hay, y las
+  // categorías como bloques de color. Derecha: línea de tiempo por día con
+  // tarjetas de borde marcado y acciones reales.
+
+  String _deskCat = 'all';
+
+  static const _deskInk = Color(0xFF0B1220);
+  static const _deskPosters = [
+    Color(0xFF3E8EE8),
+    Color(0xFFB9A7FF),
+    Color(0xFFFFC93C),
+    Color(0xFF7FE0B6),
+    Color(0xFFF26B3A),
+  ];
+  static const _deskAvatars = [
+    Color(0xFFDDF6EA),
+    Color(0xFFE8F0FF),
+    Color(0xFFFFF4D6),
+    Color(0xFFEDE7FF),
+  ];
+
+  String _deskCatOf(String t) {
+    if (t.contains('interview') || t.contains('schedul')) return 'interviews';
+    if (t == 'jobAlert' || t.contains('job') || t.contains('application')) {
+      return 'jobs';
+    }
+    if (t.startsWith('connection') ||
+        t == 'profileView' ||
+        t == 'like' ||
+        t == 'message' ||
+        t == 'comment' ||
+        t == 'mention') {
+      return 'candidates';
+    }
+    return 'system';
+  }
+
+  String _deskCatLabel(String c) => switch (c) {
+        'candidates' => tr('Candidatos'),
+        'interviews' => tr('Entrevistas'),
+        'jobs' => tr('Vacantes'),
+        'system' => tr('Sistema'),
+        _ => tr('Todo'),
+      };
+
+  static String _deskClean(String s) =>
+      s.replaceFirst(RegExp(r'^[^\p{L}\p{N}]+', unicode: true), '').trim();
+
+  static String _deskInitials(String nombre) {
+    final p =
+        nombre.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (p.isEmpty) return '•';
+    if (p.length == 1) return p.first[0].toUpperCase();
+    return (p[0][0] + p[1][0]).toUpperCase();
+  }
+
+  Widget _buildDesk(BuildContext context) {
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: widget.previewData != null
+          ? Stream.value(widget.previewData!.notifications)
+          : NotificationService.instance.notificationsStream,
+      builder: (context, snapshot) {
+        final notifs = snapshot.data ?? const <Map<String, dynamic>>[];
+        final loading =
+            snapshot.connectionState == ConnectionState.waiting &&
+                notifs.isEmpty;
+        final viewerType =
+            widget.previewData?.viewerAccountType ??
+                ref.watch(currentUserProvider).valueOrNull?.accountType;
+        if (viewerType?.toLowerCase() == 'headhunter' && notifs.isNotEmpty) {
+          return FutureBuilder<List<Map<String, dynamic>>>(
+            future: _protectNotifications(notifs, viewerType),
+            builder: (context, s2) => _deskLayout(
+              s2.data ?? const [],
+              loading: !s2.hasData,
+              viewerType: viewerType,
+            ),
+          );
+        }
+        return _deskLayout(notifs, loading: loading, viewerType: viewerType);
+      },
+    );
+  }
+
+  Widget _deskLayout(
+    List<Map<String, dynamic>> notifs, {
+    required bool loading,
+    String? viewerType,
+  }) {
+    final unread = notifs.where((n) => n['is_read'] != true).toList();
+    final counts = <String, int>{
+      'all': notifs.length,
+      'candidates': 0,
+      'interviews': 0,
+      'jobs': 0,
+      'system': 0,
+    };
+    for (final n in notifs) {
+      final c = _deskCatOf((n['type'] ?? '').toString());
+      counts[c] = (counts[c] ?? 0) + 1;
+    }
+    final visible = notifs
+        .where((n) =>
+            _deskCat == 'all' ||
+            _deskCatOf((n['type'] ?? '').toString()) == _deskCat)
+        .toList()
+      ..sort((a, b) => (b['created_at']?.toString() ?? '')
+          .compareTo(a['created_at']?.toString() ?? ''));
+    final esEmpresa = (viewerType ?? '').toLowerCase() == 'empresa';
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(32, 30, 32, 48),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1240),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 360,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _deskHero(unread.length),
+                    const SizedBox(height: 16),
+                    for (final c in const [
+                      'all',
+                      'candidates',
+                      'interviews',
+                      'jobs',
+                      'system'
+                    ]) ...[
+                      _deskCatTile(c, counts[c] ?? 0),
+                      const SizedBox(height: 10),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 40),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _deskCat == 'all'
+                                    ? tr('Todas las novedades')
+                                    : _deskCatLabel(_deskCat),
+                                style: const TextStyle(
+                                  fontFamily: 'Tinos',
+                                  fontSize: 30,
+                                  letterSpacing: -0.5,
+                                  color: _deskInk,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                tr('Tocá una para ir directo a la persona o la vacante.'),
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  color: Color(0xFF3B4556),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (unread.isNotEmpty)
+                          _deskPill(
+                            label: tr('Marcar todo como leído'),
+                            onTap: () => _markAllAsRead(notifs),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 26),
+                    if (loading)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 60),
+                        child: Center(child: CupertinoActivityIndicator()),
+                      )
+                    else if (visible.isEmpty)
+                      _deskDone(
+                        notifs.isEmpty
+                            ? tr('Todavía no hay novedades')
+                            : tr('Nada por acá con este filtro.'),
+                      )
+                    else ...[
+                      _deskTimeline(visible, esEmpresa: esEmpresa),
+                      if (unread.isEmpty) ...[
+                        const SizedBox(height: 10),
+                        _deskDone(tr('Estás al día')),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _deskHero(int unread) {
+    return Container(
+      padding: const EdgeInsets.all(30),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1F5ED9),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            right: -48,
+            top: -48,
+            child: Transform.rotate(
+              angle: 0.24,
+              child: Container(
+                width: 110,
+                height: 110,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFFC93C),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 6)),
+                  ],
+                ),
+                child: const Icon(CupertinoIcons.bell_fill,
+                    size: 40, color: _deskInk),
+              ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('Alertas'),
+                style: const TextStyle(
+                  fontFamily: 'Tinos',
+                  fontSize: 46,
+                  height: 1,
+                  letterSpacing: -1,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: 220,
+                child: Text(
+                  tr('Lo que pasó con tus vacantes y candidatos, en un solo lugar.'),
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    height: 1.5,
+                    color: Color(0xE0FFFFFF),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 26),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '$unread',
+                    style: const TextStyle(
+                      fontFamily: 'Tinos',
+                      fontSize: 72,
+                      height: 0.9,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    unread == 1 ? tr('novedad nueva') : tr('novedades nuevas'),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _deskCatTile(String c, int n) {
+    final sel = _deskCat == c;
+    final (Color bg, Color fg, IconData icon) = switch (c) {
+      'candidates' => (
+          const Color(0xFFE8F0FF),
+          const Color(0xFF1F5ED9),
+          CupertinoIcons.person_2,
+        ),
+      'interviews' => (
+          const Color(0xFFDDF6EA),
+          const Color(0xFF0E7A4F),
+          CupertinoIcons.calendar,
+        ),
+      'jobs' => (
+          const Color(0xFFFFF4D6),
+          const Color(0xFF7A5300),
+          CupertinoIcons.briefcase,
+        ),
+      'system' => (
+          const Color(0xFFEDE7FF),
+          const Color(0xFF5B3FD6),
+          CupertinoIcons.gear,
+        ),
+      _ => (_deskInk, Colors.white, CupertinoIcons.square_grid_2x2),
+    };
+    final background = sel && c != 'all' ? fg : bg;
+    final foreground = sel && c != 'all' ? Colors.white : fg;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => setState(() => _deskCat = c),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: sel
+                ? const [
+                    BoxShadow(color: Color(0xFF1F5ED9), offset: Offset(0, 5)),
+                  ]
+                : const [],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: c == 'all' || sel
+                      ? const Color(0x1FFFFFFF)
+                      : const Color(0xB3FFFFFF),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, size: 18, color: foreground),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  _deskCatLabel(c),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: foreground,
+                  ),
+                ),
+              ),
+              Text(
+                '$n',
+                style: TextStyle(
+                  fontFamily: 'Tinos',
+                  fontSize: 30,
+                  height: 1,
+                  color: foreground,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _deskPill({required String label, required VoidCallback onTap}) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 42,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: const Color(0xFFD6DAE1)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(CupertinoIcons.checkmark_alt,
+                  size: 15, color: _deskInk),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: _deskInk,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _deskGroup(String? iso) {
+    final dt = DateTime.tryParse(iso ?? '')?.toLocal();
+    if (dt == null) return tr('Anteriores');
+    final now = DateTime.now();
+    if (dt.year == now.year && dt.month == now.month && dt.day == now.day) {
+      return tr('Hoy');
+    }
+    if (now.difference(dt).inDays < 7) return tr('Esta semana');
+    return tr('Anteriores');
+  }
+
+  Widget _deskTimeline(
+    List<Map<String, dynamic>> items, {
+    required bool esEmpresa,
+  }) {
+    final children = <Widget>[];
+    String? group;
+    for (var i = 0; i < items.length; i++) {
+      final n = items[i];
+      final g = _deskGroup(n['created_at']?.toString());
+      if (g != group) {
+        group = g;
+        children.add(
+          Padding(
+            padding: EdgeInsets.only(bottom: 14, top: i == 0 ? 0 : 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 14,
+                  height: 14,
+                  margin: const EdgeInsets.only(left: 3, right: 17),
+                  decoration: const BoxDecoration(
+                    color: _deskInk,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                Text(
+                  g,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF3B4556),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      children.add(_deskAlert(n, i, esEmpresa: esEmpresa));
+    }
+    return Stack(
+      children: [
+        Positioned(
+          left: 9,
+          top: 8,
+          bottom: 8,
+          child: Container(width: 2, color: const Color(0xFFD6DAE1)),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ],
+    );
+  }
+
+  Widget _deskAlert(
+    Map<String, dynamic> n,
+    int index, {
+    required bool esEmpresa,
+  }) {
+    final type = (n['type'] ?? '').toString();
+    final isRead = n['is_read'] == true;
+    final cat = _deskCatOf(type);
+    final rawTitle = _deskClean((n['title'] ?? '').toString());
+    final title = rawTitle.isNotEmpty ? rawTitle : _titleForType(type);
+    final body = (n['body'] ?? '').toString().trim();
+    final sender = (n['sender_name'] ?? '').toString().trim();
+    final dt = DateTime.tryParse(n['created_at']?.toString() ?? '')?.toLocal();
+    final hora = dt == null
+        ? ''
+        : '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    final isConnection = type.startsWith('connection');
+
+    // Texto con el nombre en negrita cuando el cuerpo empieza por él.
+    final text = body.isEmpty ? title : body;
+    final spans = <TextSpan>[];
+    if (sender.isNotEmpty && text.startsWith(sender)) {
+      spans.add(TextSpan(
+          text: sender, style: const TextStyle(fontWeight: FontWeight.w700)));
+      spans.add(TextSpan(text: text.substring(sender.length)));
+    } else {
+      spans.add(TextSpan(text: text));
+    }
+
+    final actions = <Widget>[];
+    if (isConnection && !isRead) {
+      actions.addAll([
+        _deskBtn(tr('Aceptar'), filled: true, onTap: () => _handleAccept(n)),
+        _deskBtn(tr('Rechazar'), onTap: () => _handleReject(n)),
+      ]);
+    } else if (type == 'interview_request') {
+      actions.add(_deskBtn(tr('Abrir entrevista'),
+          filled: true, arrow: true, onTap: () => _abrirEntrevista(n)));
+    } else if (cat == 'jobs' && esEmpresa) {
+      actions.add(_deskBtn(tr('Ver candidatos'), filled: true, arrow: true,
+          onTap: () {
+        _markAsRead(n);
+        requestEmpresaTabNotifier.value = 1;
+      }));
+    }
+    if (!isRead && !(isConnection)) {
+      actions.add(_deskBtn(tr('Marcar como leída'), onTap: () => _markAsRead(n)));
+    }
+
+    final poster = _deskPosters[index % _deskPosters.length];
+    final avatarBg = _deskAvatars[index % _deskAvatars.length];
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 34, bottom: 16),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: -30,
+            top: 40,
+            child: Container(
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                color: isRead ? Colors.white : const Color(0xFF1F5ED9),
+                shape: BoxShape.circle,
+                border: Border.all(color: _deskInk, width: 2),
+              ),
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: isRead ? const Color(0xFFE2E5EA) : _deskInk,
+                width: isRead ? 1 : 1.5,
+              ),
+              boxShadow: isRead
+                  ? const []
+                  : const [BoxShadow(color: _deskInk, offset: Offset(0, 5))],
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    width: 150,
+                    color: isRead ? const Color(0xFFF4F5F7) : poster,
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 66,
+                          height: 66,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: avatarBg,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: _deskInk, width: 3),
+                          ),
+                          child: sender.isNotEmpty
+                              ? Text(
+                                  _deskInitials(sender),
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w700,
+                                    color: _deskInk,
+                                  ),
+                                )
+                              : Icon(_alertIconData(type),
+                                  size: 26, color: _deskInk),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xEBFFFFFF),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            title,
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: _deskInk,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text.rich(
+                            TextSpan(children: spans),
+                            style: const TextStyle(
+                              fontSize: 19,
+                              height: 1.35,
+                              color: _deskInk,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            [
+                              if (hora.isNotEmpty) hora,
+                              _deskCatLabel(cat),
+                            ].join(' · '),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF6B7585),
+                            ),
+                          ),
+                          if (actions.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: actions,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _deskBtn(String label,
+      {bool filled = false, bool arrow = false, required VoidCallback onTap}) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 42,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(
+            color: filled ? _deskInk : Colors.white,
+            borderRadius: BorderRadius.circular(999),
+            border: filled ? null : Border.all(color: _deskInk, width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: filled ? Colors.white : _deskInk,
+                ),
+              ),
+              if (arrow) ...[
+                const SizedBox(width: 8),
+                Icon(CupertinoIcons.arrow_right,
+                    size: 15, color: filled ? Colors.white : _deskInk),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _deskDone(String title) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(26, 24, 26, 24),
+      decoration: BoxDecoration(
+        color: const Color(0xFFDDF6EA),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 54,
+            height: 54,
+            decoration: const BoxDecoration(
+              color: Color(0xFF12A46B),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(CupertinoIcons.checkmark,
+                size: 24, color: Colors.white),
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontFamily: 'Tinos',
+                    fontSize: 26,
+                    color: _deskInk,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  tr('Cuando alguien se postule o responda, te avisamos acá.'),
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    color: Color(0xFF1E3A2E),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildWeb(BuildContext context) {
+    // Compu con la barra superior nueva: diseño de la muestra aprobada.
+    if (MpShellScope.isDesktop(context)) return _buildDesk(context);
     // Columna centrada (maxWidth 620) — misma lección de ancho que Perfil/Feed:
     // en web ancha una lista tipo "columna" no se debe estirar a 1400px.
     return WebPage(
