@@ -467,489 +467,77 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 
-  // ── Layout móvil / ventana angosta (diseño original) ──
+  // ── Entrada rediseñada (26/11/2026, muestra aprobada por Pedro) ──────────
+  //
+  // Compu: a la izquierda la portada de mploya.ai (fondo oscuro, CV volando,
+  // "Sí, el CV ya no alcanza."); a la derecha los pasos, las 4 opciones en
+  // mosaicos estilo Claro, "Continuar" en negro y el acceso con Email,
+  // Google o Apple. Celular: la misma idea en una columna.
+
+  static const _ink = Color(0xFF0B1220);
+  static const _ink2 = Color(0xFF3B4556);
+  static const _blue = Color(0xFF1F5ED9);
+  static const _page = Color(0xFFF7F7F4);
+  static const _line = Color(0xFFE2E5EA);
+
   Widget _buildMobileLayout(BuildContext context) {
     return Container(
-      color: CupertinoColors.white,
-      child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
-          child: Column(
-            children: [
-              const SizedBox(height: 12),
-              const Align(
-                alignment: Alignment.centerRight,
-                child: LanguagePill(),
+      color: _page,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _mobileHero(context),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 28),
+              child: SlideTransition(
+                position: _contentSlide,
+                child: FadeTransition(
+                  opacity: _contentOpacity,
+                  child: _rolePanel(context, compact: true),
+                ),
               ),
-              const Spacer(flex: 3),
-              _buildLogo(),
-              const Spacer(flex: 3),
-              _buildAuthActions(context),
-              const SizedBox(height: 32),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  // ── Layout web: panel de marca (izq) + card de acceso (der) ──
-  Widget _buildWebLayout(BuildContext context) {
-    return Container(
-      color: CupertinoColors.white,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Panel de marca
-          Expanded(
-            flex: 5,
-            child: Container(
-              // Mismo fondo que la portada de mploya.ai.
-              decoration: const BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(0, -0.4),
-                  radius: 1.2,
-                  colors: [Color(0xFF2A3A5C), Color(0xFF141C2C), Color(0xFF0C111B)],
-                  stops: [0, 0.6, 1],
-                ),
-              ),
-              padding: const EdgeInsets.all(64),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Image.asset(
-                      'assets/branding/app_icon_1024.png',
-                      width: 72,
-                      height: 72,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                  Text(
-                    tr('Sí, el CV\nya no alcanza.'),
-                    style: TextStyle(
-                      fontSize: 72,
-                      fontWeight: FontWeight.w400,
-                      color: Colors.white,
-                      height: 0.98,
-                      letterSpacing: -2,
-                      decoration: TextDecoration.none,
-                      fontFamily: 'Tinos',
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    tr('La primera red profesional 100% en video. Grabá tu presentación en 60 segundos, conectá con empresas al instante y olvidate de los CVs.'),
-                    style: TextStyle(
-                      fontSize: 17,
-                      color: Color(0xE6FFFFFF),
-                      height: 1.5,
-                      decoration: TextDecoration.none,
-                      fontWeight: FontWeight.w400,
-                      fontFamily: 'Inter',
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                  Row(
-                    children: [
-                      _WebBrandStat(value: '60s', label: tr('Video de presentación')),
-                      SizedBox(width: 40),
-                      _WebBrandStat(value: '0', label: 'CVs'),
-                      SizedBox(width: 40),
-                      _WebBrandStat(value: '100%', label: tr('Gratis')),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          // Card de acceso
-          Expanded(
-            flex: 4,
-            child: Stack(
-              children: [
-                const Positioned(
-                  top: 24,
-                  right: 24,
-                  child: LanguagePill(),
-                ),
-                Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 56,
-                  vertical: 48,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 400),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildLogo(),
-                      const SizedBox(height: 48),
-                      _buildAuthActions(context),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Logo + tagline ──
-  Widget _buildLogo() {
-    return AnimatedBuilder(
-      animation: _logoController,
-      builder: (context, child) {
-        return Opacity(
-          opacity: _logoOpacity.value,
-          child: Transform.scale(scale: _logoScale.value, child: child),
-        );
-      },
-      child: Column(
-        children: [
-          Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: NexTheme.brandAccent.withValues(alpha: 0.25),
-                  blurRadius: 30,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: Image.asset(
-                'assets/branding/app_icon_1024.png',
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          RichText(
-            text: const TextSpan(
-              children: [
-                TextSpan(
-                  text: 'mploya',
-                  style: TextStyle(
-                    fontSize: 36,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1C1C1E),
-                    letterSpacing: -0.5,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-                TextSpan(
-                  text: '.ai',
-                  style: TextStyle(
-                    fontSize: 36,
-                    fontWeight: FontWeight.w900,
-                    color: NexTheme.brandAccent,
-                    letterSpacing: -0.5,
-                    fontFamily: 'Inter',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            tr('Mutea el papel. Dale play a tu carrera.'),
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF8E8E93),
-              fontFamily: 'Inter',
-              decoration: TextDecoration.none,
-              letterSpacing: -0.3,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Acciones de acceso (roles + login social) ──
-  Widget _buildAuthActions(BuildContext context) {
-    return SlideTransition(
-      position: _contentSlide,
-      child: FadeTransition(
-        opacity: _contentOpacity,
-        child: Column(
+  Widget _mobileHero(BuildContext context) {
+    final top = MediaQuery.of(context).padding.top;
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      child: Container(
+        decoration: const BoxDecoration(gradient: _heroGradient),
+        padding: EdgeInsets.fromLTRB(22, top + 18, 22, 32),
+        child: Stack(
+          clipBehavior: Clip.none,
           children: [
-            // ── Tipo de cuenta ──
-            Text(
-              tr('¿Cómo querés usar Mploya?'),
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF3A3A3C),
-                decoration: TextDecoration.none,
-                fontFamily: 'Inter',
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Candidato — principal
-            _SignInButton(
-              label: tr('Busco trabajo'),
-              subtitle: tr('Descubrí empresas y vacantes para vos'),
-              icon: CupertinoIcons.person_fill,
-              backgroundColor: const Color(0xFF1C1C1E),
-              textColor: Colors.white,
-              onTap: () => _startAsRole('candidato'),
-            ),
-            const SizedBox(height: 10),
-
-            // Candidato Confidencial
-            _SignInButton(
-              label: tr('Busco trabajo en privado'),
-              subtitle: tr('Tu empleador actual no te ve'),
-              icon: CupertinoIcons.eye_slash_fill,
-              backgroundColor: Colors.white,
-              textColor: const Color(0xFF3A3A3C),
-              borderColor: const Color(0xFFD1D1D6),
-              onTap: () => _startAsRole('confidencial'),
-            ),
-            const SizedBox(height: 10),
-
-            // Empresa
-            _SignInButton(
-              label: tr('Busco talento'),
-              subtitle: tr('Encontrá talento para tu equipo'),
-              icon: CupertinoIcons.building_2_fill,
-              backgroundColor: Colors.white,
-              textColor: const Color(0xFF3A3A3C),
-              borderColor: const Color(0xFFD1D1D6),
-              onTap: () => _startAsRole('empresa'),
-            ),
-            const SizedBox(height: 10),
-
-            // Headhunter — recluta y ve candidatos Y empresas
-            _SignInButton(
-              label: tr('Soy headhunter'),
-              subtitle: tr('Gestioná clientes, búsquedas y talento'),
-              icon: CupertinoIcons.person_2_square_stack_fill,
-              backgroundColor: Colors.white,
-              textColor: const Color(0xFF3A3A3C),
-              borderColor: const Color(0xFFD1D1D6),
-              onTap: () => _startAsRole('headhunter'),
-            ),
-
-            // ── Separador ──
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 0.5,
-                      color: const Color(0xFFD1D1D6),
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      tr('o entrá con'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Color(0xFF8E8E93),
-                        decoration: TextDecoration.none,
-                        fontFamily: 'Inter',
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Container(
-                      height: 0.5,
-                      color: const Color(0xFFD1D1D6),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // ── Métodos de login ──
-            Row(
+            const Positioned(right: -40, top: 50, child: _CvPaper(width: 90, angle: 0.24)),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Email
-                Expanded(
-                  child: CupertinoButton(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    onPressed: _showEmailAuth,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          CupertinoIcons.mail_solid,
-                          size: 18,
-                          color: Color(0xFF3A3A3C),
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          tr('Email'),
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF3A3A3C),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                const Row(
+                  children: [
+                    _BrandMark(size: 30),
+                    Spacer(),
+                    LanguagePill(onDark: true),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                // Google
-                Expanded(
-                  child: CupertinoButton(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    onPressed: () async {
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setString(
-                        'pending_oauth_account_type',
-                        _selectedRole,
-                      );
-                      try {
-                        final error = await AuthService.instance
-                            .signInWithGoogle();
-                        if (!context.mounted) return;
-                        if (error != null) _showEmailAuth();
-                      } catch (_) {
-                        if (context.mounted) _showEmailAuth();
-                      }
-                    },
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          CupertinoIcons.globe,
-                          size: 18,
-                          color: Color(0xFF3A3A3C),
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'Google',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF3A3A3C),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                const SizedBox(height: 30),
+                FadeTransition(
+                  opacity: _logoOpacity,
+                  child: _heroTitle(46),
                 ),
-                const SizedBox(width: 10),
-                // Apple
-                Expanded(
-                  child: CupertinoButton(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    color: const Color(0xFF1C1C1E),
-                    borderRadius: BorderRadius.circular(14),
-                    onPressed: () async {
-                      try {
-                        final error = await AuthService.instance
-                            .signInWithApple();
-                        if (!context.mounted) return;
-                        if (error != null) _showEmailAuth();
-                      } catch (_) {
-                        if (context.mounted) _showEmailAuth();
-                      }
-                    },
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          CupertinoIcons.device_phone_portrait,
-                          size: 18,
-                          color: Colors.white,
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'Apple',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-            Wrap(
-              alignment: WrapAlignment.center,
-              children: [
+                const SizedBox(height: 12),
                 Text(
-                  tr('Al continuar, aceptás los '),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFFC7C7CC),
-                    height: 1.4,
+                  tr('Grabá tu presentación en 60 segundos y conectá con empresas.'),
+                  style: const TextStyle(
+                    color: Color(0xD9FFFFFF),
+                    fontSize: 15,
+                    height: 1.5,
                     decoration: TextDecoration.none,
-                    fontFamily: 'Inter',
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => _launchUrl(_termsUrl),
-                  child: Text(
-                    tr('Términos de uso'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: NexTheme.brandAccent,
-                      height: 1.4,
-                      decoration: TextDecoration.underline,
-                      decorationColor: NexTheme.brandAccent,
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                Text(
-                  tr(' y '),
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFFC7C7CC),
-                    height: 1.4,
-                    decoration: TextDecoration.none,
-                    fontFamily: 'Inter',
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => _launchUrl(_privacyUrl),
-                  child: Text(
-                    tr('Política de privacidad'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: NexTheme.brandAccent,
-                      height: 1.4,
-                      decoration: TextDecoration.underline,
-                      decorationColor: NexTheme.brandAccent,
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w500,
-                    ),
                   ),
                 ),
               ],
@@ -959,48 +547,779 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
   }
-}
 
-// ─────────────────────────────────────────────────────────────────────────────
-// _WebBrandStat — métrica del panel de marca (layout web)
-// ─────────────────────────────────────────────────────────────────────────────
-class _WebBrandStat extends StatelessWidget {
-  final String value;
-  final String label;
-  const _WebBrandStat({required this.value, required this.label});
+  static const RadialGradient _heroGradient = RadialGradient(
+    center: Alignment(-0.2, -0.4),
+    radius: 1.2,
+    colors: [Color(0xFF2A3A5C), Color(0xFF141C2C), Color(0xFF0C111B)],
+    stops: [0, 0.6, 1],
+  );
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _heroTitle(double size) {
+    final base = TextStyle(
+      fontFamily: 'Tinos',
+      fontSize: size,
+      height: 0.98,
+      letterSpacing: -size * 0.025,
+      color: Colors.white,
+      decoration: TextDecoration.none,
+      fontWeight: FontWeight.w400,
+    );
+    final parts = tr('Sí, el CV\nya no alcanza.').split(',');
+    if (parts.length < 2) return Text(tr('Sí, el CV\nya no alcanza.'), style: base);
+    return Text.rich(
+      TextSpan(
+        style: base,
+        children: [
+          TextSpan(text: parts.first, style: const TextStyle(fontStyle: FontStyle.italic)),
+          TextSpan(text: ',${parts.sublist(1).join(',')}'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWebLayout(BuildContext context) {
+    return Container(
+      color: _page,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: _webHero()),
+          SizedBox(
+            width: 640,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(64, 36, 64, 36),
+              child: SlideTransition(
+                position: _contentSlide,
+                child: FadeTransition(
+                  opacity: _contentOpacity,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Align(
+                        alignment: Alignment.centerRight,
+                        child: LanguagePill(),
+                      ),
+                      const SizedBox(height: 40),
+                      _rolePanel(context, compact: false),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _webHero() {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final w = c.maxWidth;
+        return Container(
+          decoration: const BoxDecoration(gradient: _heroGradient),
+          child: Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              // CV volando por los bordes, sin tapar el texto.
+              Positioned(left: w * 0.41, top: -70, child: const _CvPaper(width: 130, angle: -0.35)),
+              Positioned(left: w * 0.65, top: 10, child: const _CvPaper(width: 140, angle: 0.12)),
+              Positioned(left: w * 0.85, top: 190, child: const _CvPaper(width: 130, angle: 0.42)),
+              Positioned(left: w * 0.87, top: 430, child: const _CvPaper(width: 140, angle: -0.5)),
+              Positioned(left: w * 0.59, bottom: -90, child: const _CvPaper(width: 130, angle: 0.6)),
+              Positioned(left: w * 0.31, bottom: -120, child: const _CvPaper(width: 120, angle: -0.2)),
+              const Positioned(left: 48, top: 36, child: _BrandMark(size: 34, onDark: true)),
+              Positioned(
+                left: 64,
+                right: 64,
+                top: 200,
+                child: FadeTransition(
+                  opacity: _logoOpacity,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _heroTitle(w > 760 ? 96 : 72),
+                      const SizedBox(height: 24),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 520),
+                        child: Text(
+                          tr('La primera red profesional en video. Grabá tu presentación en 60 segundos y conectá con empresas al instante.'),
+                          style: const TextStyle(
+                            color: Color(0xD9FFFFFF),
+                            fontSize: 20,
+                            height: 1.5,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 64,
+                bottom: 96,
+                child: Row(
+                  children: [
+                    _heroStat('60 s', tr('de video, sin CV')),
+                    const SizedBox(width: 44),
+                    _heroStat('3', tr('idiomas')),
+                    const SizedBox(width: 44),
+                    _heroStat('\$0', tr('para empezar')),
+                  ],
+                ),
+              ),
+              if (w > 720)
+                const Positioned(right: 64, bottom: 150, child: _HeroPhone()),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _heroStat(String value, String label) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           value,
           style: const TextStyle(
-            fontSize: 44,
-            fontWeight: FontWeight.w400,
-            color: Colors.white,
-            letterSpacing: -1,
-            decoration: TextDecoration.none,
             fontFamily: 'Tinos',
+            fontSize: 48,
+            height: 1,
+            color: Colors.white,
+            decoration: TextDecoration.none,
+            fontWeight: FontWeight.w400,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: 4),
         Text(
           label,
           style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: Color(0xFFE6F1FB),
+            color: Color(0xCCFFFFFF),
+            fontSize: 14,
             decoration: TextDecoration.none,
-            fontFamily: 'Inter',
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── Panel de opciones (compartido compu / celular) ──
+
+  String _continueLabel() {
+    switch (_selectedRole) {
+      case 'confidencial':
+        return tr('Continuar en modo privado');
+      case 'empresa':
+        return tr('Continuar como empresa');
+      case 'headhunter':
+        return tr('Continuar como headhunter');
+      default:
+        return tr('Continuar como candidato');
+    }
+  }
+
+  Widget _rolePanel(BuildContext context, {required bool compact}) {
+    final roles = <_RoleOption>[
+      _RoleOption('candidato', tr('Busco trabajo'), tr('Descubrí empresas y vacantes en video'),
+          CupertinoIcons.person, const Color(0xFFFFF4D6), const Color(0xFF7A5300)),
+      _RoleOption('confidencial', tr('Busco en privado'), tr('Tu empleador actual no te ve'),
+          CupertinoIcons.eye_slash, const Color(0xFFDDF6EA), const Color(0xFF0E7A4F)),
+      _RoleOption('empresa', tr('Busco talento'), tr('Publicá vacantes y mirá candidatos'),
+          CupertinoIcons.briefcase, const Color(0xFFE8F0FF), _blue),
+      _RoleOption('headhunter', tr('Soy headhunter'), tr('Clientes, búsquedas y talento'),
+          CupertinoIcons.person_badge_plus, const Color(0xFFEDE7FF), const Color(0xFF5B3FD6)),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Stepper(compact: compact),
+        SizedBox(height: compact ? 18 : 28),
+        Text(
+          tr('¿Cómo querés usar Mploya?'),
+          style: TextStyle(
+            fontFamily: 'Tinos',
+            fontSize: compact ? 32 : 46,
+            height: 1.02,
+            letterSpacing: compact ? -0.6 : -1,
+            color: _ink,
+            decoration: TextDecoration.none,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          tr('Elegí una opción para empezar.'),
+          style: TextStyle(
+            fontSize: compact ? 14 : 16,
+            color: _ink2,
+            decoration: TextDecoration.none,
+          ),
+        ),
+        SizedBox(height: compact ? 18 : 26),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: compact ? 10 : 14,
+          crossAxisSpacing: compact ? 10 : 14,
+          childAspectRatio: compact ? 1.0 : 1.45,
+          children: [
+            for (final r in roles)
+              _RoleTile(
+                option: r,
+                selected: _selectedRole == r.value,
+                compact: compact,
+                onTap: () => setState(() => _selectedRole = r.value),
+              ),
+          ],
+        ),
+        SizedBox(height: compact ? 18 : 22),
+        _PillButton(
+          label: _continueLabel(),
+          height: compact ? 52 : 56,
+          filled: true,
+          trailingArrow: true,
+          onTap: () => _startAsRole(_selectedRole),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          child: Row(
+            children: [
+              const Expanded(child: SizedBox(height: 1, child: ColoredBox(color: _line))),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  tr('¿Ya tenés cuenta? Entrá con'),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF6B7585),
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+              ),
+              const Expanded(child: SizedBox(height: 1, child: ColoredBox(color: _line))),
+            ],
+          ),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: _PillButton(
+                label: tr('Email'),
+                icon: CupertinoIcons.mail,
+                onTap: _showEmailAuth,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _PillButton(
+                label: 'Google',
+                icon: CupertinoIcons.globe,
+                onTap: () async {
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setString('pending_oauth_account_type', _selectedRole);
+                  try {
+                    final error = await AuthService.instance.signInWithGoogle();
+                    if (!context.mounted) return;
+                    if (error != null) _showEmailAuth();
+                  } catch (_) {
+                    if (context.mounted) _showEmailAuth();
+                  }
+                },
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _PillButton(
+                label: 'Apple',
+                icon: CupertinoIcons.device_phone_portrait,
+                onTap: () async {
+                  try {
+                    final error = await AuthService.instance.signInWithApple();
+                    if (!context.mounted) return;
+                    if (error != null) _showEmailAuth();
+                  } catch (_) {
+                    if (context.mounted) _showEmailAuth();
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: compact ? 18 : 40),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            Text(tr('Al continuar, aceptás los '), style: _legalStyle),
+            GestureDetector(
+              onTap: () => _launchUrl(_termsUrl),
+              child: Text(tr('Términos de uso'), style: _legalLink),
+            ),
+            Text(tr(' y '), style: _legalStyle),
+            GestureDetector(
+              onTap: () => _launchUrl(_privacyUrl),
+              child: Text(tr('Política de privacidad'), style: _legalLink),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static const TextStyle _legalStyle = TextStyle(
+    fontSize: 12.5,
+    color: Color(0xFF6B7585),
+    height: 1.4,
+    decoration: TextDecoration.none,
+  );
+  static const TextStyle _legalLink = TextStyle(
+    fontSize: 12.5,
+    color: _ink,
+    height: 1.4,
+    decoration: TextDecoration.underline,
+    decorationColor: _ink,
+    fontWeight: FontWeight.w500,
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Piezas de la entrada
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _RoleOption {
+  final String value;
+  final String title;
+  final String detail;
+  final IconData icon;
+  final Color soft;
+  final Color color;
+  const _RoleOption(this.value, this.title, this.detail, this.icon, this.soft, this.color);
+}
+
+/// Mosaico de rol (estilo Claro). El elegido lleva borde negro, sombra
+/// marcada y un tilde.
+class _RoleTile extends StatelessWidget {
+  final _RoleOption option;
+  final bool selected;
+  final bool compact;
+  final VoidCallback onTap;
+
+  const _RoleTile({
+    required this.option,
+    required this.selected,
+    required this.compact,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF0B1220);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: option.title,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            padding: EdgeInsets.all(compact ? 14 : 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(compact ? 18 : 20),
+              border: Border.all(
+                color: selected ? ink : const Color(0xFFE2E5EA),
+                width: selected ? 1.5 : 1,
+              ),
+              boxShadow: selected
+                  ? const [BoxShadow(color: ink, offset: Offset(0, 5))]
+                  : const [],
+            ),
+            child: Stack(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: compact ? 40 : 48,
+                      height: compact ? 40 : 48,
+                      decoration: BoxDecoration(
+                        color: option.soft,
+                        borderRadius: BorderRadius.circular(compact ? 12 : 14),
+                      ),
+                      child: Icon(option.icon, size: compact ? 20 : 23, color: option.color),
+                    ),
+                    const Spacer(),
+                    Text(
+                      option.title,
+                      style: TextStyle(
+                        fontSize: compact ? 15 : 17,
+                        fontWeight: FontWeight.w700,
+                        color: ink,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      option.detail,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: compact ? 12.5 : 13.5,
+                        height: 1.35,
+                        color: const Color(0xFF3B4556),
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                  ],
+                ),
+                if (selected)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      width: compact ? 22 : 26,
+                      height: compact ? 22 : 26,
+                      decoration: const BoxDecoration(color: ink, shape: BoxShape.circle),
+                      child: Icon(CupertinoIcons.checkmark, size: compact ? 12 : 14, color: Colors.white),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Pasos 1 Elegí → 2 Creá tu cuenta → 3 Grabá tu video (estilo Glassdoor).
+class _Stepper extends StatelessWidget {
+  final bool compact;
+  const _Stepper({required this.compact});
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = compact
+        ? [tr('Elegí'), tr('Cuenta'), tr('Video')]
+        : [tr('Elegí'), tr('Creá tu cuenta'), tr('Grabá tu video')];
+    Widget step(int i) {
+      final on = i == 0;
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 24,
+            height: 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: on ? const Color(0xFF0B1220) : null,
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFF0B1220), width: 1.5),
+            ),
+            child: Text(
+              '${i + 1}',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: on ? Colors.white : const Color(0xFF0B1220),
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ),
+          const SizedBox(width: 7),
+          Text(
+            labels[i],
+            style: TextStyle(
+              fontSize: compact ? 11.5 : 13,
+              fontWeight: FontWeight.w600,
+              color: on ? const Color(0xFF0B1220) : const Color(0xFF3B4556),
+              decoration: TextDecoration.none,
+            ),
+          ),
+        ],
+      );
+    }
+
+    Widget bar() => const Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10),
+            child: SizedBox(height: 1.5, child: ColoredBox(color: Color(0xFFD6DAE1))),
+          ),
+        );
+    return Row(children: [step(0), bar(), step(1), bar(), step(2)]);
+  }
+}
+
+/// Botón tipo píldora: negro relleno o blanco con borde negro.
+class _PillButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final bool filled;
+  final bool trailingArrow;
+  final double height;
+  final VoidCallback onTap;
+
+  const _PillButton({
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.filled = false,
+    this.trailingArrow = false,
+    this.height = 46,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF0B1220);
+    final fg = filled ? Colors.white : ink;
+    return Semantics(
+      button: true,
+      label: label,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            height: height,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: filled ? ink : Colors.white,
+              borderRadius: BorderRadius.circular(999),
+              border: filled ? null : Border.all(color: ink, width: 1.5),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 17, color: fg),
+                  const SizedBox(width: 7),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: filled ? 16 : 14,
+                      fontWeight: FontWeight.w600,
+                      color: fg,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ),
+                if (trailingArrow) ...[
+                  const SizedBox(width: 10),
+                  Icon(CupertinoIcons.arrow_right, size: 18, color: fg),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Marca: cuadrado con la "m" azul (igual que mploya.ai).
+class _BrandMark extends StatelessWidget {
+  final double size;
+  final bool onDark;
+  const _BrandMark({required this.size, this.onDark = true});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: onDark ? Colors.white : const Color(0xFF1F5ED9),
+            borderRadius: BorderRadius.circular(size * 0.29),
+          ),
+          child: Text(
+            'm',
+            style: TextStyle(
+              color: onDark ? const Color(0xFF1F5ED9) : Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: size * 0.58,
+              height: 1.05,
+              decoration: TextDecoration.none,
+            ),
+          ),
+        ),
+        SizedBox(width: size * 0.3),
+        Text(
+          'mploya',
+          style: TextStyle(
+            color: onDark ? Colors.white : const Color(0xFF0B1220),
+            fontWeight: FontWeight.w700,
+            fontSize: size * 0.62,
+            letterSpacing: -0.4,
+            decoration: TextDecoration.none,
           ),
         ),
       ],
     );
   }
 }
+
+/// Hoja de CV de la portada.
+class _CvPaper extends StatelessWidget {
+  final double width;
+  final double angle;
+  const _CvPaper({required this.width, required this.angle});
+
+  @override
+  Widget build(BuildContext context) {
+    const widths = [0.9, 0.75, 0.6, 0.85, 0.7];
+    return Transform.rotate(
+      angle: angle,
+      child: Container(
+        width: width,
+        height: width * 1.3,
+        padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+        decoration: const BoxDecoration(
+          color: Color(0xF2FFFFFF),
+          boxShadow: [BoxShadow(color: Color(0x59000000), blurRadius: 30, offset: Offset(0, 14))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'CURRICULUM',
+              style: TextStyle(
+                fontSize: 8,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 2,
+                color: Color(0xFF8A93A3),
+                decoration: TextDecoration.none,
+              ),
+            ),
+            const SizedBox(height: 6),
+            for (final f in widths)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: FractionallySizedBox(
+                  widthFactor: f,
+                  child: Container(
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFC9CED6),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Teléfono con el video de presentación de ejemplo.
+class _HeroPhone extends StatelessWidget {
+  const _HeroPhone();
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF0B1220);
+    return Transform.rotate(
+      angle: -0.07,
+      child: Container(
+        width: 190,
+        height: 260,
+        padding: const EdgeInsets.all(9),
+        decoration: BoxDecoration(
+          color: ink,
+          borderRadius: BorderRadius.circular(32),
+          boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 60, offset: Offset(0, 30))],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFC93C), Color(0xFFF59E0B)],
+              ),
+            ),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 14,
+                  left: 14,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xD90B1220),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: const Text(
+                      '● 1:00',
+                      style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600, decoration: TextDecoration.none),
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: const Alignment(0, -0.35),
+                  child: Container(
+                    width: 76,
+                    height: 76,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    child: const Text(
+                      'LM',
+                      style: TextStyle(color: ink, fontSize: 26, fontWeight: FontWeight.w700, decoration: TextDecoration.none),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 14,
+                  right: 14,
+                  bottom: 16,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Lucía Martínez',
+                        style: TextStyle(color: ink, fontSize: 16, fontWeight: FontWeight.w700, decoration: TextDecoration.none),
+                      ),
+                      Text(
+                        tr('Diseñadora UX · Asunción'),
+                        style: const TextStyle(color: Color(0xCC0B1220), fontSize: 12, decoration: TextDecoration.none),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(999)),
+                        child: const Text(
+                          '92% match',
+                          style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700, decoration: TextDecoration.none),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // _AuthBottomSheet — Login / Registro clásico con Email + Contraseña
@@ -1498,95 +1817,6 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// _SignInButton — reutilizable para los botones de la pantalla principal
-// ─────────────────────────────────────────────────────────────────────────────
-
-class _SignInButton extends StatelessWidget {
-  final String label;
-  final String? subtitle;
-  final IconData icon;
-  final Color backgroundColor;
-  final Color textColor;
-  final Color? borderColor;
-  final VoidCallback onTap;
-
-  const _SignInButton({
-    required this.label,
-    this.subtitle,
-    required this.icon,
-    required this.backgroundColor,
-    required this.textColor,
-    this.borderColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: subtitle == null ? 52 : 64,
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(MployaTheme.radiusPill),
-          border: borderColor != null
-              ? Border.all(color: borderColor!, width: 1.5)
-              : null,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Row(
-            children: [
-              Icon(icon, size: 20, color: textColor),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: textColor,
-                        fontFamily: 'Inter',
-                        decoration: TextDecoration.none,
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: textColor.withValues(alpha: 0.66),
-                          fontFamily: 'Inter',
-                          decoration: TextDecoration.none,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Icon(
-                CupertinoIcons.chevron_right,
-                size: 16,
-                color: textColor.withValues(alpha: 0.55),
-              ),
-              const SizedBox(width: 18),
-            ],
           ),
         ),
       ),
