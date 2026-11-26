@@ -313,7 +313,7 @@ Widget cpCabeceraMovil(
 
 /// Barra de pantalla interna en celular: atrás + título chico.
 Widget cpBarraInterna(BuildContext context, String titulo,
-        {List<Widget> acciones = const [], VoidCallback? onVolver}) =>
+        {List<Widget?> acciones = const [], VoidCallback? onVolver}) =>
     Padding(
       padding: EdgeInsets.fromLTRB(
           16, MediaQuery.paddingOf(context).top + 8, 16, 8),
@@ -335,7 +335,10 @@ Widget cpBarraInterna(BuildContext context, String titulo,
               ),
             ),
           ),
-          for (final a in acciones) ...[const SizedBox(width: 8), a],
+          for (final a in acciones.whereType<Widget>()) ...[
+            const SizedBox(width: 8),
+            a,
+          ],
         ],
       ),
     );
