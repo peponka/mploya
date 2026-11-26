@@ -28,6 +28,9 @@ import 'profile_screen.dart';
 import 'scheduling_screen.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
+import '../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
+import 'boost_profile_screen.dart';
+import 'onboarding_pitch_screen.dart';
 import '../widgets/moderation_sheet.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -410,21 +413,67 @@ class _MessagingScreenState extends State<MessagingScreen> {
   // adjuntos, videollamada y agenda no se tocaron.
   // ───────────────────────────────────────────────────────────────────────────
 
-  /// Mis conexiones aceptadas, que son las personas con las que puedo hablar.
+  /// Mis conexiones aceptadas más cualquiera con quien ya intercambié
+  /// mensajes (por ejemplo una empresa que me escribió por una postulación:
+  /// antes quedaba fuera de la bandeja aunque el aviso de "sin leer" la
+  /// contaba).
   List<NexUser> get _contactos {
     if (_connectionsData == null || _usersData == null) return const [];
-    final validos = _connectionsData!
-        .where((c) => c['status'] == 'accepted')
-        .map(
-          (c) => c['requester_id'] == _currentUserId
-              ? c['addressee_id']
-              : c['requester_id'],
-        )
-        .toSet();
-    return _usersData!
-        .where((r) => validos.contains(r['id']))
-        .map((r) => _visibleUser(NexUser.fromJson(r)))
+    final yo = _currentUserId;
+    final validos = <String>{
+      for (final c in _connectionsData!)
+        if (c['status'] == 'accepted')
+          (c['requester_id'] == yo ? c['addressee_id'] : c['requester_id'])
+              .toString(),
+    };
+    final porMensajes = <String>[];
+    for (final m in _messagesData ?? const <Map<String, dynamic>>[]) {
+      final otro = m['sender_id'] == yo
+          ? m['receiver_id']?.toString()
+          : (m['receiver_id'] == yo ? m['sender_id']?.toString() : null);
+      if (otro != null && otro.isNotEmpty && !porMensajes.contains(otro)) {
+        porMensajes.add(otro);
+      }
+    }
+    validos.addAll(porMensajes);
+    final filas = <String, Map<String, dynamic>>{
+      for (final r in _usersData!) r['id']?.toString() ?? '': r,
+      ..._perfilesExtra,
+    };
+    final faltan = validos
+        .where((id) => !filas.containsKey(id) && !_pedidosExtra.contains(id))
         .toList();
+    if (faltan.isNotEmpty) _cargarPerfilesExtra(faltan);
+    // Primero los que tienen mensajes, del más reciente al más viejo.
+    final orden = [...porMensajes, ...validos.where((id) => !porMensajes.contains(id))];
+    return [
+      for (final id in orden)
+        if (filas[id] != null) _visibleUser(NexUser.fromJson(filas[id]!)),
+    ];
+  }
+
+  final Map<String, Map<String, dynamic>> _perfilesExtra = {};
+  final Set<String> _pedidosExtra = {};
+
+  void _cargarPerfilesExtra(List<String> ids) {
+    if (widget.previewData != null) return;
+    _pedidosExtra.addAll(ids);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        final rows = await Supabase.instance.client
+            .from('accessible_user_profiles')
+            .select(kUserColumns)
+            .inFilter('id', ids);
+        if (!mounted) return;
+        setState(() {
+          for (final r in List<Map<String, dynamic>>.from(rows)) {
+            _perfilesExtra[r['id'].toString()] = r;
+          }
+        });
+      } catch (e) {
+        debugPrint('No se pudieron cargar perfiles de la bandeja: $e');
+      }
+    });
   }
 
   List<Map<String, dynamic>> _mensajesCon(NexUser u) {
@@ -573,7 +622,8 @@ class _MessagingScreenState extends State<MessagingScreen> {
     return CupertinoPageScaffold(
       backgroundColor: MpTokens.lightBg,
       child: switch (formato) {
-        CandFormato.desktop => _desktop(),
+        CandFormato.desktop =>
+            _viewerAccountType == 'headhunter' ? _desktop() : _deskCandidato(),
         CandFormato.tablet => _tablet(),
         CandFormato.mobile => _mobile(),
       },
@@ -712,6 +762,570 @@ class _MessagingScreenState extends State<MessagingScreen> {
       ),
     );
   }
+
+  // ── Compu: Mensajes del candidato (muestra aprobada 26/11/2026) ─────────
+
+  static const _mInk = Color(0xFF0B1220);
+
+  void _irAPestana(int i) => requestEmpresaTabNotifier.value = i;
+
+  Widget _deskCandidato() {
+    final elegido = _cargando ? null : _elegido;
+    final vacio = !_cargando && _contactos.isEmpty;
+    return SingleChildScrollView(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1304),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 28, 32, 40),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tr('Mensajes'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 40,
+                    height: 1.05,
+                    letterSpacing: -0.8,
+                    color: _mInk,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  tr('Tus conversaciones con empresas y con tu red.'),
+                  style: const TextStyle(fontSize: 15, color: Color(0xFF3B4556)),
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  height: 720,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(width: 320, child: _mLista()),
+                      const SizedBox(width: 20),
+                      Expanded(
+                        child: vacio
+                            ? _mEmpezar()
+                            : Container(
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFFFFF),
+                                  borderRadius: BorderRadius.circular(24),
+                                  border: Border.all(color: MpTokens.lightBorder),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: _cargando
+                                    ? const Center(
+                                        child: CupertinoActivityIndicator())
+                                    : elegido == null
+                                        ? const CandChatSinElegir()
+                                        : _chat(elegido),
+                              ),
+                      ),
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: 280,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (elegido != null) ...[
+                              _mContexto(elegido),
+                              const SizedBox(height: 16),
+                            ] else ...[
+                              _mRapido(),
+                              const SizedBox(height: 16),
+                            ],
+                            _mBoost(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _mLista() {
+    final visibles = _cargando ? const <NexUser>[] : _conversacionesVisibles;
+    final total = _contactos.length;
+    final sinLeer = _contactos.where((u) => _sinLeerDe(u) > 0).length;
+    final empresas = _contactos.where(_esEmpresa).length;
+
+    Widget seg(String label, int n, String valor) {
+      final on = _convFilter == valor;
+      return MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => setState(() => _convFilter = valor),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+            decoration: BoxDecoration(
+              color: on ? _mInk : null,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              '$label $n',
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: on ? const Color(0xFFFFFFFF) : const Color(0xFF3B4556),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: MpTokens.lightBorderStrong),
+              ),
+              child: Row(
+                children: [
+                  const Icon(CupertinoIcons.search,
+                      size: 16, color: MpTokens.lightTextTertiary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: CupertinoTextField(
+                      placeholder: tr('Buscar conversación…'),
+                      placeholderStyle: const TextStyle(
+                          fontSize: 14, color: MpTokens.lightTextTertiary),
+                      style: const TextStyle(fontSize: 14, color: _mInk),
+                      decoration: null,
+                      padding: EdgeInsets.zero,
+                      onChanged: (v) => setState(() => _searchQuery = v),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F5F7),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  seg(tr('Todos'), total, 'todos'),
+                  seg(tr('Sin leer'), sinLeer, 'noleidos'),
+                  seg(tr('Empresas'), empresas, 'empresas'),
+                ],
+              ),
+            ),
+          ),
+          Expanded(
+            child: _cargando
+                ? const CandCargandoLista(
+                    cantidad: 4, padding: EdgeInsets.all(14))
+                : visibles.isEmpty
+                    ? (_contactos.isEmpty &&
+                            _searchQuery.trim().isEmpty &&
+                            _convFilter == 'todos'
+                        ? _mBandejaVacia()
+                        : _vacio())
+                    : ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
+                          for (final u in visibles)
+                            CandFilaConversacion(
+                              conversacion: _conversacionDe(u),
+                              seleccionada: _elegido?.id == u.id,
+                              compacta: true,
+                              onTap: () => _abrirConversacion(u),
+                            ),
+                        ],
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mBandejaVacia() => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF4D6),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: _mInk, width: 1.5),
+                ),
+                child: const Text('💬', style: TextStyle(fontSize: 26)),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                tr('Tu bandeja está vacía'),
+                style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 24,
+                  color: _mInk,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                tr('Acá van a aparecer tus charlas con empresas y personas.'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 14, height: 1.45, color: Color(0xFF3B4556)),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _mEmpezar() {
+    Widget burbuja(String texto, Color fondo, double angulo,
+            {required bool derecha}) =>
+        Align(
+          alignment: derecha ? Alignment.centerRight : Alignment.centerLeft,
+          child: Transform.rotate(
+            angle: angulo,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              decoration: BoxDecoration(
+                color: fondo,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: _mInk, width: 1.5),
+                boxShadow: const [
+                  BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+                ],
+              ),
+              child: Text(
+                texto,
+                style: const TextStyle(fontSize: 15, color: _mInk),
+              ),
+            ),
+          ),
+        );
+
+    Widget camino(String emoji, Color fondo, String titulo, String detalle,
+            String accion, VoidCallback onTap) =>
+        Expanded(
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: onTap,
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFFFF),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: _mInk, width: 1.5),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 46,
+                      height: 46,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: fondo,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: _mInk, width: 1.5),
+                      ),
+                      child: Text(emoji, style: const TextStyle(fontSize: 20)),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      titulo,
+                      style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 24,
+                        height: 1.05,
+                        color: _mInk,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      detalle,
+                      style: const TextStyle(
+                          fontSize: 13.5, height: 1.4, color: Color(0xFF3B4556)),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      '$accion →',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: _mInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(40, 40, 40, 40),
+      decoration: BoxDecoration(
+        color: MpTokens.primary,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            tr('Empezá tu primera conversación'),
+            style: const TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 46,
+              height: 1.02,
+              letterSpacing: -1,
+              color: Color(0xFFFFFFFF),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            tr('En Mploya las empresas te escriben cuando les gusta tu video. También podés escribirle vos a tu red.'),
+            style: const TextStyle(
+                fontSize: 17, height: 1.5, color: Color(0xE6FFFFFF)),
+          ),
+          const SizedBox(height: 28),
+          // Ejemplo ilustrativo de cómo se ve una charla; no es un mensaje real.
+          ExcludeSemantics(
+            child: Column(
+              children: [
+                burbuja('🏢 ${tr('¡Hola! Vimos tu video, ¿charlamos mañana?')}',
+                    const Color(0xFFFFC93C), -0.03,
+                    derecha: false),
+                const SizedBox(height: 20),
+                burbuja(tr('¡Sí! Mañana a las 10 me queda bien'),
+                    const Color(0xFFFFFFFF), 0.025,
+                    derecha: true),
+              ],
+            ),
+          ),
+          const Spacer(),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              camino(
+                '💼',
+                const Color(0xFFFFF4D6),
+                tr('Postularte a una vacante'),
+                tr('La empresa ve tu video y te escribe acá.'),
+                tr('Ver vacantes'),
+                () => _irAPestana(1),
+              ),
+              const SizedBox(width: 16),
+              camino(
+                '🤝',
+                const Color(0xFFDDF6EA),
+                tr('Conectá con tu red'),
+                tr('Cuando aceptan tu solicitud, ya pueden charlar.'),
+                tr('Ir a Red'),
+                () => _irAPestana(2),
+              ),
+              const SizedBox(width: 16),
+              camino(
+                '🎥',
+                const Color(0xFFEDE7FF),
+                tr('Mejorá tu video'),
+                tr('Un buen video hace que te escriban más.'),
+                tr('Mi video'),
+                () => Navigator.of(context).push(
+                  CupertinoPageRoute(
+                    builder: (_) =>
+                        const OnboardingPitchScreen(isCompany: false),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _mRapido() => Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: const Color(0xFFDDF6EA),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr('Respondé rápido'),
+              style: const TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 24,
+                color: _mInk,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              tr('Contestar pronto te deja mejor parado con la empresa.'),
+              style: const TextStyle(
+                  fontSize: 14, height: 1.45, color: Color(0xFF14532D)),
+            ),
+          ],
+        ),
+      );
+
+  Widget _mContexto(NexUser u) {
+    // El candidato no agenda entrevistas: eso lo propone la empresa.
+    final acciones = _accionesDe(u).take(1).toList();
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      child: Column(
+        children: [
+          NexAvatar(user: u, size: 72),
+          const SizedBox(height: 12),
+          Text(
+            u.name,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 24,
+              height: 1.05,
+              color: _mInk,
+            ),
+          ),
+          if (u.headline.trim().isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              u.headline,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13.5, color: Color(0xFF3B4556)),
+            ),
+          ],
+          const SizedBox(height: 16),
+          for (final a in acciones) ...[
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: a.onTap,
+                child: Container(
+                  height: 42,
+                  width: double.infinity,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: _mInk, width: 1.5),
+                  ),
+                  child: Text(
+                    a.etiqueta,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: _mInk,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _mBoost() => Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFC93C),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: _mInk, width: 1.5),
+          boxShadow: const [BoxShadow(color: _mInk, offset: Offset(0, 5))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '🚀 ${tr('Que te escriban más')}',
+              style: const TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 24,
+                height: 1.05,
+                color: _mInk,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              tr('Con Boost aparecés primero cuando las empresas buscan talento.'),
+              style: const TextStyle(
+                  fontSize: 14, height: 1.45, color: Color(0xFF3A2A00)),
+            ),
+            const SizedBox(height: 14),
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).push(
+                  CupertinoPageRoute(
+                    builder: (_) => const BoostProfileScreen(isCompany: false),
+                  ),
+                ),
+                child: Container(
+                  height: 46,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: _mInk,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${tr('Destacar mi perfil')} →',
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFFFFFFF),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
 
   /// Columna de la bandeja dentro de los paneles de tablet y desktop.
   Widget _panelLista() {
