@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
@@ -72,14 +73,7 @@ class _TrendingHashtagsScreenState extends State<TrendingHashtagsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: context.isDark ? NexTheme.darkBg : CupertinoColors.white,
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(
-          _selectedTag != null ? '#$_selectedTag' : tr('Hashtags en tendencia'),
-          style: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.3),
-        ),
-        trailing: _selectedTag != null
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, _selectedTag != null ? '#$_selectedTag' : tr('Hashtags en tendencia'), acciones: [_selectedTag != null
             ? CupertinoButton(
                 padding: EdgeInsets.zero,
                 minimumSize: Size.zero,
@@ -90,14 +84,11 @@ class _TrendingHashtagsScreenState extends State<TrendingHashtagsScreen> {
                 }),
                 child: Text(tr('Todos'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               )
-            : null,
-      ),
-      child: SafeArea(
+            : null]), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
         child: _selectedTag != null
             ? _buildTagDetailView()
             : _buildTrendingList(),
-      ),
-    );
+      )))]),);
   }
 
   Widget _buildTrendingList() {

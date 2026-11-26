@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
 import '../services/revenuecat_service.dart';
@@ -39,29 +40,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: Colors.black,
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: Colors.black.withValues(alpha: 0.9),
-        border: null,
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          minimumSize: Size.zero,
-          onPressed: () => Navigator.pop(context),
-          child: const Icon(CupertinoIcons.xmark, size: 20, color: Colors.white70),
-        ),
-        middle: const Text(
-          'MPLOYA BLACK',
-          style: TextStyle(
-            color: Color(0xFFF5B300),
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 2.0,
-            fontFamily: 'Inter',
-          ),
-        ),
-      ),
-      child: SafeArea(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, ''), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
         child: ListView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -206,8 +185,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
            const SizedBox(height: 40),
           ],
         ),
-      ),
-    );
+      )))]),);
   }
 
   Widget _buildToggleOption({

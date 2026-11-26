@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -143,17 +144,7 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
   Widget build(BuildContext context) {
     return UnsavedChangesGuard(
       hasUnsavedChanges: () => _nombreEmpresaController.text.trim().isNotEmpty || _descripcionController.text.trim().isNotEmpty,
-      child: CupertinoPageScaffold(
-        backgroundColor: MployaTheme.lightBg,
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: MployaTheme.lightNavBar,
-        border: null,
-        middle: Text(
-          tr('Perfil de la empresa'),
-          style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w700),
-        ),
-      ),
-      child: SafeArea(
+      child: CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Perfil de la empresa')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
               horizontal: webSidePad(context), vertical: 20.0),
@@ -377,8 +368,7 @@ class _CompanyProfileFormScreenState extends State<CompanyProfileFormScreen> {
             ],
           ),
         ),
-      ),
-      ),
+      )))]),),
     );
   }
 

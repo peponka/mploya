@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/my_profile_service.dart';
 import '../widgets/ds/mploya_ds.dart';
@@ -135,17 +136,7 @@ class _HeadhunterProfileFormScreenState extends State<HeadhunterProfileFormScree
         child: Builder(
           builder: (context) {
             final s = context.mp;
-            return CupertinoPageScaffold(
-              backgroundColor: s.bg,
-              navigationBar: CupertinoNavigationBar(
-                backgroundColor: s.card,
-                border: null,
-                middle: Text(
-                  tr('Perfil de headhunter'),
-                  style: TextStyle(color: s.text, fontWeight: FontWeight.w700),
-                ),
-              ),
-              child: SafeArea(
+            return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Perfil de headhunter')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
                 child: _isLoading
                     ? const Center(child: CupertinoActivityIndicator(radius: 16))
                     : SingleChildScrollView(
@@ -213,8 +204,7 @@ class _HeadhunterProfileFormScreenState extends State<HeadhunterProfileFormScree
                           ],
                         ),
                       ),
-              ),
-            );
+              )))]),);
           },
         ),
       ),

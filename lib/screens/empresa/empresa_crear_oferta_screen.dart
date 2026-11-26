@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import '../../widgets/candidato/cand_pagina.dart';
 import '../../widgets/ds/adaptive_sheet.dart';
 
 import '../../services/job_offer_service.dart';
@@ -185,14 +186,7 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
 
     return MpSurface(
       style: MpSurfaceStyle.light,
-      child: CupertinoPageScaffold(
-        backgroundColor: MpTokens.lightBg,
-        navigationBar: CupertinoNavigationBar(
-          backgroundColor: MpTokens.lightBg,
-          border: null,
-          middle: Text(esRevision ? tr('Revisar oferta') : tr('Nueva oferta')),
-        ),
-        child: SafeArea(
+      child: CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, esRevision ? tr('Revisar oferta') : tr('Nueva oferta')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(
               MpTokens.screenPadding,
@@ -351,8 +345,7 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
               ),
             ],
           ),
-        ),
-      ),
+        )))]),),
     );
   }
 

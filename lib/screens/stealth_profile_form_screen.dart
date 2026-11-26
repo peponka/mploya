@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../widgets/candidato/cand_pagina.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -107,17 +108,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: MployaTheme.lightBg,
-      navigationBar: CupertinoNavigationBar(
-        backgroundColor: MployaTheme.lightNavBar,
-        border: null,
-        middle: Text(
-          tr('Video confidencial'),
-          style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w700),
-        ),
-      ),
-      child: SafeArea(
+    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Video confidencial')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
               horizontal: webSidePad(context), vertical: 20.0),
@@ -297,8 +288,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
             ],
           ),
         ),
-      ),
-    );
+      )))]),);
   }
 
   Widget _sectionHeader(String emoji, String title) {
