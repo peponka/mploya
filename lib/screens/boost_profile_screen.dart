@@ -168,8 +168,8 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
 
   late final Future<Map<String, dynamic>?> _yo = loadMyProfile();
 
-  Widget _desk(BuildContext context) {
-    final planes = [
+  List<(String, Color, Color, String, String, String, List<String>, String, bool)> get _planesBoost {
+    final planes = <(String, Color, Color, String, String, String, List<String>, String, bool)>[
       (
         '📍', const Color(0xFF3E8EE8), const Color(0x4DFFFFFF), tr('Boost Local'), tr('1 semana'),
         tr('Destacate en tu ciudad. Ideal para trabajos presenciales.'),
@@ -189,6 +189,117 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
         tr('Elegir Passport'), false,
       ),
     ];
+    return planes;
+  }
+
+  // ── Celular (boceto 46, aprobado 26/11/2026) ────────────────────────────
+  Widget _deskMovil(BuildContext context) {
+    final planes = _planesBoost;
+    return CupertinoPageScaffold(
+      backgroundColor: cpFondo,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Row(
+                children: [
+                  Semantics(
+                    button: true,
+                    label: tr('Volver'),
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(context).maybePop(),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: cpInk, width: 1.5),
+                        ),
+                        child: const Icon(CupertinoIcons.chevron_back,
+                            size: 17, color: cpInk),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    tr('Boost'),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: cpInk,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: cpTarjeta(poster: true, color: cpAmarillo),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('🚀', style: TextStyle(fontSize: 30)),
+                        const SizedBox(height: 6),
+                        Text(
+                          tr('Aparecé primero ante las empresas'),
+                          style: const TextStyle(
+                            fontFamily: MpTokens.serif,
+                            fontSize: 30,
+                            height: 1.04,
+                            letterSpacing: -0.5,
+                            color: cpInk,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          tr('Con Boost aparecés primero cuando las empresas buscan talento.'),
+                          style: const TextStyle(
+                              fontSize: 14, height: 1.4, color: Color(0xFF3A2A00)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_daysLeft != null) ...[
+                    const SizedBox(height: 16),
+                    _buildBoostResultsCard(context),
+                  ],
+                  const SizedBox(height: 22),
+                  Text(
+                    tr('Elegí tu Boost'),
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 24,
+                      letterSpacing: -0.4,
+                      color: cpInk,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  for (final pl in planes) ...[
+                    IntrinsicHeight(child: _deskPlan(pl)),
+                    const SizedBox(height: 14),
+                  ],
+                  Text(
+                    tr('Los Boosts se activan cuando habilitemos los pagos en Mploya. Te avisamos apenas estén.'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 13, color: cpTexto2),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _desk(BuildContext context) {
+    final planes = _planesBoost;
 
     return CandPaginaCompu(
       titulo: tr('Boost'),
@@ -651,8 +762,10 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.isCompany && candFormatoDe(context) == CandFormato.desktop) {
-      return _desk(context);
+    if (!widget.isCompany) {
+      return candFormatoDe(context) == CandFormato.desktop
+          ? _desk(context)
+          : _deskMovil(context);
     }
     // userAsync available via ref.watch(currentUserProvider) for future use
     

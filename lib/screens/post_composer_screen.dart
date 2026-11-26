@@ -87,6 +87,80 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
   @override
   Widget build(BuildContext context) {
     if (candFormatoDe(context) == CandFormato.desktop) return _desk(context);
+    return _movil(context);
+  }
+
+  // ── Celular (boceto 46, aprobado 26/11/2026) ────────────────────────────
+  Widget _movil(BuildContext context) {
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: _profileStream,
+      builder: (context, snapshot) {
+        final user = (snapshot.hasData && snapshot.data!.isNotEmpty)
+            ? NexUser.fromJson(snapshot.data!.first)
+            : NexUser(id: 'guest', name: tr('Usuario'), headline: '');
+        return _movilCuerpo(context, user);
+      },
+    );
+  }
+
+  Widget _movilCuerpo(BuildContext context, NexUser user) {
+    return CupertinoPageScaffold(
+      backgroundColor: cpFondo,
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: Row(
+                children: [
+                  Semantics(
+                    button: true,
+                    label: tr('Cerrar'),
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: cpInk, width: 1.5),
+                        ),
+                        child: const Icon(CupertinoIcons.xmark,
+                            size: 16, color: cpInk),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    tr('Nueva publicación'),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: cpInk,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                    16, 4, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+                children: [
+                  _deskEditor(user, movil: true),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Versión anterior de celular (se deja por si hay que volver atrás).
+  // ignore: unused_element
+  Widget _movilAnterior(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -394,14 +468,14 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
     );
   }
 
-  Widget _deskEditor(NexUser user) {
+  Widget _deskEditor(NexUser user, {bool movil = false}) {
     final puede = _charCount > 0 && _charCount <= _maxChars && !_isPublishing;
     Widget medio(String emoji, Color fondo, String label, VoidCallback? onTap) =>
         Expanded(
           child: cpClic(
             onTap: onTap,
             child: Container(
-              height: 96,
+              height: movil ? 74 : 96,
               decoration: BoxDecoration(
                 color: fondo,
                 borderRadius: BorderRadius.circular(16),
@@ -414,13 +488,15 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
                       children: [
                         Opacity(
                           opacity: onTap == null ? 0.5 : 1,
-                          child: cpIcono(emoji, tam: 42),
+                          child: cpIcono(emoji, tam: movil ? 32 : 42),
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: movil ? 4 : 8),
                         Text(
                           label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: movil ? 11.5 : 14,
                             fontWeight: FontWeight.w700,
                             color: onTap == null ? cpTexto2 : cpInk,
                           ),
@@ -456,7 +532,7 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
         );
 
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(movil ? 16 : 24),
       decoration: cpTarjeta(poster: true),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -502,17 +578,18 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
           ),
           const SizedBox(height: 18),
           SizedBox(
-            height: 170,
+            height: movil ? 150 : 170,
             child: CupertinoTextField(
               controller: _controller,
               focusNode: _foco,
               autofocus: true,
               placeholder: tr('¿Qué querés contar hoy?'),
-              placeholderStyle: const TextStyle(
-                fontSize: 22,
+              placeholderStyle: TextStyle(
+                fontSize: movil ? 18 : 22,
                 color: MpTokens.lightTextTertiary,
               ),
-              style: const TextStyle(fontSize: 19, height: 1.5, color: cpInk),
+              style: TextStyle(
+                  fontSize: movil ? 16 : 19, height: 1.5, color: cpInk),
               padding: EdgeInsets.zero,
               decoration: null,
               maxLines: null,
