@@ -152,10 +152,10 @@ class _EmpresaShortlistScreenState extends State<EmpresaShortlistScreen> {
   @override
   Widget build(BuildContext context) {
     return MpSurface(
-      style: MpSurfaceStyle.dark,
+      style: MpSurfaceStyle.light, // bocetos 58/59: clara
       child: Builder(
         builder: (context) => CupertinoPageScaffold(
-          backgroundColor: MpTokens.darkBg,
+          backgroundColor: MpTokens.lightBg,
           child: SafeArea(
             bottom: false,
             child: Column(

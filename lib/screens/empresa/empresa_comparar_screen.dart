@@ -143,10 +143,10 @@ class EmpresaCompararScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MpSurface(
-      style: MpSurfaceStyle.dark,
+      style: MpSurfaceStyle.light, // bocetos de celular: clara
       child: Builder(
         builder: (context) => CupertinoPageScaffold(
-          backgroundColor: MpTokens.darkBg,
+          backgroundColor: MpTokens.lightBg,
           child: SafeArea(
             bottom: false,
             child: Column(

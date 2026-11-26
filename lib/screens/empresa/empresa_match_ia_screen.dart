@@ -194,7 +194,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
   Widget _banda() {
     return Container(
       width: double.infinity,
-      color: MpTokens.darkBg,
+      color: const Color(0xFFF7F7F4),
       padding: const EdgeInsets.fromLTRB(
         MpTokens.space12,
         MpTokens.space8,
@@ -214,7 +214,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
                   tr('Match IA'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: MpTokens.darkText,
+                    color: MpTokens.ink,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     decoration: TextDecoration.none,
@@ -272,7 +272,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            color: MpTokens.darkText,
+            color: MpTokens.ink,
             fontSize: 14,
             fontWeight: FontWeight.w700,
             decoration: TextDecoration.none,
@@ -286,7 +286,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: MpTokens.darkTextSecondary,
+              color: MpTokens.lightTextSecondary,
               fontSize: 11.5,
               height: 1.25,
               decoration: TextDecoration.none,
@@ -301,7 +301,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: MpTokens.darkTextTertiary,
+              color: MpTokens.lightTextTertiary,
               fontSize: 11,
               decoration: TextDecoration.none,
             ),
@@ -325,12 +325,12 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
               height: 84,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: MpTokens.darkBorder, width: 3),
+                border: Border.all(color: MpTokens.lightBorderStrong, width: 3),
               ),
               child: const Center(
                 child: Icon(
                   CupertinoIcons.sparkles,
-                  color: MpTokens.darkTextTertiary,
+                  color: MpTokens.lightTextTertiary,
                   size: 26,
                 ),
               ),
@@ -340,7 +340,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
               tr('Sin match\ncalculado'),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: MpTokens.darkTextTertiary,
+                color: MpTokens.lightTextTertiary,
                 fontSize: 10.5,
                 height: 1.25,
                 decoration: TextDecoration.none,
@@ -363,7 +363,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
             center: Text(
               '$m%',
               style: const TextStyle(
-                color: MpTokens.darkText,
+                color: MpTokens.ink,
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
                 decoration: TextDecoration.none,

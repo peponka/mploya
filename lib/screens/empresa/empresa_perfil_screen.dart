@@ -218,7 +218,8 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
             height: 208,
             width: double.infinity,
             decoration: BoxDecoration(
-              gradient: imagen == null ? MpTokens.heroGradient : null,
+              // Boceto 61: sin portada, franja amarilla de mploya.ai.
+              color: imagen == null ? const Color(0xFFFFC93C) : null,
               image: imagen == null
                   ? null
                   : DecorationImage(
