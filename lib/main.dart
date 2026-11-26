@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'widgets/ds/adaptive_sheet.dart' show mpLastPointerPosition;
 import 'package:flutter/material.dart' show Theme;
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -387,9 +388,11 @@ class MployaApp extends StatelessWidget {
 }
 
 
-/// Scroll de toda la app sin la barra que el navegador de escritorio dibuja
-/// encima del contenido. Se desplaza igual con rueda, trackpad, teclado y
-/// arrastre táctil.
+/// Barra de scroll sólo donde no molesta: en el scroll principal de cada
+/// pantalla (el que ocupa casi todo el ancho de la ventana), pegada al borde
+/// derecho de la ventana. Los scrolls internos (columnas, tarjetas, listas
+/// laterales) van sin barra: ahí se dibujaba encima del borde de las
+/// tarjetas. Rueda, trackpad, teclado y arrastre funcionan igual en todos.
 class _SinBarraDeScroll extends CupertinoScrollBehavior {
   const _SinBarraDeScroll();
 
@@ -398,6 +401,80 @@ class _SinBarraDeScroll extends CupertinoScrollBehavior {
     BuildContext context,
     Widget child,
     ScrollableDetails details,
-  ) =>
-      child;
+  ) {
+    final vertical = details.direction == AxisDirection.down ||
+        details.direction == AxisDirection.up;
+    if (!vertical) return child;
+    return _BarraSoloPrincipal(controller: details.controller, child: child);
+  }
+}
+
+/// Siempre envuelve con la misma barra (así el scroll no pierde su estado) y
+/// sólo le da grosor cuando el scroll ocupa casi todo el ancho de la ventana.
+/// Mide el ancho con un RenderProxyBox y no con LayoutBuilder, para no romper
+/// los diálogos que piden medidas intrínsecas.
+class _BarraSoloPrincipal extends StatefulWidget {
+  const _BarraSoloPrincipal({required this.controller, required this.child});
+
+  final ScrollController? controller;
+  final Widget child;
+
+  @override
+  State<_BarraSoloPrincipal> createState() => _BarraSoloPrincipalState();
+}
+
+class _BarraSoloPrincipalState extends State<_BarraSoloPrincipal> {
+  bool _principal = false;
+  double _anchoVentana = 0;
+
+  void _medido(double ancho) {
+    final principal = _anchoVentana > 0 && ancho >= _anchoVentana * 0.85;
+    if (principal == _principal) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && principal != _principal) {
+        setState(() => _principal = principal);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _anchoVentana = MediaQuery.sizeOf(context).width;
+    return CupertinoScrollbar(
+      controller: widget.controller,
+      thickness: _principal ? 6 : 0,
+      thicknessWhileDragging: _principal ? 8 : 0,
+      child: _MedidorDeAncho(onAncho: _medido, child: widget.child),
+    );
+  }
+}
+
+class _MedidorDeAncho extends SingleChildRenderObjectWidget {
+  const _MedidorDeAncho({required this.onAncho, super.child});
+
+  final void Function(double ancho) onAncho;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMedidorDeAncho(onAncho);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderMedidorDeAncho renderObject,
+  ) {
+    renderObject.onAncho = onAncho;
+  }
+}
+
+class _RenderMedidorDeAncho extends RenderProxyBox {
+  _RenderMedidorDeAncho(this.onAncho);
+
+  void Function(double ancho) onAncho;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (constraints.hasBoundedWidth) onAncho(constraints.maxWidth);
+  }
 }

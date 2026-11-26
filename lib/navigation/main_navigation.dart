@@ -694,6 +694,15 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
 
   if (isHeadhunter) {
     return [
+      // 26/11/2026: Inicio = los videos tipo TikTok (antes la ranura 0 no
+      // estaba en la lista y no había forma de volver a los videos).
+      _NavItemData(
+        index: 0,
+        label: tr('Inicio'),
+        shortLabel: tr('Inicio'),
+        icon: CupertinoIcons.play_rectangle_fill,
+        inactiveIcon: CupertinoIcons.play_rectangle,
+      ),
       _NavItemData(
         index: 7,
         label: tr('Panel'),
