@@ -32,9 +32,14 @@ class PremiumFeedReelCard extends ConsumerStatefulWidget {
   final bool esPreview;
   final String? viewerAccountType;
 
+  /// Compu (26/11/2026): las acciones (Guardar, Match, Compartir) van en la
+  /// ficha de al lado, así que el video queda limpio.
+  final bool sinAcciones;
+
   const PremiumFeedReelCard({
     super.key,
     required this.post,
+    this.sinAcciones = false,
     this.webMode = false,
     this.isFirstCard = false,
     this.esPreview = false,
@@ -612,6 +617,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         // Acciones laterales simples: Guardar, Match, Compartir. Sin badges
         // de match ni botón de mute arriba — la composición aprobada no los
         // tiene; el % de match vive sólo en la barra inferior.
+        if (!widget.sinAcciones)
         Positioned(
           bottom: widget.webMode ? 28 : 112,
           right: widget.webMode ? 20 : 10,
@@ -722,7 +728,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         // Match que tapaban buena parte del video.
         Positioned(
           left: widget.webMode ? 28 : 16,
-          right: widget.webMode ? 120 : 76,
+          right: widget.sinAcciones ? 20 : (widget.webMode ? 120 : 76),
           bottom: widget.webMode ? 28 : 112,
           child: chrome(Column(
             crossAxisAlignment: CrossAxisAlignment.start,

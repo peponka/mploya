@@ -24,7 +24,12 @@ import '../widgets/candidato/cand_vacantes.dart' show CandVacanteVista;
 import '../widgets/feature_hint.dart';
 import '../widgets/mploya_toast.dart';
 import '../widgets/premium_feed_reel_card.dart';
+import 'boost_profile_screen.dart';
+import 'chat_inmail_screen.dart';
 import 'jobs_screen.dart';
+import 'mis_postulaciones_screen.dart';
+import 'saved_jobs_screen.dart';
+import '../services/social_service.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import '../l10n/tr.dart';
@@ -419,6 +424,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       );
     }
 
+    if (webMode && formato == CandFormato.desktop) {
+      return _buildDeskInicio(context, feedState, rows);
+    }
     return webMode
         ? _buildAnchoFeed(context, feedState, rows, formato)
         : _buildMobileFeed(context, feedState, rows, bottomInset);
@@ -491,6 +499,760 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       );
     }
     return otras;
+  }
+
+  // ── Compu: Inicio del candidato (muestra aprobada 26/11/2026) ────────────
+  //
+  // Izquierda: tu perfil (con cuánto está completo), Boost y accesos.
+  // Centro: el video con flechas grandes. Derecha: la ficha de la persona
+  // del video y "Gente que te puede interesar".
+
+  static const _ink = Color(0xFF0B1220);
+
+  /// Mismo cálculo que el Perfil (profile_screen_metrics), sin el portfolio,
+  /// que acá no se carga.
+  int _porcentajePerfil(NexUser? u) {
+    if (u == null) return 0;
+    final v = 55 +
+        ((u.videoUrl ?? '').isNotEmpty ? 16 : 0) +
+        (u.skills.isNotEmpty ? 10 : 0) +
+        ((u.about ?? '').trim().isNotEmpty ? 8 : 0) +
+        (u.education.isNotEmpty ? 6 : 0);
+    return v.clamp(0, 100);
+  }
+
+  void _irA(int delta, int total) {
+    if (!_pageController.hasClients) return;
+    final destino = _currentPage + delta;
+    if (destino < 0 || destino >= total) return;
+    _pageController.animateToPage(
+      destino,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  Widget _buildDeskInicio(
+    BuildContext context,
+    FeedState feedState,
+    List<Map<String, dynamic>> rows,
+  ) {
+    final itemCount = rows.length + (feedState.isLoading ? 1 : 0);
+    final visibleEntries = _visibleCategoryEntries(feedState.items).toList();
+    final activeIndex = _currentPage.clamp(0, rows.length - 1);
+    final perfil = _miPerfil;
+    final actual = _userToPost(rows[activeIndex]);
+    final personas = _personasVista(rows, activeIndex, 3);
+
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+            _irA(1, rows.length),
+        const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+            _irA(-1, rows.length),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1304),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(32, 26, 32, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tr('Para vos'),
+                            style: const TextStyle(
+                              fontFamily: MpTokens.serif,
+                              fontSize: 40,
+                              height: 1,
+                              letterSpacing: -0.8,
+                              color: _ink,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            tr(rows.length == 1
+                                ? '1 oportunidad en video, elegida para tu perfil.'
+                                : '{1} oportunidades en video, elegidas para tu perfil.',
+                                {'1': rows.length}),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              color: MpTokens.lightTextSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      if (visibleEntries.length > 1)
+                        Flexible(
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final e in visibleEntries)
+                                _pildoraCategoria(
+                                  e.value,
+                                  activa: _selectedCategory == e.key,
+                                  onTap: () {
+                                    setState(() {
+                                      _selectedCategory = e.key;
+                                      _currentPage = 0;
+                                    });
+                                    if (_pageController.hasClients) {
+                                      _pageController.jumpToPage(0);
+                                    }
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, c) {
+                        final anchoVideo =
+                            (c.maxHeight * 9 / 16).clamp(300.0, 380.0).toDouble();
+                        final conLateral = c.maxWidth >= 1150;
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (conLateral) ...[
+                              SizedBox(
+                                width: 280,
+                                child: SingleChildScrollView(
+                                  child: _columnaYo(perfil),
+                                ),
+                              ),
+                              const SizedBox(width: 20),
+                            ],
+                            SizedBox(
+                              width: anchoVideo,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(24),
+                                child: ColoredBox(
+                                  color: const Color(0xFF13203A),
+                                  child: ScrollConfiguration(
+                                    behavior: ScrollConfiguration.of(context)
+                                        .copyWith(dragDevices: {
+                                      PointerDeviceKind.touch,
+                                      PointerDeviceKind.mouse,
+                                      PointerDeviceKind.trackpad,
+                                    }),
+                                    child: PageView.builder(
+                                      controller: _pageController,
+                                      scrollDirection: Axis.vertical,
+                                      onPageChanged: (index) {
+                                        setState(() => _currentPage = index);
+                                        VideoPreloadManager.instance
+                                            .onPageChanged(index);
+                                        if (feedState.hasMore &&
+                                            !feedState.isLoading &&
+                                            index >= rows.length - 2) {
+                                          ref
+                                              .read(feedProvider.notifier)
+                                              .loadMore();
+                                        }
+                                      },
+                                      itemCount: itemCount,
+                                      itemBuilder: (context, index) {
+                                        if (index >= rows.length) {
+                                          return const Center(
+                                            child: CupertinoActivityIndicator(
+                                              radius: 14,
+                                              color: Color(0xFFFFFFFF),
+                                            ),
+                                          );
+                                        }
+                                        return PremiumFeedReelCard(
+                                          post: _userToPost(rows[index]),
+                                          webMode: true,
+                                          sinAcciones: true,
+                                          isFirstCard: index == 0,
+                                          esPreview: widget.previewData != null,
+                                          viewerAccountType: _viewerAccountType,
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            SizedBox(
+                              width: 64,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _flechaGrande(
+                                    CupertinoIcons.arrow_up,
+                                    activa: activeIndex > 0,
+                                    onTap: () => _irA(-1, rows.length),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    '${activeIndex + 1}',
+                                    style: const TextStyle(
+                                      fontFamily: MpTokens.serif,
+                                      fontSize: 26,
+                                      height: 1,
+                                      color: _ink,
+                                    ),
+                                  ),
+                                  Text(
+                                    tr('de {1}', {'1': rows.length}),
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: MpTokens.lightTextSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  _flechaGrande(
+                                    CupertinoIcons.arrow_down,
+                                    activa: activeIndex < rows.length - 1,
+                                    primaria: true,
+                                    onTap: () => _irA(1, rows.length),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  Text(
+                                    '↑ ↓\n${tr('teclado')}',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      height: 1.4,
+                                      color: MpTokens.lightTextTertiary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    _FichaInicio(
+                                      key: ValueKey(actual.author.id),
+                                      autor: actual.author,
+                                      likeInicial: actual.isLiked,
+                                      viewerAccountType: _viewerAccountType,
+                                    ),
+                                    if (personas.isNotEmpty) ...[
+                                      const SizedBox(height: 16),
+                                      _gente(personas, rows),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _pildoraCategoria(String label,
+      {required bool activa, required VoidCallback onTap}) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          decoration: BoxDecoration(
+            color: activa ? _ink : const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: activa ? _ink : MpTokens.lightBorderStrong,
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: activa
+                  ? const Color(0xFFFFFFFF)
+                  : MpTokens.lightTextSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _flechaGrande(IconData icon,
+      {required bool activa, required VoidCallback onTap, bool primaria = false}) {
+    return MouseRegion(
+      cursor: activa ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      child: GestureDetector(
+        onTap: activa ? onTap : null,
+        child: AnimatedOpacity(
+          opacity: activa ? 1 : 0.3,
+          duration: const Duration(milliseconds: 150),
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: primaria ? _ink : const Color(0xFFFFFFFF),
+              shape: BoxShape.circle,
+              border: Border.all(color: _ink, width: 1.5),
+              boxShadow: primaria
+                  ? const [BoxShadow(color: MpTokens.primary, offset: Offset(0, 4))]
+                  : const [],
+            ),
+            child: Icon(icon,
+                size: 22, color: primaria ? const Color(0xFFFFFFFF) : _ink),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _columnaYo(NexUser? perfil) {
+    final pct = _porcentajePerfil(perfil);
+    final nombre = (perfil?.name ?? '').trim();
+    final iniciales = nombre.isEmpty
+        ? 'TU'
+        : nombre
+            .split(RegExp(r'\s+'))
+            .where((p) => p.isNotEmpty)
+            .take(2)
+            .map((p) => p[0].toUpperCase())
+            .join();
+
+    Widget acceso(String emoji, Color fondo, String label, VoidCallback onTap,
+            {bool borde = true}) =>
+        MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              decoration: BoxDecoration(
+                border: borde
+                    ? const Border(top: BorderSide(color: Color(0xFFEEF0F3)))
+                    : null,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: fondo,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Text(emoji, style: const TextStyle(fontSize: 16)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: _ink,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    '${tr('Ver')} →',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: MpTokens.lightTextTertiary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Tu perfil
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: MpTokens.lightBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE8F0FF),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _ink, width: 2),
+                      image: (perfil?.avatarUrl ?? '').isNotEmpty
+                          ? DecorationImage(
+                              image: NetworkImage(perfil!.avatarUrl!),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                    ),
+                    child: (perfil?.avatarUrl ?? '').isNotEmpty
+                        ? null
+                        : Text(
+                            iniciales,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: MpTokens.primary,
+                            ),
+                          ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tr('Tu perfil'),
+                          style: const TextStyle(
+                            fontFamily: MpTokens.serif,
+                            fontSize: 24,
+                            height: 1,
+                            color: _ink,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          tr('Así te ven las empresas'),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: MpTokens.lightTextSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(9),
+                child: SizedBox(
+                  height: 8,
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(
+                        child: ColoredBox(color: Color(0xFFEEF0F3)),
+                      ),
+                      FractionallySizedBox(
+                        widthFactor: pct / 100,
+                        child: const ColoredBox(color: Color(0xFF12A46B)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Text(
+                    tr('Perfil completo'),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: MpTokens.lightTextSecondary,
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '$pct%',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: _ink,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute<void>(
+                        builder: (_) => const ProfileScreen()),
+                  ),
+                  child: Text(
+                    pct >= 100
+                        ? '${tr('Ver mi perfil')} →'
+                        : '${tr('Completar mi perfil')} →',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: _ink,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // Boost
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFC93C),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: _ink, width: 1.5),
+            boxShadow: const [BoxShadow(color: _ink, offset: Offset(0, 5))],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFFFF),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _ink, width: 2),
+                ),
+                child: const Text('🚀', style: TextStyle(fontSize: 26)),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                tr('Boost tu perfil'),
+                style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 30,
+                  height: 1,
+                  letterSpacing: -0.5,
+                  color: _ink,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                tr('Aparecé primero cuando las empresas buscan talento como vos.'),
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 1.45,
+                  color: Color(0xFF3A2A00),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _botonNegro(
+                '${tr('Destacar mi perfil')} →',
+                () => Navigator.of(context).push(
+                  CupertinoPageRoute<void>(
+                    builder: (_) => const BoostProfileScreen(isCompany: false),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: MpTokens.lightBorder),
+          ),
+          child: Column(
+            children: [
+              acceso('💼', const Color(0xFFE8F0FF), tr('Mis postulaciones'), () {
+                Navigator.of(context).push(CupertinoPageRoute<void>(
+                    builder: (_) => const MisPostulacionesScreen()));
+              }, borde: false),
+              acceso('🔖', const Color(0xFFFFF4D6), tr('Guardados'), () {
+                Navigator.of(context).push(CupertinoPageRoute<void>(
+                    builder: (_) => const SavedJobsScreen()));
+              }),
+              acceso('🔔', const Color(0xFFDDF6EA), tr('Alertas'), () {
+                Navigator.of(context).push(CupertinoPageRoute<void>(
+                    builder: (_) => const NotificationsScreen()));
+              }),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _botonNegro(String label, VoidCallback onTap) => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            height: 46,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: _ink,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFFFFFFFF),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  Widget _gente(List<CandPersonaVista> personas, List<Map<String, dynamic>> rows) {
+    const fondos = [Color(0xFFDDF6EA), Color(0xFFEDE7FF), Color(0xFFFFF4D6)];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            tr('Gente que te puede interesar'),
+            style: const TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 22,
+              letterSpacing: -0.3,
+              color: _ink,
+            ),
+          ),
+          const SizedBox(height: 6),
+          for (var i = 0; i < personas.length; i++)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                border: i == 0
+                    ? null
+                    : const Border(top: BorderSide(color: Color(0xFFEEF0F3))),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: fondos[i % fondos.length],
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _ink, width: 2),
+                      image: (personas[i].avatarUrl ?? '').isNotEmpty
+                          ? DecorationImage(
+                              image: NetworkImage(personas[i].avatarUrl!),
+                              fit: BoxFit.cover,
+                            )
+                          : null,
+                    ),
+                    child: (personas[i].avatarUrl ?? '').isNotEmpty
+                        ? null
+                        : Text(
+                            personas[i].nombre.isEmpty
+                                ? '?'
+                                : personas[i].nombre[0].toUpperCase(),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: _ink,
+                            ),
+                          ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          personas[i].nombre,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: _ink,
+                          ),
+                        ),
+                        Text(
+                          personas[i].titulo,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: Color(0xFF6B7585),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(context).push(
+                        CupertinoPageRoute<void>(
+                          builder: (_) => ProfileScreen(
+                            user: _autorPorId(rows, personas[i].id),
+                            viewerAccountType: _viewerAccountType,
+                          ),
+                        ),
+                      ),
+                      child: Container(
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: _ink, width: 1.5),
+                        ),
+                        child: Text(
+                          tr('Ver perfil'),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: _ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
   Widget _buildAnchoFeed(
@@ -1151,6 +1913,374 @@ class _FeedEmptyState extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Ficha de la persona del video en el Inicio de compu (26/11/2026).
+class _FichaInicio extends StatefulWidget {
+  final NexUser autor;
+  final bool likeInicial;
+  final String? viewerAccountType;
+
+  const _FichaInicio({
+    super.key,
+    required this.autor,
+    required this.likeInicial,
+    this.viewerAccountType,
+  });
+
+  @override
+  State<_FichaInicio> createState() => _FichaInicioState();
+}
+
+class _FichaInicioState extends State<_FichaInicio> {
+  static const _ink = Color(0xFF0B1220);
+  late bool _like = widget.likeInicial;
+  bool _guardado = false;
+
+  NexUser get a => widget.autor;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarGuardado();
+  }
+
+  Future<void> _cargarGuardado() async {
+    final me = Supabase.instance.client.auth.currentUser?.id;
+    if (me == null) return;
+    try {
+      final row = await Supabase.instance.client
+          .from('saved_profiles')
+          .select('saved_user_id')
+          .eq('user_id', me)
+          .eq('saved_user_id', a.id)
+          .maybeSingle();
+      if (mounted) setState(() => _guardado = row != null);
+    } catch (_) {}
+  }
+
+  Future<void> _toggleLike() async {
+    HapticFeedback.lightImpact();
+    setState(() => _like = !_like);
+    final r = await SocialService.instance.togglePitchLike(a.id);
+    if (mounted && r != null) setState(() => _like = r.liked);
+  }
+
+  Future<void> _toggleGuardar() async {
+    final me = Supabase.instance.client.auth.currentUser?.id;
+    if (me == null) return;
+    final next = !_guardado;
+    setState(() => _guardado = next);
+    try {
+      if (next) {
+        await Supabase.instance.client.from('saved_profiles').upsert(
+          {'user_id': me, 'saved_user_id': a.id},
+          onConflict: 'user_id,saved_user_id',
+        );
+      } else {
+        await Supabase.instance.client
+            .from('saved_profiles')
+            .delete()
+            .eq('user_id', me)
+            .eq('saved_user_id', a.id);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _guardado = !next);
+    }
+  }
+
+  void _push(Widget w) =>
+      Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => w));
+
+  Widget _boton(String label, IconData icon, VoidCallback onTap,
+      {bool lleno = false}) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: lleno ? _ink : const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(999),
+            border: lleno ? null : Border.all(color: _ink, width: 1.5),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 16, color: lleno ? const Color(0xFFFFFFFF) : _ink),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: lleno ? const Color(0xFFFFFFFF) : _ink,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nombre = a.name.trim();
+    final iniciales = nombre.isEmpty
+        ? '?'
+        : nombre
+            .split(RegExp(r'\s+'))
+            .where((p) => p.isNotEmpty)
+            .take(2)
+            .map((p) => p[0].toUpperCase())
+            .join();
+    final trabajo = a.experience.isNotEmpty ? a.experience.first : null;
+    final lugar = (a.location ?? '').trim();
+    final sobre = (a.about ?? '').trim();
+    final foto = (a.avatarUrl ?? '').isNotEmpty;
+
+    return Container(
+      padding: const EdgeInsets.all(26),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _ink, width: 1.5),
+        boxShadow: const [BoxShadow(color: _ink, offset: Offset(0, 5))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if ((a.videoUrl ?? '').isNotEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDDF6EA),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                '● ${tr('Tiene video de presentación')}',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF0E7A4F),
+                ),
+              ),
+            ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF4D6),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: _ink, width: 2),
+                  image: foto
+                      ? DecorationImage(
+                          image: NetworkImage(a.avatarUrl!), fit: BoxFit.cover)
+                      : null,
+                ),
+                child: foto
+                    ? null
+                    : Text(
+                        iniciales,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF7A5300),
+                        ),
+                      ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            nombre,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: MpTokens.serif,
+                              fontSize: 34,
+                              height: 1,
+                              letterSpacing: -0.7,
+                              color: _ink,
+                            ),
+                          ),
+                        ),
+                        if (a.isVerified) ...[
+                          const SizedBox(width: 6),
+                          const Icon(CupertinoIcons.checkmark_seal_fill,
+                              size: 18, color: MpTokens.primary),
+                        ],
+                      ],
+                    ),
+                    if (a.headline.trim().isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        a.headline.trim(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15.5,
+                          color: MpTokens.lightTextSecondary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (trabajo != null || lugar.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 16,
+              runSpacing: 6,
+              children: [
+                if (trabajo != null)
+                  Text(
+                    '💼 ${trabajo.company.isEmpty ? trabajo.role : '${trabajo.role} · ${trabajo.company}'}',
+                    style: const TextStyle(
+                        fontSize: 13.5, color: MpTokens.lightTextSecondary),
+                  ),
+                if (lugar.isNotEmpty)
+                  Text(
+                    '📍 $lugar',
+                    style: const TextStyle(
+                        fontSize: 13.5, color: MpTokens.lightTextSecondary),
+                  ),
+              ],
+            ),
+          ],
+          if (a.skills.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text(
+              tr('Habilidades'),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: MpTokens.lightTextSecondary,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final s in a.skills.take(8))
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: MpTokens.lightBorderStrong),
+                    ),
+                    child: Text(
+                      s,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: _ink,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          if (sobre.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text(
+              tr('Sobre mí'),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: MpTokens.lightTextSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              sobre,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 15, height: 1.55, color: _ink),
+            ),
+          ],
+          const SizedBox(height: 22),
+          Row(
+            children: [
+              Expanded(
+                flex: 13,
+                child: _boton(
+                  tr('Me interesa'),
+                  _like ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
+                  _toggleLike,
+                  lleno: true,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 10,
+                child: _boton(
+                  tr('Mensaje'),
+                  CupertinoIcons.chat_bubble,
+                  () => _push(ChatInmailScreen(targetUser: a)),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 10,
+                child: _boton(
+                  tr('Ver perfil'),
+                  CupertinoIcons.person,
+                  () => _push(ProfileScreen(
+                    user: a,
+                    viewerAccountType: widget.viewerAccountType,
+                  )),
+                ),
+              ),
+              const SizedBox(width: 10),
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: _toggleGuardar,
+                  child: Container(
+                    width: 48,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: _guardado ? const Color(0xFFFFF4D6) : null,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: _ink, width: 1.5),
+                    ),
+                    child: Icon(
+                      _guardado
+                          ? CupertinoIcons.bookmark_fill
+                          : CupertinoIcons.bookmark,
+                      size: 18,
+                      color: _ink,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
