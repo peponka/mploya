@@ -452,7 +452,25 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
             ),
             const SizedBox(width: MpTokens.space12),
           ],
-          const Spacer(),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('Mis candidatos'),
+                  style: MpTokens.h1.copyWith(color: s.text),
+                ),
+                const SizedBox(height: MpTokens.space4),
+                Text(
+                  tr('Seguí a cada persona desde que se postula hasta que la contratás.'),
+                  style: MpTokens.body.copyWith(
+                    color: s.textSecondary,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(width: MpTokens.space8),
           const EmpresaHeaderActions(),
         ],
@@ -802,15 +820,8 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     final cabecera = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Expanded(
-          child: Text(
-            tr('Seguí a cada persona desde que se postula hasta que la contratás.'),
-            style: const TextStyle(
-              fontSize: 15,
-              color: MpTokens.lightTextSecondary,
-            ),
-          ),
-        ),
+        // El subtítulo ya está en la barra de arriba de la compu.
+        const Spacer(),
         SizedBox(
           width: 220,
           child: MpSegmentedFilter(
