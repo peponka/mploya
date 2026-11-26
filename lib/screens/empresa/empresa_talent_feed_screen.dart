@@ -157,6 +157,19 @@ class _EmpresaTalentFeedScreenState
         _jobs = List<Map<String, dynamic>>.from(res);
         _loadingJobs = false;
       });
+      // Arranca con la primera vacante elegida (pedido de Pedro, 26/11/2026),
+      // así el match aparece de entrada. Si esa vacante todavía no tiene
+      // candidatos compatibles, se vuelve al talento general para que el
+      // feed no quede vacío.
+      if (_selectedJobId == null && _jobs.isNotEmpty) {
+        final primera = _jobs.first['id']?.toString();
+        if (primera != null) {
+          await _selectJob(primera);
+          if (mounted && _selectedJobId == primera && _jobMatches.isEmpty) {
+            await _selectJob(null);
+          }
+        }
+      }
     } catch (_) {
       if (mounted) setState(() => _loadingJobs = false);
     }
