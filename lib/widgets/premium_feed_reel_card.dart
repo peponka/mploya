@@ -63,7 +63,7 @@ class _IdentityInitials extends StatelessWidget {
       child: Text(
         initials,
         style: TextStyle(
-          color: Colors.white,
+          color: const Color(0xFF0B1220),
           fontWeight: FontWeight.w800,
           fontSize: size,
         ),
@@ -514,14 +514,18 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                 ),
               )
             else
-              SizedBox(
+              // Boceto 40: círculo traslúcido con el ícono blanco.
+              Container(
                 width: tamano,
-                height: widget.webMode ? 40 : 36,
+                height: tamano,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.2),
+                ),
                 child: Icon(
                   icon,
                   color: Colors.white,
-                  size: widget.webMode ? 30 : 28,
-                  shadows: _textShadow,
+                  size: widget.webMode ? 23 : 21,
                 ),
               ),
             const SizedBox(height: 4),
@@ -737,11 +741,11 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
               Row(
                 children: [
                   Container(
-                    width: 26,
-                    height: 26,
+                    width: 30,
+                    height: 30,
                     decoration: BoxDecoration(
-                      color: MpTokens.primary.withValues(alpha: 0.86),
-                      borderRadius: BorderRadius.circular(8),
+                      color: const Color(0xFFFFC93C),
+                      borderRadius: BorderRadius.circular(9),
                     ),
                     alignment: Alignment.center,
                     child: author.avatarUrl?.trim().isNotEmpty == true
@@ -800,13 +804,15 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
               const SizedBox(height: 6),
               Text(
                 title,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: widget.webMode ? 26 : 20,
-                  fontWeight: FontWeight.w800,
+                  fontFamily: MpTokens.serif,
+                  fontSize: widget.webMode ? 30 : 30,
+                  fontWeight: FontWeight.w400,
+                  letterSpacing: -0.5,
                   color: Colors.white,
-                  height: 1.1,
+                  height: 1.05,
                   shadows: _textShadow,
                 ),
               ),
@@ -840,11 +846,11 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                         vertical: 7,
                       ),
                       decoration: BoxDecoration(
-                        color: MpTokens.accent,
+                        color: const Color(0xFF7FE0B6),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
-                        tr('{1}% match', {'1': matchScore}),
+                        '✦ ${tr('{1}% match', {'1': matchScore})}',
                         style: const TextStyle(
                           color: MpTokens.ink,
                           fontSize: 12.5,
@@ -857,16 +863,14 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                   GestureDetector(
                     onTap: _openProfile,
                     child: Container(
+                      // Boceto 40: píldora amarilla de mploya.ai.
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 7,
+                        horizontal: 16,
+                        vertical: 9,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
+                        color: const Color(0xFFFFC93C),
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.35),
-                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -874,8 +878,8 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                           Text(
                             detailActionLabel,
                             style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.5,
+                              color: Color(0xFF0B1220),
+                              fontSize: 13.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -883,7 +887,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                           const Icon(
                             CupertinoIcons.chevron_right,
                             size: 12,
-                            color: Colors.white,
+                            color: Color(0xFF0B1220),
                           ),
                         ],
                       ),

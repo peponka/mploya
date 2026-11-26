@@ -1577,7 +1577,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       children: [
         Positioned.fill(
           child: Padding(
-            padding: EdgeInsets.only(top: 128, bottom: bottomInset),
+            padding: EdgeInsets.only(bottom: bottomInset),
             child: NotificationListener<OverscrollNotification>(
               onNotification: (notification) {
                 if (_pageController.page != null &&
@@ -1658,68 +1658,99 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
             ),
           ),
         ),
+        // Encabezado sobre el video (boceto 40): filtros, Boost y campana.
         Positioned(
           top: 0,
           left: 0,
           right: 0,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+            padding: EdgeInsets.fromLTRB(
+                0, MediaQuery.paddingOf(context).top + 8, 14, 22),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  const Color(0xFF07111F),
-                  const Color(0xFF07111F).withValues(alpha: 0.92),
+                  const Color(0xFF07111F).withValues(alpha: 0.6),
                   const Color(0xFF07111F).withValues(alpha: 0),
                 ],
               ),
             ),
-            child: Column(
+            child: Row(
               children: [
-                _barraSuperior(claro: false, cantidad: 0),
-                const SizedBox(height: 14),
-                SizedBox(
-                  height: 44,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: visibleEntries.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 10),
-                    itemBuilder: (context, index) {
-                      final entry = visibleEntries[index];
-                      final selected = _selectedCategory == entry.key;
-                      return GestureDetector(
-                        onTap: () =>
-                            setState(() => _selectedCategory = entry.key),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 11,
-                          ),
-                          decoration: BoxDecoration(
-                            color: selected
-                                ? MpTokens.primary
-                                : Colors.white.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
+                Expanded(
+                  child: SizedBox(
+                    height: 36,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.only(left: 16),
+                      scrollDirection: Axis.horizontal,
+                      itemCount: visibleEntries.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (context, index) {
+                        final entry = visibleEntries[index];
+                        final selected = _selectedCategory == entry.key;
+                        return GestureDetector(
+                          onTap: () =>
+                              setState(() => _selectedCategory = entry.key),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
                               color: selected
-                                  ? MpTokens.primaryLight
-                                  : Colors.white.withValues(alpha: 0.08),
+                                  ? Colors.white
+                                  : Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              entry.value,
+                              style: TextStyle(
+                                color: selected
+                                    ? const Color(0xFF0B1220)
+                                    : Colors.white,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                          child: Text(
-                            entry.value,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
+                if (_viewerAccountType != 'empresa' &&
+                    _viewerAccountType != 'headhunter') ...[
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                      CupertinoPageRoute(
+                        builder: (_) =>
+                            const BoostProfileScreen(isCompany: false),
+                      ),
+                    ),
+                    child: Container(
+                      height: 34,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFC93C),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                            color: const Color(0xFF0B1220), width: 1.5),
+                      ),
+                      child: Text(
+                        '🚀 ${tr('Boost')}',
+                        style: const TextStyle(
+                          color: Color(0xFF0B1220),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                _campana(claro: false),
               ],
             ),
           ),
