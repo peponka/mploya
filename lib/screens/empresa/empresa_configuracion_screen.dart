@@ -394,7 +394,7 @@ class _EmpresaConfiguracionScreenState
         const SizedBox(width: MpTokens.space8),
         CupertinoSwitch(
           value: valor,
-          activeTrackColor: s.accent,
+          activeTrackColor: MpTokens.primary,
           onChanged: (v) => _cambiar(clave, v),
         ),
       ],

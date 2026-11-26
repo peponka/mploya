@@ -388,6 +388,7 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
         label: tr('Aplicar filtros'),
         icon: CupertinoIcons.search,
         expand: true,
+        color: const Color(0xFFFFC93C),
         onPressed: _aplicar,
       ),
     ];

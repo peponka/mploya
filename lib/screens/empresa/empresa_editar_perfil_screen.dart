@@ -369,7 +369,7 @@ class _EmpresaEditarPerfilScreenState extends State<EmpresaEditarPerfilScreen> {
         MediaQuery.of(context).padding.bottom + MpTokens.space12,
       ),
       decoration: BoxDecoration(
-        color: s.card,
+        color: const Color(0xFFF7F7F4),
         border: Border(top: BorderSide(color: s.border)),
       ),
       child: Row(
@@ -388,6 +388,7 @@ class _EmpresaEditarPerfilScreenState extends State<EmpresaEditarPerfilScreen> {
               label: tr('Guardar'),
               icon: CupertinoIcons.check_mark,
               expand: true,
+              color: const Color(0xFFFFC93C),
               loading: _guardando,
               onPressed: _valido ? _guardar : null,
             ),

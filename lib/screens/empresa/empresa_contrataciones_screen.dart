@@ -178,7 +178,6 @@ class _EmpresaContratacionesScreenState
   }
 
   Widget _resumen() {
-    final s = context.mp;
     final conVacante =
         _data.personas.where((p) => p.vacante != null).length;
 
@@ -187,18 +186,20 @@ class _EmpresaContratacionesScreenState
       (valor: '$conVacante', etiqueta: tr('Con vacante')),
     ];
 
+    // Boceto: bloque verde con los números en serif.
     return MpCard(
-      radius: MpTokens.radiusLG,
+      radius: MpTokens.radiusXL,
+      color: const Color(0xFF7FE0B6),
       padding: const EdgeInsets.symmetric(
         horizontal: MpTokens.space8,
-        vertical: MpTokens.space16,
+        vertical: MpTokens.space20,
       ),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) Container(width: 1, color: s.border),
+              if (i > 0) Container(width: 1, color: const Color(0x33000000)),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -207,9 +208,11 @@ class _EmpresaContratacionesScreenState
                       fit: BoxFit.scaleDown,
                       child: Text(
                         items[i].valor,
-                        style: MpTokens.stat.copyWith(
-                          color: s.text,
-                          fontSize: 22,
+                        style: const TextStyle(
+                          fontFamily: 'Tinos',
+                          fontSize: 34,
+                          fontWeight: FontWeight.w700,
+                          color: MpTokens.ink,
                         ),
                       ),
                     ),
@@ -217,8 +220,9 @@ class _EmpresaContratacionesScreenState
                     Text(
                       items[i].etiqueta,
                       style: MpTokens.micro.copyWith(
-                        color: s.textSecondary,
-                        fontSize: 10.5,
+                        color: MpTokens.ink,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],

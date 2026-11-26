@@ -217,7 +217,7 @@ class _EmpresaOfertaDetalleScreenState
           MpButton(
             label: tr('Retirar oferta'),
             expand: true,
-            variant: MpButtonVariant.ghost,
+            variant: MpButtonVariant.outline,
             color: MpTokens.danger,
             onPressed: _accionando ? null : _retirar,
           ),
@@ -245,19 +245,27 @@ class _EmpresaOfertaDetalleScreenState
       _ => MpStatus.info,
     };
 
+    // Boceto 61: tarjeta verde de cabecera, salario en serif.
     return MpCard(
-      radius: MpTokens.radiusLG,
-      padding: const EdgeInsets.all(MpTokens.space16),
+      radius: MpTokens.radiusXL,
+      color: const Color(0xFFD9F5E8),
+      padding: const EdgeInsets.all(MpTokens.space20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
-                o.salarioFormateado,
-                style: MpTokens.stat.copyWith(color: s.text, fontSize: 22),
+              Expanded(
+                child: Text(
+                  o.salarioFormateado,
+                  style: const TextStyle(
+                    fontFamily: 'Tinos',
+                    fontSize: 30,
+                    fontWeight: FontWeight.w700,
+                    color: MpTokens.ink,
+                  ),
+                ),
               ),
-              const Spacer(),
               MpStatusBadge(label: offerStatusLabel(o.status), status: status),
             ],
           ),

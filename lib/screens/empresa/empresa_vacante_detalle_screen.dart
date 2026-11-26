@@ -217,11 +217,13 @@ class _EmpresaVacanteDetalleScreenState
   // ── Ficha ──────────────────────────────────────────────────────────────────
 
   Widget _ficha() {
-    final s = context.mp;
     final v = _vacante;
 
+    // Boceto 57: bloque amarillo de cabecera con el título en serif.
     return MpCard(
       radius: MpTokens.radiusXL,
+      color: v.confidencial ? const Color(0xFFB9A7FF) : const Color(0xFFFFC93C),
+      padding: const EdgeInsets.all(MpTokens.space20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -242,7 +244,13 @@ class _EmpresaVacanteDetalleScreenState
                   children: [
                     Text(
                       v.titulo,
-                      style: MpTokens.h2.copyWith(color: s.text),
+                      style: const TextStyle(
+                        fontFamily: 'Tinos',
+                        fontSize: 28,
+                        height: 1.1,
+                        fontWeight: FontWeight.w700,
+                        color: MpTokens.ink,
+                      ),
                     ),
                     const SizedBox(height: MpTokens.space8),
                     Wrap(
@@ -293,16 +301,15 @@ class _EmpresaVacanteDetalleScreenState
   }
 
   Widget _meta(IconData icon, String texto) {
-    final s = context.mp;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: s.textTertiary),
+        Icon(icon, size: 14, color: MpTokens.ink),
         const SizedBox(width: 5),
         Text(
           texto,
-          style: MpTokens.caption.copyWith(color: s.textSecondary),
+          style: MpTokens.caption.copyWith(color: MpTokens.ink),
         ),
       ],
     );

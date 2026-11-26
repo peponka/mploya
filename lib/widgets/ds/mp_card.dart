@@ -135,37 +135,48 @@ class MpStatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.mp;
-
-    return MpCard(
-      onTap: onLinkTap,
-      padding: EdgeInsets.all(compact ? MpTokens.space12 : MpTokens.space16),
+    // Bocetos de celular (nov 2026): casilla de color tenue, número serif
+    // grande y etiqueta en negrita. Sin ícono: el color ya distingue.
+    final fondo = s.isDark
+        ? s.tint(color, alpha: 0.18)
+        : Color.alphaBlend(color.withValues(alpha: 0.16), const Color(0xFFFFFFFF));
+    final tile = Container(
+      padding: EdgeInsets.fromLTRB(
+          compact ? 12 : 14, compact ? 10 : 12, compact ? 12 : 14, compact ? 10 : 12),
+      decoration: BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          MpIconTile(icon: icon, color: color, size: compact ? 32 : 38),
-          SizedBox(height: compact ? MpTokens.space12 : MpTokens.space16),
-          Text(
-            value,
-            style: MpTokens.stat.copyWith(
-              color: s.text,
-              fontSize: compact ? 25 : null,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: MpTokens.stat.copyWith(
+                color: s.text,
+                fontSize: compact ? 26 : 30,
+              ),
             ),
           ),
           const SizedBox(height: MpTokens.space4),
           Text(
             label,
             style: MpTokens.caption.copyWith(
-              color: s.textSecondary,
-              fontSize: compact ? 11.5 : null,
-              height: compact ? 1.25 : null,
+              color: s.text,
+              fontWeight: FontWeight.w700,
+              fontSize: compact ? 11 : 12,
+              height: 1.25,
             ),
           ),
           if (delta != null) ...[
             const SizedBox(height: MpTokens.space4),
             Text(
               delta!,
-              style: MpTokens.micro.copyWith(color: MpTokens.success),
+              style: MpTokens.micro.copyWith(color: MpTokens.successDeep),
             ),
           ],
           if (linkLabel != null) ...[
@@ -178,22 +189,24 @@ class MpStatTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: MpTokens.label.copyWith(
-                      color: s.accent,
+                      color: s.text,
                       fontSize: compact ? 12 : null,
                     ),
                   ),
                 ),
                 const SizedBox(width: MpTokens.space4),
-                Icon(
-                  CupertinoIcons.chevron_right,
-                  size: 12,
-                  color: s.accent,
-                ),
+                Icon(CupertinoIcons.chevron_right, size: 12, color: s.text),
               ],
             ),
           ],
         ],
       ),
+    );
+    if (onLinkTap == null) return tile;
+    return GestureDetector(
+      onTap: onLinkTap,
+      behavior: HitTestBehavior.opaque,
+      child: tile,
     );
   }
 }

@@ -116,7 +116,11 @@ class MpButton extends StatelessWidget {
         // Estilo mploya.ai: píldora negra (blanca sobre fondo oscuro), plana.
         // Con color propio (p. ej. danger) se rellena con ese color.
         final fill = color ?? (s.isDark ? const Color(0xFFFFFFFF) : MpTokens.ink);
-        foreground = color == null && s.isDark ? MpTokens.ink : const Color(0xFFFFFFFF);
+        // Un relleno claro (amarillo del póster) lleva texto negro.
+        foreground = (color == null && s.isDark) ||
+                (color != null && color!.computeLuminance() > 0.5)
+            ? MpTokens.ink
+            : const Color(0xFFFFFFFF);
         decoration = BoxDecoration(
           color: fill,
           borderRadius: BorderRadius.circular(MpTokens.radiusPill),

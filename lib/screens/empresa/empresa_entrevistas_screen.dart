@@ -383,21 +383,23 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
             child: Text(
               tr(_diasCortos[dia.weekday - 1]),
               style: MpTokens.micro.copyWith(
-                color: activo ? s.accent : s.textTertiary,
+                color: activo ? MpTokens.ink : s.textTertiary,
                 fontSize: 10,
               ),
             ),
           ),
           const SizedBox(height: MpTokens.space4),
           Container(
-            width: 34,
-            height: 34,
+            // Boceto 59: día elegido en una cápsula negra.
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: activo ? s.accent : const Color(0x00000000),
-              shape: BoxShape.circle,
-              border: !activo && esHoy
-                  ? Border.all(color: s.accent.withValues(alpha: 0.5))
-                  : null,
+              color: activo ? MpTokens.ink : const Color(0xFFFFFFFF),
+              borderRadius: BorderRadius.circular(12),
+              border: activo
+                  ? null
+                  : Border.all(
+                      color: esHoy ? MpTokens.ink : MpTokens.lightBorder),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -413,7 +415,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
             width: 5,
             height: 5,
             decoration: BoxDecoration(
-              color: cantidad > 0 ? MpTokens.catOrange : const Color(0x00000000),
+              color: cantidad > 0 ? const Color(0xFFF26B3A) : const Color(0x00000000),
               shape: BoxShape.circle,
             ),
           ),

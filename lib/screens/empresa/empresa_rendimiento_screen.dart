@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/candidato/cand_pagina.dart';
 import 'empresa_proceso_data.dart';
 import 'empresa_publicar_vacante_screen.dart';
 import '../../l10n/tr.dart';
@@ -197,7 +198,6 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
   }
 
   Widget _resumen() {
-    final s = context.mp;
 
     final items = <({String valor, String etiqueta})>[
       (valor: '${_data.vacantes.length}', etiqueta: tr('Vacantes')),
@@ -207,50 +207,23 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
         (valor: '${_data.totalEntrevistas}', etiqueta: tr('Entrevistas')),
     ];
 
-    return MpCard(
-      radius: MpTokens.radiusLG,
-      padding: const EdgeInsets.symmetric(
-        horizontal: MpTokens.space8,
-        vertical: MpTokens.space16,
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) Container(width: 1, color: s.border),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        items[i].valor,
-                        style: MpTokens.stat.copyWith(
-                          color: s.text,
-                          fontSize: 21,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        items[i].etiqueta,
-                        style: MpTokens.micro.copyWith(
-                          color: s.textSecondary,
-                          fontSize: 10.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+    // Boceto: casillas de color separadas, número en serif.
+    const colores = [
+      Color(0xFFFFE7A3),
+      Color(0xFFCDEFE0),
+      Color(0xFFE3DCFF),
+      Color(0xFFCFE2FA),
+    ];
+    return Row(
+      children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: cpNumeroChico(
+                items[i].valor, items[i].etiqueta, colores[i % colores.length]),
+          ),
+        ],
+      ],
     );
   }
 

@@ -215,8 +215,7 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(MpTokens.space20),
       decoration: BoxDecoration(
-        gradient: verificada ? MpTokens.heroGradient : null,
-        color: verificada ? null : MpTokens.lightFill,
+        color: verificada ? const Color(0xFF7FE0B6) : MpTokens.lightFill,
         borderRadius: BorderRadius.circular(MpTokens.radiusXL),
         border: verificada
             ? null
@@ -229,9 +228,7 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
                 ? CupertinoIcons.checkmark_seal_fill
                 : CupertinoIcons.checkmark_seal,
             size: 44,
-            color: verificada
-                ? const Color(0xFFFFFFFF)
-                : MpTokens.lightTextTertiary,
+            color: verificada ? MpTokens.ink : MpTokens.lightTextTertiary,
           ),
           const SizedBox(height: MpTokens.space12),
           Text(
@@ -239,11 +236,11 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
                 ? CompanyVerificationService.levelLabel(nivel)
                 : tr('Sin verificar'),
             textAlign: TextAlign.center,
-            style: MpTokens.h2.copyWith(
-              color: verificada
-                  ? const Color(0xFFFFFFFF)
-                  : MpTokens.lightText,
-              fontSize: 20,
+            style: TextStyle(
+              fontFamily: 'Tinos',
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              color: verificada ? MpTokens.ink : MpTokens.lightText,
             ),
           ),
           const SizedBox(height: MpTokens.space4),
@@ -253,9 +250,7 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
                 : tr('Todavía no completaste ningún nivel de verificación.'),
             textAlign: TextAlign.center,
             style: MpTokens.caption.copyWith(
-              color: verificada
-                  ? const Color(0xCCFFFFFF)
-                  : MpTokens.lightTextSecondary,
+              color: verificada ? MpTokens.ink : MpTokens.lightTextSecondary,
             ),
           ),
         ],

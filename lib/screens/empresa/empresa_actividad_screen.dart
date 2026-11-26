@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/candidato/cand_pagina.dart';
 import '../../widgets/ds/mp_desk.dart';
 import '../../l10n/tr.dart';
 
@@ -530,78 +531,24 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
         ),
       ]);
     }
-    final s = context.mp;
-
-    Widget tile(IconData icon, Color color, int valor, String etiqueta) {
-      return Expanded(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MpIconTile(icon: icon, color: color, size: 34, circular: true),
-            const SizedBox(height: MpTokens.space8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                '$valor',
-                style: MpTokens.stat.copyWith(color: s.text, fontSize: 22),
-              ),
-            ),
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                etiqueta,
-                textAlign: TextAlign.center,
-                style: MpTokens.micro.copyWith(
-                  color: s.textSecondary,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          ],
+    // Boceto: tres casillas de color, número en serif.
+    return Row(
+      children: [
+        Expanded(
+          child: cpNumeroChico('${_data.contarDe(ActividadTipo.candidatos)}',
+              tr('Candidatos'), const Color(0xFFCFE2FA)),
         ),
-      );
-    }
-
-    return MpCard(
-      radius: MpTokens.radiusXL,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tr('Resumen de tu actividad'),
-            style: MpTokens.title.copyWith(color: s.text),
-          ),
-          const SizedBox(height: MpTokens.space16),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                tile(
-                  CupertinoIcons.person,
-                  MpTokens.primary,
-                  _data.contarDe(ActividadTipo.candidatos),
-                  tr('Candidatos'),
-                ),
-                const SizedBox(width: MpTokens.space8),
-                tile(
-                  CupertinoIcons.calendar,
-                  MpTokens.catGreen,
-                  _data.contarDe(ActividadTipo.entrevistas),
-                  tr('Entrevistas'),
-                ),
-                const SizedBox(width: MpTokens.space8),
-                tile(
-                  CupertinoIcons.briefcase,
-                  MpTokens.catOrange,
-                  _data.contarDe(ActividadTipo.vacantes),
-                  tr('Vacantes'),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: cpNumeroChico('${_data.contarDe(ActividadTipo.entrevistas)}',
+              tr('Entrevistas'), const Color(0xFFCDEFE0)),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: cpNumeroChico('${_data.contarDe(ActividadTipo.vacantes)}',
+              tr('Vacantes'), const Color(0xFFFFE7A3)),
+        ),
+      ],
     );
   }
 

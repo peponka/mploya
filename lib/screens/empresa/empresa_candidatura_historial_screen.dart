@@ -180,7 +180,7 @@ class _EmpresaCandidaturaHistorialScreenState
         MpTokens.space32,
       ),
       itemCount: _eventos.length,
-      separatorBuilder: (_, __) => const SizedBox(height: MpTokens.space8),
+      separatorBuilder: (_, __) => const SizedBox.shrink(),
       itemBuilder: (context, i) => _evento(_eventos[i], s),
     );
   }
@@ -191,7 +191,8 @@ class _EmpresaCandidaturaHistorialScreenState
         ? MpTokens.danger
         : (destino == 'hired' ? MpTokens.catGreen : MpTokens.primary);
 
-    return MpCard(
+    // Boceto 63: línea de tiempo — punto de color y riel a la izquierda.
+    final tarjeta = MpCard(
       radius: MpTokens.radiusLG,
       padding: const EdgeInsets.all(MpTokens.space16),
       child: Column(
@@ -199,12 +200,6 @@ class _EmpresaCandidaturaHistorialScreenState
         children: [
           Row(
             children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: MpTokens.space8),
               Expanded(
                 child: Text(
                   e.fromStatus == null
@@ -242,6 +237,45 @@ class _EmpresaCandidaturaHistorialScreenState
               ),
             ),
           ],
+        ],
+      ),
+    );
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 26,
+            child: Column(
+              children: [
+                const SizedBox(height: 18),
+                Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: MpTokens.ink, width: 1.5),
+                  ),
+                ),
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    margin: const EdgeInsets.only(top: 4),
+                    color: MpTokens.ink.withValues(alpha: 0.15),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: tarjeta,
+            ),
+          ),
         ],
       ),
     );
