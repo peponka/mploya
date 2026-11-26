@@ -38,7 +38,7 @@
     .mp-co { width: 46px; height: 46px; border-radius: 14px; background: #1F5ED9; color: #fff;
       font: 800 22px Inter, -apple-system, sans-serif; display: flex; align-items: center; justify-content: center;
       border: 3px solid #fff; box-shadow: 0 0 0 3px #1F5ED9; box-sizing: border-box; }
-    .mp-ring { border: 2px dashed #1F5ED9; background: rgba(31,94,217,.06); }
+
     /* Zoom propio: botones blancos con borde fino, abajo a la derecha. */
     .leaflet-bar { border: 1px solid #E4E8EE !important; border-radius: 10px !important;
       box-shadow: 0 1px 3px rgba(15,23,42,.08) !important; overflow: hidden; }
@@ -98,9 +98,10 @@
       if (!MP_COLOR) return;
       if (mpCompany) map.removeLayer(mpCompany);
       if (mpRing) map.removeLayer(mpRing);
-      mpRing = L.circle([lat, lng], { radius: 5000, className: 'mp-ring', color: '#1F5ED9',
+      mpRing = L.circle([lat, lng], { radius: 5000, color: '#1F5ED9', interactive: false,
         weight: 2, dashArray: '6 6', fillColor: '#1F5ED9', fillOpacity: 0.06 }).addTo(map);
-      mpCompany = L.marker([lat, lng], { interactive: false, icon: L.divIcon({
+      // Debajo de los pines: si un candidato está cerca del centro, se ve él.
+      mpCompany = L.marker([lat, lng], { interactive: false, zIndexOffset: -1000, icon: L.divIcon({
         html: '<div class="mp-co">m</div>', className: '', iconSize: [46, 46], iconAnchor: [23, 23] }) }).addTo(map);
     }
     // Mapa base: OpenStreetMap (gratis, sin clave). Si sus tiles fallan, cae al
@@ -132,7 +133,9 @@
     mpUseTiles(0);
 
     var clusterGroup = L.markerClusterGroup({
-      maxClusterRadius: 50,
+      maxClusterRadius: MP_COLOR ? 30 : 50,
+      // Estilo color: de cerca se ve a cada persona con sus iniciales.
+      disableClusteringAtZoom: MP_COLOR ? 12 : undefined,
       showCoverageOnHover: false,
       spiderfyOnMaxZoom: true,
       iconCreateFunction: function (cluster) {

@@ -391,7 +391,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                           : (kIsWeb ? buildWebMap : buildMobileMap)(
                               centerLat: _data.centroLat,
                               centerLng: _data.centroLng,
-                              zoom: 12,
+                              zoom: 13,
                               pins: [for (final c in visibles) c.comoPin],
                               selectedId: _seleccionado,
                               colorful: true,
