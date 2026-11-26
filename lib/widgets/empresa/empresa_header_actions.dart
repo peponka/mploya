@@ -4,7 +4,6 @@ import '../ds/adaptive_sheet.dart';
 import '../../navigation/main_navigation.dart'
     show
         requestEmpresaTabNotifier,
-        requestRoleSwitchNotifier,
         unreadNotificationsNotifier;
 import '../../screens/empresa/empresa_mapa_screen.dart';
 import '../../screens/settings_screen.dart';
@@ -195,17 +194,6 @@ class _EmpresaHubSheet extends StatelessWidget {
                   title: tr('Ajustes'),
                   subtitle: tr('Cuenta, notificaciones y privacidad'),
                   onTap: () => _push(context, const SettingsScreen()),
-                ),
-                _HubRow(
-                  icon: CupertinoIcons.arrow_2_squarepath,
-                  title: tr('Cambiar experiencia'),
-                  subtitle: tr('Usar Mploya como candidato o headhunter'),
-                  muted: true,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    // El shell abre el selector y pide confirmación.
-                    requestRoleSwitchNotifier.value++;
-                  },
                 ),
               ]),
             ],

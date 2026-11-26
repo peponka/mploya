@@ -35,9 +35,6 @@ import '../screens/onboarding_pitch_screen.dart';
 import '../screens/post_composer_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/tools_hub_entry_screen.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/user_provider.dart';
-import '../providers/feed_provider.dart';
 import '../services/my_profile_service.dart';
 import '../services/coach_mark_service.dart';
 import '../widgets/suspended_account_view.dart';
@@ -200,7 +197,8 @@ class _MainNavigationState extends State<MainNavigation> {
   /// directo porque viven en otro archivo, así que piden esto y el diálogo se
   /// abre acá, con el `_accountType` real.
   void _onRoleSwitchRequested() {
-    if (mounted) _chooseExperience();
+    // "Cambiar experiencia" se quitó el 26/11/2026 (una cuenta, un rol):
+    // ya nada dispara este aviso; queda escuchado por compatibilidad.
   }
 
   void _onEmpresaTabRequested() {
@@ -413,113 +411,6 @@ class _MainNavigationState extends State<MainNavigation> {
     currentMainTabNotifier.value = index;
   }
 
-  Future<void> _toggleDemoRole() async {
-    final newType = _accountType == 'empresa' ? 'candidato' : 'empresa';
-    await _activateExperience(newType);
-  }
-
-  /// Cambia la experiencia activa sin depender del rol histórico que quedó en
-  /// el perfil. La preferencia local permite que el cambio sea inmediato y la
-  /// sincronización con el servidor se intenta en segundo plano.
-  Future<void> _activateExperience(String newType) async {
-    if (!const {
-      'candidato',
-      'confidencial',
-      'empresa',
-      'headhunter',
-    }.contains(newType)) {
-      return;
-    }
-    _applyAccountType(newType);
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('mploya_account_type', newType);
-      final uid = Supabase.instance.client.auth.currentUser?.id;
-      if (uid != null) {
-        await setMyInitialRole(role: newType, completeSelection: true);
-      }
-      // ADENDA (Pedro, 29/8/2026): "me metí como candidato y debería ver
-      // empresas/headhunters en el feed, pero veo candidatos" — el rol se
-      // actualizaba bien en el backend (set_my_initial_role) pero nada
-      // invalidaba currentUserProvider/manualUserRefreshProvider, así que
-      // feedProvider seguía leyendo el account_type VIEJO desde el usuario
-      // cacheado y armaba el feed con el filtro equivocado. Mismo patrón
-      // que ya usa tiktok_reel_card.dart tras otras acciones que cambian
-      // el perfil propio.
-      if (mounted) {
-        final container = ProviderScope.containerOf(context, listen: false);
-        container.invalidate(currentUserProvider);
-        container.invalidate(manualUserRefreshProvider);
-        container.invalidate(feedProvider);
-      }
-    } catch (e, stackTrace) {
-      FirebaseCrashlytics.instance.recordError(
-        e,
-        stackTrace,
-        reason: 'main_navigation: setMyInitialRole',
-        fatal: false,
-      );
-    }
-  }
-
-  Future<void> _chooseExperience() async {
-    await showCupertinoModalPopup<void>(
-      context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(tr('Cambiar experiencia')),
-        message: Text(
-          tr('Elegí cómo querés usar Mploya ahora. La app cambia al instante.'),
-        ),
-        actions: [
-          for (final option in [
-            ('candidato', tr('Talento · ver empresas y vacantes')),
-            ('empresa', tr('Empresa · descubrir candidatos')),
-            ('headhunter', tr('Headhunter · gestionar búsquedas')),
-            ('confidencial', tr('Candidato confidencial')),
-          ])
-            CupertinoActionSheetAction(
-              isDefaultAction: option.$1 == _accountType,
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _confirmExperience(option.$1, option.$2);
-              },
-              child: Text(option.$2),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: Text(tr('Cancelar')),
-        ),
-      ),
-    );
-  }
-
-  /// "Cambiar experiencia" cambia el tipo de cuenta de verdad (no es sólo una
-  /// vista), así que pide confirmación antes (navegación nueva, nov 2026).
-  Future<void> _confirmExperience(String newType, String label) async {
-    if (newType == _accountType) return;
-    final ok = await showCupertinoDialog<bool>(
-      context: context,
-      builder: (dialogContext) => CupertinoAlertDialog(
-        title: Text(tr('¿Cambiar de experiencia?')),
-        content: Text(
-          tr('Vas a pasar a "{1}". Tu cuenta cambia de tipo y la app se reorganiza para ese rol. Podés volver cuando quieras desde Ajustes.', {'1': label}),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(tr('Cancelar')),
-          ),
-          CupertinoDialogAction(
-            isDefaultAction: true,
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(tr('Cambiar')),
-          ),
-        ],
-      ),
-    );
-    if (ok == true && mounted) await _activateExperience(newType);
-  }
 
   Future<void> _openPrimaryAction() async {
     if (!mounted) return;
@@ -595,13 +486,6 @@ class _MainNavigationState extends State<MainNavigation> {
             CupertinoActionSheetAction(
               onPressed: () {
                 Navigator.pop(sheetContext);
-                _chooseExperience();
-              },
-              child: Text(tr('Cambiar experiencia')),
-            ),
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
                 showLanguageSheet(context);
               },
               child: Text(tr('Idioma')),
@@ -666,13 +550,6 @@ class _MainNavigationState extends State<MainNavigation> {
               _onTabTap(9);
             },
             child: Text(tr('Abrir mi perfil')),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              _chooseExperience();
-            },
-            child: Text(tr('Cambiar experiencia')),
           ),
           CupertinoActionSheetAction(
             onPressed: () {
@@ -751,9 +628,8 @@ class _MainNavigationState extends State<MainNavigation> {
         unreadNotifications: _unreadNotifications,
         pendingConnections: _pendingConnections,
         unreadMessages: _unreadMessages,
-        onToggleRole: _supportsRoleToggle(_accountType)
-            ? _toggleDemoRole
-            : null,
+        // "Cambiar experiencia" se quitó (26/11/2026): una cuenta, un rol.
+        onToggleRole: null,
       );
     }
 
