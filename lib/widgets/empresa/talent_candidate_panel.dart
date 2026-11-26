@@ -29,6 +29,7 @@ class TalentCandidatePanel extends StatefulWidget {
     required this.onMore,
     this.selectedJobTitle,
     this.matchPercentage,
+    this.jobTags = const [],
   });
 
   final NexUser candidate;
@@ -36,6 +37,10 @@ class TalentCandidatePanel extends StatefulWidget {
   final int total;
   final String? selectedJobTitle;
   final int? matchPercentage;
+
+  /// Etiquetas de la vacante elegida: las habilidades que coinciden se pintan
+  /// en verde (muestra aprobada 26/11/2026).
+  final List<String> jobTags;
   final VoidCallback onSelectJob;
   final VoidCallback onMore;
 
@@ -120,13 +125,17 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if ((c.videoUrl ?? '').isNotEmpty) ...[
+                    const _VideoBadge(),
+                    const SizedBox(height: 16),
+                  ],
                   // ── Encabezado ──
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       MpInitialsAvatar(
                         name: name,
-                        size: 52,
+                        size: 64,
                         imageUrl: confidential ? null : c.avatarUrl,
                       ),
                       const SizedBox(width: 14),
@@ -144,7 +153,7 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                                     style: const TextStyle(
                                       fontFamily: MpTokens.serif,
                                       color: MpTokens.lightText,
-                                      fontSize: 30,
+                                      fontSize: 32,
                                       height: 1.05,
                                       letterSpacing: -0.6,
                                     ),
@@ -217,7 +226,8 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        for (final s in c.skills.take(10)) _Skill(label: s),
+                        for (final s in c.skills.take(10))
+                          _Skill(label: s, hit: _isHit(s)),
                       ],
                     ),
                   ],
@@ -252,82 +262,55 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
             ),
           ),
 
-          // ── Acciones ──
+          // ── Acciones: una sola fila, como en la muestra ──
           Container(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 18),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
             decoration: const BoxDecoration(
               border: Border(top: BorderSide(color: MpTokens.lightBorder)),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Row(
               children: [
-                MpButton(
-                  label: tr('Me interesa'),
-                  icon: CupertinoIcons.hand_thumbsup_fill,
-                  expand: true,
-                  onPressed: () => _push(const EmpresaPipelineScreen()),
+                Expanded(
+                  flex: 12,
+                  child: MpButton(
+                    label: tr('Me interesa'),
+                    icon: CupertinoIcons.hand_thumbsup_fill,
+                    expand: true,
+                    onPressed: () => _push(const EmpresaPipelineScreen()),
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: MpButton(
-                        label: tr('Mensaje'),
-                        icon: CupertinoIcons.chat_bubble,
-                        variant: MpButtonVariant.outline,
-                        expand: true,
-                        onPressed: () =>
-                            _push(ChatInmailScreen(targetUser: c)),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: MpButton(
-                        label: tr('Entrevista'),
-                        icon: CupertinoIcons.calendar,
-                        variant: MpButtonVariant.outline,
-                        expand: true,
-                        onPressed: () =>
-                            _push(const SchedulingScreen(isCompany: true)),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _IconSquare(
-                      icon: _saved
-                          ? CupertinoIcons.bookmark_fill
-                          : CupertinoIcons.bookmark,
-                      tooltip: _saved ? tr('Guardado') : tr('Guardar'),
-                      active: _saved,
-                      size: 44,
-                      onTap: _toggleSaved,
-                    ),
-                  ],
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 10,
+                  child: MpButton(
+                    label: tr('Mensaje'),
+                    icon: CupertinoIcons.chat_bubble,
+                    variant: MpButtonVariant.outline,
+                    expand: true,
+                    onPressed: () => _push(ChatInmailScreen(targetUser: c)),
+                  ),
                 ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Text(
-                      tr('{1} de {2}', {
-                        '1': widget.position,
-                        '2': widget.total,
-                      }),
-                      style: MpTokens.caption.copyWith(
-                        color: MpTokens.lightTextSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const Spacer(),
-                    const _Key(label: '↑'),
-                    const SizedBox(width: 4),
-                    const _Key(label: '↓'),
-                    const SizedBox(width: 6),
-                    Text(
-                      tr('para cambiar de candidato'),
-                      style: MpTokens.caption.copyWith(
-                        color: MpTokens.lightTextTertiary,
-                      ),
-                    ),
-                  ],
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 10,
+                  child: MpButton(
+                    label: tr('Entrevista'),
+                    icon: CupertinoIcons.calendar,
+                    variant: MpButtonVariant.outline,
+                    expand: true,
+                    onPressed: () =>
+                        _push(const SchedulingScreen(isCompany: true)),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                _IconSquare(
+                  icon: _saved
+                      ? CupertinoIcons.bookmark_fill
+                      : CupertinoIcons.bookmark,
+                  tooltip: _saved ? tr('Guardado') : tr('Guardar'),
+                  active: _saved,
+                  size: 48,
+                  onTap: _toggleSaved,
                 ),
               ],
             ),
@@ -336,7 +319,55 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
       ),
     );
   }
+
+  bool _isHit(String skill) {
+    final k = skill.trim().toLowerCase();
+    if (k.isEmpty) return false;
+    for (final t in widget.jobTags) {
+      final tt = t.trim().toLowerCase();
+      if (tt.isEmpty) continue;
+      if (tt == k || tt.contains(k) || k.contains(tt)) return true;
+    }
+    return false;
+  }
 }
+
+/// "● Tiene video de presentación" en verde.
+class _VideoBadge extends StatelessWidget {
+  const _VideoBadge();
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        decoration: BoxDecoration(
+          color: const Color(0xFFDDF6EA),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 7,
+              height: 7,
+              decoration: const BoxDecoration(
+                color: Color(0xFF0E7A4F),
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              tr('Tiene video de presentación'),
+              style: const TextStyle(
+                color: Color(0xFF0E7A4F),
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
 
 class _MatchBox extends StatelessWidget {
   const _MatchBox({
@@ -358,17 +389,17 @@ class _MatchBox extends StatelessWidget {
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: const Color(0xFFF4F5F7),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
           ),
           child: Row(
             children: [
               Container(
-                height: 44,
-                constraints: const BoxConstraints(minWidth: 58),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                height: 48,
+                constraints: const BoxConstraints(minWidth: 64),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: MpTokens.ink,
@@ -379,7 +410,7 @@ class _MatchBox extends StatelessWidget {
                         '$match%',
                         style: const TextStyle(
                           color: Color(0xFFFFFFFF),
-                          fontSize: 17,
+                          fontSize: 21,
                           fontWeight: FontWeight.w700,
                         ),
                       )
@@ -392,16 +423,20 @@ class _MatchBox extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      hasJob ? tr('Match con la vacante') : tr('Match IA'),
+                      hasJob
+                          ? tr('Coincide con {1}', {'1': jobTitle!})
+                          : tr('Match IA'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: MpTokens.bodyStrong
                           .copyWith(color: MpTokens.lightText),
                     ),
-                    const SizedBox(height: 1),
+                    const SizedBox(height: 2),
                     Text(
                       hasJob
-                          ? jobTitle!
+                          ? tr('Calculado por la IA con su perfil y la vacante.')
                           : tr('Elegí una vacante para ver cuánto coincide'),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: MpTokens.caption
                           .copyWith(color: MpTokens.lightTextSecondary),
@@ -461,15 +496,19 @@ class _Fact extends StatelessWidget {
 }
 
 class _Skill extends StatelessWidget {
-  const _Skill({required this.label});
+  const _Skill({required this.label, this.hit = false});
   final String label;
+  final bool hit;
 
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
+          color: hit ? const Color(0xFFDDF6EA) : null,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: MpTokens.lightBorderStrong),
+          border: Border.all(
+            color: hit ? const Color(0xFF9FDDBF) : MpTokens.lightBorderStrong,
+          ),
         ),
         child: Text(
           label,
@@ -477,30 +516,6 @@ class _Skill extends StatelessWidget {
             color: MpTokens.lightText,
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-          ),
-        ),
-      );
-}
-
-class _Key extends StatelessWidget {
-  const _Key({required this.label});
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: 20,
-        height: 20,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(5),
-          border: Border.all(color: MpTokens.lightBorderStrong),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            color: MpTokens.lightTextSecondary,
           ),
         ),
       );

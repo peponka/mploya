@@ -19,6 +19,8 @@ import '../../widgets/moderation_sheet.dart';
 import 'empresa_pipeline_screen.dart';
 import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_mapa_screen.dart';
+import 'empresa_guardados_screen.dart';
+import 'empresa_busqueda_screen.dart';
 import '../../l10n/tr.dart';
 
 /// Feed de Talento de Empresa — descubrimiento de CANDIDATOS por video pitch.
@@ -439,12 +441,10 @@ class _EmpresaTalentFeedScreenState
 
     if (!wide) return feed;
 
-    // ── Escritorio (rediseño 24/11/2026) ──
-    // Antes: el video vertical centrado en una caja negra de todo el ancho,
-    // con más de la mitad de la pantalla vacía y las acciones como íconos
-    // chicos encima del video. Ahora: barra de herramientas clara arriba,
-    // video limpio a la izquierda y un panel con la información del candidato
-    // y acciones como botones reales a la derecha.
+    // ── Escritorio (muestra aprobada 26/11/2026) ──
+    // Cuatro columnas: "Tu vacante" con la lista de vacantes y accesos a
+    // Guardados / Buscar con IA, el video, flechas grandes para pasar de
+    // candidato y la ficha del candidato con borde marcado.
     final hasPrev = !loading && rows.isNotEmpty && _currentPage > 0;
     final hasNext =
         !loading && rows.isNotEmpty && _currentPage < rows.length - 1;
@@ -465,74 +465,116 @@ class _EmpresaTalentFeedScreenState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _deskToolbar(),
-            const SizedBox(height: MpTokens.space16),
+            const SizedBox(height: 20),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final videoWidth =
-                      (constraints.maxHeight * 9 / 16).clamp(280.0, 440.0).toDouble();
+                  final videoWidth = (constraints.maxHeight * 9 / 16)
+                      .clamp(280.0, 380.0)
+                      .toDouble();
+                  final showSide = constraints.maxWidth >= 1180;
                   return Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (showSide) ...[
+                        SizedBox(width: 260, child: _deskSide()),
+                        const SizedBox(width: 20),
+                      ],
                       SizedBox(
                         width: videoWidth,
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(22),
+                          borderRadius: BorderRadius.circular(24),
                           child: MpSurface(
                             style: MpSurfaceStyle.dark,
                             child: ColoredBox(
-                            color: MpTokens.darkBg,
-                            child: loading
-                                ? const Center(
-                                    child: CupertinoActivityIndicator(
-                                      radius: 15,
-                                      color: Color(0xFFFFFFFF),
-                                    ),
-                                  )
-                                : rows.isEmpty
-                                    ? _empty()
-                                    : _pager(rows, overlay: false),
-                          ),
+                              color: const Color(0xFF13203A),
+                              child: loading
+                                  ? const Center(
+                                      child: CupertinoActivityIndicator(
+                                        radius: 15,
+                                        color: Color(0xFFFFFFFF),
+                                      ),
+                                    )
+                                  : rows.isEmpty
+                                      ? _empty()
+                                      : _pager(rows, overlay: false),
+                            ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: MpTokens.space16),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _stepButton(
-                            icon: CupertinoIcons.chevron_up,
-                            label: tr('Candidato anterior'),
-                            enabled: hasPrev,
-                            onTap: () => _goTo(-1),
-                          ),
-                          const SizedBox(height: MpTokens.space8),
-                          _stepButton(
-                            icon: CupertinoIcons.chevron_down,
-                            label: tr('Candidato siguiente'),
-                            enabled: hasNext,
-                            onTap: () => _goTo(1),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: MpTokens.space16),
-                      Flexible(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 420),
-                          child: current == null
-                              ? const SizedBox.shrink()
-                              : TalentCandidatePanel(
-                                  key: ValueKey(current['id']),
-                                  candidate: NexUser.fromJson(current),
-                                  position: _currentPage + 1,
-                                  total: rows.length,
-                                  selectedJobTitle: _selectedJobTitle(),
-                                  matchPercentage:
-                                      _matchFor(rows, _currentPage),
-                                  onSelectJob: _openJobSelector,
-                                  onMore: _openMenu,
+                      const SizedBox(width: 20),
+                      SizedBox(
+                        width: 64,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _stepButton(
+                              icon: CupertinoIcons.arrow_up,
+                              label: tr('Candidato anterior'),
+                              enabled: hasPrev,
+                              onTap: () => _goTo(-1),
+                            ),
+                            const SizedBox(height: 14),
+                            if (rows.isNotEmpty && !loading) ...[
+                              Text(
+                                '${_currentPage + 1}',
+                                style: const TextStyle(
+                                  fontFamily: MpTokens.serif,
+                                  fontSize: 26,
+                                  height: 1,
+                                  color: MpTokens.ink,
                                 ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                tr('de {1}', {'1': rows.length}),
+                                style: MpTokens.caption.copyWith(
+                                  color: MpTokens.lightTextSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                            ],
+                            _stepButton(
+                              icon: CupertinoIcons.arrow_down,
+                              label: tr('Candidato siguiente'),
+                              enabled: hasNext,
+                              primary: true,
+                              onTap: () => _goTo(1),
+                            ),
+                            const SizedBox(height: 14),
+                            Text(
+                              '↑ ↓\n${tr('teclado')}',
+                              textAlign: TextAlign.center,
+                              style: MpTokens.caption.copyWith(
+                                fontSize: 11,
+                                height: 1.4,
+                                color: MpTokens.lightTextTertiary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 20),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 560),
+                            child: current == null
+                                ? const SizedBox.shrink()
+                                : TalentCandidatePanel(
+                                    key: ValueKey(current['id']),
+                                    candidate: NexUser.fromJson(current),
+                                    position: _currentPage + 1,
+                                    total: rows.length,
+                                    selectedJobTitle: _selectedJobTitle(),
+                                    matchPercentage:
+                                        _matchFor(rows, _currentPage),
+                                    jobTags: _selectedJobTags(),
+                                    onSelectJob: _openJobSelector,
+                                    onMore: _openMenu,
+                                  ),
+                          ),
                         ),
                       ),
                     ],
@@ -546,10 +588,264 @@ class _EmpresaTalentFeedScreenState
     );
   }
 
-  /// Barra de herramientas del feed en escritorio: vista, vacante, sonido y
-  /// menú, fuera del video y en el estilo claro del resto del panel.
+  List<String> _selectedJobTags() {
+    final raw = _selectedJob()?['tags'];
+    if (raw is List) return raw.map((e) => e.toString()).toList();
+    if (raw is String && raw.trim().isNotEmpty) {
+      return raw
+          .replaceAll(RegExp(r'[{}\[\]"]'), '')
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+    return const [];
+  }
+
+  /// Columna izquierda: "Tu vacante" (radio) y accesos rápidos.
+  Widget _deskSide() {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          KeyedSubtree(
+            key: cmEmpresaFeedMatchKey,
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: MpTokens.lightCard,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: MpTokens.lightBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    tr('Tu vacante'),
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 24,
+                      height: 1.1,
+                      color: MpTokens.ink,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    tr('Elegí con qué vacante comparar a cada candidato. Así ves cuánto encaja y por qué.'),
+                    style: MpTokens.caption.copyWith(
+                      fontSize: 13,
+                      height: 1.45,
+                      color: MpTokens.lightTextSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  if (_loadingJobs)
+                    const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: CupertinoActivityIndicator(),
+                    )
+                  else if (_jobs.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: MpButton(
+                        label: tr('Publicar vacante'),
+                        icon: CupertinoIcons.add,
+                        size: MpButtonSize.small,
+                        expand: true,
+                        onPressed: _openJobSelector,
+                      ),
+                    )
+                  else ...[
+                    for (final job in _jobs.take(6)) _jobRadio(job),
+                    if (_selectedJobId != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: MpButton(
+                          label: tr('Ver sin comparar'),
+                          variant: MpButtonVariant.ghost,
+                          size: MpButtonSize.small,
+                          onPressed: () => _selectJob(null),
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+            decoration: BoxDecoration(
+              color: MpTokens.lightCard,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: MpTokens.lightBorder),
+            ),
+            child: Column(
+              children: [
+                _sideLink(
+                  icon: CupertinoIcons.bookmark,
+                  soft: const Color(0xFFFFF4D6),
+                  color: const Color(0xFF7A5300),
+                  label: tr('Guardados'),
+                  action: tr('Ver'),
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                        builder: (_) => const EmpresaGuardadosScreen()),
+                  ),
+                ),
+                const SizedBox(
+                  height: 1,
+                  child: ColoredBox(color: Color(0xFFEEF0F3)),
+                ),
+                _sideLink(
+                  icon: CupertinoIcons.sparkles,
+                  soft: const Color(0xFFE8F0FF),
+                  color: MpTokens.primary,
+                  label: tr('Buscar con IA'),
+                  action: tr('Abrir'),
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute(
+                        builder: (_) => const EmpresaBusquedaScreen()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _jobRadio(Map<String, dynamic> job) {
+    final id = job['id']?.toString();
+    final on = id != null && id == _selectedJobId;
+    final location = (job['location'] ?? '').toString().trim();
+    return Semantics(
+      button: true,
+      selected: on,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _selectJob(on ? null : id),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            margin: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: on ? const Color(0xFFFFF4D6) : null,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 20,
+                  height: 20,
+                  margin: const EdgeInsets.only(top: 1),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: MpTokens.ink, width: 1.5),
+                  ),
+                  child: on
+                      ? Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                            color: MpTokens.ink,
+                            shape: BoxShape.circle,
+                          ),
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        job['title']?.toString() ?? tr('Vacante'),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: MpTokens.bodyStrong.copyWith(
+                          fontSize: 14,
+                          color: MpTokens.ink,
+                        ),
+                      ),
+                      if (location.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          location,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: MpTokens.caption.copyWith(
+                            color: MpTokens.lightTextSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sideLink({
+    required IconData icon,
+    required Color soft,
+    required Color color,
+    required String label,
+    required String action,
+    required VoidCallback onTap,
+  }) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: soft,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(icon, size: 18, color: color),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: MpTokens.bodyStrong.copyWith(
+                    fontSize: 14,
+                    color: MpTokens.ink,
+                  ),
+                ),
+              ),
+              Text(
+                '$action →',
+                style: MpTokens.caption.copyWith(
+                  color: MpTokens.lightTextTertiary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Barra de herramientas del feed en escritorio: vista, sonido y menú.
   Widget _deskToolbar() {
-    final jobTitle = _selectedJobTitle();
     return Row(
       children: [
         SizedBox(
@@ -580,27 +876,12 @@ class _EmpresaTalentFeedScreenState
           ),
         ),
         const Spacer(),
-        KeyedSubtree(
-          key: cmEmpresaFeedMatchKey,
-          child: MpButton(
-            label: jobTitle == null
-                ? tr('Elegir vacante para el Match')
-                : tr('Vacante: {1}', {'1': jobTitle}),
-            icon: jobTitle == null
-                ? CupertinoIcons.sparkles
-                : CupertinoIcons.briefcase,
-            variant: MpButtonVariant.neutral,
-            size: MpButtonSize.small,
-            onPressed: _openJobSelector,
-          ),
-        ),
-        const SizedBox(width: MpTokens.space8),
         MpButton(
           label: _muted ? tr('Activar sonido') : tr('Silenciar'),
           icon: _muted
               ? CupertinoIcons.volume_off
               : CupertinoIcons.volume_up,
-          variant: MpButtonVariant.neutral,
+          variant: MpButtonVariant.outline,
           size: MpButtonSize.small,
           onPressed: () => setState(() => _muted = !_muted),
         ),
@@ -608,7 +889,7 @@ class _EmpresaTalentFeedScreenState
         MpButton(
           label: tr('Opciones'),
           icon: CupertinoIcons.ellipsis,
-          variant: MpButtonVariant.neutral,
+          variant: MpButtonVariant.outline,
           size: MpButtonSize.small,
           onPressed: _openMenu,
         ),
@@ -630,11 +911,13 @@ class _EmpresaTalentFeedScreenState
     );
   }
 
+  /// Flecha grande redonda. La de "siguiente" va en negro con sombra azul.
   Widget _stepButton({
     required IconData icon,
     required String label,
     required bool enabled,
     required VoidCallback onTap,
+    bool primary = false,
   }) {
     return Semantics(
       button: true,
@@ -649,21 +932,23 @@ class _EmpresaTalentFeedScreenState
             opacity: enabled ? 1 : 0.3,
             duration: const Duration(milliseconds: 150),
             child: Container(
-              width: 44,
-              height: 44,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
-                color: MpTokens.lightCard,
+                color: primary ? MpTokens.ink : MpTokens.lightCard,
                 shape: BoxShape.circle,
-                border: Border.all(color: MpTokens.lightBorder),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x140D1A32),
-                    blurRadius: 10,
-                    offset: Offset(0, 3),
-                  ),
-                ],
+                border: Border.all(color: MpTokens.ink, width: 1.5),
+                boxShadow: primary
+                    ? const [
+                        BoxShadow(color: MpTokens.primary, offset: Offset(0, 4)),
+                      ]
+                    : const [],
               ),
-              child: Icon(icon, size: 19, color: MpTokens.lightText),
+              child: Icon(
+                icon,
+                size: 22,
+                color: primary ? const Color(0xFFFFFFFF) : MpTokens.ink,
+              ),
             ),
           ),
         ),
