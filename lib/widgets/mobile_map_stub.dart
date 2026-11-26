@@ -10,5 +10,6 @@ Widget buildMobileMap({
   required List<Map<String, dynamic>> pins,
   String? selectedId,
   required void Function(String id) onPinTap,
+  bool colorful = false,
 }) =>
     const SizedBox.shrink();

@@ -23,6 +23,7 @@ Widget buildWebMap({
   required List<Map<String, dynamic>> pins,
   String? selectedId,
   required void Function(String id) onPinTap,
+  bool colorful = false,
 }) {
   return _WebMap(
     centerLat: centerLat,
@@ -31,6 +32,7 @@ Widget buildWebMap({
     pins: pins,
     selectedId: selectedId,
     onPinTap: onPinTap,
+    colorful: colorful,
   );
 }
 
@@ -42,7 +44,11 @@ class _WebMap extends StatefulWidget {
   final String? selectedId;
   final void Function(String id) onPinTap;
 
+  /// Mapa con sus colores y pines con iniciales (Mapa de empresa en compu).
+  final bool colorful;
+
   const _WebMap({
+    this.colorful = false,
     required this.centerLat,
     required this.centerLng,
     required this.zoom,
@@ -71,7 +77,7 @@ class _WebMapState extends State<_WebMap> {
         // Ruta ABSOLUTA a la raíz del sitio (no /app/map.html): el service worker
         // de Flutter tiene scope /app/ e intercepta las navegaciones ahí dentro,
         // sirviendo index.html. En la raíz no lo toca, así el iframe carga Leaflet.
-        ..src = '/map.html'
+        ..src = widget.colorful ? '/map.html?style=color' : '/map.html'
         ..style.border = 'none'
         ..style.width = '100%'
         ..style.height = '100%'
@@ -120,7 +126,22 @@ class _WebMapState extends State<_WebMap> {
     final movio = widget.centerLat != oldWidget.centerLat ||
         widget.centerLng != oldWidget.centerLng ||
         widget.zoom != oldWidget.zoom;
-    if (movio || widget.selectedId != oldWidget.selectedId) _postView();
+    final cambioSeleccion = widget.selectedId != oldWidget.selectedId;
+    if (widget.colorful && cambioSeleccion && !movio && widget.selectedId != null) {
+      // Estilo color: se va al pin elegido en vez de volver al centro.
+      for (final p in widget.pins) {
+        if (p['id']?.toString() == widget.selectedId) {
+          _iframe?.contentWindow?.postMessage({
+            'mployaFocus': true,
+            'lat': p['lat'],
+            'lng': p['lng'],
+          }, '*');
+          break;
+        }
+      }
+    } else if (movio || cambioSeleccion) {
+      _postView();
+    }
     _postPins();
   }
 

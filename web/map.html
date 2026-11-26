@@ -18,6 +18,27 @@
        con CSS (sin otro proveedor ni clave) para que los pines azules sean lo
        único que resalta. */
     .leaflet-tile-pane { filter: grayscale(0.9) brightness(1.06) contrast(0.88); }
+    /* Estilo "color" (Mapa de empresa en compu, 26/11/2026): el mapa con sus
+       colores, apenas más vivo, y pines con iniciales como en la muestra. */
+    body.mp-color .leaflet-tile-pane { filter: saturate(1.25) brightness(1.02); }
+    body.mp-color .leaflet-bar { border: 1.5px solid #0B1220 !important; border-radius: 14px !important;
+      box-shadow: none !important; }
+    body.mp-color .leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important;
+      color: #0B1220 !important; font: 700 18px Inter, -apple-system, sans-serif !important;
+      border-bottom: 1.5px solid #0B1220 !important; }
+    body.mp-color .mp-cluster { background: #0B1220; box-shadow: 0 4px 0 #1F5ED9; }
+    .mp-pin { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .mp-pa { border-radius: 50%; border: 3px solid #0B1220; display: flex; align-items: center;
+      justify-content: center; font: 700 15px Inter, -apple-system, sans-serif; color: #0B1220;
+      box-shadow: 0 4px 0 #0B1220; overflow: hidden; box-sizing: border-box; }
+    .mp-tip { width: 0; height: 0; border: 7px solid transparent; border-top: 9px solid #0B1220; margin-top: 2px; }
+    .mp-lab { position: absolute; left: calc(100% + 10px); top: 4px; background: #0B1220; color: #fff;
+      border-radius: 14px; padding: 8px 12px; white-space: nowrap; font: 600 14px Inter, -apple-system, sans-serif; }
+    .mp-lab span { display: block; font-size: 12px; font-weight: 500; opacity: .8; margin-top: 2px; }
+    .mp-co { width: 46px; height: 46px; border-radius: 14px; background: #1F5ED9; color: #fff;
+      font: 800 22px Inter, -apple-system, sans-serif; display: flex; align-items: center; justify-content: center;
+      border: 3px solid #fff; box-shadow: 0 0 0 3px #1F5ED9; box-sizing: border-box; }
+    .mp-ring { border: 2px dashed #1F5ED9; background: rgba(31,94,217,.06); }
     /* Zoom propio: botones blancos con borde fino, abajo a la derecha. */
     .leaflet-bar { border: 1px solid #E4E8EE !important; border-radius: 10px !important;
       box-shadow: 0 1px 3px rgba(15,23,42,.08) !important; overflow: hidden; }
@@ -44,9 +65,44 @@
 <body>
   <div id="map"></div>
   <script>
+    var MP_COLOR = location.search.indexOf('style=color') >= 0;
+    if (MP_COLOR) document.body.classList.add('mp-color');
     var map = L.map('map', { zoomControl: false, attributionControl: true })
       .setView([-34.6037, -58.3816], 13);
-    L.control.zoom({ position: 'bottomright', zoomInTitle: '+', zoomOutTitle: '-' }).addTo(map);
+    L.control.zoom({ position: MP_COLOR ? 'topright' : 'bottomright', zoomInTitle: '+', zoomOutTitle: '-' }).addTo(map);
+    var mpCompany = null, mpRing = null;
+    var MP_SOFT = ['#DDF6EA', '#E8F0FF', '#FFF4D6', '#EDE7FF', '#FFE3DA'];
+    function mpEsc(t) { return String(t || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function mpInitials(n) {
+      var p = String(n || '').trim().split(/\s+/).filter(Boolean);
+      if (!p.length) return '?';
+      if (p.length === 1) return p[0][0].toUpperCase();
+      return (p[0][0] + p[1][0]).toUpperCase();
+    }
+    function mpColorPin(p, i, sel) {
+      var size = sel ? 64 : 48;
+      var inner = p.avatar
+        ? '<img src="' + mpEsc(p.avatar) + '" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()"/>'
+        : '';
+      var label = sel
+        ? '<div class="mp-lab">' + mpEsc(p.name) + '<span>' + mpEsc(p.headline)
+          + (p.video ? ' · ▶ video' : '') + '</span></div>'
+        : '';
+      var html = '<div class="mp-pin"><div class="mp-pa" style="width:' + size + 'px;height:' + size
+        + 'px;font-size:' + (sel ? 19 : 15) + 'px;background:' + MP_SOFT[i % MP_SOFT.length] + '">'
+        + (inner || mpEsc(mpInitials(p.name))) + '</div><div class="mp-tip"></div>' + label + '</div>';
+      return L.divIcon({ html: html, className: '', iconSize: [size, size + 18], iconAnchor: [size / 2, size + 18] });
+    }
+    function mpPlaceCompany(lat, lng) {
+      if (!MP_COLOR) return;
+      if (mpCompany) map.removeLayer(mpCompany);
+      if (mpRing) map.removeLayer(mpRing);
+      mpRing = L.circle([lat, lng], { radius: 5000, className: 'mp-ring', color: '#1F5ED9',
+        weight: 2, dashArray: '6 6', fillColor: '#1F5ED9', fillOpacity: 0.06 }).addTo(map);
+      mpCompany = L.marker([lat, lng], { interactive: false, icon: L.divIcon({
+        html: '<div class="mp-co">m</div>', className: '', iconSize: [46, 46], iconAnchor: [23, 23] }) }).addTo(map);
+    }
     // Mapa base: OpenStreetMap (gratis, sin clave). Si sus tiles fallan, cae al
     // World_Street_Map de Esri que se usaba antes. (CARTO se descartó: ahora
     // exige clave y devuelve tiles con marca de agua en vez de un error.)
@@ -91,8 +147,14 @@
 
     function setPins(pins, selectedId) {
       clusterGroup.clearLayers();
-      (pins || []).forEach(function (p) {
+      (pins || []).forEach(function (p, i) {
         var sel = (p.id === selectedId);
+        if (MP_COLOR) {
+          var cm = L.marker([p.lat, p.lng], { icon: mpColorPin(p, i, sel), zIndexOffset: sel ? 1000 : 0 });
+          cm.on('click', function () { parent.postMessage({ mployaPinTap: p.id }, '*'); });
+          clusterGroup.addLayer(cm);
+          return;
+        }
         var size = sel ? 44 : 36;
         var inner = p.avatar
           ? '<img src="' + p.avatar + '" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\'"/>'
@@ -122,6 +184,10 @@
       var d = e.data || {};
       if (d.mployaSetView) {
         map.setView([d.lat, d.lng], d.zoom, { animate: true });
+        mpPlaceCompany(d.lat, d.lng);
+      }
+      if (d.mployaFocus) {
+        map.setView([d.lat, d.lng], Math.max(map.getZoom(), 13), { animate: true });
       }
       if (d.mployaPins) {
         setPins(d.mployaPins, d.selectedId || '');
