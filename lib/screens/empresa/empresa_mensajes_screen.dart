@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/candidato/cand_pagina.dart';
+import '../../widgets/ds/mp_nav.dart';
 import 'package:flutter/services.dart' show SystemMouseCursors;
 
 import '../../models/models.dart';
@@ -126,6 +128,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: SafeArea(
+        top: false,
         bottom: false,
         child: _loading
             ? const Center(child: CupertinoActivityIndicator(radius: 15))
@@ -868,45 +871,12 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
   }
 
   Widget _encabezado() {
-    final s = context.mp;
-    final sinLeer = _data.totalSinLeer;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        MpTokens.screenPadding,
-        MpTokens.space12,
-        MpTokens.screenPadding,
-        0,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(tr('Mensajes'), style: MpTokens.h1.copyWith(color: s.text)),
-                const SizedBox(height: MpTokens.space4),
-                Text(
-                  sinLeer > 0
-                      ? tr('{1} sin leer', {'1': sinLeer})
-                      : tr('Comunicate con el talento y avanzá en el proceso.'),
-                  style: MpTokens.body.copyWith(
-                    color: sinLeer > 0 ? MpTokens.primary : s.textSecondary,
-                    fontSize: 14,
-                    fontWeight:
-                        sinLeer > 0 ? FontWeight.w600 : FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Campanita + "Tu empresa" (navegación nueva, nov 2026). El
-          // refresco manual se hace deslizando hacia abajo o desde el panel.
-          const SizedBox(width: MpTokens.space8),
-          const EmpresaHeaderActions(),
-        ],
-      ),
+    // Celular (boceto 48): título serif y las acciones de empresa.
+    return cpCabeceraMovil(
+      context,
+      tr('Mensajes'),
+      acciones: const [EmpresaHeaderActions()],
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 0),
     );
   }
 
@@ -924,13 +894,14 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
             onChanged: (value) => setState(() => _query = value),
           ),
           const SizedBox(height: MpTokens.space12),
-          MpSegmentedFilter(
-            options: [
-              MpFilterOption(tr('Todos'), count: _data.conversaciones.length),
-              MpFilterOption(tr('Sin leer'), count: _data.totalSinLeer),
+          Row(
+            children: [
+              cpFiltro('${tr('Todos')} ${_data.conversaciones.length}',
+                  _filtro == 0, () => setState(() => _filtro = 0)),
+              const SizedBox(width: 8),
+              cpFiltro('${tr('Sin leer')} ${_data.totalSinLeer}', _filtro == 1,
+                  () => setState(() => _filtro = 1)),
             ],
-            selectedIndex: _filtro,
-            onChanged: (i) => setState(() => _filtro = i),
           ),
         ],
       ),
@@ -971,11 +942,11 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
       slivers: [
         CupertinoSliverRefreshControl(onRefresh: _load),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: EdgeInsets.fromLTRB(
             MpTokens.screenPadding,
             0,
             MpTokens.screenPadding,
-            MpTokens.space20,
+            MpBottomNav.totalHeight(context) + 16,
           ),
           sliver: SliverList.separated(
             itemCount: visibles.length,

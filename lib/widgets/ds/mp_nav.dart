@@ -247,22 +247,30 @@ class MpIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.mp;
-    final tint = color ?? s.accent;
 
     return GestureDetector(
       onTap: onPressed,
       behavior: HitTestBehavior.opaque,
+      // Estilo mploya.ai (bocetos de celular): círculo con borde tinta.
       child: Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: solid ? tint : s.tint(tint, alpha: s.isDark ? 0.16 : 0.08),
-          borderRadius: BorderRadius.circular(MpTokens.radiusMD),
+          color: solid
+              ? (color ?? MpTokens.ink)
+              : (s.isDark ? const Color(0x00000000) : const Color(0xFFFFFFFF)),
+          shape: BoxShape.circle,
+          border: solid
+              ? null
+              : Border.all(
+                  color: s.isDark ? s.text : MpTokens.ink, width: 1.5),
         ),
         child: Icon(
           icon,
-          size: size * 0.45,
-          color: solid ? const Color(0xFFFFFFFF) : (s.isDark ? s.text : tint),
+          size: size * 0.42,
+          color: solid
+              ? const Color(0xFFFFFFFF)
+              : (s.isDark ? s.text : MpTokens.ink),
         ),
       ),
     );

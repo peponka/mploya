@@ -237,10 +237,10 @@ class MpTokens {
   static const double radiusMD = 12;
 
   /// Stat tiles y tarjetas de lista.
-  static const double radiusLG = 14;
+  static const double radiusLG = 18; // mploya.ai (antes 14)
 
   /// Tarjetas de sección y paneles.
-  static const double radiusXL = 18;
+  static const double radiusXL = 22; // mploya.ai (antes 18)
 
   /// Sheet de auth, tarjetas de rol, modales.
   static const double radiusXXL = 28;
