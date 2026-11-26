@@ -12,6 +12,9 @@ import 'profile_screen.dart';
 import 'messaging_screen.dart';
 import 'explore_screen.dart';
 import '../l10n/tr.dart';
+import 'package:flutter/services.dart' show SystemMouseCursors;
+import '../services/my_profile_service.dart';
+import 'referral_screen.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// RED — la agenda del propio candidato.
@@ -96,6 +99,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
       return;
     }
     _loadData();
+    _cargarMisSkills();
   }
 
   @override
@@ -294,7 +298,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
         builder: (context, snap) {
           final pendientes = snap.data ?? const <Map<String, dynamic>>[];
           return switch (candFormatoDe(context)) {
-            CandFormato.desktop => _desktop(pendientes),
+            CandFormato.desktop => _redDesk(pendientes),
             CandFormato.tablet => _ancho(pendientes, padding: 24, columnas: 2),
             CandFormato.mobile => _ancho(pendientes, padding: 20, columnas: 1),
           };
@@ -359,6 +363,957 @@ class _NetworkScreenState extends State<NetworkScreen> {
         ..._contenido(pendientes, padding: padding, columnas: columnas),
         const SizedBox(height: 12),
       ],
+    );
+  }
+
+  // ── Compu: Red del candidato (muestra aprobada 26/11/2026) ───────────────
+
+  static const _rInk = Color(0xFF0B1220);
+  static const _rColores = [
+    Color(0xFF7FE0B6),
+    Color(0xFFB9A7FF),
+    Color(0xFFFFC93C),
+    Color(0xFF3E8EE8),
+    Color(0xFFF26B3A),
+  ];
+  static const _rSuaves = [
+    Color(0xFFDDF6EA),
+    Color(0xFFEDE7FF),
+    Color(0xFFFFF4D6),
+    Color(0xFFE8F0FF),
+  ];
+
+  /// Mis habilidades, para explicar por qué Nexus sugiere a alguien.
+  Set<String> _misSkills = {};
+  final Set<String> _solicitadas = {};
+  final Map<String, Future<Map<String, dynamic>?>> _perfilesCache = {};
+  bool _verTodasSugerencias = false;
+  bool _seccionElegida = false;
+
+  Future<void> _cargarMisSkills() async {
+    if (widget.previewData != null) return;
+    try {
+      final yo = await loadMyProfile(client: _supabase);
+      final raw = yo?['skills'];
+      if (raw is List && mounted) {
+        setState(() => _misSkills = raw
+            .map((e) => e.toString().trim().toLowerCase())
+            .where((e) => e.isNotEmpty)
+            .toSet());
+      }
+    } catch (_) {}
+  }
+
+  /// Motivo real de la sugerencia: habilidades en común, ciudad o puesto.
+  String _porQue(NexUser u) {
+    final comunes = u.skills
+        .where((s) => _misSkills.contains(s.trim().toLowerCase()))
+        .take(2)
+        .toList();
+    if (comunes.isNotEmpty) {
+      return tr('Comparten habilidades: {1}.', {'1': comunes.join(', ')});
+    }
+    final ciudad = (u.location ?? '').trim();
+    if (ciudad.isNotEmpty) return tr('Está en {1}.', {'1': ciudad});
+    if (u.headline.trim().isNotEmpty) {
+      return tr('Trabaja como {1}.', {'1': u.headline.trim()});
+    }
+    return tr('Nexus cree que les puede servir conocerse.');
+  }
+
+  String _rubro(NexUser u) {
+    if (u.skills.isNotEmpty) return u.skills.first;
+    if (u.headline.trim().isNotEmpty) return u.headline.trim();
+    return tr('Tu rubro');
+  }
+
+  Future<void> _conectar(NexUser u) async {
+    if (widget.previewData != null) return;
+    setState(() => _solicitadas.add(u.id));
+    final r = await SocialService.instance.sendConnectionRequest(u.id);
+    if (!mounted) return;
+    if (r['error'] != null) {
+      setState(() => _solicitadas.remove(u.id));
+      showCupertinoDialog<void>(
+        context: context,
+        builder: (ctx) => CupertinoAlertDialog(
+          title: Text(tr('No se pudo enviar')),
+          content: Text(tr('Probá de nuevo en un rato.')),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(tr('Entendido')),
+            ),
+          ],
+        ),
+      );
+    }
+  }
+
+  void _abrirInvitar() => Navigator.of(context).push(
+        CupertinoPageRoute(builder: (_) => const ReferralScreen()),
+      );
+
+  Widget _redDesk(List<Map<String, dynamic>> pendientes) {
+    final conexiones = _connections ?? const <NexUser>[];
+    // Sin conexiones arranca en Sugerencias, así la pantalla no queda vacía.
+    if (!_seccionElegida && !_loadingConnections && conexiones.isEmpty &&
+        _seccion == _Seccion.conexiones) {
+      _seccion = _Seccion.nexus;
+    }
+    final sugeridos = _recommended;
+    final q = _busqueda.trim().toLowerCase();
+    bool coincide(NexUser u) =>
+        q.isEmpty ||
+        u.name.toLowerCase().contains(q) ||
+        u.headline.toLowerCase().contains(q);
+
+    return SingleChildScrollView(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1304),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 26, 32, 48),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _rHero(),
+                const SizedBox(height: 28),
+                Row(
+                  children: [
+                    _rSegmento(pendientes.length, sugeridos?.length ?? 0,
+                        conexiones.length),
+                    const Spacer(),
+                    SizedBox(
+                      width: 340,
+                      child: Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFFFFF),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: MpTokens.lightBorderStrong),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(CupertinoIcons.search,
+                                size: 17, color: MpTokens.lightTextTertiary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: CupertinoTextField(
+                                controller: _buscador,
+                                placeholder:
+                                    tr('Buscar personas por nombre o puesto…'),
+                                placeholderStyle: const TextStyle(
+                                  fontSize: 14,
+                                  color: MpTokens.lightTextTertiary,
+                                ),
+                                style: const TextStyle(
+                                    fontSize: 14, color: _rInk),
+                                decoration: null,
+                                padding: EdgeInsets.zero,
+                                onChanged: (v) => setState(() => _busqueda = v),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: switch (_seccion) {
+                        _Seccion.nexus => _rSugerencias(
+                            (sugeridos ?? const [])
+                                .map(NexUser.fromJson)
+                                .where(coincide)
+                                .toList(),
+                            cargando: sugeridos == null,
+                          ),
+                        _Seccion.conexiones => _rConexiones(
+                            conexiones.where(coincide).toList()),
+                        _Seccion.solicitudes => _rSolicitudes(pendientes),
+                      },
+                    ),
+                    const SizedBox(width: 24),
+                    SizedBox(
+                      width: 340,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _rCajaConexiones(conexiones),
+                          const SizedBox(height: 16),
+                          _rCajaSolicitudes(pendientes),
+                          const SizedBox(height: 16),
+                          _rInvitar(),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _rHero() {
+    Widget paso(String n, Color c, String t, String d) => Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _rInk, width: 1.5),
+            boxShadow: const [
+              BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: c,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: _rInk, width: 1.5),
+                ),
+                child: Text(
+                  n,
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 20,
+                    color: _rInk,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(t,
+                        style: const TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: _rInk)),
+                    Text(d,
+                        style: const TextStyle(
+                            fontSize: 13, color: Color(0xFF3B4556))),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(40, 36, 40, 24),
+      decoration: BoxDecoration(
+        color: MpTokens.primary,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('Tu red profesional'),
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 48,
+                      height: 1,
+                      letterSpacing: -1,
+                      color: Color(0xFFFFFFFF),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    tr('Conectá con gente de tu rubro. Te recomiendan, te avisan de trabajos y las empresas ven que te conocen. Cuanto más grande tu red, más te encuentran.'),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      height: 1.5,
+                      color: Color(0xE6FFFFFF),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      _rPildora('${tr('Descubrir gente')} →', () {
+                        _seccionElegida = true;
+                        setState(() => _seccion = _Seccion.nexus);
+                      }, blanca: true, alto: 48),
+                      const SizedBox(width: 10),
+                      _rPildora(tr('Invitar contactos'), _abrirInvitar,
+                          contorno: true, alto: 48),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 34),
+          SizedBox(
+            width: 420,
+            child: Column(
+              children: [
+                paso('1', const Color(0xFFFFC93C), tr('Descubrí gente afín'),
+                    tr('Nexus te sugiere personas de tu rubro')),
+                paso('2', const Color(0xFF7FE0B6), tr('Mandá una solicitud'),
+                    tr('Cuando la aceptan, quedan conectados')),
+                paso('3', const Color(0xFFB9A7FF), tr('Conversá y recomendate'),
+                    tr('Te pasan oportunidades y te recomiendan')),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rSegmento(int solicitudes, int sugerencias, int conexiones) {
+    Widget op(String label, int n, _Seccion s) {
+      final on = _seccion == s;
+      return MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () {
+            _seccionElegida = true;
+            setState(() => _seccion = s);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+            decoration: BoxDecoration(
+              color: on ? _rInk : null,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: label),
+                TextSpan(
+                  text: '  $n',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                    color: on
+                        ? const Color(0xA6FFFFFF)
+                        : MpTokens.lightTextTertiary,
+                  ),
+                ),
+              ]),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: on ? const Color(0xFFFFFFFF) : const Color(0xFF3B4556),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: MpTokens.lightBorderStrong),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          op('✨ ${tr('Sugerencias')}', sugerencias, _Seccion.nexus),
+          op(tr('Conexiones'), conexiones, _Seccion.conexiones),
+          op(tr('Solicitudes'), solicitudes, _Seccion.solicitudes),
+        ],
+      ),
+    );
+  }
+
+  Widget _rPildora(String label, VoidCallback? onTap,
+      {bool lleno = false,
+      bool blanca = false,
+      bool contorno = false,
+      double alto = 42,
+      bool expandir = false}) {
+    final Color fondo = blanca
+        ? const Color(0xFFFFFFFF)
+        : lleno
+            ? _rInk
+            : contorno
+                ? const Color(0x00000000)
+                : const Color(0xFFFFFFFF);
+    final Color texto =
+        lleno ? const Color(0xFFFFFFFF) : (contorno ? const Color(0xFFFFFFFF) : _rInk);
+    return MouseRegion(
+      cursor: onTap == null ? SystemMouseCursors.basic : SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: alto,
+          width: expandir ? double.infinity : null,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: onTap == null ? const Color(0xFFF4F5F7) : fondo,
+            borderRadius: BorderRadius.circular(999),
+            border: contorno
+                ? Border.all(color: const Color(0xB3FFFFFF), width: 1.5)
+                : (!lleno && !blanca && onTap != null)
+                    ? Border.all(color: _rInk, width: 1.5)
+                    : null,
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: onTap == null ? MpTokens.lightTextSecondary : texto,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _rAvatar(NexUser u, double size, Color fondo) {
+    final foto = (u.avatarUrl ?? '').isNotEmpty;
+    final ini = u.name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .take(2)
+        .map((p) => p[0].toUpperCase())
+        .join();
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: fondo,
+        shape: BoxShape.circle,
+        border: Border.all(color: _rInk, width: size > 50 ? 3 : 2),
+        image: foto
+            ? DecorationImage(image: NetworkImage(u.avatarUrl!), fit: BoxFit.cover)
+            : null,
+      ),
+      child: foto
+          ? null
+          : Text(
+              ini.isEmpty ? '?' : ini,
+              style: TextStyle(
+                fontSize: size * 0.33,
+                fontWeight: FontWeight.w700,
+                color: _rInk,
+              ),
+            ),
+    );
+  }
+
+  Widget _rTarjeta(NexUser u, int i, {required List<Widget> botones, String? chip, String? motivo}) {
+    final color = _rColores[i % _rColores.length];
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _rInk, width: 1.5),
+        boxShadow: const [BoxShadow(color: _rInk, offset: Offset(0, 5))],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 144,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: 110,
+                  child: ColoredBox(
+                    color: color,
+                    child: Stack(
+                      clipBehavior: Clip.hardEdge,
+                      children: [
+                        Positioned(
+                          right: -14,
+                          top: -12,
+                          child: Transform.rotate(
+                            angle: 0.24,
+                            child: Container(
+                              width: 80,
+                              height: 100,
+                              decoration: BoxDecoration(
+                                color: const Color(0x4DFFFFFF),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (chip != null)
+                          Positioned(
+                            left: 14,
+                            top: 14,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: const Color(0xEBFFFFFF),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                chip,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: _rInk,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 16,
+                  bottom: 0,
+                  child: _rAvatar(u, 66, _rSuaves[i % _rSuaves.length]),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  u.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 28,
+                    height: 1,
+                    letterSpacing: -0.5,
+                    color: _rInk,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  u.headline.trim().isEmpty ? ' ' : u.headline.trim(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 14, color: MpTokens.lightTextSecondary),
+                ),
+                if (motivo != null) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F5F7),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '✨ $motivo',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.4,
+                        color: Color(0xFF3B4556),
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    for (var k = 0; k < botones.length; k++) ...[
+                      if (k > 0) const SizedBox(width: 8),
+                      Expanded(child: botones[k]),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _rGrilla(List<Widget> tarjetas) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        const gap = 18.0;
+        final cols = c.maxWidth >= 840 ? 3 : 2;
+        final w = (c.maxWidth - gap * (cols - 1)) / cols;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [for (final t in tarjetas) SizedBox(width: w, child: t)],
+        );
+      },
+    );
+  }
+
+  Widget _rSugerencias(List<NexUser> personas, {required bool cargando}) {
+    if (cargando) {
+      return const Padding(
+        padding: EdgeInsets.all(40),
+        child: Center(child: CupertinoActivityIndicator()),
+      );
+    }
+    if (personas.isEmpty) {
+      return CandVacio(
+        icono: CupertinoIcons.sparkles,
+        titulo: tr('Nexus todavía no tiene sugerencias'),
+        detalle: tr('Completá tu perfil y tus habilidades para que te sugiera gente afín.'),
+      );
+    }
+    final visibles =
+        _verTodasSugerencias ? personas : personas.take(6).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: _rInk,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: const Icon(CupertinoIcons.bolt_fill,
+                  size: 22, color: Color(0xFFFFC93C)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr(personas.length == 1
+                        ? 'Nexus encontró 1 persona afín'
+                        : 'Nexus encontró {1} personas afines',
+                        {'1': personas.length}),
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 30,
+                      height: 1.05,
+                      letterSpacing: -0.5,
+                      color: _rInk,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    tr('Las elegimos con tu perfil, tus habilidades y tu rubro.'),
+                    style: const TextStyle(
+                        fontSize: 14.5, color: Color(0xFF3B4556)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        _rGrilla([
+          for (var i = 0; i < visibles.length; i++)
+            _rTarjeta(
+              visibles[i],
+              i,
+              chip: '${tr('Afín')} · ${_rubro(visibles[i])}',
+              motivo: _porQue(visibles[i]),
+              botones: [
+                _solicitadas.contains(visibles[i].id)
+                    ? _rPildora('✓ ${tr('Enviada')}', null)
+                    : _rPildora('+ ${tr('Conectar')}',
+                        () => _conectar(visibles[i]),
+                        lleno: true),
+                _rPildora(tr('Ver perfil'), () => _abrirPerfil(visibles[i])),
+              ],
+            ),
+        ]),
+        if (!_verTodasSugerencias && personas.length > 6) ...[
+          const SizedBox(height: 18),
+          Center(
+            child: _rPildora(
+              '${tr('Ver las {1} sugerencias', {'1': personas.length})} →',
+              () => setState(() => _verTodasSugerencias = true),
+              alto: 46,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _rConexiones(List<NexUser> conexiones) {
+    if (_loadingConnections) {
+      return const Padding(
+        padding: EdgeInsets.all(40),
+        child: Center(child: CupertinoActivityIndicator()),
+      );
+    }
+    if (conexiones.isEmpty) {
+      return CandVacio(
+        icono: CupertinoIcons.person_2,
+        titulo: tr('Todavía no tenés conexiones'),
+        detalle: tr('Conectá con alguien de Sugerencias y aparece acá.'),
+        accion: tr('Ver sugerencias'),
+        onAccion: () {
+          _seccionElegida = true;
+          setState(() => _seccion = _Seccion.nexus);
+        },
+      );
+    }
+    return _rGrilla([
+      for (var i = 0; i < conexiones.length; i++)
+        _rTarjeta(
+          conexiones[i],
+          i,
+          botones: [
+            _rPildora(tr('Mensaje'), () => _abrirChat(conexiones[i]),
+                lleno: true),
+            _rPildora(tr('Ver perfil'), () => _abrirPerfil(conexiones[i])),
+          ],
+        ),
+    ]);
+  }
+
+  Widget _rSolicitudes(List<Map<String, dynamic>> pendientes) {
+    if (pendientes.isEmpty) {
+      return CandVacio(
+        icono: CupertinoIcons.person_badge_plus,
+        titulo: tr('No tenés solicitudes'),
+        detalle: tr('Cuando alguien quiera conectar con vos, va a aparecer acá.'),
+      );
+    }
+    return _rGrilla([
+      for (var i = 0; i < pendientes.length; i++)
+        Builder(builder: (context) {
+          final id = pendientes[i]['requester_id']?.toString() ?? '';
+          return FutureBuilder<Map<String, dynamic>?>(
+            future: _perfilesCache.putIfAbsent(id, () => _perfilBreve(id)),
+            builder: (context, snap) {
+              final u = NexUser.fromJson({
+                'id': id,
+                'name': snap.data?['name'] ?? tr('Usuario'),
+                'headline': snap.data?['headline'] ?? '',
+                'avatar_url': snap.data?['avatar_url'],
+              });
+              final ocupado = _respondiendo.contains(id);
+              return _rTarjeta(
+                u,
+                i,
+                chip: tr('Quiere conectar'),
+                botones: [
+                  _rPildora(tr('Aceptar'),
+                      ocupado ? null : () => _responder(id, 'accept'),
+                      lleno: true),
+                  _rPildora(tr('Ignorar'),
+                      ocupado ? null : () => _responder(id, 'reject')),
+                ],
+              );
+            },
+          );
+        }),
+    ]);
+  }
+
+  Widget _rCaja({required String titulo, required String sub, required Widget hijo}) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            titulo,
+            style: const TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 24,
+              letterSpacing: -0.4,
+              color: _rInk,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(sub,
+              style: const TextStyle(fontSize: 13.5, color: Color(0xFF3B4556))),
+          const SizedBox(height: 14),
+          hijo,
+        ],
+      ),
+    );
+  }
+
+  Widget _rVacioChico(String emoji, String t, String d) => Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4F5F7),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFFFF),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Text(emoji, style: const TextStyle(fontSize: 18)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(t,
+                      style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: _rInk)),
+                  Text(d,
+                      style: const TextStyle(
+                          fontSize: 12.5, color: Color(0xFF6B7585))),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _rFilaChica(NexUser u, int i) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Row(
+          children: [
+            _rAvatar(u, 38, _rSuaves[i % _rSuaves.length]),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(u.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: _rInk)),
+                  Text(u.headline,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 12.5, color: Color(0xFF6B7585))),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _rCajaConexiones(List<NexUser> conexiones) {
+    return _rCaja(
+      titulo: tr('Tus conexiones'),
+      sub: tr(conexiones.length == 1 ? '1 persona' : '{1} personas',
+          {'1': conexiones.length}),
+      hijo: conexiones.isEmpty
+          ? _rVacioChico('👋', tr('Todavía no tenés conexiones'),
+              tr('Conectá con alguien de Sugerencias y aparece acá.'))
+          : Column(
+              children: [
+                for (var i = 0; i < conexiones.take(3).length; i++)
+                  _rFilaChica(conexiones[i], i),
+                if (conexiones.length > 3)
+                  _rPildora(tr('Ver todas'), () {
+                    _seccionElegida = true;
+                    setState(() => _seccion = _Seccion.conexiones);
+                  }, expandir: true),
+              ],
+            ),
+    );
+  }
+
+  Widget _rCajaSolicitudes(List<Map<String, dynamic>> pendientes) {
+    return _rCaja(
+      titulo: tr('Solicitudes'),
+      sub: tr('Las que te mandan para conectar'),
+      hijo: pendientes.isEmpty
+          ? _rVacioChico('📩', tr('No tenés solicitudes nuevas'),
+              tr('Te avisamos cuando alguien quiera conectar.'))
+          : _rPildora(
+              tr(pendientes.length == 1
+                  ? 'Ver 1 solicitud'
+                  : 'Ver {1} solicitudes', {'1': pendientes.length}),
+              () {
+                _seccionElegida = true;
+                setState(() => _seccion = _Seccion.solicitudes);
+              },
+              lleno: true,
+              expandir: true,
+            ),
+    );
+  }
+
+  Widget _rInvitar() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFC93C),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: _rInk, width: 1.5),
+        boxShadow: const [BoxShadow(color: _rInk, offset: Offset(0, 5))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            tr('Traé a tu gente'),
+            style: const TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 26,
+              height: 1.05,
+              color: _rInk,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            tr('Invitá a compañeros y amigos. Con tu red completa te recomiendan más.'),
+            style: const TextStyle(
+                fontSize: 14, height: 1.45, color: Color(0xFF3A2A00)),
+          ),
+          const SizedBox(height: 14),
+          _rPildora('${tr('Invitar contactos')} →', _abrirInvitar,
+              lleno: true, alto: 46, expandir: true),
+        ],
+      ),
     );
   }
 
