@@ -389,8 +389,7 @@ class MployaApp extends StatelessWidget {
 
 
 /// Barra de scroll sólo donde no molesta: en el scroll principal de cada
-/// pantalla (el que ocupa casi todo el ancho de la ventana), pegada al borde
-/// derecho de la ventana. Los scrolls internos (columnas, tarjetas, listas
+/// pantalla (el que ocupa la columna principal), pegada a su borde derecho. Los scrolls internos (columnas, tarjetas, listas
 /// laterales) van sin barra: ahí se dibujaba encima del borde de las
 /// tarjetas. Rueda, trackpad, teclado y arrastre funcionan igual en todos.
 class _SinBarraDeScroll extends CupertinoScrollBehavior {
@@ -428,7 +427,10 @@ class _BarraSoloPrincipalState extends State<_BarraSoloPrincipal> {
   double _anchoVentana = 0;
 
   void _medido(double ancho) {
-    final principal = _anchoVentana > 0 && ancho >= _anchoVentana * 0.85;
+    // El contenido de cada pantalla va en una columna de hasta 1280 px:
+    // con 0,6 entra la columna principal aun en monitores grandes, y quedan
+    // afuera las columnas laterales y las tarjetas.
+    final principal = _anchoVentana > 0 && ancho >= _anchoVentana * 0.6;
     if (principal == _principal) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && principal != _principal) {

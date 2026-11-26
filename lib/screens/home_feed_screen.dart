@@ -34,6 +34,7 @@ import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import '../l10n/tr.dart';
 import 'tools_hub_entry_screen.dart';
+import '../navigation/main_navigation.dart' show currentMainTabNotifier;
 import 'headhunter/headhunter_busquedas_screen.dart';
 import 'headhunter/headhunter_publish_job_screen.dart';
 import 'headhunter/headhunter_talent_pool_screen.dart';
@@ -149,6 +150,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       return;
     }
     _cargarVacantesPanel();
+    currentMainTabNotifier.addListener(_onTabChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       VideoPreloadManager.instance.pauseAll();
@@ -158,7 +160,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       // reemplazarlo por el coach-mark contextual de abajo
       // (CoachMarkService.showFeedTour), que señala los elementos reales
       // de esta misma pantalla en vez de una intro aparte.
-      VideoPreloadManager.instance.resumeCurrent();
+      // Esta pantalla se construye aunque no sea la pestaña visible (vive en
+      // un IndexedStack): sólo arranca el video si el usuario está en Inicio.
+      // Antes el headhunter, parado en Panel, escuchaba el video de fondo.
+      if (currentMainTabNotifier.value == 0) {
+        VideoPreloadManager.instance.resumeCurrent();
+      }
       ref.read(feedProvider.notifier).loadInitial();
       if (mounted) CoachMarkService.showFeedTour(context);
     });
@@ -184,8 +191,15 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     }
   }
 
+  void _onTabChanged() {
+    if (currentMainTabNotifier.value != 0) {
+      VideoPreloadManager.instance.pauseAll();
+    }
+  }
+
   @override
   void dispose() {
+    currentMainTabNotifier.removeListener(_onTabChanged);
     _pageController.dispose();
     _likesSub?.cancel();
     VideoPreloadManager.instance.pauseAll();
