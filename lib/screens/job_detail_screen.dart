@@ -7,7 +7,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 import '../widgets/profile_video_widgets.dart' show VideoPlayerModal;
-import '../models/models.dart' show resolveVideoUrl;
+import '../models/models.dart' show resolveVideoUrl, NexUser;
+import 'package:flutter/services.dart' show SystemMouseCursors, MouseCursor;
+import '../utils/user_columns.dart';
+import 'profile_screen.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -254,15 +257,686 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     final parsed = _parseDescription(job['description']?.toString());
 
     return CupertinoPageScaffold(
-      backgroundColor: const Color(0xFFFAF8F5), // Premium light cream
+      backgroundColor: MediaQuery.of(context).size.width >= 1024
+          ? const Color(0xFFF7F7F4)
+          : const Color(0xFFFAF8F5), // Premium light cream
       child: LayoutBuilder(
         builder: (context, constraints) {
+          if (constraints.maxWidth >= 1024) {
+            return _deskCandidato(context, parsed);
+          }
           if (constraints.maxWidth > 800) {
             return _buildWebLayout(context, parsed);
           } else {
             return _buildMobileLayout(context, parsed);
           }
         },
+      ),
+    );
+  }
+
+  // ── Compu del candidato (muestra aprobada 26/11/2026) ───────────────────
+
+  static const _ink = Color(0xFF0B1220);
+  static const _txt2 = Color(0xFF3B4556);
+  static const _poster = [
+    Color(0xFFFFC93C),
+    Color(0xFF7FE0B6),
+    Color(0xFFB9A7FF),
+    Color(0xFF9CC3F5),
+    Color(0xFFF7A27F),
+  ];
+
+  Future<void> _abrirEmpresa() async {
+    final id = job['company_id']?.toString();
+    if (id == null || id.isEmpty) return;
+    try {
+      final row = await Supabase.instance.client
+          .from('accessible_user_profiles')
+          .select(kUserColumns)
+          .eq('id', id)
+          .maybeSingle();
+      if (row == null || !mounted) return;
+      await Navigator.of(context).push(
+        CupertinoPageRoute(
+          builder: (_) => ProfileScreen(
+            user: NexUser.fromJson(row),
+            viewerAccountType: widget.viewerAccountType,
+          ),
+        ),
+      );
+    } catch (e, st) {
+      FirebaseCrashlytics.instance.recordError(e, st,
+          reason: 'job_detail_screen: abrir empresa', fatal: false);
+    }
+  }
+
+  Widget _clicable(VoidCallback? onTap, Widget child) => MouseRegion(
+        cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+        child: GestureDetector(onTap: onTap, child: child),
+      );
+
+  Widget _logoEmpresa(String nombre, String? logo, double tam, Color fondo) =>
+      Container(
+        width: tam,
+        height: tam,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: fondo,
+          borderRadius: BorderRadius.circular(tam * 0.28),
+          border: Border.all(color: _ink, width: 1.5),
+          image: (logo ?? '').isNotEmpty
+              ? DecorationImage(image: NetworkImage(logo!), fit: BoxFit.cover)
+              : null,
+        ),
+        child: (logo ?? '').isNotEmpty
+            ? null
+            : Text(
+                nombre.trim().isEmpty ? '?' : nombre.trim()[0].toUpperCase(),
+                style: TextStyle(
+                  fontSize: tam * 0.4,
+                  fontWeight: FontWeight.w800,
+                  color: _ink,
+                ),
+              ),
+      );
+
+  Widget _deskCandidato(BuildContext context, Map<String, String?> parsed) {
+    final title = job['title']?.toString() ?? tr('Oferta');
+    final empresaMap = job['users'] as Map<String, dynamic>?;
+    final companyName = empresaMap?['name']?.toString() ??
+        job['company_name']?.toString() ??
+        tr('Empresa');
+    final logo = empresaMap?['avatar_url']?.toString();
+    final salary =
+        (job['salary_range']?.toString() ?? job['salary']?.toString() ?? '')
+            .trim();
+    final location =
+        (job['location']?.toString() ?? parsed['ubicacion'] ?? '').trim();
+    final tags = (job['tags'] is List)
+        ? (job['tags'] as List)
+            .map((t) => t.toString().trim())
+            .where((t) => t.isNotEmpty)
+            .toList()
+        : <String>[];
+    final modalidad = _jobModality() ??
+        (parsed['modalidad']?.isNotEmpty == true ? parsed['modalidad'] : null);
+    final seniority = job['seniority']?.toString().trim() ?? '';
+    final creada = job['created_at'];
+    final fechaCreada =
+        creada == null ? null : DateTime.tryParse(creada.toString());
+    final dias = fechaCreada == null
+        ? null
+        : DateTime.now().difference(fechaCreada).inDays;
+    final publicada = dias == null
+        ? ''
+        : dias <= 0
+            ? tr('Publicada hoy')
+            : dias == 1
+                ? tr('Publicada ayer')
+                : tr('Publicada hace {1} días', {'1': dias});
+    final color = _poster[(title.hashCode & 0x7fffffff) % _poster.length];
+    final about = (parsed['about'] ?? '').trim();
+
+    Widget dato(String etiqueta, String valor, Color fondo) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            decoration: BoxDecoration(
+              color: fondo,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(etiqueta,
+                    style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: _ink)),
+                const SizedBox(height: 4),
+                Text(
+                  valor,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'Tinos',
+                    fontSize: 26,
+                    height: 1.1,
+                    color: _ink,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+    Widget caja(String titulo, Widget hijo) => Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: const Color(0xFFE6E7EB)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(titulo,
+                  style: const TextStyle(
+                      fontFamily: 'Tinos', fontSize: 26, color: _ink)),
+              const SizedBox(height: 10),
+              hijo,
+            ],
+          ),
+        );
+
+    Widget chip(String t, Color fondo, Color texto) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+          decoration: BoxDecoration(
+            color: fondo,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(t,
+              style: TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.w700, color: texto)),
+        );
+
+    Widget redondo(IconData icono, String etiqueta, VoidCallback? onTap) =>
+        Semantics(
+          button: true,
+          label: etiqueta,
+          child: _clicable(
+            onTap,
+            Container(
+              width: 50,
+              height: 50,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: _ink, width: 1.5),
+              ),
+              child: Icon(icono, size: 20, color: _ink),
+            ),
+          ),
+        );
+
+    final puedePostular = !_applied && !_applying && widget.onApply != null;
+    final tintes = [
+      const Color(0xFFEDE7FF),
+      const Color(0xFFDDF6EA),
+      const Color(0xFFFFF4D6),
+      const Color(0xFFE8F0FF),
+    ];
+
+    return SingleChildScrollView(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1304),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 24, 32, 48),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // ── Cabecera de color ──
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: _ink, width: 1.5),
+                    boxShadow: const [
+                      BoxShadow(color: _ink, offset: Offset(0, 6)),
+                    ],
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        color: color,
+                        padding: const EdgeInsets.fromLTRB(32, 28, 32, 28),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned(
+                              right: 60,
+                              top: -60,
+                              child: Transform.rotate(
+                                angle: -0.2,
+                                child: Container(
+                                  width: 190,
+                                  height: 200,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0x40FFFFFF),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _clicable(
+                                  () => Navigator.of(context).maybePop(),
+                                  Text(
+                                    '← ${tr('Vacantes')}',
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: _ink,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                Row(
+                                  children: [
+                                    _logoEmpresa(companyName, logo, 62,
+                                        Colors.white),
+                                    const SizedBox(width: 14),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          companyName,
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w700,
+                                            color: _ink,
+                                          ),
+                                        ),
+                                        Text(
+                                          [
+                                            if (location.isNotEmpty) location,
+                                            if (publicada.isNotEmpty) publicada,
+                                          ].join(' · '),
+                                          style: const TextStyle(
+                                              fontSize: 14.5, color: _ink),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 14),
+                                Text(
+                                  title,
+                                  style: const TextStyle(
+                                    fontFamily: 'Tinos',
+                                    fontSize: 60,
+                                    height: 1.02,
+                                    letterSpacing: -1.5,
+                                    color: _ink,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(32, 18, 32, 18),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  if (widget.matchScore != null &&
+                                      widget.matchScore! > 0)
+                                    chip(
+                                        '✦ ${tr('{1}% match con vos', {'1': widget.matchScore})}',
+                                        const Color(0xFFDDF6EA),
+                                        const Color(0xFF065F46)),
+                                  if (_distanceKm != null)
+                                    chip(
+                                        '📍 ${tr('a {1} km', {'1': _distanceKm!.round()})}',
+                                        const Color(0xFFE8F0FF),
+                                        const Color(0xFF1E40AF)),
+                                  if (modalidad != null)
+                                    chip(modalidad, const Color(0xFFEDE7FF),
+                                        const Color(0xFF5B21B6)),
+                                ],
+                              ),
+                            ),
+                            redondo(
+                              _saved
+                                  ? CupertinoIcons.bookmark_fill
+                                  : CupertinoIcons.bookmark,
+                              _saved ? tr('Vacante guardada') : tr('Guardar'),
+                              widget.onToggleSaved == null ? null : _toggleSaved,
+                            ),
+                            const SizedBox(width: 10),
+                            redondo(
+                              CupertinoIcons.share,
+                              tr('Compartir vacante'),
+                              () => Share.share(
+                                tr('Mirá esta oferta de empleo en Mploya: {1} en {2}',
+                                    {'1': title, '2': companyName}),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            _clicable(
+                              puedePostular ? _postularse : null,
+                              Opacity(
+                                opacity: widget.onApply == null ? 0.45 : 1,
+                                child: Container(
+                                  height: 50,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 22),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: _applied
+                                        ? const Color(0xFFDDF6EA)
+                                        : _ink,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: _applying
+                                      ? const CupertinoActivityIndicator(
+                                          color: Colors.white)
+                                      : Text(
+                                          _applied
+                                              ? '✓ ${tr('Ya te postulaste')}'
+                                              : '🎥 ${tr('Postularme con mi video')} →',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
+                                            color: _applied
+                                                ? const Color(0xFF065F46)
+                                                : Colors.white,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              dato(tr('Sueldo'),
+                                  salary.isEmpty ? tr('A convenir') : salary,
+                                  const Color(0xFFFFC93C)),
+                              const SizedBox(width: 12),
+                              dato(tr('Modalidad'), modalidad ?? '—',
+                                  const Color(0xFF7FE0B6)),
+                              const SizedBox(width: 12),
+                              dato(tr('Experiencia'),
+                                  seniority.isEmpty ? '—' : seniority,
+                                  const Color(0xFFB9A7FF)),
+                              const SizedBox(width: 12),
+                              dato(tr('Lugar'),
+                                  location.isEmpty ? '—' : location,
+                                  const Color(0xFF9CC3F5)),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          caja(
+                            tr('Sobre el rol'),
+                            Text(
+                              about.isEmpty
+                                  ? tr('La empresa todavía no sumó una descripción.')
+                                  : about,
+                              style: TextStyle(
+                                fontSize: 16,
+                                height: 1.6,
+                                color: about.isEmpty
+                                    ? const Color(0xFF8A93A3)
+                                    : _txt2,
+                              ),
+                            ),
+                          ),
+                          if (tags.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            caja(
+                              tr('Lo que buscan'),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (var i = 0; i < tags.length; i++)
+                                    chip(tags[i], tintes[i % tintes.length],
+                                        _ink),
+                                ],
+                              ),
+                            ),
+                          ],
+                          if ((parsed['techStack'] ?? '').isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            caja(
+                              tr('Tecnologías'),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final t in parsed['techStack']!
+                                      .split(RegExp(r'[,/•]'))
+                                      .map((e) => e.trim())
+                                      .where((e) => e.isNotEmpty))
+                                    chip(t, const Color(0xFFF4F5F7), _ink),
+                                ],
+                              ),
+                            ),
+                          ],
+                          if (_lat != null && _lng != null) ...[
+                            const SizedBox(height: 16),
+                            caja(
+                              tr('Dónde queda'),
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: _ink, width: 1.5),
+                                ),
+                                child: _buildMap(context, location),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 24),
+                    SizedBox(
+                      width: 340,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_companyVideoUrl != null) ...[
+                            _clicable(
+                              () => showCupertinoModalPopup<void>(
+                                context: context,
+                                builder: (_) => VideoPlayerModal(
+                                    videoUrl: _companyVideoUrl!, index: 0),
+                              ),
+                              AspectRatio(
+                                aspectRatio: 34 / 50,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF1F5ED9),
+                                    borderRadius: BorderRadius.circular(24),
+                                    border:
+                                        Border.all(color: _ink, width: 1.5),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                          color: _ink, offset: Offset(0, 6)),
+                                    ],
+                                  ),
+                                  child: Stack(
+                                    children: [
+                                      Positioned(
+                                        left: 16,
+                                        top: 16,
+                                        child: chip(tr('Video de la empresa'),
+                                            const Color(0xFFFFC93C), _ink),
+                                      ),
+                                      Center(
+                                        child: Container(
+                                          width: 80,
+                                          height: 80,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.white,
+                                            shape: BoxShape.circle,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                  color: _ink,
+                                                  offset: Offset(0, 5)),
+                                            ],
+                                          ),
+                                          child: const Icon(
+                                              CupertinoIcons.play_fill,
+                                              size: 34,
+                                              color: _ink),
+                                        ),
+                                      ),
+                                      Positioned(
+                                        left: 20,
+                                        right: 20,
+                                        bottom: 20,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              tr('Conocé a {1}',
+                                                  {'1': companyName}),
+                                              maxLines: 2,
+                                              style: const TextStyle(
+                                                fontFamily: 'Tinos',
+                                                fontSize: 28,
+                                                height: 1.05,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                            Text(
+                                              tr('Lo que verías trabajando ahí'),
+                                              style: const TextStyle(
+                                                  fontSize: 14,
+                                                  color: Color(0xCCFFFFFF)),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(22),
+                              border:
+                                  Border.all(color: const Color(0xFFE6E7EB)),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Row(
+                                  children: [
+                                    _logoEmpresa(companyName, logo, 48,
+                                        const Color(0xFFFFF4D6)),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            companyName,
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w700,
+                                              color: _ink,
+                                            ),
+                                          ),
+                                          if ([
+                                            parsed['tipo'],
+                                            parsed['tamano'],
+                                            parsed['ubicacion'],
+                                          ].any((e) => (e ?? '').isNotEmpty))
+                                            Text(
+                                              [
+                                                parsed['tipo'],
+                                                parsed['tamano'],
+                                                parsed['ubicacion'],
+                                              ]
+                                                  .where((e) =>
+                                                      (e ?? '').isNotEmpty)
+                                                  .join(' · '),
+                                              style: const TextStyle(
+                                                  fontSize: 13, color: _txt2),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (job['company_id'] != null) ...[
+                                  const SizedBox(height: 16),
+                                  _clicable(
+                                    _abrirEmpresa,
+                                    Container(
+                                      height: 46,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                        border: Border.all(
+                                            color: _ink, width: 1.5),
+                                      ),
+                                      child: Text(
+                                        '${tr('Ver perfil de la empresa')} →',
+                                        style: const TextStyle(
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: _ink,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                                if ((parsed['web'] ?? '').isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  Center(
+                                    child: _clicable(
+                                      () => _openWeb(parsed['web']!),
+                                      Text(
+                                        parsed['web']!,
+                                        style: const TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF1F5ED9),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
