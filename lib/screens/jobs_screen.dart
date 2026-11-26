@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../widgets/ds/adaptive_sheet.dart';
+import '../widgets/ds/mp_nav.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1401,7 +1402,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               // En móvil se navega una oportunidad por vez, con swipe vertical
               // igual que Inicio. Tablet conserva la grilla, que aprovecha
               // mejor el ancho adicional.
-              CandFormato.mobile => _candidatoFeedInmersivo(),
+              CandFormato.mobile => _candidatoMovil(),
             },
     );
   }
@@ -1511,6 +1512,265 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  // ── Celular: Vacantes del candidato (boceto 40, aprobado 26/11/2026) ────
+
+  Widget _candidatoMovil() {
+    final visible = _visibleJobs;
+    final abajo = MpBottomNav.totalHeight(context) + 16;
+    return ListView(
+      padding: EdgeInsets.only(bottom: abajo),
+      children: [
+        SizedBox(height: candTopInset(context)),
+        SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    tr('Vacantes'),
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 34,
+                      height: 1.05,
+                      letterSpacing: -0.6,
+                      color: _vInk,
+                    ),
+                  ),
+                ),
+                _vRedondo(CupertinoIcons.bookmark, _abrirGuardados),
+                const SizedBox(width: 8),
+                _vRedondo(CupertinoIcons.map_pin_ellipse, _abrirCerca),
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: _vHeroMovil(),
+        ),
+        const SizedBox(height: 12),
+        CandFilaChips(padding: 18, children: _chipsFiltro()),
+        const SizedBox(height: 12),
+        if (visible.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: _vacioCandidato(),
+          )
+        else
+          for (var i = 0; i < visible.length; i++)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
+              child: _vTarjetaMovil(visible[i], _vColores[i % _vColores.length]),
+            ),
+      ],
+    );
+  }
+
+  Widget _vHeroMovil() {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF1F5ED9),
+        borderRadius: BorderRadius.circular(24),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Positioned(
+            right: -24,
+            bottom: -40,
+            child: Transform.rotate(
+              angle: -0.35,
+              child: Container(
+                width: 80,
+                height: 100,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFC93C),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tr('Encontrá tu próximo trabajo'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 27,
+                    height: 1.05,
+                    letterSpacing: -0.4,
+                    color: Color(0xFFFFFFFF),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  height: 46,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: _vInk, width: 1.5),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(CupertinoIcons.search,
+                          size: 17, color: MpTokens.lightTextTertiary),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: CupertinoTextField(
+                          controller: _searchController,
+                          placeholder: tr('Puesto, empresa o habilidad'),
+                          placeholderStyle: const TextStyle(
+                            fontSize: 15,
+                            color: MpTokens.lightTextTertiary,
+                          ),
+                          style: const TextStyle(fontSize: 15, color: _vInk),
+                          decoration: null,
+                          padding: EdgeInsets.zero,
+                          textInputAction: TextInputAction.search,
+                          onChanged: (v) => setState(() => _titleSearch = v),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _vTarjetaMovil(Map<String, dynamic> job, Color color) {
+    final v = _vista(job);
+    final guardada = _savedJobIds.contains(v.id);
+    final postulada = _appliedJobIds.contains(v.id);
+    final sal = v.salario;
+    final meta = [
+      v.empresa,
+      if (v.ubicacion.isNotEmpty) v.ubicacion,
+      if (v.publicada.isNotEmpty) v.publicada,
+    ].join(' · ');
+    return GestureDetector(
+      onTap: () => _abrirDetalle(job),
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: MpTokens.lightBorder),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              color: color,
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              child: Row(
+                children: [
+                  _vLogo(v, 38),
+                  const Spacer(),
+                  if (sal.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFFFF),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        sal,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: _vInk,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    v.puesto,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 23,
+                      height: 1.05,
+                      letterSpacing: -0.3,
+                      color: _vInk,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    meta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: Color(0xFF6B7585),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      if (v.match != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 9, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFDDF6EA),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            '✦ ${tr('{1}% match', {'1': v.match})}',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF065F46),
+                            ),
+                          ),
+                        )
+                      else if (v.modalidad.isNotEmpty)
+                        _vEtiqueta(v.modalidad, 0),
+                      const Spacer(),
+                      _vPildora(
+                        postulada ? tr('Ya te postulaste') : tr('Postularme'),
+                        postulada ? null : () => _applyToJob(v.id, v.puesto),
+                        lleno: !postulada,
+                        alto: 38,
+                      ),
+                      const SizedBox(width: 8),
+                      _vRedondo(
+                        guardada
+                            ? CupertinoIcons.bookmark_fill
+                            : CupertinoIcons.bookmark,
+                        () => _toggleSaved(v.id),
+                        activo: guardada,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

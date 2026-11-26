@@ -169,8 +169,9 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return switch (candFormatoDe(context)) {
       CandFormato.desktop => _PerfilDeskCandidato(b: this),
-      CandFormato.tablet => _tablet(),
-      CandFormato.mobile => _mobile(),
+      // Celular y tablet: una columna (boceto 41, aprobado 26/11/2026).
+      CandFormato.tablet => _PerfilDeskCandidato(b: this, movil: true),
+      CandFormato.mobile => _PerfilDeskCandidato(b: this, movil: true),
     };
   }
 
@@ -339,9 +340,10 @@ const _pInk = Color(0xFF0B1220);
 const _pTexto2 = Color(0xFF3B4556);
 
 class _PerfilDeskCandidato extends StatelessWidget {
-  const _PerfilDeskCandidato({required this.b});
+  const _PerfilDeskCandidato({required this.b, this.movil = false});
 
   final _CandidatoOwnProfileBody b;
+  final bool movil;
 
   NexUser get p => b.profile;
   _ProfileFacts get f => b.facts;
@@ -349,6 +351,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (movil) return _movil(context);
     return SingleChildScrollView(
       child: Align(
         alignment: Alignment.topCenter,
@@ -421,6 +424,507 @@ class _PerfilDeskCandidato extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  // ── Celular (boceto 41) ──
+
+  Widget _movil(BuildContext context) {
+    final abajo = MpBottomNav.totalHeight(context) + 16;
+    final top = MediaQuery.paddingOf(context).top;
+    return ListView(
+      padding: EdgeInsets.only(bottom: abajo),
+      children: [
+        _cabeceraMovil(context, top),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: 150,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: _tieneVideo
+                            ? AspectRatio(
+                                aspectRatio: 9 / 15,
+                                child: _VideoVerticalPerfil(
+                                  url: p.videoUrl!.trim(),
+                                  nombre: p.name,
+                                  headline: p.headline,
+                                  aviso: b._esConfidencial
+                                      ? tr('Solo lo ven las empresas que te desbloquean')
+                                      : null,
+                                ),
+                              )
+                            : _sinVideoChico(),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _numeroChico('${f.viewCount}',
+                                tr('vistas de tu perfil'), const Color(0xFFFFC93C)),
+                          ),
+                          const SizedBox(height: 10),
+                          Expanded(
+                            child: b._esConfidencial
+                                ? _numeroChico('US\$3,99', tr('plan confidencial'),
+                                    const Color(0xFFEDE7FF))
+                                : _numeroChico('${p.connections}', tr('conexiones'),
+                                    const Color(0xFF7FE0B6)),
+                          ),
+                          const SizedBox(height: 10),
+                          Expanded(
+                            child: _numeroChico(
+                                '${f.profileStrengthScore}%',
+                                tr('perfil completo'),
+                                b._esConfidencial
+                                    ? const Color(0xFF7FE0B6)
+                                    : const Color(0xFFB9A7FF)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (_tieneVideo)
+                Row(
+                  children: [
+                    Expanded(
+                      child: _pPildora(
+                        '▶ ${tr('Ver video')}',
+                        () => showCupertinoModalPopup<void>(
+                          context: context,
+                          builder: (_) => VideoPlayerModal(
+                              videoUrl: p.videoUrl!.trim(), index: 0),
+                        ),
+                        lleno: true,
+                        alto: 44,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _pPildora('🎥 ${tr('Regrabar')}', b.onOpenVideoPitch,
+                          alto: 44),
+                    ),
+                  ],
+                )
+              else
+                _pPildora('🎥 ${tr('Grabar mi video')}', b.onOpenVideoPitch,
+                    lleno: true, alto: 46),
+              const SizedBox(height: 16),
+              _completar(),
+              const SizedBox(height: 14),
+              if (b._esConfidencial) ...[
+                _asiTeVen(),
+                const SizedBox(height: 14),
+                _planConfidencial(),
+              ] else
+                _boost(context),
+              const SizedBox(height: 14),
+              _sobreMi(),
+              const SizedBox(height: 22),
+              Text(
+                tr('Todo tu perfil'),
+                style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 24,
+                  letterSpacing: -0.4,
+                  color: _pInk,
+                ),
+              ),
+              const SizedBox(height: 10),
+              _todoMovil(),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _cabeceraMovil(BuildContext context, double top) {
+    final ini = p.name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((s) => s.isNotEmpty)
+        .take(2)
+        .map((s) => s[0].toUpperCase())
+        .join();
+    final foto = (p.avatarUrl ?? '').isNotEmpty;
+
+    Widget carta(Color c, double angulo) => Transform.rotate(
+          angle: angulo,
+          child: Container(
+            width: 84,
+            height: 104,
+            decoration: BoxDecoration(
+              color: c,
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        );
+
+    Widget chip(String t, Color fondo, Color texto) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: fondo,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            t,
+            style: TextStyle(
+                fontSize: 11.5, fontWeight: FontWeight.w700, color: texto),
+          ),
+        );
+
+    final banda = 96.0 + top;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: banda + 52,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: banda,
+                child: ClipRect(
+                  child: ColoredBox(
+                    color: MpTokens.primary,
+                    child: Stack(
+                      children: [
+                        Positioned(
+                            right: 92,
+                            top: top + 14,
+                            child: carta(const Color(0xFFFFC93C), -0.1)),
+                        Positioned(
+                            right: -14,
+                            top: top + 8,
+                            child: carta(const Color(0xFF7FE0B6), 0.14)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                right: 16,
+                top: top + 10,
+                child: _pCirculo(CupertinoIcons.gear, b.onOpenSettings,
+                    tr('Configuración')),
+              ),
+              Positioned(
+                left: 18,
+                top: banda - 44,
+                child: _clic(
+                  onTap: b.onPickAvatar,
+                  child: Container(
+                    width: 92,
+                    height: 92,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE8F0FF),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _pInk, width: 3),
+                      boxShadow: const [
+                        BoxShadow(color: _pInk, offset: Offset(0, 5)),
+                      ],
+                      image: foto
+                          ? DecorationImage(
+                              image: NetworkImage(p.avatarUrl!),
+                              fit: BoxFit.cover)
+                          : null,
+                    ),
+                    child: foto
+                        ? null
+                        : Text(
+                            ini.isEmpty ? '?' : ini,
+                            style: const TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w800,
+                              color: MpTokens.primary,
+                            ),
+                          ),
+                  ),
+                ),
+              ),
+              if (b._esConfidencial)
+                Positioned(
+                  left: 84,
+                  top: banda + 18,
+                  child: Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: cpVioleta,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _pInk, width: 2),
+                    ),
+                    child: const Text('🔒', style: TextStyle(fontSize: 14)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      p.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 32,
+                        height: 1.05,
+                        letterSpacing: -0.6,
+                        color: _pInk,
+                      ),
+                    ),
+                  ),
+                  if (p.isVerified) ...[
+                    const SizedBox(width: 8),
+                    const Icon(CupertinoIcons.checkmark_seal_fill,
+                        size: 22, color: MpTokens.primary),
+                  ],
+                ],
+              ),
+              if (p.headline.trim().isNotEmpty)
+                Text(
+                  p.headline,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14.5, color: _pTexto2),
+                ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  b._esConfidencial
+                      ? chip('🔒 ${tr('Modo confidencial')}',
+                          const Color(0xFFEDE7FF), const Color(0xFF4C1D95))
+                      : chip('● ${tr('Perfil público')}',
+                          const Color(0xFFDDF6EA), const Color(0xFF065F46)),
+                  if (_tieneVideo)
+                    chip('🎥 ${tr('Con video')}', const Color(0xFFE8F0FF),
+                        const Color(0xFF1E40AF)),
+                  if (b._esConfidencial)
+                    chip(tr('Solo vos ves tu nombre'), const Color(0xFFFFF4D6),
+                        const Color(0xFF7A4B00)),
+                  if (p.isOpenToWork)
+                    chip(tr('Abierto a ofertas'), const Color(0xFFFFF4D6),
+                        const Color(0xFF7A4B00)),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: _pPildora('✎ ${tr('Editar perfil')}', b.onOpenEdit,
+                        lleno: true, alto: 44),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child:
+                        _pPildora('↗ ${tr('Compartir')}', b.onShare, alto: 44),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _sinVideoChico() => GestureDetector(
+        onTap: b.onOpenVideoPitch,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8F0FF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: _pInk, width: 1.5),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text('🎥', style: TextStyle(fontSize: 30)),
+              const SizedBox(height: 8),
+              Text(
+                tr('Todavía no grabaste tu video'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 17,
+                  height: 1.1,
+                  color: _pInk,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _numeroChico(String n, String etiqueta, Color fondo) => Container(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+        decoration: BoxDecoration(
+          color: fondo,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                n,
+                style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 30,
+                  height: 1,
+                  color: _pInk,
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              etiqueta,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: _pInk,
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _todoMovil() {
+    final exp = p.experience.length;
+    final filas = <(String, Color, String, String, VoidCallback)>[
+      (
+        '🧭',
+        const Color(0xFFE8F0FF),
+        tr('Trayectoria'),
+        exp == 0
+            ? tr('Todavía sin experiencia cargada')
+            : tr(exp == 1 ? '1 experiencia' : '{1} experiencias', {'1': exp}),
+        b.onOpenTimeline,
+      ),
+      (
+        '🗂️',
+        const Color(0xFFEDE7FF),
+        tr('Portfolio'),
+        f.portfolio.isEmpty
+            ? tr('Todavía sin piezas')
+            : tr(f.portfolio.length == 1 ? '1 pieza' : '{1} piezas',
+                {'1': f.portfolio.length}),
+        b.onOpenPortfolio,
+      ),
+      (
+        '⭐',
+        const Color(0xFFDDF6EA),
+        tr('Referencias'),
+        p.ratingCount > 0
+            ? tr(p.ratingCount == 1 ? '1 valoración' : '{1} valoraciones',
+                {'1': p.ratingCount})
+            : tr('Todavía sin valoraciones'),
+        b.onOpenReferences,
+      ),
+      (
+        '🔖',
+        const Color(0xFFFFF4D6),
+        tr('Guardados'),
+        tr('Empresas y ofertas que marcaste'),
+        b.onOpenSaved,
+      ),
+    ];
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < filas.length; i++)
+            _clic(
+              onTap: filas[i].$5,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                decoration: BoxDecoration(
+                  border: i == 0
+                      ? null
+                      : const Border(
+                          top: BorderSide(color: Color(0xFFEEF0F3))),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: filas[i].$2,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      child: Text(filas[i].$1,
+                          style: const TextStyle(fontSize: 17)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            filas[i].$3,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: _pInk,
+                            ),
+                          ),
+                          Text(
+                            filas[i].$4,
+                            style: const TextStyle(
+                                fontSize: 12.5, color: _pTexto2),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(CupertinoIcons.chevron_right,
+                        size: 15, color: Color(0xFF9AA1AD)),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

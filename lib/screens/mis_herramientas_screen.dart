@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
+import '../widgets/ds/mp_nav.dart';
 import 'package:flutter/material.dart' show Divider;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
@@ -46,8 +47,13 @@ class MisHerramientasScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isCompany && candFormatoDe(context) == CandFormato.desktop) {
-      return _HerramientasDesk(profile: profile, isAdmin: isAdmin);
+    if (!_isCompany) {
+      // Compu: columnas. Celular y tablet: una columna (boceto 41).
+      return _HerramientasDesk(
+        profile: profile,
+        isAdmin: isAdmin,
+        movil: candFormatoDe(context) != CandFormato.desktop,
+      );
     }
     final wide = isWebWide(context);
     final sections = _isCompany ? _companySections(context) : _candidateSections(context);
@@ -566,9 +572,14 @@ class _Grupo {
 }
 
 class _HerramientasDesk extends StatefulWidget {
-  const _HerramientasDesk({required this.profile, required this.isAdmin});
+  const _HerramientasDesk({
+    required this.profile,
+    required this.isAdmin,
+    this.movil = false,
+  });
   final NexUser profile;
   final bool isAdmin;
+  final bool movil;
 
   @override
   State<_HerramientasDesk> createState() => _HerramientasDeskState();
@@ -685,6 +696,8 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
         .where((g) => g.items.isNotEmpty)
         .toList();
 
+    if (widget.movil) return _movil(grupos);
+
     return CandPaginaCompu(
       titulo: tr('Mis herramientas'),
       anchoMax: 1304,
@@ -744,6 +757,259 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
       ),
     );
   }
+
+  // ── Celular (boceto 41, aprobado 26/11/2026) ──────────────────────────
+
+  Widget _movil(List<_Grupo> grupos) {
+    final abajo = MpBottomNav.totalHeight(context) + 16;
+    return CupertinoPageScaffold(
+      backgroundColor: MpTokens.lightBg,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(
+            18, MediaQuery.paddingOf(context).top + 8, 18, abajo),
+        children: [
+          Text(
+            tr('Herramientas'),
+            style: const TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 34,
+              height: 1.05,
+              letterSpacing: -0.6,
+              color: cpInk,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            height: 46,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFFFF),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: cpInk, width: 1.5),
+            ),
+            child: Row(
+              children: [
+                const Icon(CupertinoIcons.search,
+                    size: 16, color: MpTokens.lightTextTertiary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CupertinoTextField(
+                    controller: _buscador,
+                    placeholder: tr('¿Qué querés hacer?'),
+                    placeholderStyle: const TextStyle(
+                        fontSize: 14.5, color: MpTokens.lightTextTertiary),
+                    style: const TextStyle(fontSize: 14.5, color: cpInk),
+                    decoration: null,
+                    padding: EdgeInsets.zero,
+                    onChanged: (v) => setState(() => _q = v),
+                  ),
+                ),
+                if (_q.isNotEmpty)
+                  GestureDetector(
+                    onTap: () {
+                      _buscador.clear();
+                      setState(() => _q = '');
+                    },
+                    child: const Icon(CupertinoIcons.clear_circled_solid,
+                        size: 18, color: MpTokens.lightTextTertiary),
+                  ),
+              ],
+            ),
+          ),
+          if (_q.trim().isEmpty) ...[
+            const SizedBox(height: 14),
+            _modoMovil(),
+            const SizedBox(height: 14),
+            _boostMovil(),
+          ],
+          const SizedBox(height: 14),
+          if (grupos.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: cpTarjeta(),
+              child: Text(
+                tr('No encontramos herramientas con "{1}". Probá con otra palabra.',
+                    {'1': _q.trim()}),
+                style: const TextStyle(fontSize: 14, color: cpTexto2),
+              ),
+            )
+          else
+            for (final g in grupos)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _grupo(g),
+              ),
+          const SizedBox(height: 4),
+          _cuentaMovil(),
+        ],
+      ),
+    );
+  }
+
+  Widget _modoMovil() {
+    Widget seg(String t, bool valor) {
+      final on = _confidencial == valor;
+      return Expanded(
+        child: GestureDetector(
+          onTap: _cambiandoModo ? null : () => _modo(valor),
+          child: Container(
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: on ? cpInk : null,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              t,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: on ? const Color(0xFFFFFFFF) : cpTexto2,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: cpTarjeta(poster: true),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              cpIcono('🕶️', fondo: const Color(0xFFEDE7FF), tam: 44),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr('Modo de tu perfil'),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: cpInk,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _confidencial
+                          ? tr('Tu identidad queda oculta para las empresas.')
+                          : tr('Las empresas ven tu nombre y foto.'),
+                      style: const TextStyle(
+                          fontSize: 12.5, height: 1.35, color: cpTexto2),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _cambiandoModo
+              ? const SizedBox(
+                  height: 46, child: Center(child: CupertinoActivityIndicator()))
+              : Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF4F5F7),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    children: [
+                      seg(tr('Normal'), false),
+                      seg(tr('Confidencial'), true),
+                    ],
+                  ),
+                ),
+        ],
+      ),
+    );
+  }
+
+  Widget _boostMovil() => GestureDetector(
+        onTap: () => _ir(const BoostProfileScreen(isCompany: false)),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: cpTarjeta(poster: true, color: cpAmarillo),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '🚀 ${tr('Boost tu perfil')}',
+                      style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 22,
+                        color: cpInk,
+                      ),
+                    ),
+                    Text(
+                      tr('Aparecé primero ante las empresas.'),
+                      style: const TextStyle(
+                          fontSize: 12.5, color: Color(0xFF3A2A00)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              cpPildora('${tr('Ver')} →',
+                  () => _ir(const BoostProfileScreen(isCompany: false)),
+                  lleno: true, alto: 38),
+            ],
+          ),
+        ),
+      );
+
+  Widget _cuentaMovil() => GestureDetector(
+        onTap: () => _ir(const SettingsScreen()),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: cpTarjeta(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Text('⚙️', style: TextStyle(fontSize: 18)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          tr('Configuración'),
+                          style: const TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: cpInk,
+                          ),
+                        ),
+                        Text(
+                          tr('Privacidad, notificaciones, idioma y cerrar sesión'),
+                          style: const TextStyle(fontSize: 12.5, color: cpTexto2),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(CupertinoIcons.chevron_right,
+                      size: 15, color: Color(0xFF9AA1AD)),
+                ],
+              ),
+              if (widget.isAdmin) ...[
+                const SizedBox(height: 12),
+                cpPildora(tr('Panel de administración'),
+                    () => _ir(const AdminDashboardScreen()),
+                    alto: 40),
+              ],
+            ],
+          ),
+        ),
+      );
 
   Widget _hero() {
     Widget carta(Color c, String emoji, double angulo) => Transform.rotate(

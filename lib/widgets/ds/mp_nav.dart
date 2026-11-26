@@ -55,60 +55,59 @@ class MpBottomNav extends StatelessWidget {
     this.centerButtonKey,
   }) : assert(items.length == 4, 'La barra lleva 4 pestañas + acción central');
 
-  /// Cuánto sobresale el botón central por encima del borde de la barra.
-  /// En los mockups el FAB no está contenido en la barra: la pisa.
-  static const double _overhang = 16;
+  /// Alto de la barra flotante (boceto mploya.ai, nov 2026).
+  static const double _barHeight = 72;
+
+  /// Margen alrededor de la barra: flota sobre el fondo, no toca los bordes.
+  static const double _margin = 12;
+
+  /// Alto total que ocupa la barra (para dejar espacio al contenido).
+  static double totalHeight(BuildContext context) =>
+      _barHeight + _margin + MediaQuery.paddingOf(context).bottom;
+
+  static const Color _ink = Color(0xFF0B1220);
+  static const Color _muted = Color(0xFF6B7585);
 
   @override
   Widget build(BuildContext context) {
     final s = context.mp;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return SizedBox(
-      height: MpTokens.navBarHeight + _overhang + bottomInset,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // Barra propiamente dicha, anclada abajo.
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: MpTokens.navBarHeight + bottomInset,
-            child: Container(
-              padding: EdgeInsets.only(bottom: bottomInset),
-              decoration: BoxDecoration(
-                color: s.card,
-                // El mockup no dibuja línea divisoria: la barra se separa por
-                // una sombra muy suave hacia arriba.
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0A0A0F).withValues(alpha: 0.05),
-                    blurRadius: 18,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Expanded(child: _tab(context, 0)),
-                  Expanded(child: _tab(context, 1)),
-                  // Hueco reservado para el botón central.
-                  const SizedBox(width: 76),
-                  Expanded(child: _tab(context, 2)),
-                  Expanded(child: _tab(context, 3)),
-                ],
-              ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        _margin,
+        0,
+        _margin,
+        bottomInset > 0 ? bottomInset : _margin,
+      ),
+      child: Container(
+        height: _barHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        decoration: BoxDecoration(
+          color: s.isDark
+              ? s.card
+              : const Color(0xFFFFFFFF).withValues(alpha: 0.97),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: s.isDark ? s.border : const Color(0xFFE2E5EA),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: _ink.withValues(alpha: 0.12),
+              blurRadius: 24,
+              offset: const Offset(0, 8),
             ),
-          ),
-          // Botón central, elevado sobre la barra.
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: bottomInset + (centerLabel != null ? 6 : 14),
-            child: Center(child: _centerButton(context)),
-          ),
-        ],
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(child: _tab(context, 0)),
+            Expanded(child: _tab(context, 1)),
+            Expanded(child: _centerButton(context)),
+            Expanded(child: _tab(context, 2)),
+            Expanded(child: _tab(context, 3)),
+          ],
+        ),
       ),
     );
   }
@@ -117,94 +116,107 @@ class MpBottomNav extends StatelessWidget {
     final s = context.mp;
     final item = items[index];
     final active = index == currentIndex;
-    // Medido en `dashboard empresa.png`: los destinos inactivos NO son gris
-    // claro, son casi tan oscuros como el texto principal. Sólo el activo se
-    // tiñe de violeta.
-    final color = active ? s.accent : s.textSecondary;
+    final color = active ? (s.isDark ? s.text : _ink) : _muted;
 
     return GestureDetector(
       onTap: () => onTap(index),
       behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Icon(item.icon, size: 23, color: color),
-              if (item.badge > 0)
-                Positioned(
-                  top: -5,
-                  right: -9,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
-                      vertical: 1,
-                    ),
-                    constraints: const BoxConstraints(minWidth: 17),
-                    decoration: BoxDecoration(
-                      // El contador de la barra es VIOLETA en el mockup, no
-                      // rojo: no comunica error, comunica novedad.
-                      color: MpTokens.primary,
-                      borderRadius: BorderRadius.circular(MpTokens.radiusPill),
-                      border: Border.all(color: s.card, width: 1.5),
-                    ),
-                    child: Text(
-                      '${item.badge}',
-                      textAlign: TextAlign.center,
-                      style: MpTokens.micro.copyWith(
-                        color: const Color(0xFFFFFFFF),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
+      child: Semantics(
+        button: true,
+        selected: active,
+        label: tr(item.label),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(item.icon, size: 23, color: color),
+                if (item.badge > 0)
+                  Positioned(
+                    top: -4,
+                    right: -9,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      constraints:
+                          const BoxConstraints(minWidth: 16, minHeight: 16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF26B3A),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        item.badge > 99 ? '99+' : '${item.badge}',
+                        style: const TextStyle(
+                          color: Color(0xFFFFFFFF),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          fontFamily: 'Inter',
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 5),
-          Text(
-            tr(item.label),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: MpTokens.micro.copyWith(
-              color: color,
-              fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(
+              tr(item.label),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 10.5,
+                color: color,
+                fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _centerButton(BuildContext context) {
     final s = context.mp;
-
     return GestureDetector(
       key: centerButtonKey,
       onTap: onCenterTap,
       behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: MpTokens.fabSize,
-            height: MpTokens.fabSize,
-            decoration: BoxDecoration(
-              gradient: MpTokens.primaryGradient,
-              shape: BoxShape.circle,
-              boxShadow: MpTokens.glow(MpTokens.primary),
+      child: Semantics(
+        button: true,
+        label: centerLabel ?? tr('Crear'),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 52,
+              height: 38,
+              decoration: BoxDecoration(
+                color: s.isDark ? const Color(0xFFFFFFFF) : _ink,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(
+                centerIcon,
+                size: 24,
+                color: s.isDark ? _ink : const Color(0xFFFFFFFF),
+              ),
             ),
-            child: Icon(centerIcon, size: 27, color: const Color(0xFFFFFFFF)),
-          ),
-          if (centerLabel != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              centerLabel!,
-              style: MpTokens.micro.copyWith(color: s.textSecondary),
-            ),
+            if (centerLabel != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                centerLabel!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: _muted,
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
