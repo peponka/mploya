@@ -481,14 +481,113 @@ class _SplashScreenState extends State<SplashScreen>
   static const _page = Color(0xFFF7F7F4);
   static const _line = Color(0xFFE2E5EA);
 
+  /// Celular (boceto 42): primero la bienvenida azul, después elegir rol.
+  bool _verRoles = false;
+
+  Widget _bienvenidaMovil(BuildContext context) {
+    final pad = MediaQuery.of(context).padding;
+    return Container(
+      color: _blue,
+      padding: EdgeInsets.fromLTRB(22, pad.top + 14, 22, pad.bottom + 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            children: [
+              _BrandMark(size: 30),
+              Spacer(),
+              LanguagePill(onDark: true),
+            ],
+          ),
+          const SizedBox(height: 30),
+          FadeTransition(opacity: _logoOpacity, child: _heroTitle(46)),
+          const SizedBox(height: 14),
+          Text(
+            tr('La primera red profesional en video. Grabá tu presentación en 1 minuto y conectá con empresas.'),
+            style: const TextStyle(
+              color: Color(0xE6FFFFFF),
+              fontSize: 15,
+              height: 1.5,
+              decoration: TextDecoration.none,
+            ),
+          ),
+          const Expanded(
+            child: Center(child: _HeroPhone()),
+          ),
+          GestureDetector(
+            onTap: () => setState(() => _verRoles = true),
+            child: Container(
+              height: 54,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFC93C),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: _ink, width: 1.5),
+                boxShadow: const [BoxShadow(color: _ink, offset: Offset(0, 4))],
+              ),
+              child: Text(
+                '${tr('Empezar')} →',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: _ink,
+                  decoration: TextDecoration.none,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          GestureDetector(
+            onTap: _showEmailAuth,
+            behavior: HitTestBehavior.opaque,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Text(
+                '${tr('Ya tengo cuenta')} · ${tr('Iniciar sesión')}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFFFFFFF),
+                  decoration: TextDecoration.none,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildMobileLayout(BuildContext context) {
+    if (!_verRoles) return _bienvenidaMovil(context);
     return Container(
       color: _page,
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _mobileHero(context),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                  16, MediaQuery.of(context).padding.top + 8, 16, 0),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => setState(() => _verRoles = false),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: _ink, width: 1.5),
+                      ),
+                      child: const Icon(CupertinoIcons.chevron_back,
+                          size: 17, color: _ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 22, 22, 28),
               child: SlideTransition(
