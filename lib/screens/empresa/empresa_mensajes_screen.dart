@@ -16,6 +16,9 @@ import 'empresa_pipeline_screen.dart';
 import 'empresa_mensajes_data.dart';
 import '../../widgets/empresa/empresa_header_actions.dart';
 import '../../l10n/tr.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
+import '../../utils/user_columns.dart';
 
 /// Mensajes de Empresa — lista de conversaciones a pantalla completa.
 ///
@@ -101,6 +104,81 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
           .toList();
     }
     return lista;
+  }
+
+  /// Personas a las que se les puede escribir aunque todavía no haya
+  /// conversación: perfiles guardados y conexiones aceptadas. Sin relleno: si
+  /// no hay ninguna, la hoja lo dice y lleva a buscar gente.
+  Future<List<Map<String, dynamic>>> _contactosParaEscribir() async {
+    final client = Supabase.instance.client;
+    final uid = client.auth.currentUser?.id;
+    if (uid == null) return const [];
+    final ids = <String>{};
+    try {
+      final guardados = await client
+          .from('saved_profiles')
+          .select('saved_user_id')
+          .eq('user_id', uid);
+      for (final r in guardados) {
+        final id = r['saved_user_id']?.toString();
+        if (id != null && id.isNotEmpty) ids.add(id);
+      }
+    } catch (e) {
+      debugPrint('mensajes · saved_profiles: $e');
+    }
+    try {
+      final conexiones = await client
+          .from('connections')
+          .select('requester_id, addressee_id, status')
+          .or('requester_id.eq.$uid,addressee_id.eq.$uid')
+          .eq('status', 'accepted');
+      for (final r in conexiones) {
+        final a = r['requester_id']?.toString() ?? '';
+        final b = r['addressee_id']?.toString() ?? '';
+        final otro = a == uid ? b : a;
+        if (otro.isNotEmpty) ids.add(otro);
+      }
+    } catch (e) {
+      debugPrint('mensajes · connections: $e');
+    }
+    ids.remove(uid);
+    if (ids.isEmpty) return const [];
+    try {
+      return List<Map<String, dynamic>>.from(
+        await client
+            .from('accessible_user_profiles')
+            .select(kUserColumns)
+            .inFilter('id', ids.toList()),
+      );
+    } catch (e) {
+      debugPrint('mensajes · perfiles: $e');
+      return const [];
+    }
+  }
+
+  Future<void> _nuevoMensaje() async {
+    final elegido = await showCupertinoDialog<Map<String, dynamic>>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => _HojaNuevoMensaje(cargar: _contactosParaEscribir),
+    );
+    if (elegido == null || !mounted) return;
+    final c = Conversacion(
+      otroId: elegido['id'].toString(),
+      nombre: elegido['name']?.toString() ?? '',
+      headline: elegido['headline']?.toString() ?? '',
+      avatar: (elegido['avatar_url']?.toString().isNotEmpty ?? false)
+          ? elegido['avatar_url'].toString()
+          : null,
+      confidencial:
+          empresaMensajeEsConfidencial(elegido['account_type']?.toString()),
+      ultimoMensaje: '',
+    );
+    if (MpShellScope.isDesktop(context)) {
+      setState(() => _abierta = c);
+    } else {
+      await _abrirChat(c);
+    }
   }
 
   Future<void> _abrirChat(Conversacion c) async {
@@ -309,6 +387,13 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          MpButton(
+            label: tr('Nuevo mensaje'),
+            icon: CupertinoIcons.square_pencil,
+            expand: true,
+            onPressed: _nuevoMensaje,
+          ),
+          const SizedBox(height: 12),
           Container(
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -865,6 +950,18 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
             tr('Tus mensajes con candidatos aparecen acá.'),
             style: TextStyle(fontSize: 13.5, color: d.text2),
           ),
+          const SizedBox(height: 4),
+          Text(
+            tr('Para escribirle a alguien, tocá "Nuevo mensaje" o el botón Mensaje en su video.'),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13.5, color: d.text2),
+          ),
+          const SizedBox(height: 18),
+          MpButton(
+            label: tr('Nuevo mensaje'),
+            icon: CupertinoIcons.square_pencil,
+            onPressed: _nuevoMensaje,
+          ),
         ],
       ),
     );
@@ -1086,6 +1183,212 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+
+/// Hoja para elegir a quién escribirle: perfiles guardados y conexiones.
+class _HojaNuevoMensaje extends StatefulWidget {
+  const _HojaNuevoMensaje({required this.cargar});
+
+  final Future<List<Map<String, dynamic>>> Function() cargar;
+
+  @override
+  State<_HojaNuevoMensaje> createState() => _HojaNuevoMensajeState();
+}
+
+class _HojaNuevoMensajeState extends State<_HojaNuevoMensaje> {
+  List<Map<String, dynamic>>? _gente;
+  String _q = '';
+
+  @override
+  void initState() {
+    super.initState();
+    widget.cargar().then((g) {
+      if (mounted) setState(() => _gente = g);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final gente = (_gente ?? const <Map<String, dynamic>>[])
+        .where((u) =>
+            _q.isEmpty ||
+            (u['name']?.toString().toLowerCase() ?? '').contains(_q) ||
+            (u['headline']?.toString().toLowerCase() ?? '').contains(_q))
+        .toList();
+    final alto = MediaQuery.sizeOf(context).height;
+    return Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 480, maxHeight: alto * 0.8),
+        child: Container(
+          margin: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(22, 22, 22, 14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF7F7F4),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: MpTokens.ink, width: 1.5),
+            boxShadow: MpTokens.hardShadow(y: 6),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      tr('Nuevo mensaje'),
+                      style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 28,
+                        color: MpTokens.ink,
+                      ),
+                    ),
+                  ),
+                  cpCirculo(CupertinoIcons.xmark,
+                      () => Navigator.of(context).pop(), tam: 38),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                tr('Elegí a quién escribirle: tus perfiles guardados y tus conexiones.'),
+                style: const TextStyle(
+                    fontSize: 13.5, color: MpTokens.lightTextSecondary),
+              ),
+              const SizedBox(height: 14),
+              CupertinoSearchTextField(
+                placeholder: tr('Buscar por nombre'),
+                onChanged: (v) => setState(() => _q = v.trim().toLowerCase()),
+              ),
+              const SizedBox(height: 10),
+              Flexible(
+                child: _gente == null
+                    ? const Padding(
+                        padding: EdgeInsets.all(30),
+                        child: CupertinoActivityIndicator(),
+                      )
+                    : gente.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  (_gente!.isEmpty)
+                                      ? tr('Todavía no guardaste perfiles ni tenés conexiones.')
+                                      : tr('Sin resultados'),
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                      fontSize: 14, color: MpTokens.ink),
+                                ),
+                                if (_gente!.isEmpty) ...[
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    tr('Guardá a alguien desde Inicio o Talent Pool, o tocá Mensaje en su video.'),
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                        fontSize: 13,
+                                        color: MpTokens.lightTextSecondary),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  MpButton(
+                                    label: tr('Ir a Inicio'),
+                                    size: MpButtonSize.small,
+                                    trailingArrow: true,
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                      requestEmpresaTabNotifier.value = 0;
+                                    },
+                                  ),
+                                ],
+                              ],
+                            ),
+                          )
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            itemCount: gente.length,
+                            separatorBuilder: (_, __) => const SizedBox(height: 6),
+                            itemBuilder: (_, i) {
+                              final u = gente[i];
+                              final conf = empresaMensajeEsConfidencial(
+                                  u['account_type']?.toString());
+                              final nombre = conf
+                                  ? tr('Candidato confidencial')
+                                  : (u['name']?.toString() ?? '');
+                              final foto = conf
+                                  ? null
+                                  : u['avatar_url']?.toString();
+                              return GestureDetector(
+                                onTap: () => Navigator.of(context).pop(u),
+                                child: MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFFFFFF),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                          color: MpTokens.lightBorder),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        MpInitialsAvatar(
+                                          name: nombre,
+                                          size: 40,
+                                          imageUrl: (foto?.isNotEmpty ?? false)
+                                              ? foto
+                                              : null,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(nombre,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                      fontSize: 14.5,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: MpTokens.ink)),
+                                              if ((u['headline']
+                                                          ?.toString() ??
+                                                      '')
+                                                  .isNotEmpty)
+                                                Text(
+                                                  u['headline'].toString(),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                      fontSize: 12.5,
+                                                      color: MpTokens
+                                                          .lightTextSecondary),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                        const Icon(CupertinoIcons.chevron_right,
+                                            size: 15,
+                                            color:
+                                                MpTokens.lightTextTertiary),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
