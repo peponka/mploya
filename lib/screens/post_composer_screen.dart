@@ -7,6 +7,9 @@ import '../models/models.dart';
 import '../widgets/nex_avatar.dart';
 import '../services/my_profile_service.dart';
 import '../l10n/tr.dart';
+import '../theme/mploya_tokens.dart';
+import '../widgets/candidato/cand_pagina.dart';
+import '../widgets/candidato/cand_ui.dart' show candFormatoDe, CandFormato;
 
 class PostComposerScreen extends StatefulWidget {
   const PostComposerScreen({super.key});
@@ -17,6 +20,7 @@ class PostComposerScreen extends StatefulWidget {
 
 class _PostComposerScreenState extends State<PostComposerScreen> {
   final TextEditingController _controller = TextEditingController();
+  final FocusNode _foco = FocusNode();
   String _audience = tr('Público general');
   int _charCount = 0;
   bool _isPublishing = false;
@@ -76,11 +80,13 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
   @override
   void dispose() {
     _controller.dispose();
+    _foco.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    if (candFormatoDe(context) == CandFormato.desktop) return _desk(context);
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -334,6 +340,367 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  // ── Compu (muestra aprobada 26/11/2026) ─────────────────────────────────
+
+  static const _arranques = [
+    ('🎉', 'Conseguí un logro', Color(0xFFFFF4D6)),
+    ('🛠', 'Terminé un proyecto', Color(0xFFE8F0FF)),
+    ('🔎', 'Estoy buscando trabajo', Color(0xFFDDF6EA)),
+    ('📚', 'Aprendí algo nuevo', Color(0xFFEDE7FF)),
+  ];
+
+  void _usarArranque(String texto) {
+    final actual = _controller.text;
+    final nuevo = actual.trim().isEmpty ? '$texto: ' : '$actual\n$texto: ';
+    _controller.value = TextEditingValue(
+      text: nuevo,
+      selection: TextSelection.collapsed(offset: nuevo.length),
+    );
+    _foco.requestFocus();
+  }
+
+  Widget _desk(BuildContext context) {
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: _profileStream,
+      builder: (context, snapshot) {
+        final user = (snapshot.hasData && snapshot.data!.isNotEmpty)
+            ? NexUser.fromJson(snapshot.data!.first)
+            : NexUser(id: 'guest', name: tr('Usuario'), headline: '');
+        return CandPaginaCompu(
+          titulo: tr('Nueva publicación'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              cpTitular(
+                tr('Contale algo a tu red'),
+                bajada: tr('Un logro, un proyecto o qué estás buscando. Lo ven las empresas y tus conexiones.'),
+              ),
+              const SizedBox(height: 28),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _deskEditor(user)),
+                  const SizedBox(width: 28),
+                  SizedBox(width: 400, child: _deskVistaPrevia(user)),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _deskEditor(NexUser user) {
+    final puede = _charCount > 0 && _charCount <= _maxChars && !_isPublishing;
+    Widget medio(String emoji, Color fondo, String label, VoidCallback? onTap) =>
+        Expanded(
+          child: cpClic(
+            onTap: onTap,
+            child: Container(
+              height: 96,
+              decoration: BoxDecoration(
+                color: fondo,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Stack(
+                children: [
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Opacity(
+                          opacity: onTap == null ? 0.5 : 1,
+                          child: cpIcono(emoji, tam: 42),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: onTap == null ? cpTexto2 : cpInk,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (onTap == null)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFFFFF),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          tr('Pronto'),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: cpTexto2,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: cpTarjeta(poster: true),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              NexAvatar(user: user, size: 52),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    user.name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: cpInk,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  cpClic(
+                    onTap: () => _showAudiencePicker(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: const Color(0xFFD5D8DE)),
+                      ),
+                      child: Text(
+                        '🌐 $_audience  ▾',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: cpInk,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            height: 170,
+            child: CupertinoTextField(
+              controller: _controller,
+              focusNode: _foco,
+              autofocus: true,
+              placeholder: tr('¿Qué querés contar hoy?'),
+              placeholderStyle: const TextStyle(
+                fontSize: 22,
+                color: MpTokens.lightTextTertiary,
+              ),
+              style: const TextStyle(fontSize: 19, height: 1.5, color: cpInk),
+              padding: EdgeInsets.zero,
+              decoration: null,
+              maxLines: null,
+              expands: true,
+              textAlignVertical: TextAlignVertical.top,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final a in _arranques)
+                cpClic(
+                  onTap: () => _usarArranque('${a.$1} ${tr(a.$2)}'),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: a.$3,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${a.$1} ${tr(a.$2)}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: cpInk,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Container(height: 1, color: const Color(0xFFEDEEF1)),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              medio('🖼️', const Color(0xFFE8F0FF), tr('Foto'), null),
+              const SizedBox(width: 10),
+              medio('🎥', const Color(0xFFFFE4DA), tr('Video'), () {
+                Navigator.of(context).push(
+                  CupertinoPageRoute(builder: (_) => const CameraScreen()),
+                );
+              }),
+              const SizedBox(width: 10),
+              medio('🗂️', const Color(0xFFEDE7FF), tr('Portfolio'), null),
+              const SizedBox(width: 10),
+              medio('📅', const Color(0xFFFFF4D6), tr('Evento'), null),
+              const SizedBox(width: 10),
+              medio('📰', const Color(0xFFDDF6EA), tr('Artículo'), null),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Text(
+                '$_charCount / $_maxChars',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: _charCount > _maxChars
+                      ? MployaTheme.danger
+                      : MpTokens.lightTextTertiary,
+                ),
+              ),
+              const Spacer(),
+              cpPildora(
+                '${tr('Publicar')} →',
+                puede ? _publishPost : null,
+                lleno: true,
+                alto: 50,
+                cargando: _isPublishing,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _deskVistaPrevia(NexUser user) {
+    final texto = _controller.text.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          tr('Así se va a ver'),
+          style: const TextStyle(
+            fontFamily: MpTokens.serif,
+            fontSize: 24,
+            color: cpInk,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: cpTarjeta(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  NexAvatar(user: user, size: 42),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          user.name,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: cpInk,
+                          ),
+                        ),
+                        Text(
+                          [
+                            if (user.headline.trim().isNotEmpty)
+                              user.headline.trim(),
+                            tr('ahora'),
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12.5, color: cpTexto2),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                texto.isEmpty ? tr('Tu texto aparece acá…') : texto,
+                maxLines: 10,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.5,
+                  color: texto.isEmpty ? MpTokens.lightTextTertiary : cpInk,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  for (final a in [
+                    '♡ ${tr('Me gusta')}',
+                    '💬 ${tr('Comentar')}',
+                    '↗ ${tr('Compartir')}',
+                  ]) ...[
+                    Text(a,
+                        style: const TextStyle(fontSize: 13, color: cpTexto2)),
+                    const SizedBox(width: 16),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: const Color(0xFFDDF6EA),
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                tr('Contá algo concreto'),
+                style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 22,
+                  color: cpInk,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                tr('Qué hiciste, con qué y qué resultado tuvo. Lo concreto se entiende mejor que lo general.'),
+                style: const TextStyle(
+                    fontSize: 14, height: 1.45, color: Color(0xFF14532D)),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

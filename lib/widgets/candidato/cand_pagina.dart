@@ -1,0 +1,249 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart' show SystemMouseCursors, MouseCursor;
+
+import '../../l10n/tr.dart';
+import '../../theme/mploya_tokens.dart';
+
+/// Piezas compartidas por las pantallas de compu del candidato que se abren
+/// encima del menú (Publicación, Historia, Video, Boost, Detalle de vacante).
+/// Mismo lenguaje que mploya.ai: Tinos, azul #1F5ED9, píldoras negras y
+/// sombra negra dura.
+
+const cpInk = Color(0xFF0B1220);
+const cpTexto2 = Color(0xFF3B4556);
+const cpFondo = Color(0xFFF7F7F4);
+const cpAmarillo = Color(0xFFFFC93C);
+const cpVerde = Color(0xFF7FE0B6);
+const cpCeleste = Color(0xFF3E8EE8);
+const cpNaranja = Color(0xFFF26B3A);
+const cpVioleta = Color(0xFFB9A7FF);
+
+/// Página completa con barra superior (cerrar + título + logo) y el contenido
+/// centrado en una columna de [anchoMax].
+class CandPaginaCompu extends StatelessWidget {
+  const CandPaginaCompu({
+    super.key,
+    required this.titulo,
+    required this.child,
+    this.anchoMax = 1176,
+    this.onCerrar,
+    this.fondo = cpFondo,
+  });
+
+  final String titulo;
+  final Widget child;
+  final double anchoMax;
+  final VoidCallback? onCerrar;
+  final Color fondo;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoPageScaffold(
+      backgroundColor: fondo,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 68,
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFFFFF),
+              border: Border(bottom: BorderSide(color: Color(0xFFE6E7EB))),
+            ),
+            child: Row(
+              children: [
+                Semantics(
+                  button: true,
+                  label: tr('Cerrar'),
+                  child: cpClic(
+                    onTap: onCerrar ?? () => Navigator.of(context).maybePop(),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: cpInk, width: 1.5),
+                      ),
+                      child: const Icon(CupertinoIcons.xmark,
+                          size: 17, color: cpInk),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  titulo,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: cpInk,
+                  ),
+                ),
+                const Spacer(),
+                const CandMarcaMploya(),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: anchoMax),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(32, 34, 32, 56),
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Logo chico: cuadradito azul con la "m" y la palabra mploya.
+class CandMarcaMploya extends StatelessWidget {
+  const CandMarcaMploya({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 32,
+          height: 32,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: MpTokens.primary,
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: const Text(
+            'm',
+            style: TextStyle(
+              fontSize: 20,
+              height: 1,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFFFFFFFF),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        const Text(
+          'mploya',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+            color: cpInk,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+Widget cpClic({required VoidCallback? onTap, required Widget child}) =>
+    MouseRegion(
+      cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: child,
+      ),
+    );
+
+/// Título grande en Tinos con bajada opcional.
+Widget cpTitular(String titulo, {String? bajada, double tamano = 48}) =>
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          titulo,
+          style: TextStyle(
+            fontFamily: MpTokens.serif,
+            fontSize: tamano,
+            height: 1.04,
+            letterSpacing: -1,
+            color: cpInk,
+          ),
+        ),
+        if (bajada != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            bajada,
+            style: const TextStyle(fontSize: 17, height: 1.45, color: cpTexto2),
+          ),
+        ],
+      ],
+    );
+
+/// Píldora de acción. [lleno] = negra; si no, contorno negro sobre blanco.
+Widget cpPildora(
+  String label,
+  VoidCallback? onTap, {
+  bool lleno = false,
+  double alto = 48,
+  bool cargando = false,
+  Color? fondo,
+}) =>
+    cpClic(
+      onTap: cargando ? null : onTap,
+      child: Opacity(
+        opacity: onTap == null && !cargando ? 0.45 : 1,
+        child: Container(
+          height: alto,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: fondo ?? (lleno ? cpInk : const Color(0xFFFFFFFF)),
+            borderRadius: BorderRadius.circular(999),
+            border: lleno || fondo != null
+                ? null
+                : Border.all(color: cpInk, width: 1.5),
+          ),
+          child: cargando
+              ? CupertinoActivityIndicator(
+                  color: lleno ? const Color(0xFFFFFFFF) : cpInk,
+                )
+              : Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: lleno ? const Color(0xFFFFFFFF) : cpInk,
+                  ),
+                ),
+        ),
+      ),
+    );
+
+/// Tarjeta blanca; con [poster] lleva borde negro y sombra negra dura.
+BoxDecoration cpTarjeta({bool poster = false, Color color = const Color(0xFFFFFFFF), double radio = 24}) =>
+    BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(radio),
+      border: poster
+          ? Border.all(color: cpInk, width: 1.5)
+          : Border.all(color: const Color(0xFFE6E7EB)),
+      boxShadow:
+          poster ? const [BoxShadow(color: cpInk, offset: Offset(0, 6))] : null,
+    );
+
+/// Cuadradito con emoji y borde negro, como en los íconos de la landing.
+Widget cpIcono(String emoji, {Color fondo = const Color(0xFFFFFFFF), double tam = 44}) =>
+    Container(
+      width: tam,
+      height: tam,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(tam * 0.28),
+        border: Border.all(color: cpInk, width: 1.5),
+      ),
+      child: Text(emoji, style: TextStyle(fontSize: tam * 0.44)),
+    );
