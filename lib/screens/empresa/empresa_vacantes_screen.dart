@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import 'package:flutter/services.dart' show SystemMouseCursors;
 import '../../widgets/ds/adaptive_sheet.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
@@ -178,10 +179,10 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                           const SizedBox(height: MpTokens.space32),
                           ..._listado(),
                         ] else if (MpShellScope.isDesktop(context)) ...[
-                          // Escritorio: métricas arriba, una barra con
-                          // filtro + búsqueda + orden, y la grilla.
-                          _metricas(),
-                          const SizedBox(height: 28),
+                          // Escritorio: resumen, barra con filtro +
+                          // búsqueda + orden, y la grilla de afiches.
+                          _resumenDesk(),
+                          const SizedBox(height: 24),
                           Row(
                             children: [
                               MpSegmentedFilter(
@@ -190,13 +191,13 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                                 onChanged: (i) => setState(() => _filtro = i),
                               ),
                               const Spacer(),
-                              SizedBox(width: 340, child: _buscador()),
+                              SizedBox(width: 300, child: _buscadorDesk()),
+                              const SizedBox(width: 12),
+                              _ordenPill(),
                             ],
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 20),
                           ..._listado(),
-                          const SizedBox(height: 24),
-                          _bannerIa(),
                         ] else ...[
                           const SizedBox(height: MpTokens.space16),
                           _buscador(),
@@ -503,19 +504,20 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
     }
 
     if (MpShellScope.isDesktop(context)) {
-      // Escritorio: grilla de tarjetas (3 columnas en pantallas grandes).
+      // Escritorio: grilla de afiches + tarjeta para publicar una nueva.
       return [
         LayoutBuilder(
           builder: (context, constraints) {
-            const gap = 16.0;
+            const gap = 22.0;
             final cols = constraints.maxWidth >= 1050 ? 3 : 2;
             final w = (constraints.maxWidth - gap * (cols - 1)) / cols;
             return Wrap(
               spacing: gap,
               runSpacing: gap,
               children: [
-                for (final v in visibles)
-                  SizedBox(width: w, child: _tarjetaVacante(v)),
+                for (var i = 0; i < visibles.length; i++)
+                  SizedBox(width: w, child: _tarjetaPoster(visibles[i], i)),
+                SizedBox(width: w, child: _tarjetaNueva()),
               ],
             );
           },
@@ -540,167 +542,530 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
     await _load();
   }
 
-  /// Tarjeta de vacante de escritorio: ícono de color, estado, título,
-  /// etiquetas de modalidad y lugar, salario y, abajo, cuántos candidatos hay.
-  Widget _tarjetaVacante(Vacante v) {
-    final d = MpDesk.of(context);
-    final accent = v.confidencial ? MpAccent.violet : MpAccent.forText(v.titulo);
-    final activa = v.estado == VacanteEstado.activa;
+  // ── Escritorio (muestra v2 aprobada 26/11/2026) ───────────────────────────
 
-    return MpDeskCard(
-      onTap: () => _abrirVacante(v),
-      accentOnHover: accent.color,
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: accent.soft,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        v.confidencial
-                            ? CupertinoIcons.lock_fill
-                            : CupertinoIcons.briefcase_fill,
-                        size: 19,
-                        color: accent.color,
-                      ),
-                    ),
-                    const Spacer(),
-                    if (v.confidencial) ...[
-                      MpTag(
-                        label: tr('Confidencial'),
-                        accent: MpAccent.violet,
-                        icon: CupertinoIcons.eye_slash,
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    if (v.estado != VacanteEstado.desconocido)
-                      MpTag(
-                        label: activa ? tr('Activa') : tr('Pausada'),
-                        accent: activa ? MpAccent.teal : MpAccent.amber,
-                        dot: true,
-                      ),
-                  ],
+  /// Resumen arriba a la derecha: activas, pausadas y postulaciones.
+  Widget _resumenDesk() {
+    Widget chip(String valor, String etiqueta) => Container(
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+          decoration: BoxDecoration(
+            color: MpTokens.lightCard,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: MpTokens.lightBorder),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                valor,
+                style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 30,
+                  height: 1,
+                  color: MpTokens.ink,
                 ),
-                const SizedBox(height: 14),
-                Text(
-                  v.titulo.isEmpty
-                      ? v.titulo
-                      : v.titulo[0].toUpperCase() + v.titulo.substring(1),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.2,
-                    height: 1.3,
-                    color: d.text,
-                  ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                etiqueta,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  color: MpTokens.lightTextSecondary,
                 ),
-                if (v.antiguedad != null) ...[
-                  const SizedBox(height: 3),
-                  Text(
-                    v.antiguedad!,
-                    style: TextStyle(fontSize: 12.5, color: d.text3),
-                  ),
-                ],
-                const SizedBox(height: 12),
-                // Una sola línea de etiquetas: así todas las tarjetas de la
-                // grilla tienen la misma altura.
-                SizedBox(
-                  height: 25,
-                  child: ClipRect(
-                    child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    if (v.modalidad != null)
-                      MpTag(
-                        label: v.modalidad!,
-                        accent: MpAccent.sky,
-                        icon: CupertinoIcons.globe,
-                      ),
-                    if (v.ubicacion != null)
-                      MpTag(
-                        label: v.ubicacion!,
-                        icon: CupertinoIcons.placemark,
-                      ),
-                    if (v.jornada != null)
-                      MpTag(label: v.jornada!, icon: CupertinoIcons.clock),
-                  ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  v.salario ?? tr('Salario no informado'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight:
-                        v.salario != null ? FontWeight.w600 : FontWeight.w400,
-                    color: v.salario != null ? d.text : d.text3,
-                  ),
-                ),
-              ],
+              ),
+            ],
+          ),
+        );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Text(
+            tr('Tus vacantes publicadas y quiénes se postularon.'),
+            style: const TextStyle(
+              fontSize: 15,
+              color: MpTokens.lightTextSecondary,
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            decoration: BoxDecoration(
-              color: d.page,
-              border: Border(top: BorderSide(color: d.border)),
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(14),
+        ),
+        if (_data.soportaEstados) ...[
+          chip('${_data.activas}', tr('activas')),
+          const SizedBox(width: 10),
+          chip('${_data.pausadas}', tr('pausadas')),
+        ] else
+          chip('${_data.total}', tr('vacantes')),
+        const SizedBox(width: 10),
+        chip(
+          _data.conteoNoDisponible ? '—' : '${_data.candidatos}',
+          tr('postulaciones'),
+        ),
+      ],
+    );
+  }
+
+  Widget _ordenPill() {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: _pickOrden,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: MpTokens.lightCard,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: MpTokens.lightBorderStrong),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                tr(_orden),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: MpTokens.ink,
+                ),
               ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  CupertinoIcons.person_2_fill,
-                  size: 15,
-                  color: v.candidatos > 0 ? accent.color : d.text3,
-                ),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Text(
-                    _data.conteoNoDisponible
-                        ? tr('Candidatos no disponibles')
-                        : '${v.candidatos} '
-                            '${tr(v.candidatos == 1 ? 'candidato' : 'candidatos')}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: v.candidatos > 0 ? d.text : d.text2,
-                    ),
-                  ),
-                ),
-                Text(
-                  tr('Ver detalle'),
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: d.accent,
-                  ),
-                ),
-                const SizedBox(width: 3),
-                Icon(CupertinoIcons.chevron_right, size: 12, color: d.accent),
-              ],
+              const SizedBox(width: 6),
+              const Icon(CupertinoIcons.chevron_down,
+                  size: 13, color: MpTokens.ink),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buscadorDesk() {
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: MpTokens.lightCard,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: MpTokens.lightBorderStrong),
+      ),
+      child: Row(
+        children: [
+          const Icon(CupertinoIcons.search,
+              size: 17, color: MpTokens.lightTextTertiary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: CupertinoTextField(
+              controller: _searchCtrl,
+              placeholder: tr('Buscar vacante…'),
+              placeholderStyle: const TextStyle(
+                fontSize: 14,
+                color: MpTokens.lightTextTertiary,
+              ),
+              style: const TextStyle(fontSize: 14, color: MpTokens.ink),
+              decoration: null,
+              padding: EdgeInsets.zero,
+              onChanged: (value) => setState(() => _query = value),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  static const _posterColores = [
+    Color(0xFFFFC93C),
+    Color(0xFF7FE0B6),
+    Color(0xFF3E8EE8),
+    Color(0xFFF26B3A),
+    Color(0xFFB9A7FF),
+  ];
+
+  static const double _altoTarjeta = 424;
+
+  /// Tarjeta "afiche": arriba un bloque de color con el título en serif y el
+  /// número de candidatos grande; abajo modalidad, sueldo, las cuatro etapas
+  /// y el botón. Las que tienen candidatos llevan borde y sombra marcados.
+  Widget _tarjetaPoster(Vacante v, int index) {
+    final color = v.confidencial
+        ? const Color(0xFFB9A7FF)
+        : _posterColores[index % _posterColores.length];
+    final hot = v.candidatos > 0 && !_data.conteoNoDisponible;
+    final activa = v.estado == VacanteEstado.activa;
+    final titulo = v.titulo.isEmpty
+        ? v.titulo
+        : v.titulo[0].toUpperCase() + v.titulo.substring(1);
+    final meta = [
+      if (v.modalidad != null) v.modalidad!,
+      if (v.ubicacion != null) v.ubicacion!,
+      if (v.jornada != null) v.jornada!,
+    ];
+
+    Widget chip(String label, {bool dot = false, IconData? icon}) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0xE6FFFFFF),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (dot) ...[
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: activa
+                        ? const Color(0xFF0E7A4F)
+                        : const Color(0xFFB7791F),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 5),
+              ],
+              if (icon != null) ...[
+                Icon(icon, size: 12, color: MpTokens.ink),
+                const SizedBox(width: 5),
+              ],
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: MpTokens.ink,
+                ),
+              ),
+            ],
+          ),
+        );
+
+    Widget etapa(String status, String etiqueta) {
+      final n = v.etapa(status);
+      final has = n > 0;
+      return Expanded(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+          decoration: BoxDecoration(
+            color: has ? MpTokens.ink : const Color(0xFFF4F5F7),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$n',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  height: 1.1,
+                  color: has ? const Color(0xFFFFFFFF) : MpTokens.ink,
+                ),
+              ),
+              Text(
+                etiqueta,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: has
+                      ? const Color(0xBFFFFFFF)
+                      : const Color(0xFF6B7585),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () => _abrirVacante(v),
+        child: Container(
+          height: _altoTarjeta,
+          decoration: BoxDecoration(
+            color: MpTokens.lightCard,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: hot ? MpTokens.ink : MpTokens.lightBorder,
+              width: hot ? 1.5 : 1,
+            ),
+            boxShadow: hot
+                ? const [BoxShadow(color: MpTokens.ink, offset: Offset(0, 6))]
+                : const [],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // ── Afiche ──
+              SizedBox(
+                height: 200,
+                child: ColoredBox(
+                  color: color,
+                  child: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      Positioned(
+                        right: 70,
+                        top: 60,
+                        child: Transform.rotate(
+                          angle: -0.21,
+                          child: Container(
+                            width: 120,
+                            height: 150,
+                            decoration: BoxDecoration(
+                              color: const Color(0x47FFFFFF),
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        right: -20,
+                        top: 20,
+                        child: Transform.rotate(
+                          angle: 0.24,
+                          child: Container(
+                            width: 90,
+                            height: 120,
+                            decoration: BoxDecoration(
+                              color: const Color(0x2EFFFFFF),
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                if (v.estado != VacanteEstado.desconocido) ...[
+                                  chip(activa ? tr('Activa') : tr('Pausada'),
+                                      dot: true),
+                                  const SizedBox(width: 8),
+                                ],
+                                if (v.confidencial)
+                                  chip(tr('Confidencial'),
+                                      icon: CupertinoIcons.eye_slash),
+                                const Spacer(),
+                                Container(
+                                  width: 34,
+                                  height: 34,
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xE6FFFFFF),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(CupertinoIcons.ellipsis,
+                                      size: 16, color: MpTokens.ink),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                            FractionallySizedBox(
+                              widthFactor: 0.72,
+                              child: Text(
+                                titulo,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: MpTokens.serif,
+                                  fontSize: 32,
+                                  height: 1.02,
+                                  letterSpacing: -0.6,
+                                  color: MpTokens.ink,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Positioned(
+                        right: 20,
+                        bottom: 14,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              _data.conteoNoDisponible
+                                  ? '—'
+                                  : '${v.candidatos}',
+                              style: const TextStyle(
+                                fontFamily: MpTokens.serif,
+                                fontSize: 64,
+                                height: 0.9,
+                                color: MpTokens.ink,
+                              ),
+                            ),
+                            Text(
+                              tr(v.candidatos == 1 ? 'candidato' : 'candidatos'),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: MpTokens.ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // ── Datos ──
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        meta.isEmpty
+                            ? tr('Sin modalidad cargada')
+                            : meta.join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          color: MpTokens.lightTextSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        v.salario ?? tr('Sin sueldo publicado'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: v.salario != null
+                            ? const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: MpTokens.ink,
+                              )
+                            : const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: MpTokens.lightTextTertiary,
+                              ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          etapa('pending', tr('Nuevos')),
+                          const SizedBox(width: 6),
+                          etapa('viewed', tr('Vistos')),
+                          const SizedBox(width: 6),
+                          etapa('interviewing', tr('Entrevista')),
+                          const SizedBox(width: 6),
+                          etapa('accepted', tr('Oferta')),
+                        ],
+                      ),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              v.antiguedad == null
+                                  ? ''
+                                  : '${tr('Publicada')} ${v.antiguedad!.toLowerCase()}',
+                              maxLines: 2,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: Color(0xFF6B7585),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          hot
+                              ? MpButton(
+                                  label: v.candidatos == 1
+                                      ? tr('Ver 1 candidato')
+                                      : tr('Ver {1} candidatos',
+                                          {'1': v.candidatos}),
+                                  size: MpButtonSize.small,
+                                  trailingArrow: true,
+                                  onPressed: () => _abrirVacante(v),
+                                )
+                              : MpButton(
+                                  label: tr('Ver detalle'),
+                                  variant: MpButtonVariant.outline,
+                                  size: MpButtonSize.small,
+                                  onPressed: () => _abrirVacante(v),
+                                ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Última tarjeta de la grilla: borde punteado y "Publicar con IA".
+  Widget _tarjetaNueva() {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: _nuevaVacante,
+        child: CustomPaint(
+          painter: const _BordePunteado(
+            color: Color(0xFFB8C0CC),
+            radius: 24,
+          ),
+          child: Container(
+            height: _altoTarjeta,
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: MpTokens.primary,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Icon(CupertinoIcons.add,
+                      size: 30, color: Color(0xFFFFFFFF)),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  tr('Publicá una vacante nueva'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 30,
+                    height: 1.05,
+                    color: MpTokens.ink,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  tr('Contale a la IA qué puesto buscás y arma la descripción por vos.'),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.5,
+                    color: MpTokens.lightTextSecondary,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                MpButton(
+                  label: tr('Publicar con IA'),
+                  size: MpButtonSize.small,
+                  trailingArrow: true,
+                  onPressed: _nuevaVacante,
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -858,94 +1223,6 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
     );
   }
 
-  /// Bloque azul de escritorio, como las tarjetas de pasos de Glassdoor
-  /// Recruiter: la IA de "Publicar vacante" redacta la descripción.
-  Widget _bannerIa() {
-    Widget paso(String texto, String negrita) => Container(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: MpTokens.ink, width: 1.5),
-            boxShadow: MpTokens.hardShadow(y: 4),
-          ),
-          child: Text.rich(
-            TextSpan(
-              style: const TextStyle(fontSize: 15, height: 1.4, color: MpTokens.ink),
-              children: [
-                TextSpan(text: texto),
-                TextSpan(text: negrita, style: const TextStyle(fontWeight: FontWeight.w700)),
-              ],
-            ),
-          ),
-        );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(40, 36, 36, 36),
-      decoration: BoxDecoration(
-        color: MpTokens.primary,
-        borderRadius: BorderRadius.circular(28),
-      ),
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final texto = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                tr('Dejá que Mploya escriba tu próxima vacante'),
-                style: const TextStyle(
-                  fontFamily: MpTokens.serif,
-                  color: Color(0xFFFFFFFF),
-                  fontSize: 38,
-                  height: 1.05,
-                  letterSpacing: -0.8,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                tr('Contanos el puesto y la IA arma la descripción completa. Después la podés editar.'),
-                style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 16, height: 1.5),
-              ),
-            ],
-          );
-          final pasos = Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              paso(tr('Decime '), tr('qué puesto buscás.')),
-              const SizedBox(height: 12),
-              paso(tr('Redacto '), tr('la descripción y los requisitos.')),
-              const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: MpSurface(
-                  style: MpSurfaceStyle.light,
-                  child: MpButton(
-                    label: tr('Empezar'),
-                    trailingArrow: true,
-                    onPressed: _nuevaVacante,
-                  ),
-                ),
-              ),
-            ],
-          );
-          if (c.maxWidth < 760) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [texto, const SizedBox(height: 24), pasos],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(child: texto),
-              const SizedBox(width: 40),
-              SizedBox(width: 360, child: pasos),
-            ],
-          );
-        },
-      ),
-    );
-  }
-
   Widget _bannerCrear() {
     return MpBanner(
       icon: CupertinoIcons.briefcase,
@@ -955,4 +1232,35 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
       onAction: _nuevaVacante,
     );
   }
+}
+
+/// Borde punteado redondeado para la tarjeta "Publicá una vacante nueva".
+class _BordePunteado extends CustomPainter {
+  final Color color;
+  final double radius;
+  const _BordePunteado({required this.color, required this.radius});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(
+        Offset.zero & size,
+        Radius.circular(radius),
+      ));
+    for (final metric in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        canvas.drawPath(metric.extractPath(d, d + 8), paint);
+        d += 14;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BordePunteado old) =>
+      old.color != color || old.radius != radius;
 }

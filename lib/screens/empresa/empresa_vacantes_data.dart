@@ -41,6 +41,12 @@ class Vacante {
   /// Vacante confidencial (`jobs.type = 'Stealth'`).
   final bool confidencial;
 
+  /// Postulaciones por `job_applications.status` (pending, viewed,
+  /// interviewing, accepted…). Vacío si no se pudo leer.
+  final Map<String, int> porEtapa;
+
+  int etapa(String status) => porEtapa[status] ?? 0;
+
   const Vacante({
     required this.id,
     required this.titulo,
@@ -53,6 +59,7 @@ class Vacante {
     this.tags = const [],
     this.creada,
     this.confidencial = false,
+    this.porEtapa = const {},
   });
 
   /// "Hace 2 días". Null si no hay fecha.
@@ -164,6 +171,7 @@ Vacante vacanteDesdeFila(
   Map<String, dynamic> fila, {
   required bool soportaEstados,
   required int candidatos,
+  Map<String, int> porEtapa = const {},
 }) {
   final tags = <String>[];
   final rawTags = fila['tags'];
@@ -184,6 +192,7 @@ Vacante vacanteDesdeFila(
   }
 
   return Vacante(
+    porEtapa: porEtapa,
     id: fila['id'].toString(),
     titulo: fila['title']?.toString() ?? tr('Vacante sin título'),
     ubicacion: (fila['location']?.toString().isNotEmpty ?? false)
@@ -235,18 +244,24 @@ Future<VacantesData> loadEmpresaVacantes() async {
 
   // Conteo real de postulaciones por vacante.
   final conteos = <String, int>{};
+  final etapas = <String, Map<String, int>>{};
   var conteoNoDisponible = false;
   final ids = filas.map((f) => f['id'].toString()).toList();
   if (ids.isNotEmpty) {
     try {
       final apps = await client
           .from('job_applications')
-          .select('job_id')
+          .select('job_id, status')
           .inFilter('job_id', ids);
       for (final app in apps as List) {
         final jid = app['job_id']?.toString() ?? '';
         if (jid.isEmpty) continue;
         conteos[jid] = (conteos[jid] ?? 0) + 1;
+        final st = app['status']?.toString() ?? '';
+        if (st.isNotEmpty) {
+          final m = etapas.putIfAbsent(jid, () => <String, int>{});
+          m[st] = (m[st] ?? 0) + 1;
+        }
       }
     } catch (e) {
       debugPrint('vacantes · job_applications: $e');
@@ -261,6 +276,7 @@ Future<VacantesData> loadEmpresaVacantes() async {
         fila,
         soportaEstados: soportaEstados,
         candidatos: conteos[fila['id'].toString()] ?? 0,
+        porEtapa: etapas[fila['id'].toString()] ?? const {},
       ),
     );
   }
