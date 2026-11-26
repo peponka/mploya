@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/my_profile_service.dart';
 import '../theme/app_theme.dart';
@@ -11,8 +12,21 @@ import '../l10n/tr.dart';
 
 class ChatInmailScreen extends StatefulWidget {
   final NexUser? targetUser;
-  
-  const ChatInmailScreen({super.key, this.targetUser});
+
+  /// Incrustado en la columna central de Mensajes en la compu (26/11/2026):
+  /// sin barra de iOS; arriba una franja de color con el nombre y
+  /// [headerActions], burbujas y escritura con el estilo de mploya.ai.
+  final bool embedded;
+  final Color headerColor;
+  final List<Widget> headerActions;
+
+  const ChatInmailScreen({
+    super.key,
+    this.targetUser,
+    this.embedded = false,
+    this.headerColor = const Color(0xFF3E8EE8),
+    this.headerActions = const [],
+  });
 
   @override
   State<ChatInmailScreen> createState() => _ChatInmailScreenState();
@@ -131,6 +145,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.embedded) return _buildEmbedded();
     final authorName = widget.targetUser?.name ?? tr('Talento confidencial');
     final myId = _supabase.auth.currentUser?.id;
     
@@ -194,6 +209,315 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
       ),
     );
   }
+
+
+  // ── Versión incrustada (compu) ─────────────────────────────────────────────
+
+  static const _ink = Color(0xFF0B1220);
+
+  static String _iniciales(String nombre) {
+    final p = nombre.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (p.isEmpty) return '?';
+    if (p.length == 1) return p.first[0].toUpperCase();
+    return (p[0][0] + p[1][0]).toUpperCase();
+  }
+
+  static const _meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+  String _fechaCorta(DateTime d) => '${d.day} ${tr(_meses[d.month - 1])}';
+
+  Widget _buildEmbedded() {
+    final user = widget.targetUser;
+    final name = user?.name ?? tr('Talento confidencial');
+    final headline = (user?.headline ?? '').trim();
+    final avatar = user?.avatarUrl;
+    final hasPhoto = avatar != null && avatar.isNotEmpty;
+    final myId = _supabase.auth.currentUser?.id;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Franja de color con nombre y acciones.
+        Container(
+          color: widget.headerColor,
+          padding: const EdgeInsets.fromLTRB(22, 18, 18, 18),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                right: 180,
+                top: -30,
+                child: Transform.rotate(
+                  angle: -0.21,
+                  child: Container(
+                    width: 90,
+                    height: 110,
+                    decoration: BoxDecoration(
+                      color: const Color(0x38FFFFFF),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                ),
+              ),
+              Row(
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: _ink, width: 2),
+                      image: hasPhoto
+                          ? DecorationImage(image: NetworkImage(avatar), fit: BoxFit.cover)
+                          : null,
+                    ),
+                    child: hasPhoto
+                        ? null
+                        : Text(
+                            _iniciales(name),
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: _ink,
+                            ),
+                          ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Tinos',
+                            fontSize: 30,
+                            height: 1,
+                            letterSpacing: -0.5,
+                            color: _ink,
+                          ),
+                        ),
+                        if (headline.isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            headline,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: _ink,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  ...widget.headerActions,
+                  const SizedBox(width: 8),
+                  _whiteRound(
+                    icon: CupertinoIcons.video_camera,
+                    label: tr('Videollamada'),
+                    onTap: () => _startVideoCall(context),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: ColoredBox(
+            color: const Color(0xFFFBFBF9),
+            child: StreamBuilder<List<Map<String, dynamic>>>(
+              stream: _messagesStream,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CupertinoActivityIndicator());
+                }
+                final msgs = snapshot.data ?? [];
+                final items = <Widget>[];
+                String? lastDay;
+                for (final m in msgs) {
+                  final d = DateTime.tryParse(m['created_at']?.toString() ?? '')?.toLocal();
+                  if (d != null) {
+                    final key = '${d.year}-${d.month}-${d.day}';
+                    if (key != lastDay) {
+                      lastDay = key;
+                      items.add(_dayChip(_fechaCorta(d)));
+                    }
+                  }
+                  final isMe = m['sender_id'] == myId;
+                  final text = m['text']?.toString() ?? m['content']?.toString() ?? '';
+                  if (text.startsWith('📹 CALL:')) {
+                    items.add(_buildMessageBubble(m, isMe: isMe));
+                  } else {
+                    items.add(_bubble(text, isMe: isMe, when: d, name: name));
+                  }
+                }
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(28, 24, 28, 16),
+                  children: [
+                    ...items,
+                    const SizedBox(height: 12),
+                    Center(child: _hint()),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(top: BorderSide(color: Color(0xFFE2E5EA))),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: CupertinoTextField(
+                  controller: _msgController,
+                  placeholder: tr('Escribile a {1}…', {'1': name.split(' ').first}),
+                  onSubmitted: (_) => _sendMessage(),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                  style: const TextStyle(fontSize: 15, color: _ink),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: const Color(0xFFD6DAE1)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Semantics(
+                button: true,
+                label: tr('Enviar'),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: _sendMessage,
+                    child: Container(
+                      width: 50,
+                      height: 50,
+                      decoration: const BoxDecoration(color: _ink, shape: BoxShape.circle),
+                      child: const Icon(CupertinoIcons.paperplane_fill, color: Colors.white, size: 19),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _whiteRound({required IconData icon, required String label, required VoidCallback onTap}) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+            child: Icon(icon, size: 18, color: _ink),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dayChip(String label) => Center(
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: const Color(0xFFE2E5EA)),
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF6B7585)),
+          ),
+        ),
+      );
+
+  Widget _bubble(String text, {required bool isMe, DateTime? when, required String name}) {
+    final hh = when == null
+        ? ''
+        : '${when.hour.toString().padLeft(2, '0')}:${when.minute.toString().padLeft(2, '0')}';
+    return Align(
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          decoration: BoxDecoration(
+            color: isMe ? _ink : Colors.white,
+            border: isMe ? null : Border.all(color: const Color(0xFFE2E5EA)),
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(20),
+              topRight: const Radius.circular(20),
+              bottomLeft: Radius.circular(isMe ? 20 : 6),
+              bottomRight: Radius.circular(isMe ? 6 : 20),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(text, style: TextStyle(fontSize: 15, height: 1.4, color: isMe ? Colors.white : _ink)),
+              if (hh.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  isMe ? hh : '$name · $hh',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: isMe ? const Color(0xB3FFFFFF) : const Color(0xFF6B7585),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _hint() => Container(
+        constraints: const BoxConstraints(maxWidth: 420),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFDDF6EA),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          children: [
+            Text(
+              tr('Respondé en 48 horas'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontFamily: 'Tinos', fontSize: 21, color: _ink),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              tr('Los candidatos que reciben respuesta rápido siguen con más ganas en el proceso.'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, height: 1.4, color: Color(0xFF1E3A2E)),
+            ),
+          ],
+        ),
+      );
 
   Widget _buildMessageBubble(Map<String, dynamic> m, {required bool isMe}) {
     final text = m['text']?.toString() ?? m['content']?.toString() ?? '';
