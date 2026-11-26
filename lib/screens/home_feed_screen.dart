@@ -37,6 +37,7 @@ import 'tools_hub_entry_screen.dart';
 import 'headhunter/headhunter_busquedas_screen.dart';
 import 'headhunter/headhunter_publish_job_screen.dart';
 import 'headhunter/headhunter_talent_pool_screen.dart';
+import 'empresa/empresa_confidenciales_screen.dart';
 
 /// Datos ya resueltos para el render aislado. Mismo patrón que
 /// `JobsPreviewData`: si llega, la pantalla NO consulta Supabase ni abre video.
@@ -2359,16 +2360,26 @@ class _FichaInicioState extends State<_FichaInicio> {
               const SizedBox(width: 10),
               Expanded(
                 flex: 10,
-                child: _boton(
-                  a.isCompanyAct ? tr('Ver empresa') : tr('Ver perfil'),
-                  a.isCompanyAct
-                      ? CupertinoIcons.building_2_fill
-                      : CupertinoIcons.person,
-                  () => _push(ProfileScreen(
-                    user: a,
-                    viewerAccountType: widget.viewerAccountType,
-                  )),
-                ),
+                // El headhunter paga por ver quién es un confidencial: en vez
+                // de "Ver perfil" (que mostraría la ficha tapada) va directo
+                // al catálogo para desbloquearlo con un crédito.
+                child: a.isConfidential &&
+                        widget.viewerAccountType?.toLowerCase() == 'headhunter'
+                    ? _boton(
+                        tr('Desbloquear'),
+                        CupertinoIcons.lock_open,
+                        () => _push(const EmpresaConfidencialesScreen()),
+                      )
+                    : _boton(
+                        a.isCompanyAct ? tr('Ver empresa') : tr('Ver perfil'),
+                        a.isCompanyAct
+                            ? CupertinoIcons.building_2_fill
+                            : CupertinoIcons.person,
+                        () => _push(ProfileScreen(
+                          user: a,
+                          viewerAccountType: widget.viewerAccountType,
+                        )),
+                      ),
               ),
               const SizedBox(width: 10),
               MouseRegion(

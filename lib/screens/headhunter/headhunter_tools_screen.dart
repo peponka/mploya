@@ -18,6 +18,8 @@ import 'headhunter_edit_profile_screen.dart';
 import 'headhunter_plan_screen.dart';
 import 'headhunter_settings_screen.dart';
 import 'headhunter_video_pitch_screen.dart';
+import '../empresa/empresa_confidenciales_screen.dart';
+import '../empresa/empresa_creditos_screen.dart';
 
 /// Herramientas de Headhunter.
 ///
@@ -241,6 +243,12 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
         ('👥', tr('Talent Pool'), tr('Talento público disponible'), () => _tab(2)),
         ('🔖', tr('Guardados'), tr('Perfiles que marcaste'),
             () => _ir(const SavedProfilesScreen())),
+        // Mismo catálogo y mismo cobro que la empresa: la base ya permite al
+        // headhunter desbloquear confidenciales con sus propios créditos.
+        ('🔒', tr('Talento confidencial'), tr('Desbloqueá perfiles con créditos'),
+            () => _ir(const EmpresaConfidencialesScreen())),
+        ('🪙', tr('Créditos'), tr('Tu saldo y a quién desbloqueaste'),
+            () => _ir(const EmpresaCreditosScreen())),
       ]),
       (tr('Comunicación'), tr('Hablá con candidatos y clientes'),
           const Color(0xFFE8F0FF), MpTokens.primary, [
