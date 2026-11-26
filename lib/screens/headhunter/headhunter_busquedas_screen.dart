@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/ds/mp_nav.dart';
 
 import '../../services/headhunter_searches_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
@@ -380,6 +381,200 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
   @override
   Widget build(BuildContext context) {
     if (MpShellScope.isDesktop(context)) return _desk();
+    return _movil();
+  }
+
+  // ── Celular (boceto 44, aprobado 26/11/2026) ────────────────────────────
+
+  Widget _movil() {
+    final total = _searches.length;
+    final filtros = [
+      (tr('Todas'), total),
+      (tr('Abiertas'), countBySearchStatus(_searches, 'abierta')),
+      (tr('En proceso'), countBySearchStatus(_searches, 'en_proceso')),
+      (tr('En pausa'), countBySearchStatus(_searches, 'en_pausa')),
+      (tr('Cerradas'), countBySearchStatus(_searches, 'cerrada')),
+    ];
+    final lista = _filtrados;
+    return ColoredBox(
+      color: cpFondo,
+      child: CustomScrollView(
+        slivers: [
+          CupertinoSliverRefreshControl(onRefresh: _load),
+          SliverToBoxAdapter(
+            child: cpCabeceraMovil(
+              context,
+              tr('Búsquedas'),
+              acciones: [
+                cpCirculo(CupertinoIcons.add, _nuevaBusqueda,
+                    etiqueta: tr('Nueva búsqueda'), fondo: cpInk),
+              ],
+            ),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+                18, 0, 18, MpBottomNav.totalHeight(context) + 16),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration:
+                      cpTarjeta(poster: true, color: cpAmarillo, radio: 22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        tr('Seguí el avance de cada búsqueda.'),
+                        style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: cpInk),
+                      ),
+                      const SizedBox(height: 10),
+                      hhBuscador(
+                        controller: _search,
+                        placeholder: tr('Cliente o puesto…'),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  height: 36,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: filtros.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (_, i) => cpFiltro(
+                        '${filtros[i].$1} ${filtros[i].$2}',
+                        _filter == i,
+                        () => setState(() => _filter = i)),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.all(40),
+                    child: Center(child: CupertinoActivityIndicator()),
+                  )
+                else if (_error)
+                  _deskVacio('⚠️', tr('No pudimos cargar tus búsquedas'),
+                      tr('Revisá tu conexión y volvé a intentarlo.'),
+                      accion: tr('Reintentar'), onAccion: _load)
+                else if (_searches.isEmpty)
+                  _deskVacio('🔎', tr('Sin búsquedas todavía'),
+                      tr('Creá una búsqueda y empezá a encontrar el mejor talento para tus clientes.'),
+                      accion: '+ ${tr('Nueva búsqueda')}',
+                      onAccion: _nuevaBusqueda)
+                else if (lista.isEmpty)
+                  _deskVacio('🗂️', tr('Ninguna búsqueda coincide con este filtro.'),
+                      tr('Probá con otro filtro o buscá otra palabra.'))
+                else
+                  for (var i = 0; i < lista.length; i++) ...[
+                    _filaMovil(lista[i], i),
+                    const SizedBox(height: 10),
+                  ],
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filaMovil(Map<String, dynamic> s, int i) {
+    final titulo = (s['title'] as String?)?.trim().isNotEmpty == true
+        ? s['title'] as String
+        : tr('Búsqueda sin título');
+    final cliente = (s['client_name'] as String?)?.trim() ?? '';
+    final estado = hhEstadoBusqueda(s['search_status'] as String?, tr);
+    final n = (s['candidate_count'] as int?) ?? 0;
+    final avance = ((s['progress'] as num?) ?? 0).toDouble();
+    final color = hhPoster[i % hhPoster.length];
+
+    void abrir() async {
+      await Navigator.of(context).push(
+        CupertinoPageRoute(
+          builder: (_) => HeadhunterBusquedaDetalleScreen(job: s),
+        ),
+      );
+      _load();
+    }
+
+    return GestureDetector(
+      onTap: abrir,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: cpTarjeta(radio: 20),
+        child: Row(
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(_emojis[i % _emojis.length],
+                  style: const TextStyle(fontSize: 26)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    titulo,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 19,
+                      height: 1.1,
+                      color: cpInk,
+                    ),
+                  ),
+                  Text(
+                    [
+                      if (cliente.isNotEmpty) cliente,
+                      tr(n == 1 ? '1 candidato' : '{1} candidatos', {'1': n}),
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 12, color: Color(0xFF6B7585)),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      hhChip(estado.$1, estado.$2, estado.$3),
+                      const SizedBox(width: 8),
+                      Expanded(child: hhBarra(avance)),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${(avance * 100).round()}%',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: cpInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Versión anterior de celular (se deja por si hay que volver atrás).
+  // ignore: unused_element
+  Widget _movilAnterior(BuildContext context) {
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: CupertinoPageScaffold(

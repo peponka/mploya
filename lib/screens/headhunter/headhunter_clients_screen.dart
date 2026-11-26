@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/ds/mp_nav.dart';
 
 import '../../services/headhunter_clients_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
@@ -398,6 +399,105 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
   @override
   Widget build(BuildContext context) {
     if (MpShellScope.isDesktop(context)) return _desk();
+    return _movil();
+  }
+
+  // ── Celular (boceto 44, aprobado 26/11/2026) ────────────────────────────
+
+  Widget _movil() {
+    final q = _qDesk.trim().toLowerCase();
+    final lista = _filtrados.where((c) {
+      if (q.isEmpty) return true;
+      return '${c['company_name'] ?? ''} ${c['industry'] ?? ''} ${c['city'] ?? ''}'
+          .toLowerCase()
+          .contains(q);
+    }).toList();
+    final busquedas = _clients.fold<int>(
+        0, (t, c) => t + ((c['search_count'] as int?) ?? 0));
+    final filtros = [
+      (tr('Todos'), _count(null)),
+      (tr('Activos'), _count('active')),
+      (tr('En pausa'), _count('paused')),
+      (tr('Finalizados'), _count('finished')),
+    ];
+    return ColoredBox(
+      color: cpFondo,
+      child: CustomScrollView(
+        slivers: [
+          CupertinoSliverRefreshControl(onRefresh: _load),
+          SliverToBoxAdapter(
+            child: cpCabeceraMovil(
+              context,
+              tr('Mis clientes'),
+              acciones: [
+                cpCirculo(CupertinoIcons.add, _agregarCliente,
+                    etiqueta: tr('Agregar cliente'), fondo: cpInk),
+              ],
+            ),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+                18, 0, 18, MpBottomNav.totalHeight(context) + 16),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                Row(
+                  children: [
+                    Expanded(
+                        child: cpNumeroChico('${_count('active')}',
+                            tr('Activos'), const Color(0xFFDDF6EA))),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: cpNumeroChico('${_count('paused')}',
+                            tr('En pausa'), const Color(0xFFFFF4D6))),
+                    const SizedBox(width: 8),
+                    Expanded(
+                        child: cpNumeroChico('$busquedas', tr('Búsquedas'),
+                            const Color(0xFFE8F0FF))),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                hhBuscador(
+                  controller: _buscadorDesk,
+                  placeholder: tr('Buscar cliente…'),
+                  onChanged: (v) => setState(() => _qDesk = v),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 36,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: filtros.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (_, i) => cpFiltro(
+                        '${filtros[i].$1} ${filtros[i].$2}',
+                        _filter == i,
+                        () => setState(() => _filter = i)),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.all(40),
+                    child: Center(child: CupertinoActivityIndicator()),
+                  )
+                else ...[
+                  for (var i = 0; i < lista.length; i++) ...[
+                    _deskCliente(lista[i], i),
+                    const SizedBox(height: 12),
+                  ],
+                  SizedBox(height: 200, child: _deskSumar()),
+                ],
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Versión anterior de celular (se deja por si hay que volver atrás).
+  // ignore: unused_element
+  Widget _movilAnterior(BuildContext context) {
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: CupertinoPageScaffold(

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/ds/mp_nav.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
 import '../jobs_screen.dart';
@@ -37,7 +38,8 @@ class HeadhunterToolsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (MpShellScope.isDesktop(context)) return const _HhHerramientasDesk();
+    // Compu: columnas. Celular: una columna (boceto 50).
+    return _HhHerramientasDesk(movil: !MpShellScope.isDesktop(context));
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: Builder(
@@ -171,7 +173,8 @@ class HeadhunterToolsScreen extends StatelessWidget {
 // ── Compu (muestra aprobada 26/11/2026) ──────────────────────────────────────
 
 class _HhHerramientasDesk extends StatefulWidget {
-  const _HhHerramientasDesk();
+  const _HhHerramientasDesk({this.movil = false});
+  final bool movil;
 
   @override
   State<_HhHerramientasDesk> createState() => _HhHerramientasDeskState();
@@ -275,6 +278,8 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
               : g.$5.where((h) => _plano('${h.$2} ${h.$3} ${g.$1}').contains(q)).toList(),
         ),
     ].where((g) => g.$5.isNotEmpty).toList();
+
+    if (widget.movil) return _movil(visibles);
 
     return HhPagina(
       child: Column(
@@ -454,6 +459,153 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
                     () => _ir(const HeadhunterSettingsScreen()),
                     alto: 44),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Celular (boceto 50, aprobado 26/11/2026) ────────────────────────────
+  Widget _movil(
+      List<(String, String, Color, Color, List<(String, String, String, VoidCallback)>)>
+          visibles) {
+    return ColoredBox(
+      color: cpFondo,
+      child: ListView(
+        padding: EdgeInsets.fromLTRB(18, MediaQuery.paddingOf(context).top + 8,
+            18, MpBottomNav.totalHeight(context) + 16),
+        children: [
+          Text(tr('Herramientas'),
+              style: const TextStyle(
+                  fontFamily: MpTokens.serif,
+                  fontSize: 34,
+                  height: 1.05,
+                  letterSpacing: -0.6,
+                  color: cpInk)),
+          const SizedBox(height: 12),
+          hhBuscador(
+            controller: _buscador,
+            placeholder: tr('¿Qué querés hacer?'),
+            onChanged: (v) => setState(() => _q = v),
+          ),
+          if (_q.trim().isEmpty) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: cpTarjeta(poster: true, radio: 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      cpIcono('💰', fondo: const Color(0xFFE8F0FF), tam: 40),
+                      const SizedBox(width: 10),
+                      Text(tr('Tus comisiones'),
+                          style: const TextStyle(
+                              fontFamily: MpTokens.serif,
+                              fontSize: 21,
+                              color: cpInk)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  if (_cobrado != null)
+                    Row(
+                      children: [
+                        Expanded(
+                            child: cpNumeroChico(_usd(_cobrado!), tr('Cobrado'),
+                                const Color(0xFFDDF6EA))),
+                        const SizedBox(width: 8),
+                        Expanded(
+                            child: cpNumeroChico(_usd(_pendiente ?? 0),
+                                tr('Pendiente'), const Color(0xFFFFF4D6))),
+                      ],
+                    )
+                  else
+                    Text(
+                        tr('Cargá el fee de cada colocación y marcá lo que ya cobraste.'),
+                        style: const TextStyle(
+                            fontSize: 12.5, height: 1.4, color: cpTexto2)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            GestureDetector(
+              onTap: () => _ir(const HeadhunterPlanScreen()),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration:
+                    cpTarjeta(poster: true, color: cpAmarillo, radio: 22),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('⭐ ${tr('Plan Headhunter')}',
+                              style: const TextStyle(
+                                  fontFamily: MpTokens.serif,
+                                  fontSize: 20,
+                                  color: cpInk)),
+                          Text(
+                              '$kPrecioPlanHeadhunter ${tr('por mes')} · ${tr('cobro próximamente')}',
+                              style: const TextStyle(
+                                  fontSize: 12.5, color: Color(0xFF3A2A00))),
+                        ],
+                      ),
+                    ),
+                    cpPildora('${tr('Ver')} →',
+                        () => _ir(const HeadhunterPlanScreen()),
+                        lleno: true, alto: 38),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          if (visibles.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: cpTarjeta(),
+              child: Text(
+                tr('No encontramos herramientas con "{1}". Probá con otra palabra.',
+                    {'1': _q.trim()}),
+                style: const TextStyle(fontSize: 14, color: cpTexto2),
+              ),
+            )
+          else
+            for (final g in visibles) ...[
+              _grupo(g),
+              const SizedBox(height: 12),
+            ],
+          GestureDetector(
+            onTap: () => _ir(const HeadhunterSettingsScreen()),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: cpTarjeta(),
+              child: Row(
+                children: [
+                  const Text('⚙️', style: TextStyle(fontSize: 18)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr('Configuración'),
+                            style: const TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                                color: cpInk)),
+                        Text(tr('Privacidad, notificaciones, idioma y cerrar sesión'),
+                            style: const TextStyle(
+                                fontSize: 12.5, color: cpTexto2)),
+                      ],
+                    ),
+                  ),
+                  const Icon(CupertinoIcons.chevron_right,
+                      size: 15, color: Color(0xFF9AA1AD)),
+                ],
+              ),
             ),
           ),
         ],

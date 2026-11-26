@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../widgets/ds/mp_nav.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
@@ -462,6 +463,333 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
     );
   }
 
+  // ── Celular (boceto 44, aprobado 26/11/2026) ────────────────────────────
+
+  Widget _panelMovil() {
+    final h = DateTime.now().hour;
+    final saludo = h < 12
+        ? tr('Buen día')
+        : (h < 20 ? tr('Buenas tardes') : tr('Buenas noches'));
+    final nombre = _name.trim().split(RegExp(r'\s+')).first;
+    final recientes = (_busquedasDesk.isNotEmpty ? _busquedasDesk : _jobs)
+        .take(5)
+        .toList();
+    final top = MediaQuery.paddingOf(context).top;
+
+    Widget numero(String n, String t, Color fondo, {VoidCallback? onTap}) =>
+        GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: BoxDecoration(
+              color: fondo,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: cpInk, width: 1.5),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(n,
+                    style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 30,
+                        height: 1,
+                        color: cpInk)),
+                const SizedBox(height: 3),
+                Text(t,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: cpInk)),
+              ],
+            ),
+          ),
+        );
+
+    final ini = _name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((e) => e.isNotEmpty)
+        .take(2)
+        .map((e) => e[0].toUpperCase())
+        .join();
+
+    return ColoredBox(
+      color: cpFondo,
+      child: CustomScrollView(
+        slivers: [
+          CupertinoSliverRefreshControl(onRefresh: _load),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+                18, top + 8, 18, MpBottomNav.totalHeight(context) + 16),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => _irA(9),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE8F0FF),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: cpInk, width: 1.5),
+                        ),
+                        child: Text(ini.isEmpty ? '?' : ini,
+                            style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: MpTokens.primary)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(tr('Plan Headhunter'),
+                          style: const TextStyle(
+                              fontSize: 13.5, color: cpTexto2)),
+                    ),
+                    cpCirculo(CupertinoIcons.bell, () => _irA(3),
+                        etiqueta: tr('Alertas'), fondo: cpAmarillo),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: MpTokens.primary,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        nombre.isEmpty ? saludo : '$saludo, $nombre',
+                        style: const TextStyle(
+                          fontFamily: MpTokens.serif,
+                          fontSize: 30,
+                          height: 1.04,
+                          letterSpacing: -0.5,
+                          color: Color(0xFFFFFFFF),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(tr('Así vienen tus búsquedas hoy.'),
+                          style: const TextStyle(
+                              fontSize: 13.5, color: Color(0xE6FFFFFF))),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                              child: numero('$_activeJobs',
+                                  tr('búsquedas activas'), cpAmarillo,
+                                  onTap: () => _irA(6))),
+                          const SizedBox(width: 8),
+                          Expanded(
+                              child: numero('${_applications.length}',
+                                  tr('presentados'), cpVerde)),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                              child: numero('${_interviews.length}',
+                                  tr('entrevistas'), cpVioleta,
+                                  onTap: () => _push(
+                                      const HeadhunterInterviewsScreen()))),
+                          const SizedBox(width: 8),
+                          Expanded(
+                              child: numero('$_hired', tr('colocaciones'),
+                                  const Color(0xFFFFFFFF))),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(tr('Tus búsquedas'),
+                          style: const TextStyle(
+                              fontFamily: MpTokens.serif,
+                              fontSize: 24,
+                              color: cpInk)),
+                    ),
+                    GestureDetector(
+                      onTap: () => _irA(6),
+                      child: Text('${tr('Ver todas')} →',
+                          style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: MpTokens.primary)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                if (recientes.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: cpTarjeta(radio: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(tr('Todavía no publicaste vacantes'),
+                            style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: cpInk)),
+                        const SizedBox(height: 12),
+                        cpPildora('+ ${tr('Publicar búsqueda')}',
+                            () => _push(const HeadhunterPublishJobScreen()),
+                            lleno: true, alto: 42),
+                      ],
+                    ),
+                  )
+                else
+                  Container(
+                    decoration: cpTarjeta(radio: 20),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < recientes.length; i++)
+                          _filaBusquedaMovil(recientes[i], i),
+                      ],
+                    ),
+                  ),
+                if (_hayColocaciones) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: cpTarjeta(radio: 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(tr('Tus comisiones'),
+                            style: const TextStyle(
+                                fontFamily: MpTokens.serif,
+                                fontSize: 21,
+                                color: cpInk)),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                                child: cpNumeroChico(_usd(_cobrado),
+                                    tr('Cobrado'), const Color(0xFFDDF6EA))),
+                            const SizedBox(width: 8),
+                            Expanded(
+                                child: cpNumeroChico(
+                                    _usd(_pendiente),
+                                    tr('Pendiente de cobro'),
+                                    const Color(0xFFFFF4D6))),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                HhTarjetaPlan(
+                    onVer: () => _push(const HeadhunterPlanScreen())),
+                const SizedBox(height: 14),
+                GridView.count(
+                  crossAxisCount: 2,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  childAspectRatio: 1.7,
+                  children: [
+                    _atajo('➕', tr('Publicar búsqueda'), const Color(0xFFFFF4D6),
+                        () => _push(const HeadhunterPublishJobScreen())),
+                    _atajo('📅', tr('Ver agenda'), const Color(0xFFEDE7FF),
+                        () => _push(const HeadhunterInterviewsScreen())),
+                    _atajo('📊', tr('Ver métricas'), const Color(0xFFDDF6EA),
+                        () => _push(const HeadhunterAnalyticsScreen())),
+                    _atajo('👥', tr('Ver talento'), const Color(0xFFE8F0FF),
+                        () => _irA(2)),
+                  ],
+                ),
+              ]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filaBusquedaMovil(Map<String, dynamic> j, int i) {
+    const emojis = ['💼', '💻', '📈', '🧾', '📦'];
+    const fondos = [
+      Color(0xFFFFF4D6),
+      Color(0xFFE8F0FF),
+      Color(0xFFEDE7FF),
+      Color(0xFFFFE4DA),
+      Color(0xFFDDF6EA),
+    ];
+    final titulo = j['title']?.toString().trim().isNotEmpty == true
+        ? j['title'].toString()
+        : tr('Búsqueda sin título');
+    final cliente = (j['client_name'] ?? '').toString().trim();
+    final estado = hhEstadoBusqueda(j['search_status'] as String?, tr);
+    final avance = ((j['progress'] as num?) ?? 0).toDouble();
+    return GestureDetector(
+      onTap: () => _push(HeadhunterBusquedaDetalleScreen(job: j)),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          border: i == 0
+              ? null
+              : const Border(top: BorderSide(color: Color(0xFFEEF0F3))),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: fondos[i % fondos.length],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(emojis[i % emojis.length],
+                  style: const TextStyle(fontSize: 19)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(titulo,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontFamily: MpTokens.serif,
+                          fontSize: 17.5,
+                          color: cpInk)),
+                  if (cliente.isNotEmpty)
+                    Text(cliente,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 12, color: Color(0xFF6B7585))),
+                  const SizedBox(height: 5),
+                  hhBarra(avance),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            hhChip(estado.$1, estado.$2, estado.$3),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _atajo(String emoji, String t, Color fondo, VoidCallback onTap) => cpClic(
         onTap: onTap,
         child: Container(
@@ -597,6 +925,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
             )
           : _panelDesk();
     }
+    if (!_loading) return _panelMovil();
     final wide = mpIsWide(context);
 
     return MpSurface(
