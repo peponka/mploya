@@ -2,6 +2,8 @@ import 'dart:math';
 import '../utils/user_columns.dart';
 import '../utils/headhunter_candidate_privacy.dart';
 import 'package:flutter/cupertino.dart';
+import '../widgets/ds/mp_nav.dart';
+import '../widgets/candidato/cand_pagina.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemMouseCursors;
@@ -230,14 +232,30 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   // tiempo. Con notificaciones reales las muestra; si no hay, usa el estado
   // vacio honesto compartido con Headhunter.
   Widget _buildMobileAlerts(BuildContext context) {
+    // Boceto 51: fondo cálido y, si se abrió encima de otra pantalla,
+    // la barra con el botón redondo de volver.
+    final pushed = Navigator.of(context).canPop();
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FB),
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 100),
-          children: [_alertsPanel(context, webMode: false)],
-        ),
+      backgroundColor: const Color(0xFFF7F7F4),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (pushed)
+            cpBarraInterna(context, tr('Alertas'))
+          else
+            SizedBox(height: MediaQuery.paddingOf(context).top),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                    14, 8, 14, MpBottomNav.totalHeight(context) + 16),
+                children: [_alertsPanel(context, webMode: false)],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
