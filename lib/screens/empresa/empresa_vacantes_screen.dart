@@ -181,8 +181,8 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                         ] else if (MpShellScope.isDesktop(context)) ...[
                           // Escritorio: resumen, barra con filtro +
                           // búsqueda + orden, y la grilla de afiches.
-                          _resumenDesk(),
-                          const SizedBox(height: 24),
+                          // Una sola barra: los filtros ya muestran cuántas
+                          // activas y pausadas hay; al lado, las postulaciones.
                           Row(
                             children: [
                               MpSegmentedFilter(
@@ -190,6 +190,8 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                                 selectedIndex: _filtro,
                                 onChanged: (i) => setState(() => _filtro = i),
                               ),
+                              const SizedBox(width: 12),
+                              _chipPostulaciones(),
                               const Spacer(),
                               SizedBox(width: 300, child: _buscadorDesk()),
                               const SizedBox(width: 12),
@@ -544,56 +546,39 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
 
   // ── Escritorio (muestra v2 aprobada 26/11/2026) ───────────────────────────
 
-  /// Resumen arriba a la derecha: activas, pausadas y postulaciones.
-  Widget _resumenDesk() {
-    Widget chip(String valor, String etiqueta) => Container(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
-          decoration: BoxDecoration(
-            color: MpTokens.lightCard,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: MpTokens.lightBorder),
+  /// Postulaciones totales, al lado de los filtros.
+  Widget _chipPostulaciones() {
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: MpTokens.lightCard,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            _data.conteoNoDisponible ? '—' : '${_data.candidatos}',
+            style: const TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 24,
+              height: 1,
+              color: MpTokens.ink,
+            ),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                valor,
-                style: const TextStyle(
-                  fontFamily: MpTokens.serif,
-                  fontSize: 30,
-                  height: 1,
-                  color: MpTokens.ink,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                etiqueta,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  color: MpTokens.lightTextSecondary,
-                ),
-              ),
-            ],
+          const SizedBox(width: 8),
+          Text(
+            tr('postulaciones'),
+            style: const TextStyle(
+              fontSize: 13.5,
+              color: MpTokens.lightTextSecondary,
+            ),
           ),
-        );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        const Spacer(),
-        if (_data.soportaEstados) ...[
-          chip('${_data.activas}', tr('activas')),
-          const SizedBox(width: 10),
-          chip('${_data.pausadas}', tr('pausadas')),
-        ] else
-          chip('${_data.total}', tr('vacantes')),
-        const SizedBox(width: 10),
-        chip(
-          _data.conteoNoDisponible ? '—' : '${_data.candidatos}',
-          tr('postulaciones'),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
