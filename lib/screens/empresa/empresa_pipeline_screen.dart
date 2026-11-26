@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import '../../widgets/candidato/cand_pagina.dart';
+import '../../widgets/ds/mp_nav.dart';
 import 'package:flutter/services.dart' show SystemMouseCursors;
 import '../../widgets/ds/adaptive_sheet.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -381,6 +383,9 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     if (MpShellScope.isDesktop(context) && !_loading && _data.total > 0) {
       return MpSurface(style: MpSurfaceStyle.light, child: _escritorio());
     }
+    if (!MpShellScope.isDesktop(context) && !_loading) {
+      return MpSurface(style: MpSurfaceStyle.light, child: _movil(visibles));
+    }
 
     return MpSurface(
       style: MpSurfaceStyle.light,
@@ -424,6 +429,245 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                   ],
                 ],
               ),
+      ),
+    );
+  }
+
+  // ── Celular (boceto 43, aprobado 26/11/2026) ────────────────────────────
+
+  Widget _movil(List<CandidatoPipeline> visibles) {
+    return ColoredBox(
+      color: cpFondo,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        slivers: [
+          CupertinoSliverRefreshControl(onRefresh: _load),
+          SliverToBoxAdapter(
+            child: cpCabeceraMovil(
+              context,
+              tr('Candidatos'),
+              antes: Navigator.of(context).canPop()
+                  ? cpCirculo(CupertinoIcons.chevron_back,
+                      () => Navigator.of(context).maybePop(),
+                      etiqueta: tr('Volver'))
+                  : null,
+              acciones: const [EmpresaHeaderActions()],
+            ),
+          ),
+          if (_data.total == 0)
+            SliverFillRemaining(hasScrollBody: false, child: _vacio())
+          else ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+                child: Row(
+                  children: [
+                    Flexible(child: _filtroVacantePill()),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: const Color(0xFFD6DAE1)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(CupertinoIcons.search,
+                          size: 16, color: MpTokens.lightTextTertiary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: CupertinoTextField(
+                          controller: _buscador,
+                          placeholder: tr('Buscar por nombre, puesto o vacante…'),
+                          placeholderStyle: const TextStyle(
+                              fontSize: 14, color: MpTokens.lightTextTertiary),
+                          style: const TextStyle(fontSize: 14, color: cpInk),
+                          decoration: null,
+                          padding: EdgeInsets.zero,
+                          onChanged: (v) => setState(() => _query = v),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height: 36,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  children: [
+                    cpFiltro('${tr('Todos')} ${_data.total}', _filtro == null,
+                        () => setState(() => _filtro = null)),
+                    for (final e in EtapaPipeline.values) ...[
+                      const SizedBox(width: 8),
+                      cpFiltro('${e.etiqueta} ${_data.de(e).length}',
+                          _filtro == e, () => setState(() => _filtro = e)),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 14)),
+            if (visibles.isEmpty)
+              SliverToBoxAdapter(child: _sinResultados())
+            else
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                    18, 0, 18, MpBottomNav.totalHeight(context) + 16),
+                sliver: SliverList.separated(
+                  itemCount: visibles.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, i) => _tarjetaMovil(visibles[i]),
+                ),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _tarjetaMovil(CandidatoPipeline c) {
+    final confidencial = _esConfidencial(c);
+    final nombre = _nombre(c);
+    final color = _colorEtapa[c.etapa] ?? const Color(0xFFE8F0FF);
+    final foto = (c.usuario.avatarUrl?.isNotEmpty ?? false) && !confidencial;
+    final video = (c.usuario.videoUrl ?? '').trim().isNotEmpty && !confidencial;
+    return GestureDetector(
+      onTap: () => _acciones(c),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: MpTokens.lightBorder),
+        ),
+        child: Row(
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 54,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: cpInk, width: 1.5),
+                    image: foto
+                        ? DecorationImage(
+                            image: NetworkImage(c.usuario.avatarUrl!),
+                            fit: BoxFit.cover)
+                        : null,
+                  ),
+                  child: foto
+                      ? null
+                      : Text(
+                          confidencial ? '🔒' : _iniciales(nombre),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            color: cpInk,
+                          ),
+                        ),
+                ),
+                if (video)
+                  Positioned(
+                    right: -5,
+                    bottom: -5,
+                    child: Container(
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: cpInk,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: const Color(0xFFFFFFFF), width: 2),
+                      ),
+                      child: const Icon(CupertinoIcons.play_fill,
+                          size: 10, color: Color(0xFFFFFFFF)),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    nombre,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 19,
+                      height: 1.08,
+                      color: cpInk,
+                    ),
+                  ),
+                  if (c.usuario.headline.isNotEmpty && !confidencial)
+                    Text(
+                      c.usuario.headline,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 12.5, color: Color(0xFF6B7585)),
+                    ),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.35),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          c.etapa.etiqueta,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: cpInk,
+                          ),
+                        ),
+                      ),
+                      if (c.vacante != null) ...[
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            c.vacante!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 11.5, color: Color(0xFF6B7585)),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            cpPildora('${tr('Mover')} ›', () => _moverEtapa(c, nombre),
+                alto: 34),
+          ],
+        ),
       ),
     );
   }

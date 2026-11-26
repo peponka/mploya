@@ -1096,12 +1096,12 @@ class _EmpresaTalentFeedScreenState
         onTap: _openJobSelector,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          constraints: const BoxConstraints(maxWidth: 124),
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+          // Boceto 43: píldora blanca con texto tinta.
+          constraints: const BoxConstraints(maxWidth: 170),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: const Color(0x52000000),
+            color: const Color(0xFFFFFFFF),
             borderRadius: BorderRadius.circular(MpTokens.radiusPill),
-            border: Border.all(color: const Color(0x33FFFFFF)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1111,7 +1111,7 @@ class _EmpresaTalentFeedScreenState
                     ? CupertinoIcons.sparkles
                     : CupertinoIcons.briefcase_fill,
                 size: 13,
-                color: MpTokens.sky,
+                color: const Color(0xFF0B1220),
               ),
               const SizedBox(width: 5),
               Flexible(
@@ -1120,8 +1120,9 @@ class _EmpresaTalentFeedScreenState
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MpTokens.micro.copyWith(
-                    color: const Color(0xFFFFFFFF),
-                    fontSize: 12.5,
+                    color: const Color(0xFF0B1220),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -1129,7 +1130,7 @@ class _EmpresaTalentFeedScreenState
               const Icon(
                 CupertinoIcons.chevron_down,
                 size: 11,
-                color: Color(0xFFFFFFFF),
+                color: Color(0xFF0B1220),
               ),
             ],
           ),
