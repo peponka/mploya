@@ -1341,8 +1341,11 @@ class _DesktopContentViewport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fullBleed =
-        currentIndex == 0 || screens[currentIndex] is ExploreScreen;
+    // Talento (índice 0) ya no va de borde a borde en la compu: su diseño
+    // nuevo (26/11/2026) va en la misma columna centrada que el resto.
+    final actual = screens[currentIndex];
+    final fullBleed = actual is ExploreScreen ||
+        (currentIndex == 0 && actual is! EmpresaTalentFeedScreen);
 
     // Sin tarjeta envolvente ni bordes de 32 px: cada pantalla se dibuja
     // sobre el fondo de la página con el mismo margen que el encabezado.

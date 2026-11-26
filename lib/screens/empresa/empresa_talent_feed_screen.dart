@@ -461,7 +461,10 @@ class _EmpresaTalentFeedScreenState
       },
       child: Focus(
         autofocus: true,
-        child: Column(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+              MpTokens.screenPadding, 0, MpTokens.screenPadding, 16),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _deskToolbar(),
@@ -559,7 +562,7 @@ class _EmpresaTalentFeedScreenState
                         child: Align(
                           alignment: Alignment.topLeft,
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 560),
+                            constraints: const BoxConstraints(maxWidth: 640),
                             child: current == null
                                 ? const SizedBox.shrink()
                                 : TalentCandidatePanel(
@@ -583,6 +586,7 @@ class _EmpresaTalentFeedScreenState
               ),
             ),
           ],
+        ),
         ),
       ),
     );
