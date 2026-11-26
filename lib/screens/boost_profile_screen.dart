@@ -7,6 +7,9 @@ import '../theme/app_theme.dart';
 import '../services/profile_view_service.dart';
 import '../services/my_profile_service.dart';
 import '../l10n/tr.dart';
+import '../theme/mploya_tokens.dart';
+import '../widgets/candidato/cand_pagina.dart';
+import '../widgets/candidato/cand_ui.dart' show candFormatoDe, CandFormato;
 
 class BoostProfileScreen extends ConsumerStatefulWidget {
   /// Las empresas pagan un poco más (mayor valor: un buen candidato vale miles).
@@ -161,8 +164,496 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
     );
   }
 
+  // ── Compu del candidato (muestra aprobada 26/11/2026) ───────────────────
+
+  late final Future<Map<String, dynamic>?> _yo = loadMyProfile();
+
+  Widget _desk(BuildContext context) {
+    final planes = [
+      (
+        '📍', const Color(0xFF3E8EE8), const Color(0x4DFFFFFF), tr('Boost Local'), tr('1 semana'),
+        tr('Destacate en tu ciudad. Ideal para trabajos presenciales.'),
+        [tr('Arriba en el feed de tu ciudad'), tr('Insignia de destacado')],
+        tr('Elegir Local'), false,
+      ),
+      (
+        '🏠', const Color(0xFF7FE0B6), const Color(0x59FFFFFF), tr('Boost Remoto'), tr('2 semanas'),
+        tr('Alcance nacional para trabajos remotos u oficinas de IT.'),
+        [tr('Arriba en el feed de todo el país'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
+        tr('Elegir Remoto'), true,
+      ),
+      (
+        '🌎', const Color(0xFFB9A7FF), const Color(0x59FFFFFF), tr('Boost Passport'), tr('1 mes'),
+        tr('Alcance global. Te ven empresas de cualquier país.'),
+        [tr('Arriba en el feed de todos los países'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
+        tr('Elegir Passport'), false,
+      ),
+    ];
+
+    return CandPaginaCompu(
+      titulo: tr('Boost'),
+      anchoMax: 1304,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _deskHero(),
+          if (_daysLeft != null) ...[
+            const SizedBox(height: 24),
+            _buildBoostResultsCard(context),
+          ],
+          const SizedBox(height: 36),
+          Text(
+            tr('Elegí tu Boost'),
+            style: const TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 34,
+              letterSpacing: -0.6,
+              color: cpInk,
+            ),
+          ),
+          const SizedBox(height: 16),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < planes.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 20),
+                  Expanded(child: _deskPlan(planes[i])),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
+          Text(
+            tr('Los Boosts se activan cuando habilitemos los pagos en Mploya. Te avisamos apenas estén.'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 14, color: cpTexto2),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _deskHero() {
+    Widget paso(String n, String t) => Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 18, 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: cpInk, width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: cpInk,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  n,
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 16,
+                    color: Color(0xFFFFFFFF),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                t,
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: cpInk,
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(40, 36, 40, 36),
+      decoration: cpTarjeta(poster: true, color: cpAmarillo, radio: 30),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: cpInk,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '🚀 ${tr('Boost tu perfil')}',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFFFFFFF),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  tr('Que las empresas te vean primero'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 52,
+                    height: 1.02,
+                    letterSpacing: -1.2,
+                    color: cpInk,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Text(
+                    tr('Durante unos días tu perfil aparece arriba de todo cuando las empresas buscan talento.'),
+                    style: const TextStyle(
+                        fontSize: 17, height: 1.5, color: Color(0xFF3A2A00)),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    paso('1', tr('Elegí hasta dónde')),
+                    paso('2', tr('Aparecés primero')),
+                    paso('3', tr('Mirá las vistas que sumaste')),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 32),
+          SizedBox(
+            width: 390,
+            child: Transform.rotate(
+              angle: 0.035,
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: cpTarjeta(poster: true, radio: 22),
+                child: FutureBuilder<Map<String, dynamic>?>(
+                  future: _yo,
+                  builder: (context, snap) {
+                    final nombre = snap.data?['name']?.toString() ?? '';
+                    final headline = snap.data?['headline']?.toString() ?? '';
+                    final ini = nombre
+                        .trim()
+                        .split(RegExp(r'\s+'))
+                        .where((s) => s.isNotEmpty)
+                        .take(2)
+                        .map((s) => s[0].toUpperCase())
+                        .join();
+                    Widget fantasma() => Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFEDEEF1),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                      width: 110,
+                                      height: 10,
+                                      decoration: BoxDecoration(
+                                          color: const Color(0xFFE3E5E9),
+                                          borderRadius:
+                                              BorderRadius.circular(5))),
+                                  const SizedBox(height: 7),
+                                  Container(
+                                      width: 70,
+                                      height: 8,
+                                      decoration: BoxDecoration(
+                                          color: const Color(0xFFEDEEF1),
+                                          borderRadius:
+                                              BorderRadius.circular(4))),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 2, 8, 10),
+                          child: Text(
+                            tr('Así te ven las empresas'),
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: cpTexto2,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF4D6),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: cpInk, width: 1.5),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 40,
+                                height: 40,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE8F0FF),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: cpInk, width: 1.5),
+                                ),
+                                child: Text(
+                                  ini.isEmpty ? '·' : ini,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: cpInk,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      nombre.isEmpty ? tr('Vos') : nombre,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: cpInk,
+                                      ),
+                                    ),
+                                    if (headline.trim().isNotEmpty)
+                                      Text(
+                                        headline,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                            fontSize: 12.5, color: cpTexto2),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 9, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: cpInk,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  '★ ${tr('Destacado')}',
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: cpAmarillo,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        fantasma(),
+                        fantasma(),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _deskPlan(
+    (String, Color, Color, String, String, String, List<String>, String, bool) p,
+  ) {
+    final destacado = p.$9;
+    return Container(
+      decoration: cpTarjeta(poster: destacado, radio: 24),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 170,
+            color: p.$2,
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                Positioned(
+                  right: 10,
+                  bottom: -40,
+                  child: Transform.rotate(
+                    angle: 0.25,
+                    child: Container(
+                      width: 70,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        color: p.$3,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(left: 20, top: 20, child: cpIcono(p.$1, tam: 54)),
+                Positioned(
+                  right: 18,
+                  top: 18,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 11, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFFFFF),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          p.$5,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: cpInk,
+                          ),
+                        ),
+                      ),
+                      if (destacado) ...[
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: cpInk,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            tr('Recomendado'),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFFFFFFF),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Positioned(
+                  left: 20,
+                  bottom: 22,
+                  child: Text(
+                    p.$4,
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 34,
+                      letterSpacing: -0.6,
+                      color: cpInk,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    p.$6,
+                    style: const TextStyle(
+                        fontSize: 15, height: 1.45, color: cpTexto2),
+                  ),
+                  const SizedBox(height: 18),
+                  for (final b in p.$7)
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      decoration: const BoxDecoration(
+                        border: Border(
+                            top: BorderSide(color: Color(0xFFEDEEF1))),
+                      ),
+                      child: Text(
+                        '✓ $b',
+                        style: const TextStyle(fontSize: 14.5, color: cpInk),
+                      ),
+                    ),
+                  const Spacer(),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Text(
+                        tr('Precio'),
+                        style: const TextStyle(
+                          fontFamily: MpTokens.serif,
+                          fontSize: 26,
+                          color: cpInk,
+                        ),
+                      ),
+                      const Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEDE7FF),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          tr('Próximamente'),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF6D28D9),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  cpPildora('${p.$8} →', _processPayment,
+                      lleno: destacado, alto: 50),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (!widget.isCompany && candFormatoDe(context) == CandFormato.desktop) {
+      return _desk(context);
+    }
     // userAsync available via ref.watch(currentUserProvider) for future use
     
     // Tiers Fase 10: Local / Remote / Passport.
