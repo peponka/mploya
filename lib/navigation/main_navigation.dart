@@ -1690,6 +1690,18 @@ class _CrearMenu extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (!alineadoArriba)
+            Center(
+              child: Container(
+                width: 40,
+                height: 5,
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD6DAE1),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+            ),
           Text(
             tr('¿Qué querés crear?'),
             style: const TextStyle(
@@ -1734,11 +1746,13 @@ class _CrearMenu extends StatelessWidget {
 
     return SafeArea(
       child: Align(
-        alignment: alineadoArriba ? Alignment.topRight : Alignment.center,
+        // Celular: sube desde abajo como una hoja (boceto 45).
+        alignment:
+            alineadoArriba ? Alignment.topRight : Alignment.bottomCenter,
         child: Padding(
           padding: alineadoArriba
               ? const EdgeInsets.only(top: 76, right: 84)
-              : const EdgeInsets.all(16),
+              : const EdgeInsets.fromLTRB(10, 0, 10, 10),
           child: DefaultTextStyle(
             style: const TextStyle(
               fontFamily: 'Inter',

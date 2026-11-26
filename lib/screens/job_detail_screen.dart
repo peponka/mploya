@@ -1206,12 +1206,14 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
   // ───────────────────────────────────────────────────────────────────────────
   // MOBILE LAYOUT (Ancho <= 800px)
   // ───────────────────────────────────────────────────────────────────────────
+  // ── Celular del candidato (boceto 45, aprobado 26/11/2026) ─────────────
   Widget _buildMobileLayout(BuildContext context, Map<String, String?> parsed) {
     final title = job['title']?.toString() ?? tr('Oferta');
-    final companyName =
-        (job['users'] as Map<String, dynamic>?)?['name']?.toString() ??
+    final empresaMap = job['users'] as Map<String, dynamic>?;
+    final companyName = empresaMap?['name']?.toString() ??
         job['company_name']?.toString() ??
         tr('Empresa');
+    final logo = empresaMap?['avatar_url']?.toString();
     final salary =
         (job['salary_range']?.toString() ?? job['salary']?.toString() ?? '')
             .trim();
@@ -1224,194 +1226,289 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     final tags = (job['tags'] is List)
         ? (job['tags'] as List).map((t) => t.toString()).toList()
         : <String>[];
+    final color = _poster[(title.hashCode & 0x7fffffff) % _poster.length];
+    final about = (parsed['about'] ?? '').trim();
+    final top = MediaQuery.of(context).padding.top;
+
+    Widget circulo(IconData icon, VoidCallback? onTap, String etiqueta) =>
+        Semantics(
+          button: true,
+          label: etiqueta,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFFFF),
+                shape: BoxShape.circle,
+                border: Border.all(color: _ink, width: 1.5),
+              ),
+              child: Icon(icon, size: 17, color: _ink),
+            ),
+          ),
+        );
+
+    Widget dato(String etiqueta, String valor, Color fondo) => Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          decoration: BoxDecoration(
+            color: fondo,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                etiqueta,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: _txt2,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                valor,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: _ink,
+                ),
+              ),
+            ],
+          ),
+        );
+
+    final datos = <Widget>[
+      if (salary.isNotEmpty)
+        dato(tr('Salario'), salary, const Color(0xFFFFF4D6)),
+      if (modality != null && modality.isNotEmpty)
+        dato(tr('Modalidad'), modality, const Color(0xFFE8F0FF)),
+      if (location.isNotEmpty)
+        dato(tr('Ubicación'), location, const Color(0xFFDDF6EA)),
+      if (seniority.isNotEmpty)
+        dato(tr('Experiencia'), seniority, const Color(0xFFEDE7FF)),
+    ];
+
+    Widget titulo(String t) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            t,
+            style: const TextStyle(
+              fontFamily: 'Tinos',
+              fontSize: 22,
+              letterSpacing: -0.3,
+              color: _ink,
+            ),
+          ),
+        );
 
     return Column(
       children: [
-        // ── Custom Dark Header ──
-        Container(
-          color: const Color(0xFF22211F),
-          padding: EdgeInsets.only(
-            top: MediaQuery.of(context).padding.top + 8,
-            bottom: 16,
-          ),
-          child: Row(
-            children: [
-              const SizedBox(width: 8),
-              CupertinoButton(
-                padding: EdgeInsets.zero,
-                onPressed: () => Navigator.of(context).pop(),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    CupertinoIcons.chevron_back,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: Text(
-                    tr('Vacante'),
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-              _headerAction(
-                icon: _saved
-                    ? CupertinoIcons.bookmark_fill
-                    : CupertinoIcons.bookmark,
-                tooltip: _saved ? tr('Vacante guardada') : 'Guardar vacante',
-                onPressed: widget.onToggleSaved == null ? null : _toggleSaved,
-              ),
-              _headerAction(
-                icon: CupertinoIcons.share,
-                tooltip: tr('Compartir vacante'),
-                onPressed: () => Share.share(
-                  tr('Mirá esta oferta de empleo en Mploya: {1} en {2}', {'1': title, '2': companyName}),
-                ),
-              ),
-              const SizedBox(width: 8),
-            ],
-          ),
-        ),
-
-        // ── Scrollable Content ──
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+            padding: EdgeInsets.zero,
             physics: const BouncingScrollPhysics(),
             children: [
-              // ── Video Hero ──
-              if (_companyVideoUrl != null) ...[
-                _buildVideoHero(context, _companyVideoUrl!),
-                const SizedBox(height: 24),
-              ],
-
-              // ── Employer, title & compensation ──
-              Text(
-                companyName,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF1F5ED9),
-                  fontWeight: FontWeight.w700,
+              Container(
+                color: color,
+                padding: EdgeInsets.fromLTRB(18, top + 8, 18, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        circulo(CupertinoIcons.chevron_back,
+                            () => Navigator.of(context).pop(), tr('Volver')),
+                        const Spacer(),
+                        if (widget.onToggleSaved != null) ...[
+                          circulo(
+                            _saved
+                                ? CupertinoIcons.bookmark_fill
+                                : CupertinoIcons.bookmark,
+                            _toggleSaved,
+                            _saved ? tr('Vacante guardada') : tr('Guardar vacante'),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        circulo(
+                          CupertinoIcons.share,
+                          () => Share.share(
+                            tr('Mirá esta oferta de empleo en Mploya: {1} en {2}',
+                                {'1': title, '2': companyName}),
+                          ),
+                          tr('Compartir vacante'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    GestureDetector(
+                      onTap: _abrirEmpresa,
+                      child: Row(
+                        children: [
+                          _logoEmpresa(companyName, logo, 36,
+                              const Color(0xFFFFFFFF)),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              companyName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: _ink,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontFamily: 'Tinos',
+                        fontSize: 34,
+                        height: 1.02,
+                        letterSpacing: -0.6,
+                        color: _ink,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 5),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF22211F),
-                  height: 1.14,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (_companyVideoUrl != null) ...[
+                      _buildVideoHero(context, _companyVideoUrl!),
+                      const SizedBox(height: 18),
+                    ],
+                    if (datos.isNotEmpty) ...[
+                      LayoutBuilder(
+                        builder: (context, c) {
+                          final w = (c.maxWidth - 10) / 2;
+                          return Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              for (final d in datos)
+                                SizedBox(
+                                  width: datos.length == 1 ? c.maxWidth : w,
+                                  child: d,
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+                    if (tags.isNotEmpty) ...[
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          for (final t in tags.take(8))
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEDE7FF),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                t,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF5B21B6),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+                    if (about.isNotEmpty) ...[
+                      titulo(tr('Sobre el rol')),
+                      Text(
+                        about,
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          height: 1.55,
+                          color: _txt2,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
+                    if (parsed['techStack'] != null &&
+                        parsed['techStack']!.isNotEmpty) ...[
+                      _buildTechStackBlock(parsed['techStack']!),
+                      const SizedBox(height: 20),
+                    ],
+                    if (_lat != null && _lng != null) ...[
+                      titulo(tr('Ubicación')),
+                      _buildMap(context, location),
+                      const SizedBox(height: 12),
+                    ],
+                  ],
                 ),
               ),
-              if (salary.isNotEmpty) ...[
-                const SizedBox(height: 7),
-                Text(
-                  salary,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    color: Color(0xFF3B6D11),
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-
-              // ── Chips ──
-              _buildChips(context, location, tags, modality: modality),
-              const SizedBox(height: 20),
-
-              // ── Actual job facts only ──
-              if (location.isNotEmpty ||
-                  modality != null ||
-                  seniority.isNotEmpty) ...[
-                _buildMobileFacts(
-                  location: location,
-                  modality: modality,
-                  seniority: seniority,
-                ),
-                const SizedBox(height: 24),
-              ],
-
-              // ── Description ──
-              if (parsed['about'] != null && parsed['about']!.isNotEmpty) ...[
-                Text(
-                  tr('Sobre el rol'),
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF22211F),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  parsed['about']!,
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    height: 1.5,
-                    color: Color(0xFF6C6C70),
-                  ),
-                ),
-                const SizedBox(height: 24),
-              ],
-
-              // ── Tech Stack ──
-              if (parsed['techStack'] != null &&
-                  parsed['techStack']!.isNotEmpty) ...[
-                _buildTechStackBlock(parsed['techStack']!),
-                const SizedBox(height: 24),
-              ],
-
-              // ── Map ──
-              if (_lat != null && _lng != null) ...[
-                Text(
-                  tr('Ubicación'),
-                  style: TextStyle(
-                    fontFamily: 'Georgia',
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF22211F),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                _buildMap(context, location),
-                const SizedBox(height: 32),
-              ],
             ],
           ),
         ),
-
         // Sólo se muestra si este acceso puede realizar una postulación real.
-        // Así no aparece un botón apagado en enlaces informativos (por ejemplo,
-        // al recorrer vacantes desde el perfil público de una empresa).
         if (widget.onApply != null || _applied)
           Container(
             padding: EdgeInsets.fromLTRB(
-              20,
+              18,
               12,
-              20,
+              18,
               MediaQuery.of(context).padding.bottom + 12,
             ),
             decoration: const BoxDecoration(
-              color: Color(0xFFFAF8F5),
-              border: Border(
-                top: BorderSide(color: Color(0xFFE2DFD5), width: 0.5),
-              ),
+              color: Color(0xFFF7F7F4),
+              border: Border(top: BorderSide(color: Color(0xFFE2E5EA))),
             ),
-            child: _buildGoldCTA(context),
+            child: _ctaMovil(),
           ),
       ],
+    );
+  }
+
+  Widget _ctaMovil() {
+    final habilitado = !_applied && !_applying && widget.onApply != null;
+    return GestureDetector(
+      onTap: habilitado ? _postularse : null,
+      child: Container(
+        height: 52,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: _applied ? const Color(0xFFEEF0F3) : const Color(0xFFFFC93C),
+          borderRadius: BorderRadius.circular(999),
+          border: _applied ? null : Border.all(color: _ink, width: 1.5),
+          boxShadow: _applied
+              ? null
+              : const [BoxShadow(color: _ink, offset: Offset(0, 4))],
+        ),
+        child: _applying
+            ? const CupertinoActivityIndicator()
+            : Text(
+                _applied
+                    ? '✓ ${tr('Postulación enviada')}'
+                    : '🎥 ${tr('Postularme con mi video')}',
+                style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w700,
+                  color: _applied ? _txt2 : _ink,
+                ),
+              ),
+      ),
     );
   }
 
