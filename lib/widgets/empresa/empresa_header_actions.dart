@@ -42,19 +42,35 @@ class EmpresaHeaderActions extends StatelessWidget {
           builder: (context, unread, _) => Stack(
             clipBehavior: Clip.none,
             children: [
-              MpIconButton(
-                icon: CupertinoIcons.bell,
-                onPressed: () => requestEmpresaTabNotifier.value = _kAlertas,
+              Semantics(
+                button: true,
+                label: tr('Alertas'),
+                child: GestureDetector(
+                  onTap: () => requestEmpresaTabNotifier.value = _kAlertas,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFFFFF),
+                      shape: BoxShape.circle,
+                      border:
+                          Border.all(color: const Color(0xFF0B1220), width: 1.5),
+                    ),
+                    child: const Icon(CupertinoIcons.bell,
+                        size: 17, color: Color(0xFF0B1220)),
+                  ),
+                ),
               ),
               if (unread > 0)
                 Positioned(
-                  top: 6,
-                  right: 7,
+                  top: 2,
+                  right: 2,
                   child: Container(
                     width: 9,
                     height: 9,
                     decoration: BoxDecoration(
-                      color: MpTokens.danger,
+                      color: const Color(0xFFF26B3A),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: const Color(0xFFFFFFFF),
@@ -70,17 +86,23 @@ class EmpresaHeaderActions extends StatelessWidget {
         GestureDetector(
           onTap: () => showEmpresaHub(context),
           behavior: HitTestBehavior.opaque,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              gradient: MpTokens.brandGradient,
-              borderRadius: BorderRadius.circular(MpTokens.radiusMD),
-            ),
-            child: const Icon(
-              CupertinoIcons.building_2_fill,
-              size: 19,
-              color: Color(0xFFFFFFFF),
+          // "Tu empresa" (boceto 48): cuadrado amarillo con borde tinta.
+          child: Semantics(
+            button: true,
+            label: tr('Tu empresa'),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFC93C),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFF0B1220), width: 1.5),
+              ),
+              child: const Icon(
+                CupertinoIcons.building_2_fill,
+                size: 18,
+                color: Color(0xFF0B1220),
+              ),
             ),
           ),
         ),

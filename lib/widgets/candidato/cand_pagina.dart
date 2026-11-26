@@ -247,3 +247,157 @@ Widget cpIcono(String emoji, {Color fondo = const Color(0xFFFFFFFF), double tam 
       ),
       child: Text(emoji, style: TextStyle(fontSize: tam * 0.44)),
     );
+
+// ── Celular (bocetos 40–77, aprobados 26/11/2026) ──────────────────────────
+
+/// Botón redondo con borde tinta (atrás, buscar, configuración…).
+Widget cpCirculo(IconData icono, VoidCallback? onTap,
+        {String? etiqueta, Color? fondo, double tam = 40}) =>
+    Semantics(
+      button: true,
+      label: etiqueta,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: tam,
+          height: tam,
+          decoration: BoxDecoration(
+            color: fondo,
+            shape: BoxShape.circle,
+            border: Border.all(color: cpInk, width: 1.5),
+          ),
+          child: Icon(icono, size: tam * 0.42, color: cpInk),
+        ),
+      ),
+    );
+
+/// Encabezado de pestaña en celular: título serif grande y acciones a la
+/// derecha. Respeta la barra de estado.
+Widget cpCabeceraMovil(
+  BuildContext context,
+  String titulo, {
+  List<Widget> acciones = const [],
+  Widget? antes,
+  EdgeInsets padding = const EdgeInsets.fromLTRB(18, 8, 18, 12),
+}) =>
+    Padding(
+      padding: padding.copyWith(
+          top: padding.top + MediaQuery.paddingOf(context).top),
+      child: Row(
+        children: [
+          if (antes != null) ...[antes, const SizedBox(width: 10)],
+          Expanded(
+            child: Text(
+              titulo,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 34,
+                height: 1.05,
+                letterSpacing: -0.6,
+                color: cpInk,
+              ),
+            ),
+          ),
+          for (var i = 0; i < acciones.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            acciones[i],
+          ],
+        ],
+      ),
+    );
+
+/// Barra de pantalla interna en celular: atrás + título chico.
+Widget cpBarraInterna(BuildContext context, String titulo,
+        {List<Widget> acciones = const [], VoidCallback? onVolver}) =>
+    Padding(
+      padding: EdgeInsets.fromLTRB(
+          16, MediaQuery.paddingOf(context).top + 8, 16, 8),
+      child: Row(
+        children: [
+          cpCirculo(CupertinoIcons.chevron_back,
+              onVolver ?? () => Navigator.of(context).maybePop(),
+              etiqueta: tr('Volver')),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              titulo,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: cpInk,
+              ),
+            ),
+          ),
+          for (final a in acciones) ...[const SizedBox(width: 8), a],
+        ],
+      ),
+    );
+
+/// Píldora de filtro (activa negra, inactiva blanca con borde).
+Widget cpFiltro(String label, bool activo, VoidCallback onTap) =>
+    GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: activo ? cpInk : const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+              color: activo ? cpInk : const Color(0xFFD6DAE1)),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: activo ? const Color(0xFFFFFFFF) : cpInk,
+          ),
+        ),
+      ),
+    );
+
+/// Casilla de número con fondo de color (métricas de celular).
+Widget cpNumeroChico(String n, String etiqueta, Color fondo) => Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      decoration: BoxDecoration(
+        color: fondo,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              n,
+              style: const TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 28,
+                height: 1,
+                color: cpInk,
+              ),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            etiqueta,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: cpInk,
+            ),
+          ),
+        ],
+      ),
+    );

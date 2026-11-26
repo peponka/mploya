@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import '../../widgets/candidato/cand_pagina.dart';
+import '../../widgets/ds/mp_nav.dart';
 import 'package:flutter/services.dart' show SystemMouseCursors;
 import '../../widgets/ds/adaptive_sheet.dart';
 
@@ -150,6 +152,9 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!MpShellScope.isDesktop(context) && !_loading && !_data.error) {
+      return _movil();
+    }
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: SafeArea(
@@ -224,6 +229,277 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                   ),
                 ],
               ),
+      ),
+    );
+  }
+
+  // ── Celular (boceto 43, aprobado 26/11/2026) ────────────────────────────
+
+  static const _mColores = [
+    Color(0xFFFFC93C),
+    Color(0xFF7FE0B6),
+    Color(0xFFB9A7FF),
+    Color(0xFF9CC3F5),
+    Color(0xFFF7A27F),
+  ];
+
+  Widget _movil() {
+    final visibles = _visibles;
+    final sinVer = _data.vacantes.fold<int>(0, (a, v) => a + v.etapa('pending'));
+    return MpSurface(
+      style: MpSurfaceStyle.light,
+      child: ColoredBox(
+        color: cpFondo,
+        child: CustomScrollView(
+          slivers: [
+            CupertinoSliverRefreshControl(onRefresh: _load),
+            SliverToBoxAdapter(
+              child: cpCabeceraMovil(
+                context,
+                tr('Vacantes'),
+                acciones: const [EmpresaHeaderActions()],
+              ),
+            ),
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                  18, 0, 18, MpBottomNav.totalHeight(context) + 16),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  Row(
+                    children: [
+                      Expanded(
+                        child: cpNumeroChico('${_data.activas}',
+                            tr('activas'), const Color(0xFFDDF6EA)),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: cpNumeroChico(
+                            _data.conteoNoDisponible ? '—' : '${_data.candidatos}',
+                            tr('postulaciones'),
+                            const Color(0xFFFFF4D6)),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: cpNumeroChico('$sinVer', tr('sin ver'),
+                            const Color(0xFFE8F0FF)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFFFFF),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFFD6DAE1)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(CupertinoIcons.search,
+                            size: 16, color: MpTokens.lightTextTertiary),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: CupertinoTextField(
+                            controller: _searchCtrl,
+                            placeholder: tr('Buscar vacante…'),
+                            placeholderStyle: const TextStyle(
+                                fontSize: 14, color: MpTokens.lightTextTertiary),
+                            style: const TextStyle(fontSize: 14, color: cpInk),
+                            decoration: null,
+                            padding: EdgeInsets.zero,
+                            onChanged: (v) => setState(() => _query = v),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: _pickOrden,
+                          child: const Icon(CupertinoIcons.slider_horizontal_3,
+                              size: 18, color: cpInk),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 36,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: _filtros.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemBuilder: (_, i) => cpFiltro(
+                        _filtros[i].count == null
+                            ? _filtros[i].label
+                            : '${_filtros[i].label} ${_filtros[i].count}',
+                        _filtro == i,
+                        () => setState(() => _filtro = i),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  if (visibles.isEmpty)
+                    ..._listado()
+                  else
+                    for (var i = 0; i < visibles.length; i++)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: _filaMovil(
+                            visibles[i], _mColores[i % _mColores.length]),
+                      ),
+                ]),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _filaMovil(Vacante v, Color color) {
+    final sinVer = v.etapa('pending');
+    final meta = [
+      if ((v.ubicacion ?? '').trim().isNotEmpty) v.ubicacion!.trim(),
+      if ((v.modalidad ?? '').trim().isNotEmpty) v.modalidad!.trim(),
+    ].join(' · ');
+    final (estadoTxt, estadoFondo, estadoTinta) = switch (v.estado) {
+      VacanteEstado.activa => (
+          '● ${tr('Activa')}',
+          const Color(0xFFDDF6EA),
+          const Color(0xFF065F46)
+        ),
+      VacanteEstado.pausada => (
+          tr('Pausada'),
+          const Color(0xFFFFF4D6),
+          const Color(0xFF7A4B00)
+        ),
+      VacanteEstado.desconocido => ('', const Color(0x00000000), cpInk),
+    };
+    Future<void> abrir() async {
+      await Navigator.of(context).push(
+        CupertinoPageRoute(
+          builder: (_) => EmpresaVacanteDetalleScreen(vacante: v),
+        ),
+      );
+      await _load();
+    }
+
+    return GestureDetector(
+      onTap: abrir,
+      child: Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: MpTokens.lightBorder),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(width: 7, color: color),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              v.titulo,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontFamily: MpTokens.serif,
+                                fontSize: 21,
+                                height: 1.08,
+                                color: cpInk,
+                              ),
+                            ),
+                          ),
+                          if (v.confidencial) ...[
+                            const SizedBox(width: 6),
+                            const Text('🔒', style: TextStyle(fontSize: 14)),
+                          ],
+                          if (estadoTxt.isNotEmpty) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 9, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: estadoFondo,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                estadoTxt,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: estadoTinta,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (meta.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          meta,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 12.5, color: Color(0xFF6B7585)),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Text(
+                            _data.conteoNoDisponible
+                                ? '—'
+                                : tr(v.candidatos == 1
+                                        ? '1 postulado'
+                                        : '{1} postulados',
+                                    {'1': v.candidatos}),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: cpInk,
+                            ),
+                          ),
+                          if (sinVer > 0) ...[
+                            const SizedBox(width: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFE4DA),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                tr('{1} sin ver', {'1': sinVer}),
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF9A3412),
+                                ),
+                              ),
+                            ),
+                          ],
+                          const Spacer(),
+                          cpPildora(tr('Ver candidatos'), abrir,
+                              lleno: true, alto: 36),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
