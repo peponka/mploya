@@ -8,6 +8,9 @@ import 'package:flutter/material.dart'
         Colors,
         LinearProgressIndicator,
         RefreshIndicator;
+import 'package:flutter/services.dart' show SystemMouseCursors, MouseCursor;
+import 'package:video_player/video_player.dart';
+import 'boost_profile_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';

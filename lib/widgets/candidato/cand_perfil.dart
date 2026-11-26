@@ -529,7 +529,7 @@ class CandPerfilVideoPitch extends StatelessWidget {
                       Expanded(
                         child: Text(
                           tieneVideo
-                              ? tr('Tu presentación de 30 segundos')
+                              ? tr('Tu presentación de 1 minuto')
                               : tr('Todavía no grabaste tu video'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

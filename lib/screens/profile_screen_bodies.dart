@@ -168,7 +168,7 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (candFormatoDe(context)) {
-      CandFormato.desktop => _desktop(),
+      CandFormato.desktop => _PerfilDeskCandidato(b: this),
       CandFormato.tablet => _tablet(),
       CandFormato.mobile => _mobile(),
     };
@@ -331,6 +331,1047 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 20),
     child: child,
   );
+}
+
+// ── Compu: Perfil propio del candidato (muestra aprobada 26/11/2026) ─────────
+
+const _pInk = Color(0xFF0B1220);
+const _pTexto2 = Color(0xFF3B4556);
+
+class _PerfilDeskCandidato extends StatelessWidget {
+  const _PerfilDeskCandidato({required this.b});
+
+  final _CandidatoOwnProfileBody b;
+
+  NexUser get p => b.profile;
+  _ProfileFacts get f => b.facts;
+  bool get _tieneVideo => (p.videoUrl ?? '').trim().isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1304),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(32, 24, 32, 48),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _cabecera(),
+                const SizedBox(height: 28),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 10,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _completar(),
+                          const SizedBox(height: 18),
+                          _boost(context),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 24),
+                    SizedBox(width: 380, child: _video(context)),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      flex: 10,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _numero('${f.viewCount}', tr('vistas de tu perfil'),
+                              const Color(0xFFFFC93C)),
+                          const SizedBox(height: 14),
+                          _numero('${p.connections}', tr('conexiones'),
+                              const Color(0xFF7FE0B6)),
+                          const SizedBox(height: 14),
+                          _numero('${f.profileStrengthScore}%',
+                              tr('perfil completo'), const Color(0xFFB9A7FF)),
+                          const SizedBox(height: 14),
+                          _sobreMi(),
+                          if (b._esConfidencial) ...[
+                            const SizedBox(height: 14),
+                            b._confidencial,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 40),
+                Text(
+                  tr('Todo tu perfil'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 32,
+                    letterSpacing: -0.6,
+                    color: _pInk,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _todo(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── Cabecera ──
+
+  Widget _cabecera() {
+    final ini = p.name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((s) => s.isNotEmpty)
+        .take(2)
+        .map((s) => s[0].toUpperCase())
+        .join();
+    final foto = (p.avatarUrl ?? '').isNotEmpty;
+
+    Widget carta(Color c, double angulo) => Transform.rotate(
+          angle: angulo,
+          child: Container(
+            width: 150,
+            height: 170,
+            decoration: BoxDecoration(
+              color: c,
+              borderRadius: BorderRadius.circular(22),
+            ),
+          ),
+        );
+
+    Widget chip(String t, Color fondo, Color texto) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: fondo,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            t,
+            style: TextStyle(
+                fontSize: 13, fontWeight: FontWeight.w700, color: texto),
+          ),
+        );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 140,
+                child: ColoredBox(
+                  color: MpTokens.primary,
+                  child: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      Positioned(
+                          right: 230,
+                          top: 18,
+                          child: carta(const Color(0xFFFFC93C), -0.08)),
+                      Positioned(
+                          right: 100,
+                          top: 28,
+                          child: carta(const Color(0xFF7FE0B6), 0.05)),
+                      Positioned(
+                          right: -20,
+                          top: 10,
+                          child: carta(const Color(0xFFB9A7FF), 0.16)),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(176, 16, 32, 24),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  p.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontFamily: MpTokens.serif,
+                                    fontSize: 44,
+                                    height: 1.05,
+                                    letterSpacing: -1,
+                                    color: _pInk,
+                                  ),
+                                ),
+                              ),
+                              if (p.isVerified) ...[
+                                const SizedBox(width: 10),
+                                const Icon(CupertinoIcons.checkmark_seal_fill,
+                                    size: 26, color: MpTokens.primary),
+                              ],
+                            ],
+                          ),
+                          if (p.headline.trim().isNotEmpty)
+                            Text(
+                              p.headline,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 16, color: _pTexto2),
+                            ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              b._esConfidencial
+                                  ? chip('🔒 ${tr('Modo confidencial')}',
+                                      const Color(0xFFEDE7FF),
+                                      const Color(0xFF4C1D95))
+                                  : chip('● ${tr('Perfil público')}',
+                                      const Color(0xFFDDF6EA),
+                                      const Color(0xFF065F46)),
+                              if (_tieneVideo)
+                                chip('🎥 ${tr('Con video de presentación')}',
+                                    const Color(0xFFE8F0FF),
+                                    const Color(0xFF1E40AF)),
+                              if (p.isOpenToWork)
+                                chip(tr('Abierto a ofertas'),
+                                    const Color(0xFFFFF4D6),
+                                    const Color(0xFF7A4B00)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    _pPildora('↗ ${tr('Compartir')}', b.onShare),
+                    const SizedBox(width: 10),
+                    _pPildora('✎ ${tr('Editar perfil')}', b.onOpenEdit,
+                        lleno: true),
+                    const SizedBox(width: 10),
+                    _pCirculo(CupertinoIcons.gear, b.onOpenSettings,
+                        tr('Configuración')),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          Positioned(
+            left: 32,
+            top: 84,
+            child: _clic(
+              onTap: b.onPickAvatar,
+              child: Container(
+                width: 124,
+                height: 124,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8F0FF),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: _pInk, width: 3),
+                  boxShadow: const [
+                    BoxShadow(color: _pInk, offset: Offset(0, 6)),
+                  ],
+                  image: foto
+                      ? DecorationImage(
+                          image: NetworkImage(p.avatarUrl!),
+                          fit: BoxFit.cover)
+                      : null,
+                ),
+                child: foto
+                    ? null
+                    : Text(
+                        ini.isEmpty ? '?' : ini,
+                        style: const TextStyle(
+                          fontSize: 40,
+                          fontWeight: FontWeight.w800,
+                          color: MpTokens.primary,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Completá tu perfil ──
+
+  Widget _completar() {
+    final items = <(String, bool, String, VoidCallback)>[
+      (tr('Video de presentación'), _tieneVideo, tr('Grabar'), b.onOpenVideoPitch),
+      (tr('Trayectoria'), p.experience.isNotEmpty, tr('Sumar'), b.onOpenEdit),
+      (tr('Sumá tu portfolio'), f.portfolio.isNotEmpty, tr('Sumar'), b.onOpenPortfolio),
+      (tr('Pedí una referencia'), p.ratingCount > 0, tr('Pedir'), b.onOpenReferences),
+    ];
+    final faltan = items.where((i) => !i.$2).length;
+    final pct = f.profileStrengthScore.clamp(0, 100);
+
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            tr('Completá tu perfil'),
+            style: const TextStyle(
+              fontFamily: MpTokens.serif,
+              fontSize: 26,
+              letterSpacing: -0.4,
+              color: _pInk,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(tr('Un perfil completo recibe más mensajes.'),
+              style: const TextStyle(fontSize: 14, color: _pTexto2)),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              SizedBox(
+                width: 78,
+                height: 78,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.expand(
+                      child: CircularProgressIndicator(
+                        value: pct / 100,
+                        strokeWidth: 7,
+                        backgroundColor: const Color(0xFFE6E8EC),
+                        valueColor: const AlwaysStoppedAnimation(
+                            Color(0xFF14A06A)),
+                      ),
+                    ),
+                    Text(
+                      '$pct%',
+                      style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 22,
+                        color: _pInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  faltan == 0
+                      ? tr('¡Tenés todo lo importante cargado!')
+                      : tr(faltan == 1
+                          ? 'Te falta 1 cosa para completarlo.'
+                          : 'Te faltan {1} cosas para completarlo.',
+                          {'1': faltan}),
+                  style: const TextStyle(
+                      fontSize: 14, height: 1.4, color: _pTexto2),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          for (final it in items)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 11),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: Color(0xFFEDEEF1))),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: it.$2 ? const Color(0xFF14A06A) : null,
+                      shape: BoxShape.circle,
+                      border: it.$2
+                          ? null
+                          : Border.all(color: const Color(0xFFB8BEC8), width: 1.5),
+                    ),
+                    child: it.$2
+                        ? const Icon(CupertinoIcons.checkmark,
+                            size: 13, color: Color(0xFFFFFFFF))
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      it.$1,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: it.$2 ? FontWeight.w400 : FontWeight.w600,
+                        color: _pInk,
+                      ),
+                    ),
+                  ),
+                  if (!it.$2)
+                    _clic(
+                      onTap: it.$4,
+                      child: Text(
+                        '${it.$3} →',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: MpTokens.primary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _boost(BuildContext context) => Container(
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFC93C),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: _pInk, width: 1.5),
+          boxShadow: const [BoxShadow(color: _pInk, offset: Offset(0, 5))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              '🚀 ${tr('Boost tu perfil')}',
+              style: const TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 28,
+                height: 1.05,
+                color: _pInk,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              tr('Aparecé primero cuando las empresas buscan perfiles como el tuyo.'),
+              style: const TextStyle(
+                  fontSize: 14.5, height: 1.45, color: Color(0xFF3A2A00)),
+            ),
+            const SizedBox(height: 16),
+            _pPildora(
+              '${tr('Destacar mi perfil')} →',
+              () => Navigator.of(context).push(
+                CupertinoPageRoute(
+                  builder: (_) => const BoostProfileScreen(isCompany: false),
+                ),
+              ),
+              lleno: true,
+              alto: 48,
+            ),
+          ],
+        ),
+      );
+
+  // ── Video ──
+
+  Widget _video(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          tr('Mi video de presentación'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontFamily: MpTokens.serif,
+            fontSize: 30,
+            letterSpacing: -0.5,
+            color: _pInk,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          tr('Es lo primero que ven las empresas.'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 14, color: _pTexto2),
+        ),
+        const SizedBox(height: 14),
+        AspectRatio(
+          aspectRatio: 9 / 15,
+          child: _tieneVideo
+              ? _VideoVerticalPerfil(
+                  url: p.videoUrl!.trim(),
+                  nombre: p.name,
+                  headline: p.headline,
+                )
+              : _sinVideo(),
+        ),
+        const SizedBox(height: 12),
+        if (_tieneVideo)
+          Row(
+            children: [
+              Expanded(
+                child: _pPildora(
+                  '▶ ${tr('Verlo como empresa')}',
+                  () => showCupertinoModalPopup<void>(
+                    context: context,
+                    builder: (_) =>
+                        VideoPlayerModal(videoUrl: p.videoUrl!.trim(), index: 0),
+                  ),
+                  lleno: true,
+                  alto: 48,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _pPildora('🎥 ${tr('Regrabar')}', b.onOpenVideoPitch,
+                    alto: 48),
+              ),
+            ],
+          )
+        else
+          _pPildora('🎥 ${tr('Grabar mi video')}', b.onOpenVideoPitch,
+              lleno: true, alto: 48),
+      ],
+    );
+  }
+
+  Widget _sinVideo() => Container(
+        padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE8F0FF),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: _pInk, width: 2),
+          boxShadow: const [BoxShadow(color: _pInk, offset: Offset(0, 6))],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 84,
+              height: 84,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFFFF),
+                shape: BoxShape.circle,
+                border: Border.all(color: _pInk, width: 2),
+              ),
+              child: const Text('🎥', style: TextStyle(fontSize: 34)),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              tr('Todavía no grabaste tu video'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 28,
+                height: 1.05,
+                color: _pInk,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              tr('Contá en 1 minuto quién sos y qué buscás. Las empresas lo ven antes que tu CV.'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14.5, height: 1.45, color: _pTexto2),
+            ),
+          ],
+        ),
+      );
+
+  // ── Columna derecha ──
+
+  Widget _numero(String n, String etiqueta, Color fondo) => Container(
+        padding: const EdgeInsets.fromLTRB(22, 14, 22, 14),
+        decoration: BoxDecoration(
+          color: fondo,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              n,
+              style: const TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 46,
+                height: 1,
+                letterSpacing: -1,
+                color: _pInk,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  etiqueta,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: _pInk,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _sobreMi() {
+    final texto = f.aboutVacio ? '' : f.aboutText.trim();
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('Sobre mí'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 26,
+                    color: _pInk,
+                  ),
+                ),
+              ),
+              _clic(
+                onTap: b.onOpenEdit,
+                child: Text(
+                  texto.isEmpty ? '${tr('Escribir')} →' : tr('Editar'),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: MpTokens.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            texto.isEmpty
+                ? tr('Contá en pocas líneas qué hacés y qué buscás.')
+                : texto,
+            maxLines: 8,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.55,
+              color: texto.isEmpty ? MpTokens.lightTextTertiary : _pTexto2,
+            ),
+          ),
+          if (b._skills.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final s in b._skills)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F5F7),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(s,
+                        style: const TextStyle(fontSize: 13, color: _pInk)),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // ── Todo tu perfil ──
+
+  Widget _todo() {
+    final exp = p.experience.length;
+    final tiles = <(String, Color, String, String, VoidCallback)>[
+      (
+        '🧭',
+        const Color(0xFFE8F0FF),
+        tr('Trayectoria'),
+        exp == 0
+            ? tr('Todavía sin experiencia cargada')
+            : tr(exp == 1 ? '1 experiencia' : '{1} experiencias', {'1': exp}),
+        b.onOpenTimeline,
+      ),
+      (
+        '🗂️',
+        const Color(0xFFEDE7FF),
+        tr('Portfolio'),
+        f.portfolio.isEmpty
+            ? tr('Todavía sin piezas')
+            : tr(f.portfolio.length == 1 ? '1 pieza' : '{1} piezas',
+                {'1': f.portfolio.length}),
+        b.onOpenPortfolio,
+      ),
+      (
+        '⭐',
+        const Color(0xFFDDF6EA),
+        tr('Referencias'),
+        p.ratingCount > 0
+            ? tr(p.ratingCount == 1 ? '1 valoración' : '{1} valoraciones',
+                {'1': p.ratingCount})
+            : tr('Todavía sin valoraciones'),
+        b.onOpenReferences,
+      ),
+      (
+        '🔖',
+        const Color(0xFFFFF4D6),
+        tr('Guardados'),
+        tr('Vacantes que guardaste'),
+        b.onOpenSaved,
+      ),
+      (
+        '🧰',
+        const Color(0xFFFFE4DA),
+        tr('Mis herramientas'),
+        tr('CV, referidos e impulsar perfil'),
+        b.onOpenTools,
+      ),
+    ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < tiles.length; i++) ...[
+          if (i > 0) const SizedBox(width: 16),
+          Expanded(
+            child: _clic(
+              onTap: tiles[i].$5,
+              child: Container(
+                height: 150,
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: tiles[i].$2,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFFFFF),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: _pInk, width: 1.5),
+                      ),
+                      child: Text(tiles[i].$1,
+                          style: const TextStyle(fontSize: 19)),
+                    ),
+                    const Spacer(),
+                    Text(
+                      tiles[i].$3,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 24,
+                        height: 1.05,
+                        color: _pInk,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      tiles[i].$4,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: _pInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+Widget _clic({required VoidCallback? onTap, required Widget child}) =>
+    MouseRegion(
+      cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+      child: GestureDetector(onTap: onTap, child: child),
+    );
+
+Widget _pPildora(String label, VoidCallback? onTap,
+        {bool lleno = false, double alto = 46}) =>
+    _clic(
+      onTap: onTap,
+      child: Container(
+        height: alto,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: lleno ? _pInk : const Color(0xFFFFFFFF),
+          borderRadius: BorderRadius.circular(999),
+          border: lleno ? null : Border.all(color: _pInk, width: 1.5),
+        ),
+        child: Text(
+          label,
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: 14.5,
+            fontWeight: FontWeight.w700,
+            color: lleno ? const Color(0xFFFFFFFF) : _pInk,
+          ),
+        ),
+      ),
+    );
+
+Widget _pCirculo(IconData icono, VoidCallback onTap, String etiqueta) =>
+    Semantics(
+      button: true,
+      label: etiqueta,
+      child: _clic(
+        onTap: onTap,
+        child: Container(
+          width: 46,
+          height: 46,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFFFF),
+            shape: BoxShape.circle,
+            border: Border.all(color: _pInk, width: 1.5),
+          ),
+          child: Icon(icono, size: 20, color: _pInk),
+        ),
+      ),
+    );
+
+/// Video vertical del perfil, reproducible ahí mismo. Muestra el primer
+/// cuadro, la duración real y el nombre encima.
+class _VideoVerticalPerfil extends StatefulWidget {
+  const _VideoVerticalPerfil({
+    required this.url,
+    required this.nombre,
+    required this.headline,
+  });
+
+  final String url;
+  final String nombre;
+  final String headline;
+
+  @override
+  State<_VideoVerticalPerfil> createState() => _VideoVerticalPerfilState();
+}
+
+class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
+  late final VideoPlayerController _c;
+  bool _listo = false;
+  bool _error = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    _c.initialize().then((_) {
+      if (!mounted) return;
+      _c.setLooping(true);
+      setState(() => _listo = true);
+    }).catchError((_) {
+      if (mounted) setState(() => _error = true);
+    });
+    _c.addListener(_cambio);
+  }
+
+  void _cambio() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _c.removeListener(_cambio);
+    _c.dispose();
+    super.dispose();
+  }
+
+  String _dur(Duration d) =>
+      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    final sonando = _listo && _c.value.isPlaying;
+    return Container(
+      decoration: BoxDecoration(
+        color: _pInk,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: _pInk, width: 2),
+        boxShadow: const [BoxShadow(color: _pInk, offset: Offset(0, 6))],
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: _clic(
+        onTap: _listo
+            ? () => sonando ? _c.pause() : _c.play()
+            : null,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_listo)
+              FittedBox(
+                fit: BoxFit.cover,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox(
+                  width: _c.value.size.width,
+                  height: _c.value.size.height,
+                  child: VideoPlayer(_c),
+                ),
+              )
+            else if (_error)
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    tr('No pudimos cargar el video.'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Color(0xCCFFFFFF)),
+                  ),
+                ),
+              )
+            else
+              const Center(
+                child: CupertinoActivityIndicator(color: Color(0xFFFFFFFF)),
+              ),
+            const Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 200,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x000B1220), Color(0xE60B1220)],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 16,
+              top: 16,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF7FE0B6),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: _pInk, width: 1.5),
+                ),
+                child: Text(
+                  '● ${tr('Publicado')}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: _pInk,
+                  ),
+                ),
+              ),
+            ),
+            if (_listo && _c.value.duration > Duration.zero)
+              Positioned(
+                right: 16,
+                top: 16,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xB30B1220),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    _dur(_c.value.duration),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFFFFFFF),
+                    ),
+                  ),
+                ),
+              ),
+            if (_listo && !sonando)
+              Center(
+                child: Container(
+                  width: 88,
+                  height: 88,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFFFFFF),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(color: MpTokens.primary, offset: Offset(0, 5)),
+                    ],
+                  ),
+                  child: const Icon(CupertinoIcons.play_fill,
+                      size: 38, color: _pInk),
+                ),
+              ),
+            Positioned(
+              left: 22,
+              right: 22,
+              bottom: 22,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('Hola, soy {1}', {'1': widget.nombre}),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 28,
+                      height: 1.05,
+                      color: Color(0xFFFFFFFF),
+                    ),
+                  ),
+                  if (widget.headline.trim().isNotEmpty)
+                    Text(
+                      widget.headline,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 14, color: Color(0xCCFFFFFF)),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _OwnProfileBody extends StatelessWidget {
