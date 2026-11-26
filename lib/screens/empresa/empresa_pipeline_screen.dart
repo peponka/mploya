@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import 'package:flutter/services.dart' show SystemMouseCursors;
 import '../../widgets/ds/adaptive_sheet.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -317,6 +318,12 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
   final TextEditingController _buscador = TextEditingController();
   String _query = '';
 
+  /// Escritorio: false = Lista (afiches), true = Tablero por etapas.
+  bool _vistaTablero = false;
+
+  /// Filtro por vacante en la Lista de escritorio; null = todas.
+  String? _vacanteFiltro;
+
   @override
   void initState() {
     super.initState();
@@ -358,6 +365,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     final q = _query.trim().toLowerCase();
     return _data.candidatos.where((c) {
       if (_filtro != null && c.etapa != _filtro) return false;
+      if (_vacanteFiltro != null && c.vacante != _vacanteFiltro) return false;
       if (q.isEmpty) return true;
       return _nombre(c).toLowerCase().contains(q) ||
           c.usuario.headline.toLowerCase().contains(q) ||
@@ -369,9 +377,9 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
   Widget build(BuildContext context) {
     final visibles = _loading ? const <CandidatoPipeline>[] : _visibles;
 
-    // Escritorio: tablero por etapas (rediseño 24/11/2026).
+    // Escritorio: Lista de afiches o Tablero por etapas (26/11/2026).
     if (MpShellScope.isDesktop(context) && !_loading && _data.total > 0) {
-      return MpSurface(style: MpSurfaceStyle.light, child: _tablero());
+      return MpSurface(style: MpSurfaceStyle.light, child: _escritorio());
     }
 
     return MpSurface(
@@ -782,6 +790,847 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                   onTap: () => _acciones(c),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Escritorio: Lista (muestra v2 aprobada 26/11/2026) ────────────────────
+
+  static const Map<EtapaPipeline, Color> _colorEtapa = {
+    EtapaPipeline.nuevos: Color(0xFF3E8EE8),
+    EtapaPipeline.vistos: Color(0xFF62CDE8),
+    EtapaPipeline.entrevista: Color(0xFFFFC93C),
+    EtapaPipeline.oferta: Color(0xFFB9A7FF),
+    EtapaPipeline.contratados: Color(0xFF7FE0B6),
+    EtapaPipeline.descartados: Color(0xFFF59B8F),
+  };
+
+  static String _iniciales(String nombre) {
+    final partes =
+        nombre.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (partes.isEmpty) return '?';
+    if (partes.length == 1) return partes.first[0].toUpperCase();
+    return (partes[0][0] + partes[1][0]).toUpperCase();
+  }
+
+  Widget _escritorio() {
+    final cabecera = Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Text(
+            tr('Seguí a cada persona desde que se postula hasta que la contratás.'),
+            style: const TextStyle(
+              fontSize: 15,
+              color: MpTokens.lightTextSecondary,
+            ),
+          ),
+        ),
+        SizedBox(
+          width: 220,
+          child: MpSegmentedFilter(
+            options: [
+              MpFilterOption(tr('Lista')),
+              MpFilterOption(tr('Tablero')),
+            ],
+            selectedIndex: _vistaTablero ? 1 : 0,
+            onChanged: (i) => setState(() => _vistaTablero = i == 1),
+          ),
+        ),
+      ],
+    );
+
+    if (_vistaTablero) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              MpTokens.screenPadding,
+              0,
+              MpTokens.screenPadding,
+              20,
+            ),
+            child: cabecera,
+          ),
+          Expanded(child: _tablero()),
+        ],
+      );
+    }
+
+    final visibles = _visibles;
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            MpTokens.screenPadding,
+            0,
+            MpTokens.screenPadding,
+            48,
+          ),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate([
+              cabecera,
+              const SizedBox(height: 24),
+              _heroDesk(),
+              const SizedBox(height: 22),
+              _franjaEtapas(),
+              const SizedBox(height: 28),
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      '${_filtro == null ? tr('Todos') : _filtro!.etiqueta} · '
+                      '${tr(visibles.length == 1 ? '{1} candidato' : '{1} candidatos', {'1': visibles.length})}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 26,
+                        letterSpacing: -0.4,
+                        color: MpTokens.ink,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  SizedBox(width: 320, child: _buscadorDesk()),
+                  const SizedBox(width: 12),
+                  _filtroVacantePill(),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (visibles.isEmpty)
+                _sinResultados()
+              else
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const gap = 22.0;
+                    final w = (constraints.maxWidth - gap) / 2;
+                    return Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        for (final c in visibles)
+                          SizedBox(width: w, child: _tarjetaPoster(c)),
+                      ],
+                    );
+                  },
+                ),
+            ]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Bloque azul: cuánta gente hay en el proceso y a quién mirar primero.
+  Widget _heroDesk() {
+    final nuevos = _data.de(EtapaPipeline.nuevos);
+    final destacado =
+        nuevos.isNotEmpty ? nuevos.first : _data.candidatos.first;
+    final nombre = _nombre(destacado);
+    final esperando = destacado.etapa == EtapaPipeline.nuevos;
+
+    // Hasta tres tarjetas de personas reales, de etapas distintas si se puede.
+    final muestra = <CandidatoPipeline>[];
+    for (final e in EtapaPipeline.values) {
+      final g = _data.de(e);
+      if (g.isNotEmpty) muestra.add(g.first);
+      if (muestra.length == 3) break;
+    }
+    const angulos = [-0.16, 0.05, 0.19];
+    const lefts = [20.0, 120.0, 215.0];
+    const tops = [8.0, 0.0, 12.0];
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(40, 34, 40, 34),
+      decoration: BoxDecoration(
+        color: MpTokens.primary,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr(_data.total == 1
+                      ? 'Tenés 1 persona en tu proceso.'
+                      : 'Tenés {1} personas en tu proceso.',
+                      {'1': _data.total}),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    color: Color(0xFFFFFFFF),
+                    fontSize: 42,
+                    height: 1.04,
+                    letterSpacing: -0.8,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  esperando
+                      ? tr('{1} está esperando que mires su video.',
+                          {'1': nombre})
+                      : tr('Mové a cada persona a su próxima etapa.'),
+                  style: const TextStyle(
+                    color: Color(0xE0FFFFFF),
+                    fontSize: 17,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                MpSurface(
+                  style: MpSurfaceStyle.dark,
+                  child: MpButton(
+                    label: tr('Ver a {1}', {'1': nombre}),
+                    trailingArrow: true,
+                    onPressed: () => _verPerfil(destacado),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 30),
+          SizedBox(
+            width: 360,
+            height: 196,
+            child: Stack(
+              children: [
+                for (var i = 0; i < muestra.length; i++)
+                  Positioned(
+                    left: lefts[i],
+                    top: tops[i],
+                    child: Transform.rotate(
+                      angle: angulos[i],
+                      child: Container(
+                        width: 140,
+                        height: 180,
+                        decoration: BoxDecoration(
+                          color: _colorEtapa[muestra[i].etapa],
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0xFF0A3A9A),
+                              offset: Offset(0, 7),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 62,
+                              height: 62,
+                              alignment: Alignment.center,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFFFFFFF),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                _iniciales(_nombre(muestra[i])),
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  color: MpTokens.ink,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              muestra[i].etapa.etiqueta,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: MpTokens.ink,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Siete bloques de color: Todos + una por etapa. Elegir uno filtra.
+  Widget _franjaEtapas() {
+    Widget bloque({
+      required String etiqueta,
+      required int valor,
+      required Color fondo,
+      required bool sel,
+      required VoidCallback onTap,
+      bool oscuro = false,
+    }) {
+      final fg = oscuro ? const Color(0xFFFFFFFF) : MpTokens.ink;
+      return Expanded(
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              decoration: BoxDecoration(
+                color: fondo,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: sel ? MpTokens.ink : const Color(0x00000000),
+                  width: 1.5,
+                ),
+                boxShadow: sel
+                    ? const [
+                        BoxShadow(color: MpTokens.primary, offset: Offset(0, 5)),
+                      ]
+                    : const [],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$valor',
+                    style: TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 40,
+                      height: 1,
+                      color: fg,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    etiqueta,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: fg,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        bloque(
+          etiqueta: tr('Todos'),
+          valor: _data.total,
+          fondo: MpTokens.ink,
+          oscuro: true,
+          sel: _filtro == null,
+          onTap: () => setState(() => _filtro = null),
+        ),
+        for (final e in EtapaPipeline.values) ...[
+          const SizedBox(width: 10),
+          bloque(
+            etiqueta: e.etiqueta,
+            valor: _data.de(e).length,
+            fondo: _colorEtapa[e]!,
+            sel: _filtro == e,
+            onTap: () => setState(() => _filtro = _filtro == e ? null : e),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buscadorDesk() {
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: MpTokens.lightCard,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: MpTokens.lightBorderStrong),
+      ),
+      child: Row(
+        children: [
+          const Icon(CupertinoIcons.search,
+              size: 17, color: MpTokens.lightTextTertiary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: CupertinoTextField(
+              controller: _buscador,
+              placeholder: tr('Buscar por nombre, puesto o vacante…'),
+              placeholderStyle: const TextStyle(
+                fontSize: 14,
+                color: MpTokens.lightTextTertiary,
+              ),
+              style: const TextStyle(fontSize: 14, color: MpTokens.ink),
+              decoration: null,
+              padding: EdgeInsets.zero,
+              onChanged: (v) => setState(() => _query = v),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _filtroVacantePill() {
+    final vacantes = <String>{
+      for (final c in _data.candidatos)
+        if ((c.vacante ?? '').isNotEmpty) c.vacante!,
+    }.toList()
+      ..sort();
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () async {
+          final elegida = await showMpMenu<String>(
+            context,
+            title: tr('Filtrar por vacante'),
+            items: [
+              MpMenuItem(
+                label: tr('Todas las vacantes'),
+                value: '',
+                selected: _vacanteFiltro == null,
+              ),
+              for (final v in vacantes)
+                MpMenuItem(
+                  label: v,
+                  value: v,
+                  selected: _vacanteFiltro == v,
+                ),
+            ],
+          );
+          if (elegida == null || !mounted) return;
+          setState(() => _vacanteFiltro = elegida.isEmpty ? null : elegida);
+        },
+        child: Container(
+          height: 44,
+          constraints: const BoxConstraints(maxWidth: 240),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: MpTokens.lightCard,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: MpTokens.lightBorderStrong),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  _vacanteFiltro ?? tr('Todas las vacantes'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: MpTokens.ink,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Icon(CupertinoIcons.chevron_down,
+                  size: 13, color: MpTokens.ink),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _verPerfil(CandidatoPipeline c) {
+    Navigator.of(context).push(
+      CupertinoPageRoute(
+        builder: (_) => EmpresaCandidatoPerfilScreen(candidatoId: c.usuario.id),
+      ),
+    );
+  }
+
+  void _verHistorial(CandidatoPipeline c) {
+    Navigator.of(context).push(
+      CupertinoPageRoute(
+        builder: (_) => EmpresaCandidaturaHistorialScreen(
+          applicationId: c.applicationId,
+          nombreCandidato: _nombre(c),
+          vacante: c.vacante,
+        ),
+      ),
+    );
+  }
+
+  String _textoEtapa(EtapaPipeline e) => switch (e) {
+        EtapaPipeline.nuevos =>
+          tr('Se postuló y está esperando que mires su video.'),
+        EtapaPipeline.vistos =>
+          tr('Ya viste su video. ¿La invitás a una entrevista?'),
+        EtapaPipeline.entrevista => tr('Está en etapa de entrevista.'),
+        EtapaPipeline.oferta => tr('Le enviaste una oferta. Falta su respuesta.'),
+        EtapaPipeline.contratados => tr('Ya forma parte de tu equipo.'),
+        EtapaPipeline.descartados => tr('No sigue en el proceso.'),
+      };
+
+  /// Tarjeta afiche de un candidato: color de su etapa, nombre grande, la
+  /// vacante, el recorrido de etapas y la próxima acción.
+  Widget _tarjetaPoster(CandidatoPipeline c) {
+    final nombre = _nombre(c);
+    final confidencial = _esConfidencial(c);
+    final color = _colorEtapa[c.etapa]!;
+    const pasos = [
+      EtapaPipeline.nuevos,
+      EtapaPipeline.vistos,
+      EtapaPipeline.entrevista,
+      EtapaPipeline.oferta,
+      EtapaPipeline.contratados,
+    ];
+    final actual = pasos.indexOf(c.etapa); // -1 = descartado
+
+    final (String accion, VoidCallback onAccion) = switch (c.etapa) {
+      EtapaPipeline.nuevos => (
+          tr('Pasar a "Visto"'),
+          () => _moverEtapa(c, nombre),
+        ),
+      EtapaPipeline.vistos => (
+          tr('Invitar a entrevista'),
+          () => _moverEtapa(c, nombre),
+        ),
+      EtapaPipeline.entrevista => (tr('Hacer una oferta'), () => _oferta(c, nombre)),
+      EtapaPipeline.oferta => (tr('Ver la oferta'), () => _oferta(c, nombre)),
+      _ => (tr('Ver historial'), () => _verHistorial(c)),
+    };
+
+    final avatarUrl = c.usuario.avatarUrl;
+    final tieneFoto = !confidencial && (avatarUrl?.isNotEmpty ?? false);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: MpTokens.lightCard,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: MpTokens.ink, width: 1.5),
+        boxShadow: MpTokens.hardShadow(),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 150,
+            child: ColoredBox(
+              color: color,
+              child: Stack(
+                clipBehavior: Clip.hardEdge,
+                children: [
+                  Positioned(
+                    right: 60,
+                    top: 40,
+                    child: Transform.rotate(
+                      angle: -0.21,
+                      child: Container(
+                        width: 120,
+                        height: 150,
+                        decoration: BoxDecoration(
+                          color: const Color(0x40FFFFFF),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: -24,
+                    top: 10,
+                    child: Transform.rotate(
+                      angle: 0.24,
+                      child: Container(
+                        width: 90,
+                        height: 120,
+                        decoration: BoxDecoration(
+                          color: const Color(0x2EFFFFFF),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 22,
+                    top: 18,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xEBFFFFFF),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '● ${c.etapa.etiqueta}',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: MpTokens.ink,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 18,
+                    top: 16,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: () => _acciones(c),
+                        child: Container(
+                          width: 36,
+                          height: 36,
+                          decoration: const BoxDecoration(
+                            color: Color(0xEBFFFFFF),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(CupertinoIcons.ellipsis,
+                              size: 16, color: MpTokens.ink),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 22,
+                    right: 22,
+                    bottom: 18,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 72,
+                          height: 72,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFFFFF),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: MpTokens.ink, width: 3),
+                            image: tieneFoto
+                                ? DecorationImage(
+                                    image: NetworkImage(avatarUrl!),
+                                    fit: BoxFit.cover,
+                                  )
+                                : null,
+                          ),
+                          child: tieneFoto
+                              ? null
+                              : Text(
+                                  _iniciales(nombre),
+                                  style: const TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w700,
+                                    color: MpTokens.ink,
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                nombre,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: MpTokens.serif,
+                                  fontSize: 36,
+                                  height: 1,
+                                  letterSpacing: -0.7,
+                                  color: MpTokens.ink,
+                                ),
+                              ),
+                              if (c.usuario.headline.isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  c.usuario.headline,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: MpTokens.ink,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (c.vacante != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF4F5F7),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(CupertinoIcons.briefcase,
+                            size: 13, color: MpTokens.ink),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            c.vacante!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: MpTokens.ink,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                Text(
+                  _textoEtapa(c.etapa),
+                  maxLines: 2,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.4,
+                    color: MpTokens.lightTextSecondary,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                // Recorrido de etapas.
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < pasos.length; i++) ...[
+                      if (i > 0)
+                        Expanded(
+                          child: Container(
+                            height: 2,
+                            margin: const EdgeInsets.only(top: 13),
+                            color: actual >= i
+                                ? const Color(0xFF12A46B)
+                                : MpTokens.lightBorder,
+                          ),
+                        ),
+                      _paso(
+                        _etiquetaPaso(pasos[i]),
+                        hecho: actual > i,
+                        actual: actual == i,
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    Flexible(
+                      child: MpButton(
+                        label: accion,
+                        size: MpButtonSize.small,
+                        trailingArrow: true,
+                        onPressed: onAccion,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    MpButton(
+                      label: tr('Mensaje'),
+                      icon: CupertinoIcons.chat_bubble,
+                      variant: MpButtonVariant.outline,
+                      size: MpButtonSize.small,
+                      onPressed: () => Navigator.of(context).push(
+                        CupertinoPageRoute(
+                          builder: (_) =>
+                              ChatInmailScreen(targetUser: c.usuario),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    MpButton(
+                      label: tr('Ver perfil'),
+                      variant: MpButtonVariant.outline,
+                      size: MpButtonSize.small,
+                      onPressed: () => _verPerfil(c),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _etiquetaPaso(EtapaPipeline e) => switch (e) {
+        EtapaPipeline.nuevos => tr('Nuevo'),
+        EtapaPipeline.vistos => tr('Visto'),
+        EtapaPipeline.entrevista => tr('Entrevista'),
+        EtapaPipeline.oferta => tr('Oferta'),
+        EtapaPipeline.contratados => tr('Contratado'),
+        EtapaPipeline.descartados => tr('Descartado'),
+      };
+
+  Widget _paso(String etiqueta, {required bool hecho, required bool actual}) {
+    return SizedBox(
+      width: 72,
+      child: Column(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: hecho
+                  ? const Color(0xFF12A46B)
+                  : actual
+                      ? MpTokens.ink
+                      : const Color(0xFFFFFFFF),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: hecho
+                    ? const Color(0xFF12A46B)
+                    : actual
+                        ? MpTokens.ink
+                        : const Color(0xFFC9CED6),
+                width: 1.5,
+              ),
+              boxShadow: actual
+                  ? const [
+                      BoxShadow(color: Color(0xFFFFC93C), spreadRadius: 5),
+                    ]
+                  : const [],
+            ),
+            child: hecho
+                ? const Icon(CupertinoIcons.checkmark,
+                    size: 13, color: Color(0xFFFFFFFF))
+                : null,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            etiqueta,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: actual ? FontWeight.w700 : FontWeight.w400,
+              color: actual ? MpTokens.ink : const Color(0xFF6B7585),
             ),
           ),
         ],
