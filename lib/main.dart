@@ -287,6 +287,9 @@ class MployaApp extends StatelessWidget {
 
         return CupertinoApp(
           key: ValueKey('app-$lang'),
+          // Sin barra de scroll encima del contenido (se comía el borde
+          // derecho de las tarjetas). Rueda, trackpad y arrastre siguen igual.
+          scrollBehavior: const _SinBarraDeScroll(),
           locale: Locale(lang),
           navigatorKey: DeepLinkService.navigatorKey,
           navigatorObservers: [feedRouteObserver],
@@ -381,4 +384,20 @@ class MployaApp extends StatelessWidget {
       }
     }
   }
+}
+
+
+/// Scroll de toda la app sin la barra que el navegador de escritorio dibuja
+/// encima del contenido. Se desplaza igual con rueda, trackpad, teclado y
+/// arrastre táctil.
+class _SinBarraDeScroll extends CupertinoScrollBehavior {
+  const _SinBarraDeScroll();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) =>
+      child;
 }
