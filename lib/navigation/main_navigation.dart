@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../screens/boost_profile_screen.dart';
 import '../screens/create_story_screen.dart';
 import '../screens/empresa/empresa_actividad_screen.dart';
 import '../screens/empresa/empresa_dashboard_screen.dart';
@@ -500,71 +501,32 @@ class _MainNavigationState extends State<MainNavigation> {
       return;
     }
 
-    await showCupertinoModalPopup<void>(
+    // Candidato (26/11/2026): sólo lo que crea algo. "Abrir mi red", "Abrir
+    // mi perfil" e "Idioma" se sacaron: ya están en la barra.
+    final elegido = await showGeneralDialog<String>(
       context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(tr('Crear y explorar')),
-        message: Text(
-          tr('Primero creá contenido. Tus accesos personales están abajo.'),
-        ),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              navigator.push(
-                CupertinoPageRoute(builder: (_) => const PostComposerScreen()),
-              );
-            },
-            child: Text(tr('Crear publicación')),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              navigator.push(
-                CupertinoPageRoute(builder: (_) => const CreateStoryScreen()),
-              );
-            },
-            child: Text(tr('Subir historia')),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              navigator.push(
-                CupertinoPageRoute(
-                  builder: (_) => const OnboardingPitchScreen(isCompany: false),
-                ),
-              );
-            },
-            child: Text(tr('Actualizar video')),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              _onTabTap(2);
-            },
-            child: Text(tr('Abrir mi red')),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              _onTabTap(9);
-            },
-            child: Text(tr('Abrir mi perfil')),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              showLanguageSheet(context);
-            },
-            child: Text(tr('Idioma')),
-          ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: Text(tr('Cancelar')),
-        ),
+      barrierDismissible: true,
+      barrierLabel: tr('Cerrar'),
+      barrierColor: const Color(0x590B1220),
+      pageBuilder: (ctx, _, __) => _CrearMenu(
+        alineadoArriba: MediaQuery.of(ctx).size.width >= 980,
       ),
     );
+    if (elegido == null || !mounted) return;
+    switch (elegido) {
+      case 'video':
+        navigator.push(CupertinoPageRoute(
+          builder: (_) => const OnboardingPitchScreen(isCompany: false),
+        ));
+      case 'post':
+        navigator.push(
+          CupertinoPageRoute(builder: (_) => const PostComposerScreen()),
+        );
+      case 'story':
+        navigator.push(
+          CupertinoPageRoute(builder: (_) => const CreateStoryScreen()),
+        );
+    }
   }
 
   @override
@@ -1109,6 +1071,12 @@ class _DesktopTopNav extends StatelessWidget {
                     ],
                   ),
                 ),
+                // ── Boost (candidato): siempre a mano, al lado de Crear ──
+                if (accountType == 'candidato' ||
+                    accountType == 'confidencial') ...[
+                  const _TopNavBoost(),
+                  const SizedBox(width: 10),
+                ],
                 // ── Acción principal y idioma ──
                 _TopNavPrimary(
                   label: _primaryActionLabel(accountType),
@@ -1590,5 +1558,220 @@ String _mobilePrimaryActionShortLabel(String accountType) {
       return tr('Nuevo');
     default:
       return tr('Crear');
+  }
+}
+
+/// Menú "¿Qué querés crear?" del candidato (muestra aprobada 26/11/2026).
+class _CrearMenu extends StatelessWidget {
+  final bool alineadoArriba;
+  const _CrearMenu({required this.alineadoArriba});
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF0B1220);
+    Widget opcion({
+      required String valor,
+      required String emoji,
+      required String titulo,
+      required String detalle,
+      required Color fondo,
+      String? etiqueta,
+    }) {
+      return MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => Navigator.of(context).pop(valor),
+          child: Container(
+            margin: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: fondo,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: ink, width: 2),
+                  ),
+                  child: Text(emoji, style: const TextStyle(fontSize: 24)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            titulo,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: ink,
+                            ),
+                          ),
+                          if (etiqueta != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: ink,
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                etiqueta,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFFFFFFF),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        detalle,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.35,
+                          color: Color(0xFF3B4556),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(CupertinoIcons.arrow_right, size: 18, color: ink),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    final tarjeta = Container(
+      constraints: const BoxConstraints(maxWidth: 440),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: ink, width: 1.5),
+        boxShadow: const [BoxShadow(color: ink, offset: Offset(0, 6))],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            tr('¿Qué querés crear?'),
+            style: const TextStyle(
+              fontFamily: 'Tinos',
+              fontSize: 28,
+              letterSpacing: -0.5,
+              color: ink,
+              decoration: TextDecoration.none,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            tr('Lo que publiques lo ven las empresas y tu red.'),
+            style: const TextStyle(fontSize: 14, color: Color(0xFF3B4556)),
+          ),
+          const SizedBox(height: 4),
+          opcion(
+            valor: 'video',
+            emoji: '🎥',
+            titulo: tr('Mi video de presentación'),
+            etiqueta: tr('Lo más importante'),
+            detalle: tr('Grabalo o actualizalo. Es lo primero que miran las empresas.'),
+            fondo: const Color(0xFFFFC93C),
+          ),
+          opcion(
+            valor: 'post',
+            emoji: '✍️',
+            titulo: tr('Una publicación'),
+            detalle: tr('Contá un logro, un proyecto o qué estás buscando.'),
+            fondo: const Color(0xFFE8F0FF),
+          ),
+          opcion(
+            valor: 'story',
+            emoji: '⏱️',
+            titulo: tr('Una historia'),
+            detalle: tr('Un video corto que dura 24 horas en tu perfil.'),
+            fondo: const Color(0xFFEDE7FF),
+          ),
+        ],
+      ),
+    );
+
+    return SafeArea(
+      child: Align(
+        alignment: alineadoArriba ? Alignment.topRight : Alignment.center,
+        child: Padding(
+          padding: alineadoArriba
+              ? const EdgeInsets.only(top: 76, right: 84)
+              : const EdgeInsets.all(16),
+          child: DefaultTextStyle(
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              decoration: TextDecoration.none,
+            ),
+            child: tarjeta,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botón amarillo "🚀 Boost" de la barra del candidato (26/11/2026).
+class _TopNavBoost extends StatelessWidget {
+  const _TopNavBoost();
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF0B1220);
+    return Semantics(
+      button: true,
+      label: tr('Boost tu perfil'),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => Navigator.of(context).push(
+            CupertinoPageRoute(
+              builder: (_) => const BoostProfileScreen(isCompany: false),
+            ),
+          ),
+          child: Container(
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFC93C),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: ink, width: 1.5),
+              boxShadow: const [BoxShadow(color: ink, offset: Offset(0, 3))],
+            ),
+            child: const Text(
+              '🚀 Boost',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: ink,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
