@@ -34,6 +34,9 @@ import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import '../l10n/tr.dart';
 import 'tools_hub_entry_screen.dart';
+import 'headhunter/headhunter_busquedas_screen.dart';
+import 'headhunter/headhunter_publish_job_screen.dart';
+import 'headhunter/headhunter_talent_pool_screen.dart';
 
 /// Datos ya resueltos para el render aislado. Mismo patrón que
 /// `JobsPreviewData`: si llega, la pantalla NO consulta Supabase ni abre video.
@@ -835,6 +838,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     // Candidato confidencial (muestra aprobada 26/11/2026): la tarjeta dice
     // cómo lo ven las empresas y qué queda oculto.
     final conf = isConfidentialAccountType(perfil?.accountType);
+    // El headhunter ve el mismo diseño, con su contenido: no se postula ni
+    // se destaca para que lo contraten; publica búsquedas y arma su pool.
+    final hh = ((perfil?.accountType ?? _viewerAccountType) ?? '')
+            .toLowerCase() ==
+        'headhunter';
     final nombre = (perfil?.name ?? '').trim();
     final iniciales = nombre.isEmpty
         ? 'TU'
@@ -960,7 +968,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          tr('Así te ven las empresas'),
+                          hh
+                              ? tr('Así te ven candidatos y empresas')
+                              : tr('Así te ven las empresas'),
                           style: const TextStyle(
                             fontSize: 13,
                             color: MpTokens.lightTextSecondary,
@@ -989,6 +999,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   ),
                 ),
               ],
+              // El porcentaje mide un perfil de candidato (habilidades,
+              // estudios): para el headhunter no significa nada.
+              if (!hh) ...[
               const SizedBox(height: 16),
               ClipRRect(
                 borderRadius: BorderRadius.circular(9),
@@ -1029,6 +1042,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   ),
                 ],
               ),
+              ],
               const SizedBox(height: 12),
               MouseRegion(
                 cursor: SystemMouseCursors.click,
@@ -1038,7 +1052,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         builder: (_) => const ProfileScreen()),
                   ),
                   child: Text(
-                    pct >= 100
+                    pct >= 100 || hh
                         ? '${tr('Ver mi perfil')} →'
                         : '${tr('Completar mi perfil')} →',
                     style: const TextStyle(
@@ -1094,11 +1108,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: _ink, width: 2),
                 ),
-                child: const Text('🚀', style: TextStyle(fontSize: 26)),
+                child: Text(hh ? '🎯' : '🚀',
+                    style: const TextStyle(fontSize: 26)),
               ),
               const SizedBox(height: 14),
               Text(
-                tr('Boost tu perfil'),
+                hh ? tr('Publicá una búsqueda') : tr('Boost tu perfil'),
                 style: const TextStyle(
                   fontFamily: MpTokens.serif,
                   fontSize: 30,
@@ -1109,7 +1124,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                tr('Aparecé primero cuando las empresas buscan talento como vos.'),
+                hh
+                    ? tr('Cargá el puesto y recibí candidatos con video.')
+                    : tr('Aparecé primero cuando las empresas buscan talento como vos.'),
                 style: const TextStyle(
                   fontSize: 14,
                   height: 1.45,
@@ -1118,10 +1135,14 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               ),
               const SizedBox(height: 16),
               _botonNegro(
-                '${tr('Destacar mi perfil')} →',
+                hh
+                    ? '${tr('Publicar búsqueda')} →'
+                    : '${tr('Destacar mi perfil')} →',
                 () => Navigator.of(context).push(
                   CupertinoPageRoute<void>(
-                    builder: (_) => const BoostProfileScreen(isCompany: false),
+                    builder: (_) => hh
+                        ? const HeadhunterPublishJobScreen()
+                        : const BoostProfileScreen(isCompany: false),
                   ),
                 ),
               ),
@@ -1138,14 +1159,25 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           ),
           child: Column(
             children: [
-              acceso('💼', const Color(0xFFE8F0FF), tr('Mis postulaciones'), () {
-                Navigator.of(context).push(CupertinoPageRoute<void>(
-                    builder: (_) => const MisPostulacionesScreen()));
-              }, borde: false),
-              acceso('🔖', const Color(0xFFFFF4D6), tr('Guardados'), () {
-                Navigator.of(context).push(CupertinoPageRoute<void>(
-                    builder: (_) => const SavedJobsScreen()));
-              }),
+              if (hh) ...[
+                acceso('🎯', const Color(0xFFE8F0FF), tr('Mis búsquedas'), () {
+                  Navigator.of(context).push(CupertinoPageRoute<void>(
+                      builder: (_) => const HeadhunterBusquedasScreen()));
+                }, borde: false),
+                acceso('👥', const Color(0xFFFFF4D6), tr('Talent Pool'), () {
+                  Navigator.of(context).push(CupertinoPageRoute<void>(
+                      builder: (_) => const HeadhunterTalentPoolScreen()));
+                }),
+              ] else ...[
+                acceso('💼', const Color(0xFFE8F0FF), tr('Mis postulaciones'), () {
+                  Navigator.of(context).push(CupertinoPageRoute<void>(
+                      builder: (_) => const MisPostulacionesScreen()));
+                }, borde: false),
+                acceso('🔖', const Color(0xFFFFF4D6), tr('Guardados'), () {
+                  Navigator.of(context).push(CupertinoPageRoute<void>(
+                      builder: (_) => const SavedJobsScreen()));
+                }),
+              ],
               acceso('🔔', const Color(0xFFDDF6EA), tr('Alertas'), () {
                 Navigator.of(context).push(CupertinoPageRoute<void>(
                     builder: (_) => const NotificationsScreen()));
@@ -2149,7 +2181,7 @@ class _FichaInicioState extends State<_FichaInicio> {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                '● ${tr('Tiene video de presentación')}',
+                '● ${a.isCompanyAct ? tr('Tiene video de la empresa') : tr('Tiene video de presentación')}',
                 style: const TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
@@ -2288,7 +2320,7 @@ class _FichaInicioState extends State<_FichaInicio> {
           if (sobre.isNotEmpty) ...[
             const SizedBox(height: 20),
             Text(
-              tr('Sobre mí'),
+              a.isCompanyAct ? tr('Sobre la empresa') : tr('Sobre mí'),
               style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -2328,8 +2360,10 @@ class _FichaInicioState extends State<_FichaInicio> {
               Expanded(
                 flex: 10,
                 child: _boton(
-                  tr('Ver perfil'),
-                  CupertinoIcons.person,
+                  a.isCompanyAct ? tr('Ver empresa') : tr('Ver perfil'),
+                  a.isCompanyAct
+                      ? CupertinoIcons.building_2_fill
+                      : CupertinoIcons.person,
                   () => _push(ProfileScreen(
                     user: a,
                     viewerAccountType: widget.viewerAccountType,
