@@ -9,6 +9,13 @@ import '../../services/my_profile_service.dart';
 import 'headhunter_analytics_screen.dart';
 import 'headhunter_interviews_screen.dart';
 import '../../l10n/tr.dart';
+import '../../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
+import '../../services/headhunter_searches_service.dart';
+import '../../widgets/headhunter/hh_desk_ui.dart';
+import 'headhunter_analytics_data.dart';
+import 'headhunter_busqueda_detalle_screen.dart';
+import 'headhunter_client_form_screen.dart';
+import 'headhunter_plan_screen.dart';
 
 /// Dashboard de Headhunter.
 ///
@@ -153,6 +160,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
         );
         _loading = false;
       });
+      _cargarDesk();
     } catch (error) {
       debugPrint('Headhunter dashboard: $error');
       if (mounted) setState(() => _loading = false);
@@ -174,8 +182,421 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
     Navigator.of(context).push(CupertinoPageRoute(builder: (_) => screen));
   }
 
+  // ── Compu (muestra aprobada 26/11/2026) ─────────────────────────────────
+
+  List<Map<String, dynamic>> _busquedasDesk = const [];
+  double _cobrado = 0;
+  double _pendiente = 0;
+  bool _hayColocaciones = false;
+
+  Future<void> _cargarDesk() async {
+    if (widget.previewData != null) return;
+    try {
+      final b = await listHeadhunterSearches();
+      if (mounted) setState(() => _busquedasDesk = b);
+    } catch (e) {
+      debugPrint('Panel headhunter · búsquedas: $e');
+    }
+    try {
+      final a = await loadHeadhunterAnalytics();
+      if (mounted) {
+        setState(() {
+          _cobrado = a.comisionesCobradas;
+          _pendiente = a.pendienteDeCobro;
+          _hayColocaciones = a.placements.isNotEmpty;
+        });
+      }
+    } catch (e) {
+      debugPrint('Panel headhunter · comisiones: $e');
+    }
+  }
+
+  void _irA(int tab) => requestEmpresaTabNotifier.value = tab;
+
+  String _usd(double v) {
+    final entero = v.round().toString();
+    final b = StringBuffer();
+    for (var i = 0; i < entero.length; i++) {
+      if (i > 0 && (entero.length - i) % 3 == 0) b.write('.');
+      b.write(entero[i]);
+    }
+    return 'US\$${b.toString()}';
+  }
+
+  Widget _panelDesk() {
+    final h = DateTime.now().hour;
+    final saludo = h < 12
+        ? tr('Buen día')
+        : (h < 20 ? tr('Buenas tardes') : tr('Buenas noches'));
+    final nombre = _name.trim().split(RegExp(r'\s+')).first;
+    final entrevistasPorJob = <String, int>{};
+    for (final it in _interviews) {
+      final j = it['job_id']?.toString() ?? '';
+      entrevistasPorJob[j] = (entrevistasPorJob[j] ?? 0) + 1;
+    }
+    final recientes = (_busquedasDesk.isNotEmpty ? _busquedasDesk : _jobs)
+        .take(5)
+        .toList();
+
+    return HhPagina(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // ── Saludo y números ──
+          Container(
+            decoration: BoxDecoration(
+              color: MpTokens.primary,
+              borderRadius: BorderRadius.circular(28),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: [
+                Positioned(right: -40, top: -120, child: hhCarta(cpAmarillo, 0.24, w: 230, h: 250)),
+                Positioned(right: 150, top: -140, child: hhCarta(cpVerde, -0.17, w: 190, h: 200)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(40, 34, 40, 34),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        nombre.isEmpty ? saludo : '$saludo, $nombre',
+                        style: const TextStyle(
+                          fontFamily: MpTokens.serif,
+                          fontSize: 50,
+                          height: 1,
+                          letterSpacing: -1.2,
+                          color: Color(0xFFFFFFFF),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        tr('Así vienen tus búsquedas hoy.'),
+                        style: const TextStyle(fontSize: 17, color: Color(0xE6FFFFFF)),
+                      ),
+                      const SizedBox(height: 26),
+                      Row(
+                        children: [
+                          for (final (i, d) in [
+                            ('$_activeJobs', tr('búsquedas activas'),
+                                tr('de {1} publicadas', {'1': _jobs.length}), cpAmarillo, null),
+                            ('${_applications.length}', tr('candidatos presentados'),
+                                tr('en todas tus búsquedas'), cpVerde, null),
+                            ('${_interviews.length}', tr('entrevistas'),
+                                tr('Ver agenda'), cpVioleta,
+                                () => _push(const HeadhunterInterviewsScreen())),
+                            ('$_hired', tr('colocaciones'),
+                                tr('candidatos contratados'), const Color(0xFFFFFFFF),
+                                () => _push(const HeadhunterAnalyticsScreen())),
+                          ].indexed) ...[
+                            if (i > 0) const SizedBox(width: 14),
+                            Expanded(
+                              child: hhNumero(d.$1, d.$2,
+                                  fondo: d.$4, bajada: d.$3, poster: true, onTap: d.$5),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 28),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // ── Tus búsquedas ──
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: cpTarjeta(radio: 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(tr('Tus búsquedas'),
+                                    style: const TextStyle(
+                                        fontFamily: MpTokens.serif,
+                                        fontSize: 28,
+                                        color: cpInk)),
+                              ),
+                              cpPildora('${tr('Ver todas')} →', () => _irA(6), alto: 40),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          if (recientes.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 24),
+                              child: Column(
+                                children: [
+                                  Text(tr('Todavía no publicaste vacantes'),
+                                      style: const TextStyle(
+                                          fontFamily: MpTokens.serif,
+                                          fontSize: 24,
+                                          color: cpInk)),
+                                  const SizedBox(height: 12),
+                                  cpPildora('+ ${tr('Publicar búsqueda')}',
+                                      () => _push(const HeadhunterPublishJobScreen()),
+                                      lleno: true),
+                                ],
+                              ),
+                            )
+                          else
+                            for (var i = 0; i < recientes.length; i++)
+                              _filaBusqueda(recientes[i], i,
+                                  entrevistasPorJob[recientes[i]['id']?.toString()] ?? 0),
+                        ],
+                      ),
+                    ),
+                    if (_hayColocaciones) ...[
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.all(22),
+                        decoration: cpTarjeta(radio: 22),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(tr('Tus comisiones'),
+                                      style: const TextStyle(
+                                          fontFamily: MpTokens.serif,
+                                          fontSize: 28,
+                                          color: cpInk)),
+                                  Text(tr('De las colocaciones que cargaste'),
+                                      style: const TextStyle(
+                                          fontSize: 13.5, color: Color(0xFF6B7585))),
+                                ],
+                              ),
+                            ),
+                            hhNumero(_usd(_cobrado), tr('Cobrado'),
+                                fondo: const Color(0xFFDDF6EA)),
+                            const SizedBox(width: 12),
+                            hhNumero(_usd(_pendiente), tr('Pendiente de cobro'),
+                                fondo: const Color(0xFFFFF4D6)),
+                            const SizedBox(width: 16),
+                            cpPildora('${tr('Ver métricas')} →',
+                                () => _push(const HeadhunterAnalyticsScreen()),
+                                alto: 42),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 24),
+              SizedBox(
+                width: 380,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    HhTarjetaPlan(onVer: () => _push(const HeadhunterPlanScreen())),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: cpTarjeta(radio: 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(tr('Atajos'),
+                              style: const TextStyle(
+                                  fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
+                          const SizedBox(height: 14),
+                          GridView.count(
+                            crossAxisCount: 2,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: 1.35,
+                            children: [
+                              _atajo('➕', tr('Publicar búsqueda'), const Color(0xFFFFF4D6),
+                                  () => _push(const HeadhunterPublishJobScreen())),
+                              _atajo('📅', tr('Ver agenda'), const Color(0xFFEDE7FF),
+                                  () => _push(const HeadhunterInterviewsScreen())),
+                              _atajo('📊', tr('Ver métricas'), const Color(0xFFDDF6EA),
+                                  () => _push(const HeadhunterAnalyticsScreen())),
+                              _atajo('👥', tr('Ver talento'), const Color(0xFFE8F0FF),
+                                  () => _irA(2)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: cpTarjeta(poster: true, color: cpAmarillo, radio: 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(tr('Sumá un cliente'),
+                              style: const TextStyle(
+                                  fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
+                          const SizedBox(height: 6),
+                          Text(tr('Cargá la empresa y creá sus búsquedas desde un mismo lugar.'),
+                              style: const TextStyle(
+                                  fontSize: 14, height: 1.45, color: Color(0xFF3A2A00))),
+                          const SizedBox(height: 14),
+                          cpPildora('${tr('Agregar cliente')} →',
+                              () => _push(const HeadhunterClientFormScreen()),
+                              lleno: true),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _atajo(String emoji, String t, Color fondo, VoidCallback onTap) => cpClic(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: fondo,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              cpIcono(emoji, tam: 42),
+              Text(t,
+                  maxLines: 2,
+                  style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 21,
+                      height: 1.05,
+                      color: cpInk)),
+            ],
+          ),
+        ),
+      );
+
+  Widget _filaBusqueda(Map<String, dynamic> j, int i, int entrevistas) {
+    const emojis = ['💼', '💻', '📈', '🧾', '📦'];
+    const fondos = [
+      Color(0xFFFFF4D6),
+      Color(0xFFE8F0FF),
+      Color(0xFFEDE7FF),
+      Color(0xFFFFE4DA),
+      Color(0xFFDDF6EA),
+    ];
+    final titulo = j['title']?.toString().trim().isNotEmpty == true
+        ? j['title'].toString()
+        : tr('Vacante sin título');
+    final cliente = (j['client_name'] as String?)?.trim() ?? '';
+    final estado = hhEstadoBusqueda(j['search_status'] as String?, tr);
+    final postulados = (j['candidate_count'] as int?) ??
+        _applications.where((a) => a['job_id']?.toString() == j['id']?.toString()).length;
+    final avance = ((j['progress'] as num?) ?? 0).toDouble();
+    return cpClic(
+      onTap: () => _push(HeadhunterBusquedaDetalleScreen(job: j)),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+        decoration: BoxDecoration(
+          border: i == 0
+              ? null
+              : const Border(top: BorderSide(color: Color(0xFFEEF0F3))),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: fondos[i % fondos.length],
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(emojis[i % emojis.length],
+                  style: const TextStyle(fontSize: 22)),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(titulo,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontFamily: MpTokens.serif,
+                                fontSize: 22,
+                                height: 1.1,
+                                color: cpInk)),
+                      ),
+                      const SizedBox(width: 10),
+                      hhChip(estado.$1, estado.$2, estado.$3),
+                    ],
+                  ),
+                  if (cliente.isNotEmpty)
+                    Text(cliente,
+                        style: const TextStyle(fontSize: 13, color: Color(0xFF6B7585))),
+                ],
+              ),
+            ),
+            for (final (n, t) in [(postulados, tr('postulados')), (entrevistas, tr('entrevistas'))])
+              SizedBox(
+                width: 78,
+                child: Column(
+                  children: [
+                    Text('$n',
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.w700, color: cpInk)),
+                    Text(t,
+                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7585))),
+                  ],
+                ),
+              ),
+            const SizedBox(width: 10),
+            SizedBox(
+              width: 120,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  hhBarra(avance),
+                  const SizedBox(height: 4),
+                  Text(tr('{1}% del proceso', {'1': (avance * 100).round()}),
+                      style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7585))),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(CupertinoIcons.chevron_right, size: 16, color: Color(0xFFA0A8B4)),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (MpShellScope.isDesktop(context)) {
+      return _loading
+          ? const ColoredBox(
+              color: cpFondo,
+              child: Center(child: CupertinoActivityIndicator(radius: 15)),
+            )
+          : _panelDesk();
+    }
     final wide = mpIsWide(context);
 
     return MpSurface(

@@ -33,6 +33,7 @@ import '../services/social_service.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import '../l10n/tr.dart';
+import 'tools_hub_entry_screen.dart';
 
 /// Datos ya resueltos para el render aislado. Mismo patrón que
 /// `JobsPreviewData`: si llega, la pantalla NO consulta Supabase ni abre video.
@@ -831,6 +832,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
 
   Widget _columnaYo(NexUser? perfil) {
     final pct = _porcentajePerfil(perfil);
+    // Candidato confidencial (muestra aprobada 26/11/2026): la tarjeta dice
+    // cómo lo ven las empresas y qué queda oculto.
+    final conf = isConfidentialAccountType(perfil?.accountType);
     final nombre = (perfil?.name ?? '').trim();
     final iniciales = nombre.isEmpty
         ? 'TU'
@@ -900,7 +904,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           decoration: BoxDecoration(
             color: const Color(0xFFFFFFFF),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: MpTokens.lightBorder),
+            border: conf
+                ? Border.all(color: _ink, width: 1.5)
+                : Border.all(color: MpTokens.lightBorder),
+            boxShadow: conf
+                ? const [BoxShadow(color: Color(0xFFB9A7FF), offset: Offset(0, 5))]
+                : null,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -912,17 +921,19 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                     height: 52,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F0FF),
+                      color: conf ? const Color(0xFFA9B0BC) : const Color(0xFFE8F0FF),
                       shape: BoxShape.circle,
                       border: Border.all(color: _ink, width: 2),
-                      image: (perfil?.avatarUrl ?? '').isNotEmpty
+                      image: !conf && (perfil?.avatarUrl ?? '').isNotEmpty
                           ? DecorationImage(
                               image: NetworkImage(perfil!.avatarUrl!),
                               fit: BoxFit.cover,
                             )
                           : null,
                     ),
-                    child: (perfil?.avatarUrl ?? '').isNotEmpty
+                    child: conf
+                        ? const Text('🔒', style: TextStyle(fontSize: 20))
+                        : (perfil?.avatarUrl ?? '').isNotEmpty
                         ? null
                         : Text(
                             iniciales,
@@ -939,7 +950,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          tr('Tu perfil'),
+                          conf ? headhunterProtectedCandidateName : tr('Tu perfil'),
                           style: const TextStyle(
                             fontFamily: MpTokens.serif,
                             fontSize: 24,
@@ -960,6 +971,24 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   ),
                 ],
               ),
+              if (conf) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEDE7FF),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    tr('Tu nombre, tu foto y tu empresa actual quedan ocultos hasta que una empresa te desbloquea.'),
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      height: 1.4,
+                      color: Color(0xFF4C1D95),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               ClipRRect(
                 borderRadius: BorderRadius.circular(9),
@@ -971,6 +1000,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         child: ColoredBox(color: Color(0xFFEEF0F3)),
                       ),
                       FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
                         widthFactor: pct / 100,
                         child: const ColoredBox(color: Color(0xFF12A46B)),
                       ),
@@ -1019,6 +1049,26 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   ),
                 ),
               ),
+              if (conf) ...[
+                const SizedBox(height: 6),
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                      CupertinoPageRoute<void>(
+                          builder: (_) => const ToolsHubEntryScreen()),
+                    ),
+                    child: Text(
+                      '${tr('Cambiar a modo Normal')} →',
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: _ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

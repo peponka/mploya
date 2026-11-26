@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../widgets/ds/adaptive_sheet.dart';
@@ -11,6 +12,15 @@ import 'package:flutter/material.dart'
 import 'package:flutter/services.dart' show SystemMouseCursors, MouseCursor;
 import 'package:video_player/video_player.dart';
 import 'boost_profile_screen.dart';
+import '../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
+import '../services/headhunter_clients_service.dart';
+import '../services/headhunter_searches_service.dart';
+import '../widgets/ds/mp_desk.dart' show MpShellScope;
+import '../widgets/headhunter/hh_desk_ui.dart';
+import 'headhunter/headhunter_analytics_data.dart';
+import 'headhunter/headhunter_analytics_screen.dart';
+import 'headhunter/headhunter_interviews_screen.dart';
+import 'headhunter/headhunter_plan_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -941,6 +951,23 @@ class _ProfileShell extends StatelessWidget {
           onOpenReferences: onOpenReferences,
           onOpenTools: onOpenTools,
           onOpenSaved: onOpenSaved,
+        ),
+      );
+    }
+
+    // Perfil PROPIO de headhunter en compu (muestra aprobada 26/11/2026).
+    if (isOwnProfile &&
+        profile.accountType.toLowerCase() == 'headhunter' &&
+        MpShellScope.isDesktop(context)) {
+      return CupertinoPageScaffold(
+        backgroundColor: cpFondo,
+        child: _HhPerfilDesk(
+          profile: profile,
+          onOpenEdit: onOpenEdit,
+          onOpenSettings: onOpenSettings,
+          onOpenVideoPitch: onOpenVideoPitch,
+          onPickAvatar: onPickAvatar,
+          onShare: onShare,
         ),
       );
     }

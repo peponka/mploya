@@ -371,7 +371,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                         children: [
                           _completar(),
                           const SizedBox(height: 18),
-                          _boost(context),
+                          b._esConfidencial ? _asiTeVen() : _boost(context),
                         ],
                       ),
                     ),
@@ -386,17 +386,20 @@ class _PerfilDeskCandidato extends StatelessWidget {
                           _numero('${f.viewCount}', tr('vistas de tu perfil'),
                               const Color(0xFFFFC93C)),
                           const SizedBox(height: 14),
-                          _numero('${p.connections}', tr('conexiones'),
-                              const Color(0xFF7FE0B6)),
+                          b._esConfidencial
+                              ? _planConfidencial()
+                              : _numero('${p.connections}', tr('conexiones'),
+                                  const Color(0xFF7FE0B6)),
                           const SizedBox(height: 14),
-                          _numero('${f.profileStrengthScore}%',
-                              tr('perfil completo'), const Color(0xFFB9A7FF)),
+                          _numero(
+                              '${f.profileStrengthScore}%',
+                              tr('perfil completo'),
+                              b._esConfidencial
+                                  ? const Color(0xFF7FE0B6)
+                                  : const Color(0xFFB9A7FF)),
                           const SizedBox(height: 14),
                           _sobreMi(),
-                          if (b._esConfidencial) ...[
-                            const SizedBox(height: 14),
-                            b._confidencial,
-                          ],
+
                         ],
                       ),
                     ),
@@ -551,6 +554,10 @@ class _PerfilDeskCandidato extends StatelessWidget {
                                 chip('🎥 ${tr('Con video de presentación')}',
                                     const Color(0xFFE8F0FF),
                                     const Color(0xFF1E40AF)),
+                              if (b._esConfidencial)
+                                chip(tr('Solo vos ves tu nombre'),
+                                    const Color(0xFFFFF4D6),
+                                    const Color(0xFF7A4B00)),
                               if (p.isOpenToWork)
                                 chip(tr('Abierto a ofertas'),
                                     const Color(0xFFFFF4D6),
@@ -573,6 +580,22 @@ class _PerfilDeskCandidato extends StatelessWidget {
               ),
             ],
           ),
+          if (b._esConfidencial)
+            Positioned(
+              left: 122,
+              top: 170,
+              child: Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: cpVioleta,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: _pInk, width: 2.5),
+                ),
+                child: const Text('🔒', style: TextStyle(fontSize: 17)),
+              ),
+            ),
           Positioned(
             left: 32,
             top: 84,
@@ -788,6 +811,137 @@ class _PerfilDeskCandidato extends StatelessWidget {
         ),
       );
 
+  // ── Confidencial: cómo lo ven las empresas y su plan ──
+
+  Widget _asiTeVen() {
+    final skills = b._skills.take(4).toList();
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: _pInk,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [BoxShadow(color: cpVioleta, offset: Offset(0, 5))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(tr('Así te ven las empresas'),
+              style: const TextStyle(
+                  fontSize: 13.5, fontWeight: FontWeight.w700, color: cpVioleta)),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              ClipOval(
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                  child: Container(
+                    width: 62,
+                    height: 62,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF8B93A1),
+                      image: (p.avatarUrl ?? '').isNotEmpty
+                          ? DecorationImage(
+                              image: NetworkImage(p.avatarUrl!), fit: BoxFit.cover)
+                          : null,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(headhunterProtectedCandidateName,
+                        style: const TextStyle(
+                            fontFamily: MpTokens.serif,
+                            fontSize: 24,
+                            color: Color(0xFFFFFFFF))),
+                    Text(tr('Nombre, foto y empresa actual ocultos'),
+                        style: const TextStyle(
+                            fontSize: 13.5, color: Color(0xBFFFFFFF))),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (skills.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final sk in skills)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: const Color(0x1FFFFFFF),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(sk,
+                        style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFFFFFFF))),
+                  ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 14),
+          Text(tr('Recién cuando una empresa te desbloquea ve quién sos.'),
+              style: const TextStyle(
+                  fontSize: 13.5, height: 1.45, color: Color(0xD9FFFFFF))),
+        ],
+      ),
+    );
+  }
+
+  Widget _planConfidencial() => Container(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+        decoration: BoxDecoration(
+          color: cpVioleta,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: _pInk, width: 1.5),
+          boxShadow: const [BoxShadow(color: _pInk, offset: Offset(0, 5))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text('🔒 ${tr('Plan Confidencial')}',
+                    style: const TextStyle(
+                        fontSize: 14, fontWeight: FontWeight.w700, color: _pInk)),
+                const Spacer(),
+                hhChip(tr('Cobro próximamente'), const Color(0xFFFFFFFF),
+                    const Color(0xFF5B21B6)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                const Text('US\$3,99',
+                    style: TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 42,
+                        height: 1,
+                        color: _pInk)),
+                const SizedBox(width: 6),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(tr('por mes'),
+                      style: const TextStyle(fontSize: 14, color: _pInk)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(tr('Hoy lo seguís usando sin cargo.'),
+                style: const TextStyle(fontSize: 13, color: _pInk)),
+          ],
+        ),
+      );
+
   // ── Video ──
 
   Widget _video(BuildContext context) {
@@ -818,6 +972,9 @@ class _PerfilDeskCandidato extends StatelessWidget {
                   url: p.videoUrl!.trim(),
                   nombre: p.name,
                   headline: p.headline,
+                  aviso: b._esConfidencial
+                      ? tr('Solo lo ven las empresas que te desbloquean')
+                      : null,
                 )
               : _sinVideo(),
         ),
@@ -1042,13 +1199,21 @@ class _PerfilDeskCandidato extends StatelessWidget {
             : tr('Todavía sin valoraciones'),
         b.onOpenReferences,
       ),
-      (
-        '🔖',
-        const Color(0xFFFFF4D6),
-        tr('Guardados'),
-        tr('Vacantes que guardaste'),
-        b.onOpenSaved,
-      ),
+      b._esConfidencial
+          ? (
+              '🕶️',
+              const Color(0xFFFFF4D6),
+              tr('Modo de tu perfil'),
+              tr('Confidencial · podés cambiarlo'),
+              b.onOpenTools,
+            )
+          : (
+              '🔖',
+              const Color(0xFFFFF4D6),
+              tr('Guardados'),
+              tr('Vacantes que guardaste'),
+              b.onOpenSaved,
+            ),
       (
         '🧰',
         const Color(0xFFFFE4DA),
@@ -1179,11 +1344,13 @@ class _VideoVerticalPerfil extends StatefulWidget {
     required this.url,
     required this.nombre,
     required this.headline,
+    this.aviso,
   });
 
   final String url;
   final String nombre;
   final String headline;
+  final String? aviso;
 
   @override
   State<_VideoVerticalPerfil> createState() => _VideoVerticalPerfilState();
@@ -1336,6 +1503,27 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                   ),
                   child: const Icon(CupertinoIcons.play_fill,
                       size: 38, color: _pInk),
+                ),
+              ),
+            if (widget.aviso != null)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 104,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xBF0B1220),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '🔒 ${widget.aviso}',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFFFFFFFF),
+                    ),
+                  ),
                 ),
               ),
             Positioned(
@@ -2645,6 +2833,498 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+// ── Compu: Mi perfil del headhunter (muestra aprobada 26/11/2026) ────────────
+
+class _HhPerfilDesk extends StatefulWidget {
+  const _HhPerfilDesk({
+    required this.profile,
+    required this.onOpenEdit,
+    required this.onOpenSettings,
+    required this.onOpenVideoPitch,
+    required this.onPickAvatar,
+    required this.onShare,
+  });
+
+  final NexUser profile;
+  final VoidCallback onOpenEdit;
+  final VoidCallback onOpenSettings;
+  final VoidCallback onOpenVideoPitch;
+  final VoidCallback onPickAvatar;
+  final VoidCallback onShare;
+
+  @override
+  State<_HhPerfilDesk> createState() => _HhPerfilDeskState();
+}
+
+class _HhPerfilDeskState extends State<_HhPerfilDesk> {
+  int? _colocaciones;
+  int? _activas;
+  int? _clientes;
+
+  NexUser get p => widget.profile;
+
+  @override
+  void initState() {
+    super.initState();
+    loadHeadhunterAnalytics().then((a) {
+      if (mounted) setState(() => _colocaciones = a.placements.length);
+    }).catchError((_) {});
+    listHeadhunterSearches().then((b) {
+      if (mounted) {
+        setState(() => _activas = countBySearchStatus(b, 'abierta'));
+      }
+    }).catchError((_) {});
+    listHeadhunterClients().then((c) {
+      if (mounted) setState(() => _clientes = c.length);
+    }).catchError((_) {});
+  }
+
+  void _ir(Widget w) =>
+      Navigator.of(context).push(CupertinoPageRoute(builder: (_) => w));
+
+  @override
+  Widget build(BuildContext context) {
+    final tieneVideo = (p.videoUrl ?? '').trim().isNotEmpty;
+    final consultora = (p.company ?? '').trim();
+    final ubicacion = (p.location ?? '').trim();
+    final about = (p.about ?? '').trim();
+    final tags = p.tags.map((t) => t.trim()).where((t) => t.isNotEmpty).toList();
+
+    Widget numero(int? n, String t, Color c) => Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 14),
+          decoration: BoxDecoration(
+            color: c,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(n == null ? '–' : '$n',
+                  style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 46,
+                      height: 1,
+                      color: cpInk)),
+              const SizedBox(width: 12),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(t,
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.w700, color: cpInk)),
+              ),
+            ],
+          ),
+        );
+
+    Widget dato(String k, String v) => Container(
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Color(0xFFEEF0F3))),
+          ),
+          child: Row(
+            children: [
+              Text(k, style: const TextStyle(fontSize: 14.5, color: Color(0xFF6B7585))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(v.isEmpty ? '—' : v,
+                    textAlign: TextAlign.right,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 14.5, fontWeight: FontWeight.w700, color: cpInk)),
+              ),
+            ],
+          ),
+        );
+
+    final tiles = <(String, Color, String, String, VoidCallback)>[
+      ('📊', const Color(0xFFE8F0FF), tr('Colocaciones y métricas'),
+          tr('Fees, cobrado y pendiente'), () => _ir(const HeadhunterAnalyticsScreen())),
+      ('📅', const Color(0xFFEDE7FF), tr('Entrevistas'), tr('Tu agenda con candidatos'),
+          () => _ir(const HeadhunterInterviewsScreen())),
+      ('🏢', const Color(0xFFDDF6EA), tr('Clientes'),
+          _clientes == null
+              ? tr('Tus empresas')
+              : tr(_clientes == 1 ? '1 empresa' : '{1} empresas', {'1': _clientes}),
+          () => requestEmpresaTabNotifier.value = 1),
+      ('⚙️', const Color(0xFFFFE4DA), tr('Configuración'),
+          tr('Cuenta, privacidad e idioma'), widget.onOpenSettings),
+    ];
+
+    return HhPagina(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // ── Cabecera ──
+          Container(
+            decoration: cpTarjeta(radio: 28),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: 140,
+                      child: ColoredBox(
+                        color: MpTokens.primary,
+                        child: Stack(
+                          clipBehavior: Clip.hardEdge,
+                          children: [
+                            Positioned(right: 230, top: 18, child: hhCarta(cpAmarillo, -0.08, w: 150, h: 170)),
+                            Positioned(right: 100, top: 28, child: hhCarta(cpVerde, 0.05, w: 150, h: 170)),
+                            Positioned(right: -20, top: 10, child: hhCarta(cpVioleta, 0.16, w: 150, h: 170)),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(176, 16, 32, 24),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(p.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontFamily: MpTokens.serif,
+                                        fontSize: 44,
+                                        height: 1.05,
+                                        letterSpacing: -1,
+                                        color: cpInk)),
+                                Text(
+                                  [tr('Headhunter'), if (consultora.isNotEmpty) consultora]
+                                      .join(' · '),
+                                  style: const TextStyle(fontSize: 16, color: cpTexto2),
+                                ),
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 6,
+                                  children: [
+                                    hhChip('⭐ ${tr('Plan Headhunter')}', cpInk,
+                                        const Color(0xFFFFFFFF)),
+                                    if (tieneVideo)
+                                      hhChip('🎥 ${tr('Con video de presentación')}',
+                                          const Color(0xFFE8F0FF), const Color(0xFF1E40AF)),
+                                    if (ubicacion.isNotEmpty)
+                                      hhChip('📍 $ubicacion', const Color(0xFFDDF6EA),
+                                          const Color(0xFF065F46)),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          _pPildora('↗ ${tr('Compartir')}', widget.onShare),
+                          const SizedBox(width: 10),
+                          _pPildora('✎ ${tr('Editar perfil')}', widget.onOpenEdit,
+                              lleno: true),
+                          const SizedBox(width: 10),
+                          _pCirculo(CupertinoIcons.gear, widget.onOpenSettings,
+                              tr('Configuración')),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                Positioned(
+                  left: 32,
+                  top: 84,
+                  child: _clic(
+                    onTap: widget.onPickAvatar,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [BoxShadow(color: cpInk, offset: Offset(0, 6))],
+                      ),
+                      child: hhAvatar(p.name,
+                          foto: p.avatarUrl, tam: 124, fondo: const Color(0xFFE8F0FF)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 28),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: cpTarjeta(radio: 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(tr('Tu carta de presentación'),
+                              style: const TextStyle(
+                                  fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
+                          Text(tr('Lo que ven las empresas y los candidatos.'),
+                              style: const TextStyle(fontSize: 14, color: cpTexto2)),
+                          const SizedBox(height: 12),
+                          dato(tr('Consultora'), consultora),
+                          dato(tr('Especialidad'), p.headline.trim()),
+                          dato(tr('Ubicación'), ubicacion),
+                          if (tags.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (var i = 0; i < tags.length; i++)
+                                  hhChip(tags[i], hhSuaves[i % hhSuaves.length], cpInk),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: cpTarjeta(poster: true, color: cpAmarillo, radio: 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Text(tr('Tu plan'),
+                                  style: const TextStyle(
+                                      fontFamily: MpTokens.serif,
+                                      fontSize: 26,
+                                      color: cpInk)),
+                              const Spacer(),
+                              hhChip(tr('Cobro próximamente'), const Color(0xFFFFFFFF),
+                                  const Color(0xFF5B21B6)),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              const Text(kPrecioPlanHeadhunter,
+                                  style: TextStyle(
+                                      fontFamily: MpTokens.serif,
+                                      fontSize: 42,
+                                      height: 1,
+                                      color: cpInk)),
+                              const SizedBox(width: 6),
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Text(tr('por mes'),
+                                    style: const TextStyle(fontSize: 14, color: cpInk)),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          _pPildora('${tr('Ver mi plan')} →',
+                              () => _ir(const HeadhunterPlanScreen()),
+                              lleno: true),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 24),
+              SizedBox(
+                width: 380,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(tr('Tu video de presentación'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontFamily: MpTokens.serif, fontSize: 30, color: cpInk)),
+                    Text(tr('Contá qué talento buscás y qué valor aportás.'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 14, color: cpTexto2)),
+                    const SizedBox(height: 14),
+                    AspectRatio(
+                      aspectRatio: 9 / 15,
+                      child: tieneVideo
+                          ? _VideoVerticalPerfil(
+                              url: p.videoUrl!.trim(),
+                              nombre: p.name.trim().split(RegExp(r'\s+')).first,
+                              headline: consultora.isEmpty
+                                  ? tr('Headhunter')
+                                  : '${tr('Headhunter')} · $consultora',
+                            )
+                          : Container(
+                              padding: const EdgeInsets.all(28),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE8F0FF),
+                                borderRadius: BorderRadius.circular(28),
+                                border: Border.all(color: cpInk, width: 2),
+                                boxShadow: const [
+                                  BoxShadow(color: cpInk, offset: Offset(0, 6))
+                                ],
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  cpIcono('🎥', tam: 84),
+                                  const SizedBox(height: 18),
+                                  Text(tr('Todavía no cargaste un video'),
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                          fontFamily: MpTokens.serif,
+                                          fontSize: 28,
+                                          color: cpInk)),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                      tr('Presentate y contá tu experiencia como headhunter.'),
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                          fontSize: 14.5, height: 1.45, color: cpTexto2)),
+                                ],
+                              ),
+                            ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (tieneVideo)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _pPildora(
+                              '▶ ${tr('Ver video')}',
+                              () => showCupertinoModalPopup<void>(
+                                context: context,
+                                builder: (_) => VideoPlayerModal(
+                                    videoUrl: p.videoUrl!.trim(), index: 0),
+                              ),
+                              lleno: true,
+                              alto: 48,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _pPildora('🎥 ${tr('Regrabar')}',
+                                widget.onOpenVideoPitch,
+                                alto: 48),
+                          ),
+                        ],
+                      )
+                    else
+                      _pPildora('🎥 ${tr('Grabar video')}', widget.onOpenVideoPitch,
+                          lleno: true, alto: 48),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    numero(_colocaciones, tr('colocaciones'), cpAmarillo),
+                    numero(_activas, tr('búsquedas activas'), cpVerde),
+                    numero(_clientes, tr('clientes'), cpVioleta),
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: cpTarjeta(radio: 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(tr('Sobre vos'),
+                                    style: const TextStyle(
+                                        fontFamily: MpTokens.serif,
+                                        fontSize: 26,
+                                        color: cpInk)),
+                              ),
+                              _clic(
+                                onTap: widget.onOpenEdit,
+                                child: Text(
+                                    about.isEmpty ? '${tr('Escribir')} →' : tr('Editar'),
+                                    style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: MpTokens.primary)),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            about.isEmpty ? tr('Contá qué tipo de clientes acompañás.') : about,
+                            maxLines: 8,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 15,
+                                height: 1.55,
+                                color: about.isEmpty
+                                    ? MpTokens.lightTextTertiary
+                                    : cpTexto2),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 40),
+          Text(tr('Todo tu trabajo'),
+              style: const TextStyle(
+                  fontFamily: MpTokens.serif, fontSize: 32, color: cpInk)),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              for (var i = 0; i < tiles.length; i++) ...[
+                if (i > 0) const SizedBox(width: 16),
+                Expanded(
+                  child: _clic(
+                    onTap: tiles[i].$5,
+                    child: Container(
+                      height: 140,
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: tiles[i].$2,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          cpIcono(tiles[i].$1, tam: 44),
+                          const Spacer(),
+                          Text(tiles[i].$3,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontFamily: MpTokens.serif,
+                                  fontSize: 24,
+                                  height: 1.05,
+                                  color: cpInk)),
+                          Text(tiles[i].$4,
+                              style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: cpInk)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
       ),
     );
   }

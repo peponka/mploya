@@ -432,6 +432,15 @@ class _MainNavigationState extends State<MainNavigation> {
       return;
     }
 
+    if (_accountType == 'headhunter' &&
+        MediaQuery.of(context).size.width >= 1024) {
+      // Compu: el botón de arriba crea directo, como en Empresa.
+      await navigator.push(
+        CupertinoPageRoute(builder: (_) => const HeadhunterPublishJobScreen()),
+      );
+      return;
+    }
+
     if (_accountType == 'headhunter') {
       await showCupertinoModalPopup<void>(
         context: context,
@@ -704,6 +713,13 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
         inactiveIcon: CupertinoIcons.person_3,
       ),
       _NavItemData(
+        index: 5,
+        label: tr('Mensajes'),
+        shortLabel: tr('Mensajes'),
+        icon: CupertinoIcons.chat_bubble_2_fill,
+        inactiveIcon: CupertinoIcons.chat_bubble_2,
+      ),
+      _NavItemData(
         index: 8,
         label: tr('Herramientas'),
         shortLabel: tr('Herramientas'),
@@ -865,7 +881,10 @@ class _DesktopShell extends StatelessWidget {
         accountType == 'candidato' || accountType == 'confidencial';
     final showTitle = !esCandidato &&
         !(accountType == 'empresa' && currentIndex == 7) &&
-        !(accountType == 'headhunter' && currentIndex == 7) &&
+        // Headhunter (26/11/2026): Panel, Clientes, Búsquedas, Talent Pool,
+        // Herramientas y Mi perfil traen su propio encabezado.
+        !(accountType == 'headhunter' &&
+            const {7, 1, 6, 2, 8, 9}.contains(currentIndex)) &&
         // Alertas y Herramientas (empresa) traen su propio bloque azul con
         // el título (26/11/2026).
         currentIndex != 3 &&
@@ -1544,7 +1563,7 @@ String _primaryActionLabel(String accountType) {
     case 'empresa':
       return tr('Publicar vacante');
     case 'headhunter':
-      return tr('Nueva búsqueda');
+      return tr('Publicar búsqueda');
     default:
       return tr('Crear');
   }
