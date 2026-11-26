@@ -270,7 +270,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                       shape: BoxShape.circle,
                       border: Border.all(color: _ink, width: 2),
                       image: hasPhoto
-                          ? DecorationImage(image: NetworkImage(avatar), fit: BoxFit.cover)
+                          ? DecorationImage(image: NetworkImage(avatar!), fit: BoxFit.cover)
                           : null,
                     ),
                     child: hasPhoto
