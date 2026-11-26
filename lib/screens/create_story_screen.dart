@@ -11,6 +11,9 @@ import '../theme/app_theme.dart';
 import '../services/storage_service.dart';
 import '../services/story_service.dart';
 import '../l10n/tr.dart';
+import '../theme/mploya_tokens.dart';
+import '../widgets/candidato/cand_pagina.dart';
+import '../widgets/candidato/cand_ui.dart' show candFormatoDe, CandFormato;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CreateStoryScreen — Grabar o elegir video para publicar como historia
@@ -276,9 +279,327 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
 
   @override
   Widget build(BuildContext context) {
+    if (candFormatoDe(context) == CandFormato.desktop) return _desk();
     return CupertinoPageScaffold(
       backgroundColor: Colors.black,
       child: _isPreviewing ? _buildPreview() : _buildCamera(),
+    );
+  }
+
+  // ── Compu (muestra aprobada 26/11/2026) ─────────────────────────────────
+
+  Widget _desk() {
+    return CandPaginaCompu(
+      titulo: _isPreviewing ? tr('Tu historia') : tr('Nueva historia'),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 380,
+            child: AspectRatio(
+              aspectRatio: 9 / 17,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: cpInk,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: cpInk, width: 2),
+                  boxShadow: const [
+                    BoxShadow(color: cpInk, offset: Offset(0, 6)),
+                  ],
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: _isPreviewing ? _deskPantallaPreview() : _deskPantallaCamara(),
+              ),
+            ),
+          ),
+          const SizedBox(width: 56),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 60),
+              child: _isPreviewing ? _deskPanelPreview() : _deskPanelCamara(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _deskPantallaCamara() {
+    final lista = _isCameraReady &&
+        _cameraController != null &&
+        _cameraController!.value.isInitialized;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (lista)
+          Center(child: CameraPreview(_cameraController!))
+        else
+          const Center(
+            child: CupertinoActivityIndicator(radius: 14, color: Colors.white),
+          ),
+        Positioned(
+          left: 18,
+          top: 18,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: _isRecording
+                  ? const Color(0xFFFF3B30)
+                  : const Color(0xB30B1220),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              '● 0:${_recordSeconds.toString().padLeft(2, '0')} / 0:${_maxSeconds.toString().padLeft(2, '0')}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        if (_cameras.length > 1)
+          Positioned(
+            right: 18,
+            top: 16,
+            child: cpClic(
+              onTap: _isRecording ? null : _switchCamera,
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(CupertinoIcons.camera_rotate,
+                    size: 19, color: cpInk),
+              ),
+            ),
+          ),
+        Positioned(
+          left: 18,
+          right: 18,
+          top: 58,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: _recordSeconds / _maxSeconds,
+              minHeight: 3,
+              backgroundColor: Colors.white24,
+              valueColor: const AlwaysStoppedAnimation(Color(0xFFFF3B30)),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _deskPantallaPreview() {
+    final c = _previewController;
+    if (c == null || !c.value.isInitialized) {
+      return const Center(
+        child: CupertinoActivityIndicator(radius: 14, color: Colors.white),
+      );
+    }
+    return FittedBox(
+      fit: BoxFit.cover,
+      clipBehavior: Clip.hardEdge,
+      child: SizedBox(
+        width: c.value.size.width,
+        height: c.value.size.height,
+        child: VideoPlayer(c),
+      ),
+    );
+  }
+
+  Widget _deskDato(String n, String t, Color fondo) => Container(
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+        decoration: BoxDecoration(
+          color: fondo,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              n,
+              style: const TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 34,
+                height: 1.1,
+                color: cpInk,
+              ),
+            ),
+            Text(
+              t,
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: cpInk,
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _deskPanelCamara() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEDE7FF),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            '⏱ ${tr('Dura 24 horas')}',
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF4C1D95),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        cpTitular(
+          tr('Subí una historia'),
+          bajada: tr('Un video corto para mostrar tu día, un proyecto o algo que aprendiste. Desaparece en 24 horas.'),
+          tamano: 46,
+        ),
+        const SizedBox(height: 22),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _deskDato('$_maxSeconds s', tr('como máximo'), cpAmarillo),
+            _deskDato('24 h', tr('en tu perfil'), cpVerde),
+            _deskDato(tr('Red'), tr('y empresas la ven'), cpVioleta),
+          ],
+        ),
+        const SizedBox(height: 30),
+        Row(
+          children: [
+            Semantics(
+              button: true,
+              label: _isRecording ? tr('Terminar') : tr('Grabar'),
+              child: cpClic(
+                onTap: _cameraController == null
+                    ? null
+                    : (_isRecording ? _stopRecording : _startRecording),
+                child: Container(
+                  width: 92,
+                  height: 92,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: cpInk, width: 3),
+                    boxShadow: const [
+                      BoxShadow(color: cpInk, offset: Offset(0, 5)),
+                    ],
+                  ),
+                  child: Center(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: _isRecording ? 30 : 62,
+                      height: _isRecording ? 30 : 62,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEF4136),
+                        borderRadius:
+                            BorderRadius.circular(_isRecording ? 6 : 31),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 18),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _isRecording ? tr('Tocá para terminar') : tr('Tocá para grabar'),
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: cpInk,
+                  ),
+                ),
+                Text(
+                  tr('Se corta sola a los {1} segundos.', {'1': _maxSeconds}),
+                  style: const TextStyle(fontSize: 14, color: cpTexto2),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            cpPildora('🖼️ ${tr('Subir un video de la compu')}',
+                _isRecording ? null : _pickFromGallery),
+            if (_cameras.length > 1)
+              cpPildora('🔄 ${tr('Cambiar cámara')}',
+                  _isRecording ? null : _switchCamera),
+          ],
+        ),
+        const SizedBox(height: 24),
+        Container(
+          constraints: const BoxConstraints(maxWidth: 560),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEFF0F2),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Text(
+            '🔒 ${tr('La primera vez, tu navegador te va a pedir permiso para usar la cámara. Elegí Permitir.')}',
+            style: const TextStyle(fontSize: 13.5, height: 1.45, color: cpTexto2),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _deskPanelPreview() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        cpTitular(
+          tr('¿La publicamos?'),
+          bajada: tr('Mirá cómo quedó. Podés sumarle un texto corto.'),
+          tamano: 46,
+        ),
+        const SizedBox(height: 24),
+        Container(
+          constraints: const BoxConstraints(maxWidth: 560),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          decoration: cpTarjeta(),
+          child: CupertinoTextField(
+            controller: _captionController,
+            placeholder: tr('Agregá un texto… (opcional)'),
+            placeholderStyle: const TextStyle(
+                fontSize: 15, color: MpTokens.lightTextTertiary),
+            style: const TextStyle(fontSize: 15, color: cpInk),
+            maxLines: 2,
+            maxLength: 100,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: null,
+          ),
+        ),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            cpPildora('${tr('Publicar historia')} →',
+                _isPublishing ? null : _publishStory,
+                lleno: true, alto: 52, cargando: _isPublishing),
+            const SizedBox(width: 10),
+            cpPildora(tr('Volver a grabar'), _isPublishing ? null : _retakeVideo,
+                alto: 52),
+          ],
+        ),
+      ],
     );
   }
 
