@@ -18,6 +18,9 @@ import 'empresa_rendimiento_screen.dart';
 import 'empresa_talent_feed_screen.dart';
 import 'empresa_vacantes_screen.dart';
 import '../../l10n/tr.dart';
+import 'empresa_contrataciones_screen.dart';
+import '../../widgets/empresa/empresa_header_actions.dart';
+import '../../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
 
 /// Dashboard de Empresa.
 ///
@@ -202,7 +205,9 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!MpShellScope.isDesktop(context))
+        if (!MpShellScope.isDesktop(context) && !wide)
+          _heroMovil()
+        else if (!MpShellScope.isDesktop(context))
           _greeting(wide)
         else
           _heroEscritorio(),
@@ -210,8 +215,10 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
           SizedBox(height: wide ? MpTokens.space20 : MpTokens.space16),
           _bannerPerfilIncompleto(),
         ],
-        SizedBox(height: wide ? MpTokens.space24 : MpTokens.space20),
-        _kpiRow(wide),
+        if (wide) ...[
+          SizedBox(height: wide ? MpTokens.space24 : MpTokens.space20),
+          _kpiRow(wide),
+        ],
         SizedBox(height: wide ? MpTokens.space32 : MpTokens.space24),
         // PIPELINE GENERAL — oculto mientras el pipeline ATS no esté soportado
         // de punta a punta. El embudo mezclaba etapas confiables
@@ -885,6 +892,108 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
       onPrimary: () => _push(const EmpresaPublicarVacanteScreen()),
       secondaryLabel: tr('Ver candidatos'),
       onSecondary: () => _push(const EmpresaPipelineScreen()),
+    );
+  }
+
+  // ── Celular (boceto 60, aprobado 26/11/2026) ────────────────────────────
+  Widget _heroMovil() {
+    Widget numero(int n, String t, Color fondo, VoidCallback onTap) =>
+        GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            decoration: BoxDecoration(
+              color: fondo,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('$n',
+                    style: const TextStyle(
+                        fontFamily: MpTokens.serif,
+                        fontSize: 30,
+                        height: 1,
+                        color: MpTokens.ink)),
+                const SizedBox(height: 3),
+                Text(t,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: MpTokens.ink)),
+              ],
+            ),
+          ),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(tr('Panel'),
+                  style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 34,
+                      height: 1.05,
+                      letterSpacing: -0.6,
+                      color: MpTokens.ink)),
+            ),
+            const EmpresaHeaderActions(),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: MpTokens.primary,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: MpTokens.ink, width: 1.5),
+            boxShadow: const [BoxShadow(color: MpTokens.ink, offset: Offset(0, 5))],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(_saludoHora(),
+                  style: const TextStyle(
+                      fontFamily: MpTokens.serif,
+                      fontSize: 30,
+                      height: 1.04,
+                      color: Color(0xFFFFFFFF))),
+              const SizedBox(height: 4),
+              Text(tr('Así va tu proceso de contratación.'),
+                  style: const TextStyle(
+                      fontSize: 13.5, color: Color(0xE6FFFFFF))),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(
+                    child: numero(_data.vacantesActivas, tr('vacantes activas'),
+                        const Color(0xFFFFC93C),
+                        () => requestEmpresaTabNotifier.value = 6)),
+                const SizedBox(width: 8),
+                Expanded(
+                    child: numero(_data.candidatosEnProceso,
+                        tr('candidatos en proceso'), const Color(0xFF7FE0B6),
+                        () => requestEmpresaTabNotifier.value = 1)),
+              ]),
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(
+                    child: numero(_data.entrevistasSemana,
+                        tr('entrevistas esta semana'), const Color(0xFFB9A7FF),
+                        () => _push(const EmpresaEntrevistasScreen()))),
+                const SizedBox(width: 8),
+                Expanded(
+                    child: numero(_data.contratacionesMes, tr('ofertas aceptadas'),
+                        const Color(0xFFFFFFFF),
+                        () => _push(const EmpresaContratacionesScreen()))),
+              ]),
+            ],
+          ),
+        ),
+      ],
     );
   }
 

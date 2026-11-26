@@ -442,7 +442,7 @@ class _EmpresaCandidatoPerfilScreenState
                             overflow: TextOverflow.ellipsis,
                             style: MpTokens.h1.copyWith(
                               color: MpTokens.darkText,
-                              fontSize: 24,
+                              fontSize: 32,
                             ),
                           ),
                         ),

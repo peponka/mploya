@@ -190,39 +190,48 @@ class _EmpresaConfidencialesScreenState
   }
 
   Widget _encabezado() {
-    final s = context.mp;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // Boceto 62: bloque oscuro "Perfiles reservados".
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (Navigator.of(context).canPop()) ...[
-          MpIconButton(
-            icon: CupertinoIcons.chevron_left,
-            onPressed: () => Navigator.of(context).maybePop(),
+        Row(
+          children: [
+            if (Navigator.of(context).canPop())
+              MpIconButton(
+                icon: CupertinoIcons.chevron_left,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+            const Spacer(),
+            MpIconButton(icon: CupertinoIcons.refresh, onPressed: _load),
+          ],
+        ),
+        const SizedBox(height: MpTokens.space12),
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: MpTokens.ink,
+            borderRadius: BorderRadius.circular(24),
           ),
-          const SizedBox(width: MpTokens.space12),
-        ],
-        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Text('🕶️', style: TextStyle(fontSize: 26)),
+              const SizedBox(height: 6),
               Text(
                 tr('Confidenciales'),
-                style: MpTokens.h1.copyWith(color: s.text),
+                style: MpTokens.h1.copyWith(color: const Color(0xFFFFFFFF)),
               ),
               const SizedBox(height: MpTokens.space4),
               Text(
                 tr('Profesionales que eligieron mantener su identidad reservada.'),
                 style: MpTokens.body.copyWith(
-                  color: s.textSecondary,
+                  color: const Color(0xCCFFFFFF),
                   fontSize: 14,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(width: MpTokens.space8),
-        MpIconButton(icon: CupertinoIcons.refresh, onPressed: _load),
       ],
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:flutter/cupertino.dart';
+import '../../widgets/ds/mp_nav.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/ds/mp_desk.dart';
@@ -76,12 +77,11 @@ class EmpresaHerramientasScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (MpShellScope.isDesktop(context)) {
-      return MpSurface(
-        style: MpSurfaceStyle.light,
-        child: const _HerramientasEscritorio(),
-      );
-    }
+    // Compu: columnas. Celular: una columna con los mismos grupos (boceto 61).
+    return MpSurface(
+      style: MpSurfaceStyle.light,
+      child: _HerramientasEscritorio(movil: !MpShellScope.isDesktop(context)),
+    );
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: SafeArea(
@@ -897,7 +897,8 @@ class _Herr {
 }
 
 class _HerramientasEscritorio extends StatefulWidget {
-  const _HerramientasEscritorio();
+  const _HerramientasEscritorio({this.movil = false});
+  final bool movil;
 
   @override
   State<_HerramientasEscritorio> createState() =>
@@ -997,6 +998,95 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
                 (_norm(h.titulo).contains(q) || _norm(h.detalle).contains(q)) &&
                 vistos.add(h.titulo))
             .toList();
+
+    if (widget.movil) {
+      return ColoredBox(
+        color: const Color(0xFFF7F7F4),
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(18,
+              MediaQuery.paddingOf(context).top + 8, 18,
+              MpBottomNav.totalHeight(context) + 16),
+          children: [
+            Row(
+              children: [
+                if (Navigator.of(context).canPop()) ...[
+                  MpIconButton(
+                    icon: CupertinoIcons.chevron_left,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Text(tr('Herramientas'),
+                      style: const TextStyle(
+                          fontFamily: MpTokens.serif,
+                          fontSize: 34,
+                          height: 1.05,
+                          letterSpacing: -0.6,
+                          color: MpTokens.ink)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              height: 46,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFFFF),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: MpTokens.ink, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  const Icon(CupertinoIcons.search,
+                      size: 16, color: MpTokens.lightTextTertiary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: CupertinoTextField(
+                      controller: _ctrl,
+                      placeholder: tr('¿Qué querés hacer?'),
+                      placeholderStyle: const TextStyle(
+                          fontSize: 14.5, color: MpTokens.lightTextTertiary),
+                      style: const TextStyle(fontSize: 14.5, color: MpTokens.ink),
+                      decoration: null,
+                      padding: EdgeInsets.zero,
+                      onChanged: (v) => setState(() => _q = v),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            if (q.isNotEmpty)
+              resultados.isEmpty
+                  ? Text(tr('No encontramos una herramienta con esas palabras.'),
+                      style: const TextStyle(
+                          fontSize: 13.5, color: MpTokens.lightTextSecondary))
+                  : _grupo(
+                      tr('Para "{1}"', {'1': _q.trim()}),
+                      tr('{1} herramientas', {'1': resultados.length}),
+                      const Color(0xFFE8F0FF),
+                      MpTokens.primary,
+                      resultados,
+                    )
+            else ...[
+              _grupo(tr('Con inteligencia artificial'),
+                  tr('Te ahorran tiempo en cada paso.'),
+                  const Color(0xFFEDE7FF), const Color(0xFF5B21B6), _ia),
+              const SizedBox(height: 12),
+              _grupo(tr('Contratar'), tr('Publicá, entrevistá y ofertá.'),
+                  const Color(0xFFFFF4D6), const Color(0xFF7A5300), _contratar),
+              const SizedBox(height: 12),
+              _grupo(tr('Encontrar talento'), tr('Buscá y guardá candidatos.'),
+                  const Color(0xFFE8F0FF), MpTokens.primary, _talento),
+              const SizedBox(height: 12),
+              _grupo(tr('Tu empresa'), tr('Cómo te ven y tu cuenta.'),
+                  const Color(0xFFDDF6EA), const Color(0xFF0E7A4F), _empresa),
+            ],
+          ],
+        ),
+      );
+    }
 
     return CustomScrollView(
       slivers: [

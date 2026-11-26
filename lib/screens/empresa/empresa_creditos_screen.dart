@@ -213,9 +213,12 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
 
     return Container(
       padding: const EdgeInsets.all(MpTokens.space20),
+      // Boceto 62: casilla amarilla con borde y sombra dura de mploya.ai.
       decoration: BoxDecoration(
-        gradient: MpTokens.heroGradient,
-        borderRadius: BorderRadius.circular(MpTokens.radiusXXL),
+        color: const Color(0xFFFFC93C),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: MpTokens.ink, width: 1.5),
+        boxShadow: const [BoxShadow(color: MpTokens.ink, offset: Offset(0, 5))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,7 +229,7 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
                 child: Text(
                   tr('Créditos disponibles'),
                   style: MpTokens.caption.copyWith(
-                    color: MpTokens.darkTextSecondary,
+                    color: MpTokens.ink,
                   ),
                 ),
               ),
@@ -237,7 +240,7 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
                     vertical: 5,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0x33FFFFFF),
+                    color: const Color(0xFFFFFFFF),
                     borderRadius: BorderRadius.circular(MpTokens.radiusPill),
                   ),
                   child: Row(
@@ -252,7 +255,7 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
                       Text(
                         _data.plan!,
                         style: MpTokens.micro.copyWith(
-                          color: MpTokens.darkText,
+                          color: MpTokens.ink,
                         ),
                       ),
                     ],
@@ -264,8 +267,8 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
           Text(
             '${_data.creditos}',
             style: MpTokens.display.copyWith(
-              color: MpTokens.darkText,
-              fontSize: 46,
+              color: MpTokens.ink,
+              fontSize: 64,
             ),
           ),
           const SizedBox(height: MpTokens.space4),
@@ -274,7 +277,7 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
                 ? tr('Sin créditos: no vas a poder desbloquear perfiles.')
                 : tr('Cada perfil confidencial cuesta 1 crédito.'),
             style: MpTokens.caption.copyWith(
-              color: MpTokens.darkTextSecondary,
+              color: MpTokens.ink,
             ),
           ),
           const SizedBox(height: MpTokens.space16),
