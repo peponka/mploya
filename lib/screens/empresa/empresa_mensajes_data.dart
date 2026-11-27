@@ -24,6 +24,14 @@ class Conversacion {
   /// es sólo de presentación, en la fila de la lista.
   final bool confidencial;
 
+  /// `account_type` de la otra persona en minúsculas ('candidato', 'empresa',
+  /// 'headhunter'…). Sirve para que la ficha de la derecha no trate a una
+  /// empresa cliente como si fuera un candidato.
+  final String tipo;
+
+  bool get esEmpresa => tipo == 'empresa';
+  bool get esHeadhunter => tipo == 'headhunter';
+
   /// Texto del último mensaje intercambiado.
   final String ultimoMensaje;
   final DateTime? fecha;
@@ -41,6 +49,7 @@ class Conversacion {
     this.headline = '',
     this.avatar,
     this.confidencial = false,
+    this.tipo = '',
     this.fecha,
     this.sinLeer = 0,
     this.ultimoEsMio = false,
@@ -159,6 +168,7 @@ Future<MensajesData> loadEmpresaConversaciones() async {
           confidencial: empresaMensajeEsConfidencial(
             perfil?['account_type']?.toString(),
           ),
+          tipo: (perfil?['account_type']?.toString() ?? '').toLowerCase(),
           ultimoMensaje: fila['text']?.toString() ?? '',
           fecha: DateTime.tryParse(fila['created_at']?.toString() ?? ''),
           sinLeer: sinLeer[otro] ?? 0,

@@ -12,6 +12,7 @@ import '../../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
 import '../../services/application_stage_service.dart';
 import '../../widgets/empresa/cambio_etapa_sheet.dart';
 import 'empresa_candidato_perfil_screen.dart';
+import '../profile_screen.dart';
 import 'empresa_pipeline_screen.dart';
 import 'empresa_mensajes_data.dart';
 import '../../widgets/empresa/empresa_header_actions.dart';
@@ -54,6 +55,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
 
   /// Conversación abierta en el panel derecho (solo escritorio).
   Conversacion? _abierta;
+  bool _hayContactos = false;
 
   /// Postulación de cada candidato (para etapa y vacante en la compu).
   Map<String, CandidatoPipeline> _postulaciones = const {};
@@ -68,6 +70,9 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
     }
     _load();
     _loadPostulaciones();
+    _contactosParaEscribir().then((c) {
+      if (mounted && c.isNotEmpty) setState(() => _hayContactos = true);
+    });
   }
 
   @override
@@ -172,6 +177,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
           : null,
       confidencial:
           empresaMensajeEsConfidencial(elegido['account_type']?.toString()),
+      tipo: (elegido['account_type']?.toString() ?? '').toLowerCase(),
       ultimoMensaje: '',
     );
     if (MpShellScope.isDesktop(context)) {
@@ -387,13 +393,22 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MpButton(
-            label: tr('Nuevo mensaje'),
-            icon: CupertinoIcons.square_pencil,
-            expand: true,
-            onPressed: _nuevoMensaje,
-          ),
-          const SizedBox(height: 12),
+          // Atajo sólo si hay a quién escribirle sin buscar su video
+          // (perfiles guardados o conexiones). Si no, la lista vacía de la
+          // hoja confundía.
+          if (_hayContactos) ...[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: MpButton(
+                label: tr('Nuevo mensaje'),
+                icon: CupertinoIcons.square_pencil,
+                size: MpButtonSize.small,
+                variant: MpButtonVariant.outline,
+                onPressed: _nuevoMensaje,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           Container(
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -460,8 +475,6 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
                     sel: abierta?.otroId == visibles[i].otroId,
                     fondo: _avatarFondos[i % _avatarFondos.length],
                   ),
-                const SizedBox(height: 14),
-                _invitacion(),
               ],
             ),
           ),
@@ -625,44 +638,6 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
     );
   }
 
-  Widget _invitacion() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE8F0FF),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            tr('Empezá una conversación'),
-            style: const TextStyle(
-              fontFamily: MpTokens.serif,
-              fontSize: 21,
-              color: MpTokens.ink,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            tr('Escribile a quien te guste en Talento.'),
-            style: const TextStyle(
-              fontSize: 13.5,
-              color: MpTokens.lightTextSecondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          MpButton(
-            label: tr('Ver talento'),
-            size: MpButtonSize.small,
-            trailingArrow: true,
-            onPressed: () => requestEmpresaTabNotifier.value = 0,
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Ficha a la derecha: etapa, vacante y la próxima acción.
   Widget _fichaDesk(Conversacion c, CandidatoPipeline? post, Color color) {
     final nombre = c.confidencial ? tr('Candidato confidencial') : c.nombre;
@@ -728,6 +703,27 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
                             ),
                           ),
                         ),
+                        if (post == null && (c.esEmpresa || c.esHeadhunter))
+                          Positioned(
+                            left: 16,
+                            top: 14,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 11, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: const Color(0xEBFFFFFF),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: Text(
+                                c.esEmpresa ? tr('Empresa') : tr('Headhunter'),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                  color: MpTokens.ink,
+                                ),
+                              ),
+                            ),
+                          ),
                         if (post != null)
                           Positioned(
                             left: 16,
@@ -852,13 +848,26 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
                   ),
                 ],
                 const SizedBox(height: 6),
+                // Empresa o headhunter: su perfil público, no la ficha de
+                // candidato (que mostraba vacante/etapa vacías).
                 MpButton(
-                  label: tr('Ver perfil completo'),
+                  label: c.esEmpresa
+                      ? tr('Ver empresa')
+                      : tr('Ver perfil completo'),
                   expand: true,
                   onPressed: () => Navigator.of(context).push(
                     CupertinoPageRoute(
-                      builder: (_) =>
-                          EmpresaCandidatoPerfilScreen(candidatoId: c.otroId),
+                      builder: (_) => c.esEmpresa || c.esHeadhunter
+                          ? ProfileScreen(
+                              user: NexUser(
+                                id: c.otroId,
+                                name: c.nombre,
+                                headline: c.headline,
+                                avatarUrl: c.avatar,
+                                accountType: c.tipo,
+                              ),
+                            )
+                          : EmpresaCandidatoPerfilScreen(candidatoId: c.otroId),
                     ),
                   ),
                 ),
@@ -918,51 +927,68 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
 
   Widget _sinConversacion() {
     final d = MpDesk.of(context);
+    // 27/11/2026: antes repetía tres veces lo mismo ("Nuevo mensaje" arriba,
+    // "Empezá una conversación" y otro "Nuevo mensaje" acá, estirado a todo
+    // el ancho). Ahora un solo mensaje claro y una sola acción.
+    final vacia = _data.conversaciones.isEmpty;
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: const BoxDecoration(
-              color: Color(0xFFFFF4D6),
-              shape: BoxShape.circle,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFF4D6),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                CupertinoIcons.chat_bubble_2_fill,
+                size: 28,
+                color: d.accent,
+              ),
             ),
-            child: Icon(
-              CupertinoIcons.chat_bubble_2_fill,
-              size: 28,
-              color: d.accent,
+            const SizedBox(height: 16),
+            Text(
+              vacia
+                  ? tr('Todavía no hablaste con nadie')
+                  : tr('Elegí una conversación'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 26,
+                letterSpacing: -0.4,
+                color: d.text,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            tr('Elegí una conversación'),
-            style: TextStyle(
-              fontFamily: MpTokens.serif,
-              fontSize: 26,
-              letterSpacing: -0.4,
-              color: d.text,
+            const SizedBox(height: 6),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Text(
+                vacia
+                    ? tr('Para escribirle a alguien, abrí su video o su perfil y tocá Mensaje.')
+                    : tr('Tocá una conversación de la lista para leerla y responder.'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, height: 1.45, color: d.text2),
+              ),
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            tr('Tus mensajes con candidatos aparecen acá.'),
-            style: TextStyle(fontSize: 13.5, color: d.text2),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            tr('Para escribirle a alguien, tocá "Nuevo mensaje" o el botón Mensaje en su video.'),
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13.5, color: d.text2),
-          ),
-          const SizedBox(height: 18),
-          MpButton(
-            label: tr('Nuevo mensaje'),
-            icon: CupertinoIcons.square_pencil,
-            onPressed: _nuevoMensaje,
-          ),
-        ],
+            if (vacia) ...[
+              const SizedBox(height: 18),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  MpButton(
+                    label: tr('Ver videos'),
+                    icon: CupertinoIcons.play_rectangle,
+                    onPressed: () => requestEmpresaTabNotifier.value = 0,
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
