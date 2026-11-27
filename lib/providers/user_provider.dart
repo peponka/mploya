@@ -36,7 +36,11 @@ final currentUserProvider = StreamProvider<NexUser?>((ref) async* {
       debugPrint('currentUserProvider get_my_profile error: $e');
       yield null;
     }
-    await Future<void>.delayed(const Duration(seconds: 30));
+    // 27/11/2026: antes cada 30 s por pestaña abierta (~1.900 lecturas en
+    // un día con una sola persona probando). La base gratis (Nano) se quedaba
+    // sin cupo de disco. Los cambios propios ya refrescan con
+    // manualUserRefreshProvider, así que 5 minutos alcanza.
+    await Future<void>.delayed(const Duration(minutes: 5));
   }
 });
 
