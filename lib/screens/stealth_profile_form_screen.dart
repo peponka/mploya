@@ -4,14 +4,19 @@ import '../widgets/candidato/cand_pagina.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
-import '../widgets/web_centered.dart';
 import '../widgets/spring_interaction.dart';
 import '../screens/onboarding_pitch_screen.dart';
 import '../services/my_profile_service.dart';
 import '../l10n/tr.dart';
 
 class StealthProfileFormScreen extends StatefulWidget {
-  const StealthProfileFormScreen({super.key});
+  const StealthProfileFormScreen({super.key, this.editando = false});
+
+  /// Abierto desde "Editar perfil": se precargan los datos actuales y, al
+  /// guardar, se vuelve al perfil. Antes el formulario venía vacío y al
+  /// guardar pisaba el nombre con "Talento Oculto" y mandaba a grabar el
+  /// video de nuevo.
+  final bool editando;
 
   @override
   State<StealthProfileFormScreen> createState() => _StealthProfileFormScreenState();
@@ -36,6 +41,57 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
   // Modalidad seleccionada
   int _modalidadIndex = 0;
   final _modalidades = ['Remoto', 'Híbrido', 'Presencial', 'Relocation OK'];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.editando) _precargar();
+  }
+
+  Future<void> _precargar() async {
+    try {
+      final row = await loadMyProfile();
+      if (row == null || !mounted) return;
+      final nombre = row['name']?.toString() ?? '';
+      if (nombre != 'Talento Oculto') _seudonimoController.text = nombre;
+      final titular = row['headline']?.toString() ?? '';
+      if (titular != 'Directivo Stealth') _titularController.text = titular;
+      _empresaController.text = row['company']?.toString() ?? '';
+      final tags = row['tags'];
+      if (tags is List) _hashtagsController.text = tags.join(', ');
+      // El "about" lo arma este mismo formulario, línea por línea.
+      final lineas = (row['about']?.toString() ?? '').split('\n');
+      var enLogros = false;
+      final logros = <String>[];
+      String despuesDe(String l, String marca) =>
+          l.substring(l.indexOf(marca) + marca.length).trim();
+      for (final l in lineas) {
+        if (enLogros) {
+          if (l.trim().isNotEmpty) logros.add(l);
+          continue;
+        }
+        if (l.startsWith('📊')) {
+          _experienciaController.text =
+              l.replaceAll(RegExp(r'[^0-9]'), '');
+        } else if (l.contains('Expectativa salarial:')) {
+          _salarioController.text = despuesDe(l, 'Expectativa salarial:');
+        } else if (l.contains('Modalidad:')) {
+          final i = _modalidades.indexOf(despuesDe(l, 'Modalidad:'));
+          if (i >= 0) _modalidadIndex = i;
+        } else if (l.contains('Zona:')) {
+          _ubicacionController.text = despuesDe(l, 'Zona:');
+        } else if (l.contains('Idiomas:')) {
+          _idiomasController.text = despuesDe(l, 'Idiomas:');
+        } else if (l.contains('Logros destacados:')) {
+          enLogros = true;
+        }
+      }
+      _logrosController.text = logros.join('\n');
+      setState(() {});
+    } catch (e) {
+      debugPrint('stealth precarga: $e');
+    }
+  }
 
   Future<void> _saveTrailer() async {
     setState(() => _isLoading = true);
@@ -79,6 +135,10 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
         );
 
         if (!mounted) return;
+        if (widget.editando) {
+          Navigator.of(context).pop();
+          return;
+        }
         Navigator.of(context).pushReplacement(
           CupertinoPageRoute(builder: (_) => const OnboardingPitchScreen(isCompany: false)),
         );
@@ -108,233 +168,253 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Video confidencial')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-              horizontal: webSidePad(context), vertical: 20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // ── Banner Stealth ──
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      MployaTheme.brandAccent.withValues(alpha: 0.15),
-                      const Color(0xFF1F5ED9).withValues(alpha: 0.1),
-                    ],
-                  ),
-                  border: Border.all(color: MployaTheme.brandAccent.withValues(alpha: 0.3)),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Icon(CupertinoIcons.lock_shield_fill, color: MployaTheme.brandAccent, size: 28),
-                    SizedBox(width: 12),
-                    Expanded(
+    // Rediseño 27/11/2026 (boceto 69 · "Confidencial · Activar modo"): bloque
+    // negro de identidad anónima, campos blancos y botón verde con sombra dura.
+    // Los campos y lo que se guarda son los mismos de antes.
+    const ink = Color(0xFF0B1220);
+    return CupertinoPageScaffold(
+      backgroundColor: cpFondo,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          cpBarraInterna(
+            context,
+            widget.editando ? tr('Editar perfil') : tr('Modo confidencial'),
+          ),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(tr('Modo confidencial activado'), style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w700, fontSize: 16)),
-                          SizedBox(height: 4),
-                          Text(tr('Tu identidad queda protegida. Cuanto más completes, mejores oportunidades vas a recibir.'), style: TextStyle(color: MployaTheme.lightSecondary, fontSize: 13, height: 1.3)),
+                          Container(
+                            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                            decoration: BoxDecoration(
+                              color: ink,
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('🕶️', style: TextStyle(fontSize: 22)),
+                                const SizedBox(height: 10),
+                                Text(
+                                  tr('Identidad anónima'),
+                                  style: const TextStyle(
+                                    fontFamily: 'Tinos',
+                                    fontSize: 30,
+                                    height: 1.05,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  tr('Tu empleador actual no te ve. Elegís a quién mostrarte.'),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    height: 1.4,
+                                    color: Colors.white.withValues(alpha: 0.78),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                          _seccion(tr('Cómo te ven')),
+                          _buildField(
+                            controller: _seudonimoController,
+                            label: tr('Seudónimo o nombre real'),
+                            placeholder: tr('Ej: Martín (o un alias creativo)'),
+                          ),
+                          _buildField(
+                            controller: _titularController,
+                            label: tr('Titular anónimo (tu puesto objetivo)'),
+                            placeholder: tr('Ej: VP Engineering, CTO Fintech'),
+                          ),
+                          _buildField(
+                            controller: _empresaController,
+                            label: tr('Empresa de referencia (opcional)'),
+                            placeholder: tr('Ej: Ex-Mercado Libre / Actual Globant'),
+                          ),
+                          _seccion(tr('Trayectoria')),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _buildField(
+                                  controller: _experienciaController,
+                                  label: tr('Años de experiencia'),
+                                  placeholder: tr('Ej: 12'),
+                                  keyboardType: TextInputType.number,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: _buildField(
+                                  controller: _salarioController,
+                                  label: tr('Expectativa (USD/año)'),
+                                  placeholder: tr('Ej: 80K-120K'),
+                                ),
+                              ),
+                            ],
+                          ),
+                          _buildField(
+                            controller: _logrosController,
+                            label: tr('Logros clave'),
+                            placeholder: tr('Ej: Escalé equipo de 5 a 80 devs, Exit de USD 20M'),
+                            maxLines: 3,
+                          ),
+                          _buildField(
+                            controller: _idiomasController,
+                            label: tr('Idiomas'),
+                            placeholder: tr('Ej: Español nativo, inglés avanzado, portugués'),
+                          ),
+                          _seccion(tr('Preferencias laborales')),
+                          Text(
+                            tr('Modalidad preferida'),
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: ink,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (var i = 0; i < _modalidades.length; i++)
+                                cpFiltro(
+                                  tr(_modalidades[i]),
+                                  _modalidadIndex == i,
+                                  () => setState(() => _modalidadIndex = i),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 14),
+                          _buildField(
+                            controller: _ubicacionController,
+                            label: tr('Zona / Ciudad (para matches locales)'),
+                            placeholder: tr('Ej: Buenos Aires, Miami, Remote LatAm'),
+                          ),
+                          _buildField(
+                            controller: _hashtagsController,
+                            label: tr('Habilidades y palabras clave (separadas por coma)'),
+                            placeholder: tr('Ej: leadership, fintech, agile, python, aws'),
+                          ),
+                          const SizedBox(height: 14),
+                          SpringInteraction(
+                            onTap: () {
+                              if (!_isLoading) _saveTrailer();
+                            },
+                            child: Container(
+                              height: 56,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF7FE0B6),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(color: ink, width: 1.5),
+                                boxShadow: const [
+                                  BoxShadow(color: ink, offset: Offset(0, 4)),
+                                ],
+                              ),
+                              child: _isLoading
+                                  ? const CupertinoActivityIndicator(color: ink)
+                                  : Text(
+                                      widget.editando
+                                          ? tr('Guardar cambios')
+                                          : tr('Activar modo confidencial →'),
+                                      style: const TextStyle(
+                                        color: ink,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            tr('Tu nombre, tu foto y tu empresa actual quedan ocultos hasta que una empresa te desbloquea.'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              height: 1.4,
+                              color: MployaTheme.lightSecondary,
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // ── Sección 1: Identidad ──
-              _sectionHeader('🎭', tr('Identidad anónima')),
-              const SizedBox(height: 12),
-              _buildField(
-                controller: _seudonimoController,
-                label: tr('Seudónimo o nombre real'),
-                placeholder: tr('Ej: Martín (o un alias creativo)'),
-                icon: CupertinoIcons.person_fill,
-              ),
-              const SizedBox(height: 16),
-              _buildField(
-                controller: _titularController,
-                label: tr('Titular anónimo (tu puesto objetivo)'),
-                placeholder: tr('Ej: VP Engineering, CTO Fintech'),
-                icon: CupertinoIcons.briefcase_fill,
-              ),
-              const SizedBox(height: 16),
-              _buildField(
-                controller: _empresaController,
-                label: tr('Empresa de referencia (opcional)'),
-                placeholder: tr('Ej: Ex-Mercado Libre / Actual Globant'),
-                icon: CupertinoIcons.building_2_fill,
-              ),
-
-              const SizedBox(height: 28),
-              // ── Sección 2: Experiencia ──
-              _sectionHeader('📊', tr('Trayectoria')),
-              const SizedBox(height: 12),
-              _buildField(
-                controller: _experienciaController,
-                label: tr('Años de experiencia'),
-                placeholder: tr('Ej: 12'),
-                icon: CupertinoIcons.chart_bar_fill,
-                keyboardType: TextInputType.number,
-              ),
-              const SizedBox(height: 16),
-              _buildField(
-                controller: _logrosController,
-                label: tr('Logros clave (tus hitos más importantes)'),
-                placeholder: tr('Ej: Escalé equipo de 5 a 80 devs, Exit de USD 20M'),
-                icon: CupertinoIcons.star_fill,
-                maxLines: 3,
-              ),
-              const SizedBox(height: 16),
-              _buildField(
-                controller: _idiomasController,
-                label: tr('Idiomas'),
-                placeholder: tr('Ej: Español nativo, inglés avanzado, portugués'),
-                icon: CupertinoIcons.globe,
-              ),
-
-              const SizedBox(height: 28),
-              // ── Sección 3: Condiciones ──
-              _sectionHeader('💼', tr('Preferencias laborales')),
-              const SizedBox(height: 12),
-              _buildField(
-                controller: _salarioController,
-                label: tr('Expectativa salarial (USD/año)'),
-                placeholder: tr('Ej: 80K-120K USD'),
-                icon: CupertinoIcons.money_dollar_circle_fill,
-              ),
-              const SizedBox(height: 16),
-              // Modalidad con selector visual
-              Text(tr('Modalidad preferida'), style: TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w600, fontSize: 15)),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: CupertinoSlidingSegmentedControl<int>(
-                  groupValue: _modalidadIndex,
-                  backgroundColor: MployaTheme.lightCard,
-                  thumbColor: MployaTheme.brandAccent,
-                  children: {
-                    0: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text(tr('🏠 Remoto'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 0 ? Colors.white : MployaTheme.lightText)),
-                    ),
-                    1: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text(tr('🔄 Híbrido'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 1 ? Colors.white : MployaTheme.lightText)),
-                    ),
-                    2: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text(tr('🏢 Oficina'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 2 ? Colors.white : MployaTheme.lightText)),
-                    ),
-                    3: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: Text('✈️ Reloc', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _modalidadIndex == 3 ? Colors.white : MployaTheme.lightText)),
-                    ),
-                  },
-                  onValueChanged: (val) => setState(() => _modalidadIndex = val ?? 0),
-                ),
-              ),
-              const SizedBox(height: 16),
-              _buildField(
-                controller: _ubicacionController,
-                label: tr('Zona / Ciudad (para matches locales)'),
-                placeholder: tr('Ej: Buenos Aires, Miami, Remote LatAm'),
-                icon: CupertinoIcons.location_fill,
-              ),
-
-              const SizedBox(height: 28),
-              // ── Sección 4: Skills ──
-              _sectionHeader('🏷️', tr('Palabras clave')),
-              const SizedBox(height: 12),
-              _buildField(
-                controller: _hashtagsController,
-                label: tr('Habilidades y palabras clave (separadas por coma)'),
-                placeholder: tr('Ej: leadership, fintech, agile, python, aws'),
-                icon: CupertinoIcons.tag_fill,
-              ),
-
-              const SizedBox(height: 40),
-              // ── Botón Guardar ──
-              SpringInteraction(
-                onTap: _saveTrailer,
-                child: Container(
-                  height: 56,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [MployaTheme.brandAccent, Color(0xFF715092)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(100),
-                    boxShadow: [
-                      BoxShadow(color: MployaTheme.brandAccent.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6)),
-                    ],
                   ),
-                  alignment: Alignment.center,
-                  child: _isLoading 
-                    ? const CupertinoActivityIndicator(color: CupertinoColors.white)
-                    : Text(
-                        tr('Activar modo confidencial →'),
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
-                      ),
                 ),
               ),
-              const SizedBox(height: 24),
-            ],
+            ),
           ),
-        ),
-      )))]),);
-  }
-
-  Widget _sectionHeader(String emoji, String title) {
-    return Row(
-      children: [
-        Text(emoji, style: const TextStyle(fontSize: 18)),
-        const SizedBox(width: 8),
-        Text(title, style: const TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w800, fontSize: 17)),
-        const SizedBox(width: 8),
-        const Expanded(child: Divider(color: MployaTheme.lightDivider, thickness: 0.5)),
-      ],
+        ],
+      ),
     );
   }
+
+  Widget _seccion(String titulo) => Padding(
+        padding: const EdgeInsets.only(top: 6, bottom: 10),
+        child: Text(
+          titulo,
+          style: const TextStyle(
+            fontFamily: 'Tinos',
+            fontSize: 22,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF0B1220),
+          ),
+        ),
+      );
 
   Widget _buildField({
     required TextEditingController controller,
     required String label,
     required String placeholder,
-    required IconData icon,
     int maxLines = 1,
     TextInputType keyboardType = TextInputType.text,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(color: MployaTheme.lightText, fontWeight: FontWeight.w600, fontSize: 14)),
-        const SizedBox(height: 8),
-        CupertinoTextField(
-          controller: controller,
-          placeholder: placeholder,
-          placeholderStyle: const TextStyle(color: MployaTheme.lightTertiary, fontSize: 14),
-          style: const TextStyle(color: MployaTheme.lightText, fontSize: 15),
-          maxLines: maxLines,
-          keyboardType: keyboardType,
-          prefix: Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: Icon(icon, size: 18, color: MployaTheme.brandAccent.withValues(alpha: 0.7)),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: Color(0xFF0B1220),
+              fontWeight: FontWeight.w700,
+              fontSize: 13.5,
+            ),
           ),
-          decoration: BoxDecoration(
-            color: MployaTheme.lightCard,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: MployaTheme.lightDivider),
+          const SizedBox(height: 6),
+          CupertinoTextField(
+            controller: controller,
+            placeholder: placeholder,
+            placeholderStyle:
+                const TextStyle(color: MployaTheme.lightTertiary, fontSize: 14),
+            style: const TextStyle(color: Color(0xFF0B1220), fontSize: 15),
+            maxLines: maxLines,
+            keyboardType: keyboardType,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFDCE0E6)),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           ),
-          padding: const EdgeInsets.fromLTRB(8, 14, 16, 14),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

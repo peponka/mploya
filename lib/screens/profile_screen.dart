@@ -337,7 +337,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             builder: (_) => const HeadhunterEditProfileScreen(),
           )
         : (type == 'confidencial' || type == 'stealth')
-        ? CupertinoPageRoute(builder: (_) => const StealthProfileFormScreen())
+        ? CupertinoPageRoute(
+            builder: (_) => const StealthProfileFormScreen(editando: true),
+          )
         : CupertinoPageRoute(
             builder: (_) => const CandidateProfileFormScreen(isEditing: true),
           );
