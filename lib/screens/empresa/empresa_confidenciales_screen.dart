@@ -422,6 +422,24 @@ class _EmpresaConfidencialesScreenState
               ],
             ),
           ],
+          if (c.salario != null) ...[
+            const SizedBox(height: MpTokens.space12),
+            Row(
+              children: [
+                Icon(CupertinoIcons.money_dollar_circle,
+                    size: 16, color: s.textSecondary),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '${tr('Busca')} ${c.salario}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MpTokens.label.copyWith(color: s.text),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: MpTokens.space16),
           if (c.desbloqueado && candidateId != null)
             MpButton(

@@ -267,6 +267,7 @@ const Map<String, String> translationsPt = {
   'Buenas noches': 'Boa noite',
   'Buenas tardes': 'Boa tarde',
   'Bueno': 'Bom',
+  'Busca': 'Busca',
   'Busca dentro del titular del perfil.': 'Busca no título do perfil.',
   'Buscando talento': 'Procurando talentos',
   'Buscando trabajo': 'Procurando emprego',

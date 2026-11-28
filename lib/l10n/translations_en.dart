@@ -267,6 +267,7 @@ const Map<String, String> translationsEn = {
   'Buenas noches': 'Good evening',
   'Buenas tardes': 'Good afternoon',
   'Bueno': 'Good',
+  'Busca': 'Looking for',
   'Busca dentro del titular del perfil.': 'Searches the profile headline.',
   'Buscando talento': 'Looking for talent',
   'Buscando trabajo': 'Looking for work',

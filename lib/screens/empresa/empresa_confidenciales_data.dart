@@ -19,6 +19,9 @@ class CandidatoConfidencial {
   final String? about;
   final List<String> tags;
 
+  /// Sueldo que busca. Se ve antes de pagar (no identifica).
+  final String? salario;
+
   /// Ya desbloqueado por esta empresa.
   final bool desbloqueado;
 
@@ -33,6 +36,7 @@ class CandidatoConfidencial {
     this.headline,
     this.about,
     this.tags = const [],
+    this.salario,
   }) : candidateId = candidateId ?? (desbloqueado ? id : null);
 }
 
@@ -124,20 +128,20 @@ Future<ConfidencialesData> loadConfidenciales() async {
               ? m['real_name']?.toString() ?? tr('Confidencial')
               : 'Confidencial',
           desbloqueado: desbloqueado && candidateId?.isNotEmpty == true,
-          headline: desbloqueado &&
-                  (m['headline']?.toString().isNotEmpty ?? false)
-              ? m['headline'].toString()
-              : null,
+          // Puesto, habilidades y sueldo llegan también bloqueado (060):
+          // no identifican y ayudan a decidir a quién desbloquear.
+          headline: _capitalizar(m['headline']?.toString()),
           about: desbloqueado &&
                   (m['about']?.toString().isNotEmpty ?? false)
               ? m['about'].toString()
               : null,
-          tags: desbloqueado
-              ? ([
-                  for (final t in (m['tags'] as List? ?? const []))
-                    t.toString().replaceAll('#', '').trim(),
-                ]..removeWhere((t) => t.isEmpty))
-              : const [],
+          tags: [
+            for (final t in (m['tags'] as List? ?? const []))
+              t.toString().replaceAll('#', '').trim(),
+          ]..removeWhere((t) => t.isEmpty),
+          salario: m['salary']?.toString().trim().isNotEmpty == true
+              ? m['salary'].toString().trim()
+              : null,
         ),
       );
     }
@@ -209,4 +213,10 @@ Future<({ResultadoDesbloqueo resultado, int? saldo})> desbloquearCandidato(
     debugPrint('confidenciales · unlock_stealth_profile: $e');
     return (resultado: ResultadoDesbloqueo.error, saldo: null);
   }
+}
+
+String? _capitalizar(String? s) {
+  final t = s?.trim() ?? '';
+  if (t.isEmpty) return null;
+  return t[0].toUpperCase() + t.substring(1);
 }
