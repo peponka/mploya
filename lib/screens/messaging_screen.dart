@@ -24,7 +24,7 @@ import '../services/chat_service.dart';
 import '../services/content_moderation_service.dart';
 import '../utils/time_utils.dart';
 import '../utils/headhunter_candidate_privacy.dart';
-import 'agora_call_screen.dart';
+import 'videollamada_screen.dart';
 import 'headhunter/headhunter_interviews_screen.dart';
 import 'profile_screen.dart';
 import 'scheduling_screen.dart';
@@ -2048,15 +2048,13 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
     }
 
     // ── 4. Abrir la videollamada dentro de la app ──
-    // Una sola ruta para web y móvil: AgoraCallScreen resuelve la llamada según
-    // plataforma (móvil = Agora nativo; web = Jitsi embebido en iframe). Antes
-    // en web abría meet.jit.si en otra pestaña (no embebido); ahora queda dentro
-    // de Mploya, igual que el botón "Unirse".
+    // Una sola ruta para web y celular: VideollamadaScreen embebe la sala de
+    // Jitsi (iframe en web, WebView en el celular), dentro de Mploya.
     if (!mounted) return;
     Navigator.push(
       context,
       CupertinoPageRoute(
-        builder: (_) => AgoraCallScreen(
+        builder: (_) => VideollamadaScreen(
           channelName: roomId,
           displayName: myName,
           otherName: _visibleOtherUser.name,
@@ -2366,7 +2364,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                                 Navigator.push(
                                   context,
                                   CupertinoPageRoute(
-                                    builder: (_) => AgoraCallScreen(
+                                    builder: (_) => VideollamadaScreen(
                                       channelName: channelName,
                                       displayName: _myDisplayName,
                                       otherName: otherUser.name,

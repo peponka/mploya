@@ -7,7 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/my_profile_service.dart';
 import '../theme/app_theme.dart';
 import '../models/models.dart';
-import 'agora_call_screen.dart';
+import 'videollamada_screen.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
 
@@ -111,7 +111,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
     Navigator.push(
       context,
       CupertinoPageRoute(
-        builder: (_) => AgoraCallScreen(
+        builder: (_) => VideollamadaScreen(
           channelName: channelName,
           displayName: myName,
           otherName: widget.targetUser?.name ?? tr('Talento'),
@@ -589,7 +589,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                   if (myId == null) return;
                   final myName = _supabase.auth.currentUser?.userMetadata?['full_name']?.toString() ?? tr('Usuario');
                   Navigator.push(context, CupertinoPageRoute(
-                    builder: (_) => AgoraCallScreen(channelName: channelName, displayName: myName, otherName: widget.targetUser?.name ?? tr('Llamada')),
+                    builder: (_) => VideollamadaScreen(channelName: channelName, displayName: myName, otherName: widget.targetUser?.name ?? tr('Llamada')),
                   ));
                 },
                 child: Container(

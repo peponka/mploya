@@ -84,9 +84,11 @@ dependencies:
   # Notifications
   flutter_local_notifications: ^18.0.1
   webview_flutter: ^4.13.1
+  # Jitsi embebido en el celular (permisos de cámara/micrófono y video en línea).
+  webview_flutter_android: ^4.13.0
+  webview_flutter_wkwebview: ^3.26.0
 
   # Video calls
-  agora_rtc_engine: ^6.5.2
 
 
 dev_dependencies:

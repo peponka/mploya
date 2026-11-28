@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/models.dart';
 import '../../widgets/ds/mploya_ds.dart';
-import '../agora_call_screen.dart';
+import '../videollamada_screen.dart';
 import '../chat_inmail_screen.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_entrevistas_data.dart';
@@ -15,7 +15,7 @@ import '../../l10n/tr.dart';
 /// Se deriva del id de la entrevista, que las dos partes conocen: así la
 /// empresa y el candidato llegan a la MISMA sala sin necesidad de un servicio
 /// de reuniones aparte. Es el mismo dominio que ya usa el fallback web de
-/// [AgoraCallScreen].
+/// [VideollamadaScreen].
 String salaDeEntrevista(String interviewId) =>
     'https://meet.jit.si/mploya-entrevista-$interviewId';
 
@@ -47,7 +47,7 @@ Future<bool> guardarSala(String interviewId, String url) async {
 /// para el encabezado y los estados.
 ///
 /// LO QUE SÍ ES REAL. La videollamada existe en el proyecto y se reutiliza tal
-/// cual: [AgoraCallScreen] pide su token a la Edge Function `agora-token` y en
+/// cual: [VideollamadaScreen] pide su token a la Edge Function `agora-token` y en
 /// web embebe Jitsi. Esta pantalla no reimplementa nada de eso: prepara la
 /// entrevista y entra.
 ///
@@ -161,7 +161,7 @@ class _EmpresaSalaEntrevistaScreenState
     if (widget.previewMode) return;
     Navigator.of(context).push(
       CupertinoPageRoute(
-        builder: (_) => AgoraCallScreen(
+        builder: (_) => VideollamadaScreen(
           channelName: 'mploya-entrevista-${_e.id}',
           displayName: widget.nombreEmpresa,
           otherName: _e.candidato,
