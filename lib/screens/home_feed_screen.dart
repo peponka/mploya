@@ -1,4 +1,5 @@
 import '../utils/headhunter_paywall.dart';
+import '../services/postulacion_flow.dart';
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
@@ -2091,10 +2092,23 @@ class _FichaInicioState extends State<_FichaInicio> {
 
   NexUser get a => widget.autor;
 
+  /// Búsquedas abiertas del autor: el candidato se postula desde acá.
+  List<BusquedaAbierta> _busquedas = const [];
+
   @override
   void initState() {
     super.initState();
     _cargarGuardado();
+    _cargarBusquedas();
+  }
+
+  Future<void> _cargarBusquedas() async {
+    final viewer = widget.viewerAccountType?.toLowerCase() ?? '';
+    if (viewer == 'empresa' || viewer == 'headhunter') return;
+    final tipo = a.accountType.toLowerCase();
+    if (tipo != 'empresa' && tipo != 'headhunter') return;
+    final lista = await busquedasAbiertasDe(a.id);
+    if (mounted && lista.isNotEmpty) setState(() => _busquedas = lista);
   }
 
   Future<void> _cargarGuardado() async {
@@ -2377,12 +2391,27 @@ class _FichaInicioState extends State<_FichaInicio> {
             children: [
               Expanded(
                 flex: 13,
-                child: _boton(
-                  tr('Me interesa'),
-                  _like ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
-                  _toggleLike,
-                  lleno: true,
-                ),
+                child: _busquedas.isNotEmpty
+                    // Buscar trabajo tipo TikTok: postularse sin salir del
+                    // video (28/11/2026).
+                    ? _boton(
+                        _busquedas.length == 1
+                            ? tr('Postularme')
+                            : '${tr('Postularme')} · ${_busquedas.length}',
+                        CupertinoIcons.paperplane_fill,
+                        () => postularseDesdeFeed(
+                          context,
+                          autorNombre: a.name,
+                          busquedas: _busquedas,
+                        ),
+                        lleno: true,
+                      )
+                    : _boton(
+                        tr('Me interesa'),
+                        _like ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
+                        _toggleLike,
+                        lleno: true,
+                      ),
               ),
               const SizedBox(width: 10),
               Expanded(

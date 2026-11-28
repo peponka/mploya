@@ -10,11 +10,9 @@ import '../theme/app_theme.dart';
 import '../theme/mploya_tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/user_provider.dart';
-import 'camera_screen.dart';
 import '../widgets/candidato/cand_ui.dart';
-import '../widgets/candidato/cand_postular_dialog.dart';
 import '../widgets/candidato/cand_vacantes.dart';
-import '../services/ghost_apply_service.dart';
+import '../services/postulacion_flow.dart';
 import '../services/saved_jobs_service.dart';
 import '../services/safe_profile_query_service.dart';
 import '../services/my_profile_service.dart';
@@ -864,248 +862,23 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
   }
 
   Future<void> _applyToJobFlow(String jobId, String jobTitle) async {
-    final uid = _supabase.auth.currentUser?.id;
-    if (uid == null) {
-      if (!mounted) return;
-      _aviso(
-        tr('Iniciá sesión'),
-        tr('Necesitás iniciar sesión para postularte a esta vacante.'),
-      );
-      return;
-    }
-
-    // Perfil del candidato: una sola consulta para el Video-Pitch y el tipo de
-    // cuenta. Antes eran dos viajes a `users` para leer una columna cada uno.
-    Map<String, dynamic>? userData;
-    try {
-      userData = await loadMyProfile(client: _supabase);
-    } catch (e) {
-      debugPrint('jobs · perfil del candidato: $e');
-      if (!mounted) return;
-      _aviso(
-        tr('No pudimos continuar'),
-        tr('No pudimos leer tu perfil. Revisá tu conexión y probá de nuevo.'),
-      );
-      return;
-    }
-
-    final hasPitch =
-        userData != null &&
-        userData['video_url'] != null &&
-        userData['video_url'].toString().isNotEmpty;
-
-    // Check if the user is a confidential candidate → offer Ghost Apply
-    final accountType = userData?['account_type'];
-    final isConfidential =
-        accountType == 'confidencial' || accountType == 'stealth';
-
-    bool forceCamera = false;
-    bool anonimoCompu = false;
-
-    if (!mounted) return;
-    // Compu y celular usan el mismo diálogo (en celular sube como hoja).
-    const esCompu = true;
-    if (esCompu) {
-      // Un solo diálogo para elegir video y modo anónimo.
-      String? empresa;
-      for (final j in _jobs) {
-        if (j['id']?.toString() == jobId) {
-          empresa = (j['users'] as Map?)?['name']?.toString() ??
-              j['company_name']?.toString();
-          break;
-        }
-      }
-      final eleccion = await mostrarEleccionPostulacion(
-        context,
-        puesto: jobTitle,
-        empresa: empresa,
-        tieneVideo: hasPitch,
-        esConfidencial: isConfidential,
-      );
-      if (eleccion == null) return;
-      forceCamera = eleccion.videoNuevo;
-      anonimoCompu = eleccion.anonimo;
-    } else if (hasPitch) {
-      final reuse = await showCupertinoDialog<bool>(
-        context: context,
-        builder: (ctx) => CupertinoAlertDialog(
-          title: Text(tr('¿Cómo querés postularte?')),
-          content: Text(
-            tr('Ya tenés un video en tu perfil. ¿Querés enviarlo o preferís grabar uno nuevo para esta vacante?'),
-          ),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () => Navigator.pop(ctx, false), // Grabar Nuevo
-              child: Text(tr('Grabar nuevo')),
-            ),
-            CupertinoDialogAction(
-              isDefaultAction: true,
-              onPressed: () => Navigator.pop(ctx, true), // Usar Guardado
-              child: Text(tr('Usar el guardado')),
-            ),
-            CupertinoDialogAction(
-              isDestructiveAction: true,
-              onPressed: () => Navigator.pop(ctx, null), // Cancelar
-              child: Text(tr('Cancelar')),
-            ),
-          ],
-        ),
-      );
-
-      if (reuse == null) return; // Canceló
-      if (reuse == false) forceCamera = true;
-    } else {
-      forceCamera = true; // No tiene pitch, obligar cámara
-    }
-
-    // Offer Ghost Apply for confidential candidates
-    if (!mounted) return;
-    if (isConfidential && !forceCamera) {
-      final ghostChoice = esCompu
-          ? (anonimoCompu ? 'ghost' : 'normal')
-          : await showCupertinoModalPopup<String>(
-        context: context,
-        builder: (ctx) => CupertinoActionSheet(
-          title: Text(tr('Cómo postularte')),
-          message: Text(
-            tr('Como candidato confidencial, podés aplicar de forma anónima.'),
-          ),
-          actions: [
-            CupertinoActionSheetAction(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text('👻 '),
-                  Text(
-                    tr('Postularme en anónimo'),
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-              onPressed: () => Navigator.pop(ctx, 'ghost'),
-            ),
-            CupertinoActionSheetAction(
-              child: Text(tr('Postularme con mi identidad')),
-              onPressed: () => Navigator.pop(ctx, 'normal'),
-            ),
-          ],
-          cancelButton: CupertinoActionSheetAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.pop(ctx, null),
-            child: Text(tr('Cancelar')),
-          ),
-        ),
-      );
-
-      if (ghostChoice == null) return;
-      if (ghostChoice == 'ghost') {
-        // Ghost Apply flow. Escribe en `ghost_applications`, NO en
-        // `job_applications`: insertar ahí expondría el candidate_id a la
-        // empresa y rompería el anonimato. Por lo mismo no puede apoyarse en
-        // `trg_notify_job_application` (ese aviso lleva el nombre del
-        // candidato) y conserva su llamada a `create_system_notification`,
-        // autorizada por la migración 028 vía la fila de ghost_applications
-        // que el servicio acaba de crear.
-        final error = await GhostApplyService.instance.ghostApply(
-          jobId: jobId,
-          jobTitle: jobTitle,
-        );
-        // Sólo se marca como aplicada si el servicio confirmó el envío.
-        if (mounted && error == null) {
-          setState(() => _appliedJobIds.add(jobId));
-        }
-        if (mounted) {
-          showCupertinoDialog(
-            context: context,
-            builder: (ctx) => CupertinoAlertDialog(
-              title: Text(error == null ? tr('👻 Postulación anónima enviada') : tr('Aviso')),
-              content: Text(
-                error ??
-                    tr('Tu perfil anónimo fue enviado a la empresa. Solo van a ver tu identidad si la desbloquean.'),
-              ),
-              actions: [
-                CupertinoDialogAction(
-                  child: const Text('OK'),
-                  onPressed: () => Navigator.pop(ctx),
-                ),
-              ],
-            ),
-          );
-        }
-        return;
+    // El flujo vive en services/postulacion_flow.dart: lo comparten Vacantes
+    // y el feed de videos (28/11/2026).
+    String? empresa;
+    for (final j in _jobs) {
+      if (j['id']?.toString() == jobId) {
+        empresa = (j['users'] as Map?)?['name']?.toString() ??
+            j['company_name']?.toString();
+        break;
       }
     }
-
-    if (forceCamera) {
-      // Fricción Estratégica: Grabar/Confirmar Video-Pitch
-      if (!mounted) return;
-      final result = await Navigator.push(
-        context,
-        CupertinoPageRoute(builder: (_) => const CameraScreen()),
-      );
-
-      // Si el usuario cancela o no graba/sube el pitch, abortamos la postulación
-      if (result != true) return;
-    }
-
-    // POSTULACIÓN NORMAL. Se insertan SÓLO estas dos columnas: la migración 029
-    // revoca el INSERT de tabla y otorga `INSERT (job_id, candidate_id)`, así
-    // que nombrar `status` —aunque sea con su propio default 'pending'— haría
-    // fallar la escritura con "permission denied for column". `status`, `id`,
-    // `created_at` e `is_favorite` los resuelve el default.
-    //
-    // Acá NO se notifica a la empresa: de eso se encarga el trigger
-    // `trg_notify_job_application` (AFTER INSERT sobre job_applications), que
-    // arma el aviso del lado del servidor. Antes esta pantalla llamaba a
-    // `create_system_notification` SIN insertar nada: la empresa recibía el
-    // aviso y la postulación no quedaba registrada en ningún lado.
-    try {
-      await _supabase.from('job_applications').insert({
-        'job_id': jobId,
-        'candidate_id': uid,
-      });
-
-      if (!mounted) return;
-      setState(() => _appliedJobIds.add(jobId));
-      showCupertinoDialog(
-        context: context,
-        builder: (ctx) => CupertinoAlertDialog(
-          title: Text(tr('¡Postulación enviada!')),
-          content: Text(
-            tr('Tu perfil fue enviado para "{1}". La empresa va a recibir tu video.', {'1': jobTitle}),
-          ),
-          actions: [
-            CupertinoDialogAction(
-              child: const Text('OK'),
-              onPressed: () => Navigator.pop(ctx),
-            ),
-          ],
-        ),
-      );
-    } on PostgrestException catch (e) {
-      if (!mounted) return;
-      // 23505 = unique_violation contra `job_applications_uniq (job_id,
-      // candidate_id)`. No es un error: ya estaba postulado. `_appliedJobIds`
-      // es estado local y se vacía al reiniciar la app, así que este caso
-      // aparece de forma perfectamente normal al reintentar.
-      if (e.code == '23505') {
-        setState(() => _appliedJobIds.add(jobId));
-        _aviso(tr('Ya te postulaste'), tr('Ya te postulaste a esta vacante.'));
-      } else {
-        debugPrint('jobs · insert postulación: ${e.code} ${e.message}');
-        _aviso(
-          tr('No pudimos enviar tu postulación'),
-          tr('Algo salió mal al enviarla. Probá de nuevo en un momento.'),
-        );
-      }
-    } catch (e) {
-      debugPrint('jobs · insert postulación: $e');
-      if (!mounted) return;
-      _aviso(
-        tr('No pudimos enviar tu postulación'),
-        tr('Algo salió mal al enviarla. Probá de nuevo en un momento.'),
-      );
-    }
+    final ok = await postularseAVacante(
+      context,
+      jobId: jobId,
+      jobTitle: jobTitle,
+      empresa: empresa,
+    );
+    if (ok && mounted) setState(() => _appliedJobIds.add(jobId));
   }
 
   // ───────────────────────────────────────────────────────────────────────────

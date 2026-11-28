@@ -16,6 +16,7 @@ import '../theme/mploya_tokens.dart';
 import '../screens/profile_screen.dart';
 import '../services/coach_mark_service.dart';
 import '../services/social_service.dart';
+import '../services/postulacion_flow.dart';
 import '../services/video_preload_manager.dart';
 import 'reel_card_video.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -140,6 +141,18 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
   bool _hasError = false;
   bool _usesPreloaded = false;
   bool _isMatched = false;
+
+  /// Búsquedas abiertas de quien publica el video (solo para candidatos).
+  List<BusquedaAbierta> _busquedas = const [];
+
+  Future<void> _cargarBusquedas() async {
+    final viewer = widget.viewerAccountType?.toLowerCase() ?? '';
+    if (viewer == 'empresa' || viewer == 'headhunter') return;
+    final tipo = widget.post.author.accountType.toLowerCase();
+    if (tipo != 'empresa' && tipo != 'headhunter') return;
+    final lista = await busquedasAbiertasDe(widget.post.author.id);
+    if (mounted && lista.isNotEmpty) setState(() => _busquedas = lista);
+  }
   bool _isBookmarked = false;
   int _matchCount = 0;
   bool _wasPlayingBeforeRoute = false;
@@ -209,6 +222,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     _initVideo();
     _loadBookmarkState();
     _scheduleChromeHide();
+    _cargarBusquedas();
   }
 
   @override
@@ -822,6 +836,39 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                     ),
                     const SizedBox(width: 8),
                   ],
+                  // Buscar trabajo tipo TikTok (28/11/2026): si quien publica
+                  // tiene búsquedas abiertas, el candidato se postula sin
+                  // salir del video; "Ver perfil" queda al lado.
+                  if (_busquedas.isNotEmpty) ...[
+                    GestureDetector(
+                      onTap: () => postularseDesdeFeed(
+                        context,
+                        autorNombre: author.name,
+                        busquedas: _busquedas,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 9,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFC93C),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          _busquedas.length == 1
+                              ? tr('Postularme')
+                              : '${tr('Postularme')} · ${_busquedas.length}',
+                          style: const TextStyle(
+                            color: Color(0xFF0B1220),
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   GestureDetector(
                     onTap: _openProfile,
                     child: Container(
@@ -831,14 +878,18 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                         vertical: 9,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFC93C),
+                        color: _busquedas.isNotEmpty
+                            ? const Color(0xE6FFFFFF)
+                            : const Color(0xFFFFC93C),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            detailActionLabel,
+                            _busquedas.isNotEmpty
+                                ? tr('Ver perfil')
+                                : detailActionLabel,
                             style: const TextStyle(
                               color: Color(0xFF0B1220),
                               fontSize: 13.5,
