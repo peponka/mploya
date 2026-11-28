@@ -19,6 +19,7 @@ import 'empresa_oferta_detalle_screen.dart';
 import '../../navigation/main_navigation.dart'
     show requestEmpresaTabNotifier;
 import '../../widgets/empresa/empresa_header_actions.dart';
+import '../../utils/headhunter_candidate_privacy.dart' show estaDesbloqueado, cargarDesbloqueados;
 import '../../l10n/tr.dart';
 
 /// Etapas del pipeline de Empresa.
@@ -347,6 +348,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
     if (widget.previewData != null) return;
     if (!mounted) return;
     setState(() => _loading = true);
+    await cargarDesbloqueados();
     final data = await loadEmpresaPipeline();
     if (!mounted) return;
     setState(() {
@@ -356,7 +358,8 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
   }
 
   bool _esConfidencial(CandidatoPipeline c) =>
-      c.usuario.accountType.toLowerCase().startsWith('confidenc');
+      c.usuario.accountType.toLowerCase().startsWith('confidenc') &&
+      !estaDesbloqueado(c.usuario.id);
 
   String _nombre(CandidatoPipeline c) =>
       _esConfidencial(c) ? tr('Candidato confidencial') : c.usuario.name;
@@ -2242,8 +2245,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
   /// desde acá también se mueve de etapa, que es lo que este tablero no podía
   /// hacer (ver la adenda del 30/8 arriba).
   Future<void> _acciones(CandidatoPipeline c) async {
-    final confidencial =
-        c.usuario.accountType.toLowerCase().startsWith('confidenc');
+    final confidencial = _esConfidencial(c);
     final nombre = confidencial ? tr('Candidato confidencial') : c.usuario.name;
 
     await showCupertinoModalPopup<void>(

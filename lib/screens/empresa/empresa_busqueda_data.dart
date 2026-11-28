@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
 import '../../utils/user_columns.dart';
+import '../../utils/headhunter_candidate_privacy.dart' show estaDesbloqueado;
 import '../../l10n/tr.dart';
 
 /// Un resultado de la búsqueda de talento.
@@ -16,9 +17,11 @@ class ResultadoTalento {
 
   const ResultadoTalento({required this.usuario, this.match});
 
+  /// Oculto solo mientras no se desbloqueó (lo que se paga es verlo).
   bool get confidencial {
     final tipo = usuario.accountType.toLowerCase();
-    return tipo.startsWith('confidenc') || tipo == 'stealth';
+    return (tipo.startsWith('confidenc') || tipo == 'stealth') &&
+        !estaDesbloqueado(usuario.id);
   }
 
   String get nombreVisible =>

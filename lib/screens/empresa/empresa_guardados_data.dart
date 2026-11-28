@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
 import '../../utils/user_columns.dart';
+import '../../utils/headhunter_candidate_privacy.dart' show estaDesbloqueado, cargarDesbloqueados;
 import '../../l10n/tr.dart';
 
 /// Un candidato guardado por la empresa (`public.saved_profiles`).
@@ -15,9 +16,11 @@ class CandidatoGuardado {
 
   const CandidatoGuardado({required this.usuario, this.guardadoEl});
 
+  /// Oculto solo mientras no se desbloqueó (lo que se paga es verlo).
   bool get confidencial {
     final tipo = usuario.accountType.toLowerCase();
-    return tipo.startsWith('confidenc') || tipo == 'stealth';
+    return (tipo.startsWith('confidenc') || tipo == 'stealth') &&
+        !estaDesbloqueado(usuario.id);
   }
 
   String get nombreVisible =>
@@ -88,6 +91,7 @@ class GuardadosData {
 /// `saved_profiles` guarda el vínculo y la fecha; los perfiles se traen aparte
 /// con la lista blanca de columnas.
 Future<GuardadosData> loadGuardados() async {
+  await cargarDesbloqueados();
   final client = Supabase.instance.client;
   final uid = client.auth.currentUser?.id;
   if (uid == null) return GuardadosData.empty;

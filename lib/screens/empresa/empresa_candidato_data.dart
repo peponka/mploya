@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
 import '../../utils/user_columns.dart';
+import '../../utils/headhunter_candidate_privacy.dart' show estaDesbloqueado, cargarDesbloqueados;
 import '../../l10n/tr.dart';
 
 /// Perfil de un candidato visto por una EMPRESA.
@@ -34,9 +35,11 @@ class CandidatoPerfil {
     this.error = false,
   });
 
+  /// Oculto solo mientras no se desbloqueó (lo que se paga es verlo).
   bool get confidencial {
     final tipo = usuario.accountType.toLowerCase();
-    return tipo.startsWith('confidenc') || tipo == 'stealth';
+    return (tipo.startsWith('confidenc') || tipo == 'stealth') &&
+        !estaDesbloqueado(usuario.id);
   }
 
   String get nombreVisible =>
@@ -53,6 +56,7 @@ Future<CandidatoPerfil?> loadCandidatoPerfil(
   int? matchPrecalculado,
   String? vacanteTitulo,
 }) async {
+  await cargarDesbloqueados();
   final client = Supabase.instance.client;
   final uid = client.auth.currentUser?.id;
   if (uid == null) return null;
