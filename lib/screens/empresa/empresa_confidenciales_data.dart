@@ -1,3 +1,4 @@
+import '../../utils/headhunter_candidate_privacy.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../l10n/tr.dart';
@@ -148,6 +149,11 @@ Future<ConfidencialesData> loadConfidenciales() async {
       error: true,
     );
   }
+
+  marcarDesbloqueados([
+    for (final c in candidatos)
+      if (c.desbloqueado && c.candidateId != null) c.candidateId!,
+  ]);
 
   // Primero los que ya desbloqueó: son los accionables.
   candidatos.sort((a, b) {

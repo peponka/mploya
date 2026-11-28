@@ -628,8 +628,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }) {
     if (!isOwnProfile &&
         shouldProtectCandidateForHeadhunter(profile, viewerAccountType)) {
-      return _ProtectedCandidateProfile(
-        profile: protectCandidateForHeadhunter(profile, viewerAccountType),
+      // Antes de ocultarlo, confirma si esta cuenta ya lo desbloqueó.
+      return FutureBuilder<void>(
+        future: cargarDesbloqueados(),
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return _ProfileLoadingScaffold(
+              title: tr('Preparando perfil público'),
+              subtitle: tr('Estamos cargando el portfolio y el video.'),
+            );
+          }
+          if (!shouldProtectCandidateForHeadhunter(
+              profile, viewerAccountType)) {
+            return _buildProfileLoader(context, profile, false,
+                viewerAccountType: viewerAccountType);
+          }
+          return _ProtectedCandidateProfile(
+            profile: protectCandidateForHeadhunter(profile, viewerAccountType),
+          );
+        },
       );
     }
     return FutureBuilder<_ProfileBundle>(

@@ -4,6 +4,7 @@ import '../../widgets/ds/mp_nav.dart';
 import '../../services/headhunter_clients_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_client_form_screen.dart';
+import 'headhunter_publish_job_screen.dart' show busquedasHeadhunterCambiaron;
 import '../../l10n/tr.dart';
 import '../../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
 import '../../widgets/ds/mp_desk.dart' show MpShellScope;
@@ -45,6 +46,7 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
   @override
   void initState() {
     super.initState();
+    busquedasHeadhunterCambiaron.addListener(_load);
     _load();
   }
 
@@ -99,6 +101,7 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
 
   @override
   void dispose() {
+    busquedasHeadhunterCambiaron.removeListener(_load);
     _buscadorDesk.dispose();
     super.dispose();
   }

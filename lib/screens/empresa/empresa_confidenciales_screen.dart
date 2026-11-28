@@ -129,6 +129,13 @@ class _EmpresaConfidencialesScreenState
 
   // ── Build ───────────────────────────────────────────────────────────────────
 
+  double _margen(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width;
+    return w > 760 + MpTokens.screenPadding * 2
+        ? (w - 760) / 2
+        : MpTokens.screenPadding;
+  }
+
   @override
   Widget build(BuildContext context) {
     return MpSurface(
@@ -143,10 +150,11 @@ class _EmpresaConfidencialesScreenState
                   slivers: [
                     CupertinoSliverRefreshControl(onRefresh: _load),
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        MpTokens.screenPadding,
+                      // En compu, columna centrada de 760 px: no se estira.
+                      padding: EdgeInsets.fromLTRB(
+                        _margen(context),
                         MpTokens.space8,
-                        MpTokens.screenPadding,
+                        _margen(context),
                         MpTokens.space32,
                       ),
                       sliver: SliverList(

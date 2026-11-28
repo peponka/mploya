@@ -235,9 +235,9 @@ class _HeadhunterPublishJobScreenState
           }
         }
       }
+      busquedasHeadhunterCambiaron.value++;
       if (!mounted) return;
       if (Navigator.of(context).canPop()) {
-        busquedasHeadhunterCambiaron.value++;
         Navigator.pop(context, true);
       } else {
         setState(() {

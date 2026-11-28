@@ -1,5 +1,42 @@
+import 'package:flutter/foundation.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../models/models.dart';
 import '../l10n/tr.dart';
+
+/// Candidatos confidenciales que esta cuenta ya desbloqueó (pagó el crédito).
+/// A esos no se les oculta nada: es lo que se compró.
+final Set<String> _desbloqueados = <String>{};
+Future<void>? _cargaDesbloqueados;
+
+void marcarDesbloqueados(Iterable<String> candidateIds) {
+  _desbloqueados.addAll(candidateIds.where((id) => id.isNotEmpty));
+}
+
+bool estaDesbloqueado(String candidateId) =>
+    _desbloqueados.contains(candidateId);
+
+/// Trae del servidor a quiénes desbloqueó esta cuenta (una vez por sesión,
+/// o de nuevo con [forzar]). El catálogo solo devuelve el id real de los
+/// perfiles ya pagados.
+Future<void> cargarDesbloqueados({bool forzar = false}) {
+  if (_cargaDesbloqueados != null && !forzar) return _cargaDesbloqueados!;
+  return _cargaDesbloqueados = () async {
+    try {
+      final filas = await Supabase.instance.client.rpc('get_stealth_catalog')
+          as List<dynamic>;
+      marcarDesbloqueados([
+        for (final f in filas)
+          if ((f as Map)['is_unlocked'] == true &&
+              f['candidate_id'] != null)
+            f['candidate_id'].toString(),
+      ]);
+    } catch (e) {
+      debugPrint('cargarDesbloqueados: $e');
+      _cargaDesbloqueados = null;
+    }
+  }();
+}
 
 String get headhunterProtectedCandidateName => tr('Talento confidencial');
 String get headhunterProtectedMessageText =>
@@ -21,7 +58,8 @@ bool shouldProtectCandidateForHeadhunter(
   String? viewerAccountType,
 ) {
   return viewerAccountType?.toLowerCase() == 'headhunter' &&
-      isConfidentialCandidate(candidate);
+      isConfidentialCandidate(candidate) &&
+      !estaDesbloqueado(candidate.id);
 }
 
 NexUser protectCandidateForHeadhunter(
