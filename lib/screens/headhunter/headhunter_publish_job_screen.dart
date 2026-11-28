@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../services/ai_match_service.dart';
+import '../../services/headhunter_clients_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../l10n/tr.dart';
 import '../../widgets/headhunter/hh_desk_ui.dart';
@@ -69,6 +70,10 @@ class _HeadhunterPublishJobScreenState
   String? _employmentType;
   String? _experienceLevel;
   bool _confidential = false;
+  // Cliente para el que es la búsqueda (opcional). Antes no se podía
+  // elegir y la búsqueda nunca quedaba ligada a "Mis clientes".
+  List<Map<String, dynamic>> _clientes = const [];
+  String? _clienteId;
   bool _publishing = false;
   bool _generating = false;
   String? _message;
@@ -77,6 +82,14 @@ class _HeadhunterPublishJobScreenState
   @override
   void initState() {
     super.initState();
+    _clienteId = widget.initialValues['client_id']?.toString();
+    if (widget.publishOverride == null) {
+      listHeadhunterClients().then((c) {
+        if (mounted) setState(() => _clientes = c);
+      }).catchError((Object e) {
+        debugPrint('publicar búsqueda · clientes: $e');
+      });
+    }
     final values = widget.initialValues;
     _title = TextEditingController(text: values['title']?.toString() ?? '');
     _description = TextEditingController(
@@ -211,6 +224,16 @@ class _HeadhunterPublishJobScreenState
       }
       if (widget.publishOverride == null) {
         AIMatchService.instance.generateJobEmbedding(jobId);
+        if (_clienteId != null) {
+          try {
+            await Supabase.instance.client
+                .from('jobs')
+                .update({'client_id': _clienteId})
+                .eq('id', jobId);
+          } catch (e) {
+            debugPrint('publicar búsqueda · vincular cliente: $e');
+          }
+        }
       }
       if (!mounted) return;
       if (Navigator.of(context).canPop()) {
@@ -403,7 +426,7 @@ class _HeadhunterPublishJobScreenState
                         children: [
                           Expanded(
                               child: _campo(tr('Rango salarial'), _salary,
-                                  tr('Ej: Gs. 12.000.000 – 15.000.000'),
+                                  tr('Ej: USD 1.500 – 2.000 por mes'),
                                   ayuda: tr('(opcional)'))),
                           const SizedBox(width: 14),
                           Expanded(
@@ -443,6 +466,12 @@ class _HeadhunterPublishJobScreenState
                           ),
                         ],
                       ),
+                      if (_clientes.isNotEmpty) ...[
+                        const SizedBox(height: 18),
+                        _etiquetaCliente(),
+                        const SizedBox(height: 8),
+                        _selectorCliente(),
+                      ],
                       const SizedBox(height: 18),
                       Container(
                         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -640,6 +669,30 @@ class _HeadhunterPublishJobScreenState
     );
   }
 
+  Widget _etiquetaCliente() => Text(
+        tr('¿Para qué cliente es? (opcional)'),
+        style: const TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF0B1220),
+        ),
+      );
+
+  Widget _selectorCliente() => Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          cpFiltro(tr('Sin cliente'), _clienteId == null,
+              () => setState(() => _clienteId = null)),
+          for (final c in _clientes)
+            cpFiltro(
+              c['company_name']?.toString() ?? tr('Cliente'),
+              _clienteId == c['id']?.toString(),
+              () => setState(() => _clienteId = c['id']?.toString()),
+            ),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.of(context).size.width >= 1100) return _desk(context);
@@ -732,6 +785,12 @@ class _HeadhunterPublishJobScreenState
               const SizedBox(height: MpTokens.space12),
               MpFieldLabel(tr('Extras')),
               MpTextField(controller: _extras, placeholder: tr('Opcional'), maxLines: 2),
+              if (_clientes.isNotEmpty) ...[
+                const SizedBox(height: MpTokens.space12),
+                _etiquetaCliente(),
+                const SizedBox(height: 8),
+                _selectorCliente(),
+              ],
             ],
           ),
         ),

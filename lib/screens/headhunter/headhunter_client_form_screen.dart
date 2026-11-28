@@ -186,11 +186,54 @@ class _HeadhunterClientFormScreenState
         _ => true,
       };
 
+  /// Campos obligatorios que faltan en el paso actual, para decirlo en vez
+  /// de dejar el botón gris sin explicación.
+  List<String> get _faltantes {
+    bool v(TextEditingController c) => c.text.trim().isEmpty;
+    return switch (_paso) {
+      0 => [
+          if (v(_companyName)) tr('Nombre de la empresa'),
+          if (_industry == null) tr('Industria'),
+          if (_country == null) tr('País'),
+          if (v(_city)) tr('Ciudad'),
+        ],
+      1 => [
+          if (v(_contactFirstName)) tr('Nombre completo'),
+          if (v(_contactLastName)) tr('Apellido'),
+          if (v(_contactRole)) tr('Cargo / Puesto'),
+          if (v(_contactEmail)) tr('Email laboral'),
+          if (v(_contactPhone)) tr('Teléfono / WhatsApp'),
+        ],
+      _ => const <String>[],
+    };
+  }
+
+  /// Marca de arriba de la página: al cambiar de paso se vuelve ahí.
+  final GlobalKey _arriba = GlobalKey();
+
+  void _subir() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _arriba.currentContext;
+      if (c != null) {
+        Scrollable.ensureVisible(c,
+            duration: const Duration(milliseconds: 250));
+      }
+    });
+  }
+
   void _avanzar() {
-    if (!_puedeAvanzar) return;
+    if (!_puedeAvanzar) {
+      setState(() => _error =
+          '${tr('Te falta completar')}: ${_faltantes.join(', ')}.');
+      return;
+    }
     if (_paso < _pasos.length - 1) {
       FocusScope.of(context).unfocus();
-      setState(() => _paso++);
+      setState(() {
+        _error = null;
+        _paso++;
+      });
+      _subir();
     }
   }
 
@@ -200,7 +243,11 @@ class _HeadhunterClientFormScreenState
       return;
     }
     FocusScope.of(context).unfocus();
-    setState(() => _paso--);
+    setState(() {
+      _error = null;
+      _paso--;
+    });
+    _subir();
   }
 
   String? _nn(String s) => s.trim().isEmpty ? null : s.trim();
@@ -310,9 +357,12 @@ class _HeadhunterClientFormScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          cpTitular(
-            widget._isEdit ? tr('Editar cliente') : tr('Agregar nuevo cliente'),
-            bajada: _subtitulo,
+          KeyedSubtree(
+            key: _arriba,
+            child: cpTitular(
+              widget._isEdit ? tr('Editar cliente') : tr('Agregar nuevo cliente'),
+              bajada: _subtitulo,
+            ),
           ),
           const SizedBox(height: 28),
           Row(
@@ -422,7 +472,7 @@ class _HeadhunterClientFormScreenState
                                   alto: 50,
                                   cargando: _guardando)
                               : cpPildora('${tr('Siguiente')} →',
-                                  _puedeAvanzar ? _avanzar : null,
+                                  _avanzar,
                                   lleno: true, alto: 50),
                         ],
                       ),
@@ -594,7 +644,7 @@ class _HeadhunterClientFormScreenState
             Text(tr('Información de la empresa'),
                 style: MpTokens.title.copyWith(color: s.text)),
             const SizedBox(height: MpTokens.space16),
-            MpFieldLabel(tr('Nombre de la empresa')),
+            MpFieldLabel('${tr('Nombre de la empresa')} *'),
             MpTextField(
               controller: _companyName,
               placeholder: tr('Ej: TechPro'),
@@ -609,7 +659,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel(tr('Industria')),
+                      MpFieldLabel('${tr('Industria')} *'),
                       MpSelectField(
                         value: _industry ?? tr('Seleccionar industria'),
                         isPlaceholder: _industry == null,
@@ -658,7 +708,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel(tr('País')),
+                      MpFieldLabel('${tr('País')} *'),
                       MpSelectField(
                         value: _country ?? tr('Seleccionar país'),
                         isPlaceholder: _country == null,
@@ -676,7 +726,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel(tr('Ciudad')),
+                      MpFieldLabel('${tr('Ciudad')} *'),
                       MpTextField(
                         controller: _city,
                         placeholder: tr('Ej: Asunción'),
@@ -771,7 +821,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel(tr('Nombre completo')),
+                      MpFieldLabel('${tr('Nombre completo')} *'),
                       MpTextField(
                         controller: _contactFirstName,
                         placeholder: tr('Ej: María Fernanda'),
@@ -786,7 +836,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel(tr('Apellido')),
+                      MpFieldLabel('${tr('Apellido')} *'),
                       MpTextField(
                         controller: _contactLastName,
                         placeholder: tr('Ej: Rodríguez'),
@@ -799,7 +849,7 @@ class _HeadhunterClientFormScreenState
               ],
             ),
             const SizedBox(height: MpTokens.space16),
-            MpFieldLabel(tr('Cargo / Puesto')),
+            MpFieldLabel('${tr('Cargo / Puesto')} *'),
             MpTextField(
               controller: _contactRole,
               placeholder: tr('Ej: Gerente de Talento Humano'),
@@ -814,7 +864,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel(tr('Email laboral')),
+                      MpFieldLabel('${tr('Email laboral')} *'),
                       MpTextField(
                         controller: _contactEmail,
                         placeholder: tr('nombre@empresa.com'),
@@ -830,7 +880,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel(tr('Teléfono / WhatsApp')),
+                      MpFieldLabel('${tr('Teléfono / WhatsApp')} *'),
                       MpTextField(
                         controller: _contactPhone,
                         placeholder: '+595 981 123 456',
@@ -1388,7 +1438,7 @@ class _HeadhunterClientFormScreenState
                     label: tr('Siguiente'),
                     trailingArrow: true,
                     expand: true,
-                    onPressed: _puedeAvanzar ? _avanzar : null,
+                    onPressed: _avanzar,
                   ),
           ),
         ],
