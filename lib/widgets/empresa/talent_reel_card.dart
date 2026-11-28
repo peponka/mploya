@@ -494,7 +494,10 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
             final topInset = MediaQuery.of(context).padding.top;
             // La barra superior de la pantalla mide ~58pt + notch: el riel
             // nunca sube por encima de eso (bug del 30/8/2026).
-            final railTop = topInset + 66;
+            // En el celular la barra suma una fila con la píldora de vacante
+            // (28/11/2026), así que el riel baja para no pisarla.
+            final railTop = topInset +
+                (MediaQuery.sizeOf(context).width < 480 ? 112 : 66);
 
             return Stack(
               fit: StackFit.expand,

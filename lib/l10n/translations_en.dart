@@ -927,6 +927,7 @@ const Map<String, String> translationsEn = {
   'Elegir de la galería': 'Pick from gallery',
   'Elegir fecha': 'Pick a date',
   'Elegir otra vacante': 'Pick another job',
+  'Elegir vacante': 'Choose a job',
   'Elegir vacante para el Match': 'Pick a job for the Match',
   'Elegí': 'Choose',
   'Elegí a alguien de tu red': 'Pick someone from your network',

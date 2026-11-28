@@ -1022,6 +1022,7 @@ class _EmpresaTalentFeedScreenState
     final canPop = !widget.embedded && Navigator.of(context).canPop();
     // Sin candidatos (vacío o cargando) la barra no se oculta nunca.
     final show = _chromeVisible || _activeRows().isEmpty;
+    final angosto = MediaQuery.sizeOf(context).width < 480;
 
     return IgnorePointer(
       ignoring: !show,
@@ -1035,7 +1036,11 @@ class _EmpresaTalentFeedScreenState
             MpTokens.space8,
             MpTokens.space8,
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+          Row(
             children: [
               if (canPop) ...[
                 _plainIcon(
@@ -1075,9 +1080,19 @@ class _EmpresaTalentFeedScreenState
                 ),
               ),
               const Spacer(),
-              _jobPill(),
-              const SizedBox(width: MpTokens.space4),
+              if (!angosto) ...[
+                _jobPill(),
+                const SizedBox(width: MpTokens.space4),
+              ],
               _plainIcon(CupertinoIcons.ellipsis, _openMenu),
+            ],
+          ),
+              // Celular (28/11/2026): en una sola fila la píldora de vacante
+              // quedaba apretada contra las pestañas; va en su propia fila.
+              if (angosto) ...[
+                const SizedBox(height: MpTokens.space8),
+                _jobPill(),
+              ],
             ],
           ),
         ),
@@ -1097,7 +1112,9 @@ class _EmpresaTalentFeedScreenState
         behavior: HitTestBehavior.opaque,
         child: Container(
           // Boceto 43: píldora blanca con texto tinta.
-          constraints: const BoxConstraints(maxWidth: 170),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width < 480 ? 260 : 170,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: const Color(0xFFFFFFFF),
@@ -1116,7 +1133,7 @@ class _EmpresaTalentFeedScreenState
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
-                  title ?? tr('Vacante'),
+                  title ?? tr('Elegir vacante'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MpTokens.micro.copyWith(

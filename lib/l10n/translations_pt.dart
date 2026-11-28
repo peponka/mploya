@@ -927,6 +927,7 @@ const Map<String, String> translationsPt = {
   'Elegir de la galería': 'Escolher da galeria',
   'Elegir fecha': 'Escolher data',
   'Elegir otra vacante': 'Escolher outra vaga',
+  'Elegir vacante': 'Escolher vaga',
   'Elegir vacante para el Match': 'Escolher vaga para o Match',
   'Elegí': 'Escolha',
   'Elegí a alguien de tu red': 'Escolha alguém da sua rede',
