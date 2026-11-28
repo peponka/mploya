@@ -68,7 +68,9 @@ class _DialogoPostular extends StatefulWidget {
 
 class _DialogoPostularState extends State<_DialogoPostular> {
   late bool _nuevo = !widget.tieneVideo;
-  bool _anonimo = false;
+  // El confidencial se postula en anónimo por defecto: su identidad sólo
+  // se ve si la empresa lo desbloquea. Antes arrancaba apagado.
+  late bool _anonimo = widget.esConfidencial;
 
   @override
   Widget build(BuildContext context) {

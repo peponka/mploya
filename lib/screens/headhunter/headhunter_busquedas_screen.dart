@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import '../../navigation/main_navigation.dart' show currentMainTabNotifier;
+import 'headhunter_publish_job_screen.dart' show busquedasHeadhunterCambiaron;
 import '../../widgets/ds/mp_nav.dart';
 
 import '../../services/headhunter_searches_service.dart';
@@ -47,10 +49,19 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
   void initState() {
     super.initState();
     _load();
+    // Recarga al volver a la pestaña (p. ej. después de publicar).
+    currentMainTabNotifier.addListener(_alVolver);
+    busquedasHeadhunterCambiaron.addListener(_load);
+  }
+
+  void _alVolver() {
+    if (currentMainTabNotifier.value == 6 && mounted) _load();
   }
 
   @override
   void dispose() {
+    currentMainTabNotifier.removeListener(_alVolver);
+    busquedasHeadhunterCambiaron.removeListener(_load);
     _search.dispose();
     super.dispose();
   }
@@ -246,7 +257,10 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
                 style: const TextStyle(fontSize: 15, color: cpTexto2)),
             if (accion != null) ...[
               const SizedBox(height: 18),
-              cpPildora(accion, onAccion, lleno: true),
+              // Botón a su medida, no estirado a todo el ancho.
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                cpPildora(accion, onAccion, lleno: true),
+              ]),
             ],
           ],
         ),

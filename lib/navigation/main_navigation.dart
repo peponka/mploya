@@ -320,15 +320,18 @@ class _MainNavigationState extends State<MainNavigation> {
     try {
       final res = await loadMyProfile();
       final serverType = res?['account_type']?.toString() ?? 'candidato';
-      final newType = selectedExperience ?? serverType;
+      // 28/11/2026: una cuenta = un rol. Manda el rol de la cuenta en el
+      // servidor. Lo guardado en el navegador es de todo el dispositivo y
+      // podía ser de la cuenta anterior: se vio una cuenta candidata con la
+      // barra de Headhunter (y otra confidencial con el feed del headhunter).
+      // Lo guardado sólo sirve para pintar rápido mientras llega el servidor.
+      final newType = res?['account_type'] != null
+          ? serverType
+          : (selectedExperience ?? serverType);
 
       try {
         final prefs = await SharedPreferences.getInstance();
-        // Sólo se hidrata la preferencia si todavía no se eligió una
-        // experiencia en este dispositivo. La elección del usuario manda.
-        if (selectedExperience == null) {
-          await prefs.setString('mploya_account_type', newType);
-        }
+        await prefs.setString('mploya_account_type', newType);
       } catch (e, stackTrace) {
         FirebaseCrashlytics.instance.recordError(
           e,

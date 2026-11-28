@@ -38,6 +38,11 @@ import '../../widgets/headhunter/hh_desk_ui.dart';
 typedef HeadhunterPublishOverride =
     Future<String?> Function(Map<String, dynamic> values);
 
+
+/// Avisa a Panel y Búsquedas que hay una búsqueda nueva, para que se
+/// recarguen sin tener que refrescar la página.
+final ValueNotifier<int> busquedasHeadhunterCambiaron = ValueNotifier<int>(0);
+
 class HeadhunterPublishJobScreen extends StatefulWidget {
   const HeadhunterPublishJobScreen({
     super.key,
@@ -209,6 +214,7 @@ class _HeadhunterPublishJobScreenState
       }
       if (!mounted) return;
       if (Navigator.of(context).canPop()) {
+        busquedasHeadhunterCambiaron.value++;
         Navigator.pop(context, true);
       } else {
         setState(() {

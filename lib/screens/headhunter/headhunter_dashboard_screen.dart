@@ -10,7 +10,8 @@ import '../../services/my_profile_service.dart';
 import 'headhunter_analytics_screen.dart';
 import 'headhunter_interviews_screen.dart';
 import '../../l10n/tr.dart';
-import '../../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
+import '../../navigation/main_navigation.dart'
+    show requestEmpresaTabNotifier, currentMainTabNotifier;
 import '../../services/headhunter_searches_service.dart';
 import '../../widgets/headhunter/hh_desk_ui.dart';
 import 'headhunter_analytics_data.dart';
@@ -104,7 +105,22 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
       _loading = false;
     } else {
       _load();
+      // Al volver a esta pestaña se recarga: antes, después de publicar una
+      // búsqueda, el panel seguía en 0 hasta recargar la página.
+      currentMainTabNotifier.addListener(_alVolver);
+      busquedasHeadhunterCambiaron.addListener(_load);
     }
+  }
+
+  void _alVolver() {
+    if (currentMainTabNotifier.value == 7 && mounted) _load();
+  }
+
+  @override
+  void dispose() {
+    currentMainTabNotifier.removeListener(_alVolver);
+    busquedasHeadhunterCambiaron.removeListener(_load);
+    super.dispose();
   }
 
   void _assign(HeadhunterDashboardData data) {
@@ -342,9 +358,11 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                                           fontSize: 24,
                                           color: cpInk)),
                                   const SizedBox(height: 12),
-                                  cpPildora('+ ${tr('Publicar búsqueda')}',
-                                      () => _push(const HeadhunterPublishJobScreen()),
-                                      lleno: true),
+                                  Row(mainAxisSize: MainAxisSize.min, children: [
+                                    cpPildora('+ ${tr('Publicar búsqueda')}',
+                                        () => _push(const HeadhunterPublishJobScreen()),
+                                        lleno: true),
+                                  ]),
                                 ],
                               ),
                             )

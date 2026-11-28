@@ -941,42 +941,50 @@ class _HeadhunterClientFormScreenState
                 style: MpTokens.title.copyWith(color: s.text)),
             const SizedBox(height: MpTokens.space16),
             MpFieldLabel(tr('Modalidad de trabajo preferida')),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final entry in modalidades.entries.take(2)) ...[
-                  if (entry.key != modalidades.keys.first)
-                    const SizedBox(width: MpTokens.space8),
-                  Expanded(
-                    child: MpOptionCard(
-                      icon: entry.value.$3,
-                      label: entry.value.$1,
-                      subtitle: entry.value.$2,
-                      selected: _workMode == entry.key,
-                      onTap: () => setState(() => _workMode = entry.key),
+            // Fila con alto propio: dentro del scroll, stretch sin
+            // IntrinsicHeight deja la pantalla en blanco (paso 3).
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final entry in modalidades.entries.take(2)) ...[
+                    if (entry.key != modalidades.keys.first)
+                      const SizedBox(width: MpTokens.space8),
+                    Expanded(
+                      child: MpOptionCard(
+                        icon: entry.value.$3,
+                        label: entry.value.$1,
+                        subtitle: entry.value.$2,
+                        selected: _workMode == entry.key,
+                        onTap: () => setState(() => _workMode = entry.key),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
             const SizedBox(height: MpTokens.space8),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final entry in modalidades.entries.skip(2)) ...[
-                  if (entry.key != modalidades.keys.elementAt(2))
-                    const SizedBox(width: MpTokens.space8),
-                  Expanded(
-                    child: MpOptionCard(
-                      icon: entry.value.$3,
-                      label: entry.value.$1,
-                      subtitle: entry.value.$2,
-                      selected: _workMode == entry.key,
-                      onTap: () => setState(() => _workMode = entry.key),
+            // Fila con alto propio: dentro del scroll, stretch sin
+            // IntrinsicHeight deja la pantalla en blanco (paso 3).
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final entry in modalidades.entries.skip(2)) ...[
+                    if (entry.key != modalidades.keys.elementAt(2))
+                      const SizedBox(width: MpTokens.space8),
+                    Expanded(
+                      child: MpOptionCard(
+                        icon: entry.value.$3,
+                        label: entry.value.$1,
+                        subtitle: entry.value.$2,
+                        selected: _workMode == entry.key,
+                        onTap: () => setState(() => _workMode = entry.key),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
             const SizedBox(height: MpTokens.space16),
             MpFieldLabel(tr('Frecuencia estimada de búsquedas')),
