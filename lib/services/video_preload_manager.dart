@@ -12,17 +12,22 @@ class VideoPreloadManager {
   VideoPreloadManager._();
   static final instance = VideoPreloadManager._();
 
-  /// Máximo de controllers en caché simultáneos (actual + ahead + 1 atrás)
-  static const _maxCache = 6;
+  /// Máximo de controllers en caché simultáneos.
+  ///
+  /// 28/11/2026: en el celular cada video cargado ocupa mucha memoria
+  /// (búfer del reproductor nativo). Con 6 a la vez, la app de Android se
+  /// cerraba por falta de memoria (OutOfMemoryError en ExoPlayer) a los pocos
+  /// minutos de pasar videos. En el celular quedan 3 (anterior, actual y
+  /// siguiente); en web se mantienen 6.
+  static final int _maxCache = kIsWeb ? 6 : 3;
 
-  /// Cuántos videos pre-cargar adelante.
-  /// Valor por defecto: 2 (WiFi). Reducir a 1 en datos móviles para ahorrar ancho de banda.
-  int _preloadAhead = 2;
+  /// Cuántos videos pre-cargar adelante (1 en el celular, 2 en web).
+  int _preloadAhead = kIsWeb ? 2 : 1;
 
   /// Ajustar la agresividad de pre-carga según el tipo de conexión.
   /// Llamar desde el feed cuando se detecte WiFi/cellular.
   void setPreloadAhead(int count) {
-    _preloadAhead = count.clamp(1, 3);
+    _preloadAhead = kIsWeb ? count.clamp(1, 3) : 1;
   }
 
   /// Pool de controllers indexados por URL
@@ -164,6 +169,9 @@ class VideoPreloadManager {
     if (onReady != null) cached.onReadyCallbacks.add(onReady);
     _cache[url] = cached;
     _touchUrl(url);
+    // Sin esto, cada tarjeta que pedía su video sumaba un reproductor más
+    // y la caché solo se limpiaba al cambiar de página.
+    _evictOldEntries(_ventanaActual()..add(url));
 
     controller.initialize().then((_) {
       if (!_cache.containsKey(url)) return; // evicteado mientras inicializaba
@@ -184,6 +192,17 @@ class VideoPreloadManager {
       }
       cached.onReadyCallbacks.clear();
     });
+  }
+
+  /// URLs que conviene conservar: la actual y las que se precargan adelante.
+  List<String> _ventanaActual() {
+    final out = <String>[];
+    for (int i = _currentIndex;
+        i <= _currentIndex + _preloadAhead && i < _feedUrls.length;
+        i++) {
+      if (i >= 0 && _feedUrls[i].isNotEmpty) out.add(_feedUrls[i]);
+    }
+    return out;
   }
 
   void _touchUrl(String url) {
