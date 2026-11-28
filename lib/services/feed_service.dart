@@ -28,6 +28,10 @@ class FeedService {
   // ── Cache ──
   List<Map<String, dynamic>>? _cachedUsers;
   DateTime? _cacheTimestamp;
+  // La caché vale sólo para la misma cuenta y el mismo rol: antes, al cerrar
+  // sesión y entrar con otra cuenta en la misma pestaña, se reusaba el feed
+  // de la cuenta anterior (un confidencial veía el feed de un headhunter).
+  String? _cacheKey;
   static const _cacheDuration = Duration(seconds: 60);
 
   bool get _isCacheValid =>
@@ -52,7 +56,11 @@ class FeedService {
     List<String> myTags = const [],
     List<String> mySkills = const [],
   }) async {
-    if (offset == 0 && !forceRefresh && _isCacheValid && _cachedUsers != null) {
+    if (offset == 0 &&
+        !forceRefresh &&
+        _isCacheValid &&
+        _cachedUsers != null &&
+        _cacheKey == '$_uid|$myAccountType') {
       debugPrint(
         '⚡ FeedService: Usando caché (${_cachedUsers!.length} usuarios)',
       );
@@ -127,6 +135,7 @@ class FeedService {
       if (offset == 0) {
         _cachedUsers = result;
         _cacheTimestamp = DateTime.now();
+        _cacheKey = '$_uid|$myAccountType';
         debugPrint(
           '📡 FeedService: Fetch fresco (${result.length} usuarios, algo social v2)',
         );

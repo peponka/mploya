@@ -52,15 +52,28 @@ class FeedNotifier extends Notifier<FeedState> {
   @override
   FeedState build() => FeedState();
 
+  /// Cuenta para la que se cargó el feed. Si en la misma pestaña se cierra
+  /// sesión y entra otra cuenta, el feed se recarga para el rol nuevo.
+  String? _cargadoPara;
+
   Future<void> loadInitial() async {
-    if (state.items.isNotEmpty) return;
+    final uid = Supabase.instance.client.auth.currentUser?.id;
+    if (state.items.isNotEmpty && uid == _cargadoPara) return;
+    _cargadoPara = uid;
     await refreshFeed();
   }
 
   Future<String> _resolveMyAccountType(NexUser? user) async {
-    // La experiencia activa se elige en la app. Es prioritaria respecto a la
-    // fila histórica del perfil: una persona que alterna a Candidato debe ver
-    // empresas y vacantes aun si antes usó la misma cuenta como Empresa.
+    // 27/11/2026: una cuenta = un rol (ya no se cambia de experiencia). Manda
+    // el rol de la cuenta; lo guardado en el navegador es de todo el
+    // dispositivo y podía ser de OTRA cuenta (p. ej. el headhunter que usó
+    // esa pestaña antes), y el confidencial terminaba viendo candidatos.
+    final propio = user?.accountType.toLowerCase();
+    if (propio != null &&
+        const {'candidato', 'confidencial', 'empresa', 'headhunter'}
+            .contains(propio)) {
+      return propio;
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
       final selected = prefs.getString('mploya_account_type');

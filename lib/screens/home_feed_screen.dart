@@ -287,6 +287,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     return FeedService.instance.userRowToPost(row, likedUserIds: _likedUserIds);
   }
 
+  bool get _veSoloEmpresas {
+    final t = (_viewerAccountType ?? '').toLowerCase();
+    return t.startsWith('confidenc') || t == 'stealth';
+  }
+
   String? get _viewerAccountType {
     final previewType = widget.previewData?.usuario?['account_type']
         ?.toString();
@@ -502,10 +507,17 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     int cantidad,
   ) {
     final otras = <CandPersonaVista>[];
+    // El confidencial busca trabajo sin que se enteren: le sugerimos sólo
+    // empresas, nunca otros candidatos.
+    final soloEmpresas = _veSoloEmpresas;
     for (var i = 0; i < rows.length && otras.length < cantidad; i++) {
       if (i == activeIndex) continue;
       final autor = _userToPost(rows[i]).author;
-      if (autor.isCompanyAct) continue;
+      if (soloEmpresas) {
+        if (autor.accountType.toLowerCase() != 'empresa') continue;
+      } else if (autor.isCompanyAct) {
+        continue;
+      }
       otras.add(
         CandPersonaVista(
           id: autor.id,
@@ -973,7 +985,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          conf ? headhunterProtectedCandidateName : tr('Tu perfil'),
+                          // El confidencial también ve "Tu perfil": antes decía
+                          // "Talento confidencial" y no se entendía que era él.
+                          tr('Tu perfil'),
                           style: const TextStyle(
                             fontFamily: MpTokens.serif,
                             fontSize: 24,
@@ -985,7 +999,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         Text(
                           hh
                               ? tr('Así te ven candidatos y empresas')
-                              : tr('Así te ven las empresas'),
+                              : conf
+                                  ? tr('Las empresas te ven como «Talento confidencial»')
+                                  : tr('Así te ven las empresas'),
                           style: const TextStyle(
                             fontSize: 13,
                             color: MpTokens.lightTextSecondary,
@@ -1088,7 +1104,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           builder: (_) => const ToolsHubEntryScreen()),
                     ),
                     child: Text(
-                      '${tr('Cambiar a modo Normal')} →',
+                      '${tr('Mostrar mi nombre (modo normal)')} →',
                       style: const TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
@@ -1141,7 +1157,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               Text(
                 hh
                     ? tr('Cargá el puesto y recibí candidatos con video.')
-                    : tr('Aparecé primero cuando las empresas buscan talento como vos.'),
+                    : conf
+                        ? tr('Aparecé primero cuando las empresas buscan talento, sin mostrar quién sos.')
+                        : tr('Aparecé primero cuando las empresas buscan talento como vos.'),
                 style: const TextStyle(
                   fontSize: 14,
                   height: 1.45,
@@ -1240,7 +1258,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            tr('Gente que te puede interesar'),
+            _veSoloEmpresas
+                ? tr('Empresas que te pueden interesar')
+                : tr('Gente que te puede interesar'),
             style: const TextStyle(
               fontFamily: MpTokens.serif,
               fontSize: 22,
@@ -1334,7 +1354,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           border: Border.all(color: _ink, width: 1.5),
                         ),
                         child: Text(
-                          tr('Ver perfil'),
+                          _veSoloEmpresas ? tr('Ver empresa') : tr('Ver perfil'),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
