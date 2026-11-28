@@ -1,3 +1,4 @@
+import '../utils/headhunter_paywall.dart';
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
@@ -2111,6 +2112,7 @@ class _FichaInicioState extends State<_FichaInicio> {
   }
 
   Future<void> _toggleLike() async {
+    if (!_like && !await puedeContactarComoHeadhunter(context)) return;
     HapticFeedback.lightImpact();
     setState(() => _like = !_like);
     final r = await SocialService.instance.togglePitchLike(a.id);

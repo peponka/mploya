@@ -1,3 +1,4 @@
+import '../utils/headhunter_paywall.dart';
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
@@ -366,6 +367,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
   }
 
   Future<void> _toggleMatch() async {
+    if (!_isMatched && !await puedeContactarComoHeadhunter(context)) return;
     HapticFeedback.lightImpact();
     setState(() {
       _isMatched = !_isMatched;

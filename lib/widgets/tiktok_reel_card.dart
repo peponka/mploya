@@ -1,3 +1,4 @@
+import '../utils/headhunter_paywall.dart';
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -226,6 +227,7 @@ class _TikTokReelCardState extends ConsumerState<TikTokReelCard>
   }
 
   Future<void> _toggleMatch() async {
+    if (!_isMatched && !await puedeContactarComoHeadhunter(context)) return;
     HapticFeedback.lightImpact();
     setState(() {
       _isMatched = !_isMatched;

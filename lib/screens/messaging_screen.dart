@@ -1,3 +1,4 @@
+import '../utils/headhunter_paywall.dart';
 import 'dart:ui';
 import '../utils/user_columns.dart';
 import '../services/my_profile_service.dart';
@@ -1837,6 +1838,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
     final text = _controller.text.trim();
     if (text.isEmpty || _isSending) return;
     if (_currentUserId == null) return;
+    if (!await puedeContactarComoHeadhunter(context)) return;
 
     // ── Filtro de datos personales ──
     if (_containsContactInfo(text)) {
@@ -1969,6 +1971,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
 
   Future<void> _startJitsiCall() async {
     if (_currentUserId == null) return;
+    if (!await puedeContactarComoHeadhunter(context)) return;
     HapticFeedback.mediumImpact();
 
     // ── 0. Pedir permisos de cámara y micrófono ──

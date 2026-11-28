@@ -1,3 +1,4 @@
+import '../utils/headhunter_paywall.dart';
 import 'package:flutter/cupertino.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
@@ -64,6 +65,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
   }
 
   void _startVideoCall(BuildContext context) async {
+    if (!await puedeContactarComoHeadhunter(context)) return;
     final myId = _supabase.auth.currentUser?.id;
     final otherId = widget.targetUser?.id;
     if (myId == null || otherId == null) return;
@@ -121,6 +123,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
   Future<void> _sendMessage() async {
     final text = _msgController.text.trim();
     if (text.isEmpty) return;
+    if (!await puedeContactarComoHeadhunter(context)) return;
     
     final myId = _supabase.auth.currentUser?.id;
     final otherId = widget.targetUser?.id;
