@@ -362,6 +362,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     final modalidad = _jobModality() ??
         (parsed['modalidad']?.isNotEmpty == true ? parsed['modalidad'] : null);
     final seniority = job['seniority']?.toString().trim() ?? '';
+    final jornada = _jornadaYContrato();
     final creada = job['created_at'];
     final fechaCreada =
         creada == null ? null : DateTime.tryParse(creada.toString());
@@ -682,6 +683,22 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                                   const Color(0xFF9CC3F5)),
                             ],
                           ),
+                          if (jornada.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                for (var i = 0; i < jornada.length; i++) ...[
+                                  if (i > 0) const SizedBox(width: 12),
+                                  dato(jornada[i].$1, jornada[i].$2,
+                                      const Color(0xFFFFD6E0)),
+                                ],
+                                for (var i = jornada.length; i < 4; i++) ...[
+                                  const SizedBox(width: 12),
+                                  const Expanded(child: SizedBox()),
+                                ],
+                              ],
+                            ),
+                          ],
                           const SizedBox(height: 16),
                           caja(
                             tr('Sobre el rol'),
@@ -1290,6 +1307,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
         dato(tr('Ubicación'), location, const Color(0xFFDDF6EA)),
       if (seniority.isNotEmpty)
         dato(tr('Experiencia'), seniority, const Color(0xFFEDE7FF)),
+      for (final d in _jornadaYContrato())
+        dato(d.$1, d.$2, const Color(0xFFFFE4EC)),
     ];
 
     Widget titulo(String t) => Padding(
@@ -1983,6 +2002,18 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
       default:
         return null;
     }
+  }
+
+  /// Jornada (`employment_type`) y tipo de contrato (`contract_type`, 062).
+  /// Solo lo que la empresa cargó; nada inventado.
+  List<(String, String)> _jornadaYContrato() {
+    final job = widget.job;
+    final jornada = job['employment_type']?.toString().trim() ?? '';
+    final contrato = job['contract_type']?.toString().trim() ?? '';
+    return [
+      if (jornada.isNotEmpty) (tr('Jornada'), tr(jornada)),
+      if (contrato.isNotEmpty) (tr('Contrato'), tr(contrato)),
+    ];
   }
 
   String? _jobModality() {

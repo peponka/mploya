@@ -23,6 +23,7 @@ import 'ats_dashboard_screen.dart';
 import 'interview_flow_screen.dart';
 import 'headhunter/headhunter_interview_flow_screen.dart';
 import 'scheduling_screen.dart';
+import 'videollamada_screen.dart';
 import '../l10n/tr.dart';
 import '../widgets/ds/mp_desk.dart' show MpShellScope;
 import '../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
@@ -141,6 +142,41 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   /// Candidato abre el flujo de respuesta. Headhunter abre exclusivamente el
   /// detalle de seguimiento: nunca puede grabar respuestas en nombre del
   /// candidato ni saltarse la protección de identidad.
+  /// Entrevista agendada por una empresa (migración 062): abre la sala de
+  /// Jitsi embebida, la misma de los mensajes.
+  void _abrirVideollamada(Map<String, dynamic> n) {
+    _markAsRead(n);
+    final data = n['data'];
+    final url = data is Map ? data['meeting_url']?.toString() ?? '' : '';
+    final sala = Uri.tryParse(url)?.pathSegments.lastOrNull ?? '';
+    if (sala.isEmpty) {
+      showCupertinoDialog<void>(
+        context: context,
+        builder: (ctx) => CupertinoAlertDialog(
+          title: Text(tr('No pudimos abrir la videollamada')),
+          content: Text(tr('Escribile a la empresa para que te pase el link.')),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(tr('Entendido')),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    final yo = ref.read(currentUserProvider).valueOrNull?.name ?? '';
+    Navigator.of(context).push(
+      CupertinoPageRoute(
+        builder: (_) => VideollamadaScreen(
+          channelName: sala,
+          displayName: yo.isEmpty ? tr('Candidato') : yo,
+          otherName: (n['sender_name'] ?? tr('la empresa')).toString(),
+        ),
+      ),
+    );
+  }
+
   void _abrirEntrevista(Map<String, dynamic> n) {
     final id = interviewIdDeNotificacion(n);
     _markAsRead(n);
@@ -955,7 +991,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
           // le faltaba al circuito para cerrarse.
           onTap: type == 'interview_request'
               ? () => _abrirEntrevista(n)
-              : () => _markAsRead(n),
+              : type == 'interview_scheduled'
+                  ? () => _abrirVideollamada(n)
+                  : () => _markAsRead(n),
           actions: (isConnection && !isRead)
               ? [
                   _miniBtn(
@@ -2093,6 +2131,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     } else if (type == 'interview_request') {
       actions.add(_deskBtn(tr('Abrir entrevista'),
           filled: true, arrow: true, onTap: () => _abrirEntrevista(n)));
+    } else if (type == 'interview_scheduled') {
+      actions.add(_deskBtn(tr('Entrar a la videollamada'),
+          filled: true, arrow: true, onTap: () => _abrirVideollamada(n)));
     } else if (cat == 'jobs' && esEmpresa) {
       actions.add(_deskBtn(tr('Ver candidatos'), filled: true, arrow: true,
           onTap: () {

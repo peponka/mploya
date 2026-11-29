@@ -12,8 +12,34 @@ import '../../l10n/tr.dart';
 /// propia y es de ahí de donde la lista de vacantes la deduce hoy.
 const _modalidades = ['Remoto', 'Híbrido', 'Presencial'];
 
-/// Tipo de contrato → `jobs.employment_type` (texto libre).
-const _contratos = ['Tiempo completo', 'Medio tiempo', 'Contrato', 'Prácticas'];
+/// Jornada → `jobs.employment_type` (texto libre, como siempre).
+const _jornadas = ['Tiempo completo', 'Medio tiempo', 'Por horas'];
+
+/// Tipo de contrato → `jobs.contract_type` (migración 062). Antes jornada y
+/// contrato estaban mezclados en una sola elección.
+const _contratos = ['Relación de dependencia', 'Freelance', 'Temporal', 'Pasantía'];
+
+/// Moneda y período del sueldo → `jobs.salary_currency` / `salary_period`.
+const _monedas = ['PYG', 'USD', 'ARS', 'BRL'];
+const _periodos = {'mes': 'Por mes', 'hora': 'Por hora', 'año': 'Por año'};
+
+/// "2500000" → "2.500.000". Sin decimales: es un sueldo publicado.
+String _miles(num v) {
+  final t = v.round().toString();
+  final b = StringBuffer();
+  for (var i = 0; i < t.length; i++) {
+    if (i > 0 && (t.length - i) % 3 == 0) b.write('.');
+    b.write(t[i]);
+  }
+  return b.toString();
+}
+
+/// Lee "2.500.000", "2500000" o "2,5" → número. Vacío o inválido → null.
+num? _leerMonto(String s) {
+  final limpio = s.replaceAll(RegExp(r'[^0-9]'), '');
+  if (limpio.isEmpty) return null;
+  return num.tryParse(limpio);
+}
 
 /// Nivel → `jobs.experience_level` (texto libre).
 const _niveles = ['Junior', 'Semi Senior', 'Senior', 'Lead'];
@@ -41,6 +67,7 @@ const _niveles = ['Junior', 'Semi Senior', 'Senior', 'Lead'];
 ///     interruptor, para que no parezca que se van a publicar.
 /// ╔═══════════════════════════════════════════════════════════════════════╗
 /// ║ CONGELADA el 12/8/2026 — diseño Y comportamiento aprobados.           ║
+/// ║ 29/11/2026: jornada separada del contrato y sueldo mín/máx (pedido).  ║
 /// ║ No modificar salvo bug funcional o responsive concreto y demostrable. ║
 /// ╚═══════════════════════════════════════════════════════════════════════╝
 ///
@@ -59,7 +86,10 @@ class _EmpresaPublicarVacanteScreenState
     extends State<EmpresaPublicarVacanteScreen> {
   final _titulo = TextEditingController();
   final _ubicacion = TextEditingController();
-  final _salario = TextEditingController();
+  final _salarioMin = TextEditingController();
+  final _salarioMax = TextEditingController();
+  String _moneda = 'PYG';
+  String _periodo = 'mes';
   final _descripcion = TextEditingController();
   final _horario = TextEditingController();
   final _extras = TextEditingController();
@@ -67,6 +97,7 @@ class _EmpresaPublicarVacanteScreenState
   final _notasIa = TextEditingController();
 
   String? _modalidad;
+  String? _jornada;
   String? _contrato;
   String? _nivel;
   final _habilidades = <String>[];
@@ -113,7 +144,8 @@ class _EmpresaPublicarVacanteScreenState
   void dispose() {
     _titulo.dispose();
     _ubicacion.dispose();
-    _salario.dispose();
+    _salarioMin.dispose();
+    _salarioMax.dispose();
     _descripcion.dispose();
     _horario.dispose();
     _extras.dispose();
@@ -124,7 +156,8 @@ class _EmpresaPublicarVacanteScreenState
 
   bool get _tituloListo => _titulo.text.trim().isNotEmpty;
 
-  bool get _puedeAvanzar => _paso == 0 ? _tituloListo : true;
+  bool get _puedeAvanzar =>
+      _paso == 0 ? _tituloListo && !_sueldoInvertido : true;
 
   void _avanzar() {
     if (!_puedeAvanzar) return;
@@ -197,9 +230,9 @@ class _EmpresaPublicarVacanteScreenState
           if (reqs.isNotEmpty) 'Requisitos:\n$reqs',
         ].join('\n\n');
       }
-      if (salario.isNotEmpty && _salario.text.trim().isEmpty) {
-        _salario.text = salario;
-      }
+      // El sueldo ahora es mínimo/máximo con moneda: un texto sugerido por
+      // la IA no se puede leer con seguridad, así que no se autocompleta.
+      if (salario.isNotEmpty) debugPrint('IA sugirió sueldo: $salario');
       for (final t in tags) {
         final valor = t.toString().replaceAll('#', '').trim();
         if (valor.isEmpty) continue;
@@ -219,7 +252,7 @@ class _EmpresaPublicarVacanteScreenState
       ];
 
   Future<void> _publicar() async {
-    if (!_tituloListo || _publicando) return;
+    if (!_tituloListo || _publicando || _sueldoInvertido) return;
     final client = Supabase.instance.client;
     if (client.auth.currentUser == null) return;
 
@@ -251,13 +284,13 @@ class _EmpresaPublicarVacanteScreenState
 
       final jobId = await client.rpc('create_job_with_postgis', params: {
         'p_title': _titulo.text.trim(),
-        'p_salary': _salario.text.trim(),
+        'p_salary': _salarioTexto ?? '',
         'p_tags': _tags,
         'p_is_stealth': _confidencial,
         'p_lat': lat,
         'p_lng': lng,
         'p_description': nn(_descripcion.text),
-        'p_employment_type': _contrato,
+        'p_employment_type': _jornada,
         'p_schedule': nn(_horario.text),
         'p_experience_level': _nivel,
         'p_extras': nn(_extras.text),
@@ -271,9 +304,19 @@ class _EmpresaPublicarVacanteScreenState
       // elección no se toca: la columna queda en su valor por defecto y la
       // vacante simplemente no declara modalidad, que es la verdad.
       final ubicacion = nn(_ubicacion.text);
+      final minimo = _leerMonto(_salarioMin.text);
+      final maximo = _leerMonto(_salarioMax.text);
+      final haySueldo = minimo != null || maximo != null;
       final cambios = <String, dynamic>{
         if (ubicacion != null) 'location': ubicacion,
         if (_modalidad != null) 'is_remote': _modalidad == 'Remoto',
+        if (_contrato != null) 'contract_type': _contrato,
+        if (haySueldo) ...{
+          'salary_min': minimo,
+          'salary_max': maximo,
+          'salary_currency': _moneda,
+          'salary_period': _periodo,
+        },
       };
       if (jobId is String && cambios.isNotEmpty) {
         try {
@@ -409,6 +452,9 @@ class _EmpresaPublicarVacanteScreenState
       MpFieldLabel(tr('Modalidad')),
       _pildoras(_modalidades, _modalidad, (v) => setState(() => _modalidad = v)),
       const SizedBox(height: MpTokens.space20),
+      MpFieldLabel(tr('Jornada')),
+      _pildoras(_jornadas, _jornada, (v) => setState(() => _jornada = v)),
+      const SizedBox(height: MpTokens.space20),
       MpFieldLabel(tr('Tipo de contrato')),
       _tarjetasContrato(),
       const SizedBox(height: MpTokens.space20),
@@ -416,12 +462,7 @@ class _EmpresaPublicarVacanteScreenState
       _pildoras(_niveles, _nivel, (v) => setState(() => _nivel = v)),
       const SizedBox(height: MpTokens.space20),
       MpFieldLabel(tr('Salario'), helper: tr('Opcional')),
-      MpTextField(
-        controller: _salario,
-        placeholder: tr('Ej: USD 3.000 – 4.500 / mes'),
-        icon: CupertinoIcons.money_dollar_circle,
-        onChanged: (_) => setState(() {}),
-      ),
+      _campoSueldo(),
       const SizedBox(height: MpTokens.space16),
       MpFieldLabel(tr('Horario'), helper: tr('Opcional')),
       MpTextField(
@@ -430,6 +471,101 @@ class _EmpresaPublicarVacanteScreenState
         icon: CupertinoIcons.time,
       ),
     ];
+  }
+
+  /// Texto del sueldo tal como lo ve el candidato. Se guarda también en
+  /// `salary_range` para que todas las pantallas que ya lo muestran sigan
+  /// funcionando igual. Null si no se cargó ningún monto.
+  String? get _salarioTexto {
+    final minimo = _leerMonto(_salarioMin.text);
+    final maximo = _leerMonto(_salarioMax.text);
+    if (minimo == null && maximo == null) return null;
+    final periodo = switch (_periodo) {
+      'hora' => tr('por hora'),
+      'año' => tr('por año'),
+      _ => tr('por mes'),
+    };
+    final String monto;
+    if (minimo != null && maximo != null && minimo != maximo) {
+      monto = '${_miles(minimo)} – ${_miles(maximo)}';
+    } else if (minimo != null && maximo == null) {
+      monto = tr('desde {1}', {'1': _miles(minimo)});
+    } else if (minimo == null && maximo != null) {
+      monto = tr('hasta {1}', {'1': _miles(maximo!)});
+    } else {
+      monto = _miles(minimo!);
+    }
+    return '$_moneda $monto $periodo';
+  }
+
+  bool get _sueldoInvertido {
+    final minimo = _leerMonto(_salarioMin.text);
+    final maximo = _leerMonto(_salarioMax.text);
+    return minimo != null && maximo != null && minimo > maximo;
+  }
+
+  Widget _campoSueldo() {
+    final s = context.mp;
+    void formatear(TextEditingController c) {
+      final v = _leerMonto(c.text);
+      final nuevo = v == null ? '' : _miles(v);
+      if (nuevo != c.text) {
+        c.value = TextEditingValue(
+          text: nuevo,
+          selection: TextSelection.collapsed(offset: nuevo.length),
+        );
+      }
+      setState(() {});
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: MpTextField(
+                controller: _salarioMin,
+                placeholder: tr('Mínimo'),
+                keyboardType: TextInputType.number,
+                onChanged: (_) => formatear(_salarioMin),
+              ),
+            ),
+            const SizedBox(width: MpTokens.space8),
+            Expanded(
+              child: MpTextField(
+                controller: _salarioMax,
+                placeholder: tr('Máximo'),
+                keyboardType: TextInputType.number,
+                onChanged: (_) => formatear(_salarioMax),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: MpTokens.space8),
+        _pildoras(_monedas, _moneda, (v) => setState(() => _moneda = v)),
+        const SizedBox(height: MpTokens.space8),
+        _pildoras(
+          _periodos.values.toList(),
+          _periodos[_periodo],
+          (v) => setState(() => _periodo =
+              _periodos.entries.firstWhere((e) => e.value == v).key),
+        ),
+        if (_sueldoInvertido) ...[
+          const SizedBox(height: MpTokens.space8),
+          Text(
+            tr('El mínimo es mayor que el máximo.'),
+            style: MpTokens.caption.copyWith(color: MpTokens.danger),
+          ),
+        ] else if (_salarioTexto != null) ...[
+          const SizedBox(height: MpTokens.space8),
+          Text(
+            tr('Lo van a ver así: {1}', {'1': _salarioTexto!}),
+            style: MpTokens.caption.copyWith(color: s.textSecondary),
+          ),
+        ],
+      ],
+    );
   }
 
   Widget _pildoras(
@@ -481,8 +617,8 @@ class _EmpresaPublicarVacanteScreenState
   Widget _tarjetasContrato() {
     const iconos = [
       CupertinoIcons.briefcase,
-      CupertinoIcons.clock,
       CupertinoIcons.doc_plaintext,
+      CupertinoIcons.clock,
       CupertinoIcons.book,
     ];
 
@@ -742,7 +878,8 @@ class _EmpresaPublicarVacanteScreenState
                         if (_ubicacion.text.trim().isNotEmpty)
                           _ubicacion.text.trim(),
                         if (_modalidad != null) _modalidad!,
-                        if (_contrato != null) _contrato!,
+                        if (_jornada != null) tr(_jornada!),
+                        if (_contrato != null) tr(_contrato!),
                         if (_nivel != null) _nivel!,
                       ].join('  ·  '),
                       style: MpTokens.caption.copyWith(color: s.textSecondary),
@@ -774,10 +911,10 @@ class _EmpresaPublicarVacanteScreenState
               ],
             ),
           ],
-          if (_salario.text.trim().isNotEmpty) ...[
+          if (_salarioTexto != null) ...[
             const SizedBox(height: MpTokens.space12),
             Text(
-              _salario.text.trim(),
+              _salarioTexto!,
               style: MpTokens.title.copyWith(
                 color: MpTokens.successDeep,
                 fontSize: 15,

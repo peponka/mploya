@@ -301,10 +301,19 @@ class RendimientoData {
   final bool entrevistasNoDisponibles;
   final bool error;
 
+  /// Contrataciones del período (`status = hired`, por `hired_at`).
+  final int contratados;
+
+  /// Días promedio entre la postulación y la contratación, sobre las
+  /// contrataciones del período. Null si no hubo ninguna.
+  final double? diasHastaContratar;
+
   const RendimientoData({
     required this.vacantes,
     this.entrevistasNoDisponibles = false,
     this.error = false,
+    this.contratados = 0,
+    this.diasHastaContratar,
   });
 
   static const empty = RendimientoData(vacantes: []);
@@ -331,7 +340,12 @@ class RendimientoData {
 /// el Dashboard (que mira el embudo agregado): acá la unidad es la COMPARACIÓN
 /// entre las vacantes propias, que es lo que el mockup llama "Vacantes con mejor
 /// rendimiento".
-Future<RendimientoData> loadRendimiento() async {
+///
+/// [desde]: si viene, solo cuenta postulaciones, entrevistas y contrataciones
+/// de ese momento en adelante (filtro de período, 29/11/2026). Las vacantes
+/// se listan todas igual, para ver también las que no recibieron nada.
+Future<RendimientoData> loadRendimiento({DateTime? desde}) async {
+  final desdeIso = desde?.toUtc().toIso8601String();
   final client = Supabase.instance.client;
   final uid = client.auth.currentUser?.id;
   if (uid == null) return RendimientoData.empty;
@@ -354,10 +368,12 @@ Future<RendimientoData> loadRendimiento() async {
 
   final postulaciones = <String, int>{};
   try {
-    final filas = await client
+    var q = client
         .from('job_applications')
         .select('job_id')
-        .inFilter('job_id', ids) as List<dynamic>;
+        .inFilter('job_id', ids);
+    if (desdeIso != null) q = q.gte('created_at', desdeIso);
+    final filas = await q as List<dynamic>;
     for (final f in filas) {
       final jid = (f as Map)['job_id']?.toString() ?? '';
       if (jid.isEmpty) continue;
@@ -371,10 +387,12 @@ Future<RendimientoData> loadRendimiento() async {
   final entrevistas = <String, int>{};
   var entrevistasNoDisponibles = false;
   try {
-    final filas = await client
+    var q = client
         .from('interviews')
         .select('job_id')
-        .inFilter('job_id', ids) as List<dynamic>;
+        .inFilter('job_id', ids);
+    if (desdeIso != null) q = q.gte('created_at', desdeIso);
+    final filas = await q as List<dynamic>;
     for (final f in filas) {
       final jid = (f as Map)['job_id']?.toString() ?? '';
       if (jid.isEmpty) continue;
@@ -383,6 +401,53 @@ Future<RendimientoData> loadRendimiento() async {
   } catch (e) {
     debugPrint('rendimiento · interviews: $e');
     entrevistasNoDisponibles = true;
+  }
+
+  // Entrevistas por videollamada agendadas desde el pipeline (062).
+  try {
+    var q = client
+        .from('scheduled_interviews')
+        .select('job_id')
+        .eq('company_id', uid)
+        .neq('status', 'cancelled')
+        .not('job_id', 'is', null);
+    if (desdeIso != null) q = q.gte('created_at', desdeIso);
+    final filas = await q as List<dynamic>;
+    for (final f in filas) {
+      final jid = (f as Map)['job_id']?.toString() ?? '';
+      if (jid.isEmpty || !ids.contains(jid)) continue;
+      entrevistas[jid] = (entrevistas[jid] ?? 0) + 1;
+    }
+  } catch (e) {
+    // Antes de la 062 la columna job_id no existe: no es un error de la
+    // pantalla, simplemente todavía no hay entrevistas agendadas que contar.
+    debugPrint('rendimiento · scheduled_interviews: $e');
+  }
+
+  // Contrataciones y días hasta contratar (`hired_at`, migración 029).
+  var contratados = 0;
+  double? diasHastaContratar;
+  try {
+    var q = client
+        .from('job_applications')
+        .select('created_at, hired_at')
+        .inFilter('job_id', ids)
+        .eq('status', 'hired')
+        .not('hired_at', 'is', null);
+    if (desdeIso != null) q = q.gte('hired_at', desdeIso);
+    final filas = await q as List<dynamic>;
+    var suma = 0.0;
+    for (final f in filas) {
+      final m = f as Map;
+      final a = DateTime.tryParse('${m['created_at']}');
+      final b = DateTime.tryParse('${m['hired_at']}');
+      if (a == null || b == null) continue;
+      contratados++;
+      suma += b.difference(a).inHours / 24;
+    }
+    if (contratados > 0) diasHastaContratar = suma / contratados;
+  } catch (e) {
+    debugPrint('rendimiento · contrataciones: $e');
   }
 
   final vacantes = <RendimientoVacante>[];
@@ -405,5 +470,7 @@ Future<RendimientoData> loadRendimiento() async {
   return RendimientoData(
     vacantes: vacantes,
     entrevistasNoDisponibles: entrevistasNoDisponibles,
+    contratados: contratados,
+    diasHastaContratar: diasHastaContratar,
   );
 }

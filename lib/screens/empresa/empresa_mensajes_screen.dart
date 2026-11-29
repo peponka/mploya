@@ -1,3 +1,4 @@
+import '../../widgets/empresa/agendar_entrevista_sheet.dart';
 import 'package:flutter/cupertino.dart';
 import '../../widgets/candidato/cand_pagina.dart';
 import '../../widgets/ds/mp_nav.dart';
@@ -7,7 +8,6 @@ import '../../models/models.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/ds/mp_desk.dart';
 import '../chat_inmail_screen.dart';
-import '../scheduling_screen.dart';
 import '../../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
 import '../../services/application_stage_service.dart';
 import '../../widgets/empresa/cambio_etapa_sheet.dart';
@@ -353,12 +353,33 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
                                 icon: CupertinoIcons.calendar,
                                 variant: MpButtonVariant.outline,
                                 size: MpButtonSize.small,
-                                onPressed: () => Navigator.of(context).push(
-                                  CupertinoPageRoute(
-                                    builder: (_) =>
-                                        const SchedulingScreen(isCompany: true),
-                                  ),
-                                ),
+                                onPressed: () async {
+                                  final nombre = abierta.confidencial
+                                      ? tr('Candidato confidencial')
+                                      : abierta.nombre;
+                                  final ok = await mostrarAgendarEntrevista(
+                                    context,
+                                    candidatoId: abierta.otroId,
+                                    nombreCandidato: nombre,
+                                  );
+                                  if (!ok || !context.mounted) return;
+                                  showCupertinoDialog<void>(
+                                    context: context,
+                                    builder: (ctx) => CupertinoAlertDialog(
+                                      title: Text(tr('Entrevista agendada')),
+                                      content: Text(tr(
+                                          'Le avisamos a {1} con la fecha y el link de la videollamada. La ves en Entrevistas.',
+                                          {'1': nombre})),
+                                      actions: [
+                                        CupertinoDialogAction(
+                                          isDefaultAction: true,
+                                          onPressed: () => Navigator.pop(ctx),
+                                          child: Text(tr('Entendido')),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
                               ),
                             ],
                           ),

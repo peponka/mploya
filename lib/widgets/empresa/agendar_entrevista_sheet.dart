@@ -1,0 +1,299 @@
+import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../l10n/tr.dart';
+import '../ds/adaptive_sheet.dart';
+import '../ds/mploya_ds.dart';
+
+/// Agendar una entrevista por videollamada desde el pipeline (29/11/2026).
+///
+/// Guarda una fila en `scheduled_interviews` (migración 062) con fecha, hora,
+/// duración y un link de Jitsi propio. La base le avisa al candidato con una
+/// notificación (trigger `notify_scheduled_interview`). Si la postulación
+/// estaba en Nuevo o Visto, pasa a Entrevista y el cambio queda en el
+/// historial con la fecha agendada como nota.
+///
+/// Devuelve `true` si se agendó.
+Future<bool> mostrarAgendarEntrevista(
+  BuildContext context, {
+  required String candidatoId,
+  required String nombreCandidato,
+  String? applicationId,
+  String? jobId,
+  String? estadoActual,
+}) async {
+  final r = await showCupertinoModalPopup<bool>(
+    context: context,
+    builder: (_) => _AgendarSheet(
+      candidatoId: candidatoId,
+      nombreCandidato: nombreCandidato,
+      applicationId: applicationId,
+      jobId: jobId,
+      estadoActual: estadoActual,
+    ),
+  );
+  return r == true;
+}
+
+class _AgendarSheet extends StatefulWidget {
+  const _AgendarSheet({
+    required this.candidatoId,
+    required this.nombreCandidato,
+    this.applicationId,
+    this.jobId,
+    this.estadoActual,
+  });
+
+  final String candidatoId;
+  final String nombreCandidato;
+  final String? applicationId;
+  final String? jobId;
+  final String? estadoActual;
+
+  @override
+  State<_AgendarSheet> createState() => _AgendarSheetState();
+}
+
+class _AgendarSheetState extends State<_AgendarSheet> {
+  late DateTime _cuando = _sugerida();
+  int _duracion = 30;
+  final _nota = TextEditingController();
+  bool _guardando = false;
+  String? _error;
+
+  /// Mañana a las 10:00: un punto de partida razonable.
+  static DateTime _sugerida() {
+    final m = DateTime.now().add(const Duration(days: 1));
+    return DateTime(m.year, m.month, m.day, 10);
+  }
+
+  @override
+  void dispose() {
+    _nota.dispose();
+    super.dispose();
+  }
+
+  String _dosDigitos(int n) => n.toString().padLeft(2, '0');
+
+  String get _fechaLegible {
+    const dias = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+    final d = _cuando;
+    return '${tr(dias[d.weekday - 1])} ${_dosDigitos(d.day)}/${_dosDigitos(d.month)} · '
+        '${_dosDigitos(d.hour)}:${_dosDigitos(d.minute)}';
+  }
+
+  Future<void> _guardar() async {
+    if (_guardando) return;
+    final client = Supabase.instance.client;
+    final uid = client.auth.currentUser?.id;
+    if (uid == null) return;
+    if (_cuando.isBefore(DateTime.now())) {
+      setState(() => _error = tr('Elegí una fecha y hora que todavía no pasó.'));
+      return;
+    }
+
+    setState(() {
+      _guardando = true;
+      _error = null;
+    });
+
+    final d = _cuando;
+    final fecha = '${d.year}-${_dosDigitos(d.month)}-${_dosDigitos(d.day)}';
+    final hora = '${_dosDigitos(d.hour)}:${_dosDigitos(d.minute)}:00';
+    final sala =
+        'mploya-entrevista-${(widget.applicationId ?? widget.candidatoId).substring(0, 8)}-${d.millisecondsSinceEpoch ~/ 60000}';
+    final nota = _nota.text.trim();
+
+    try {
+      await client.from('scheduled_interviews').insert({
+        'company_id': uid,
+        'candidate_id': widget.candidatoId,
+        if (widget.applicationId != null) 'application_id': widget.applicationId,
+        if (widget.jobId != null) 'job_id': widget.jobId,
+        'scheduled_date': fecha,
+        'scheduled_time': hora,
+        'duration_minutes': _duracion,
+        'meeting_url': 'https://meet.jit.si/$sala',
+        'status': 'confirmed',
+        if (nota.isNotEmpty) 'notes': nota,
+      });
+    } catch (e) {
+      debugPrint('agendar entrevista: $e');
+      if (!mounted) return;
+      setState(() {
+        _guardando = false;
+        _error = tr('No pudimos agendar la entrevista. Probá de nuevo.');
+      });
+      return;
+    }
+
+    // Si todavía estaba en Nuevo o Visto, pasa a Entrevista. Best-effort: la
+    // entrevista ya quedó agendada aunque esto falle.
+    final estado = widget.estadoActual;
+    if (widget.applicationId != null &&
+        (estado == 'pending' || estado == 'viewed')) {
+      try {
+        await client.rpc('update_application_status', params: {
+          'p_application_id': widget.applicationId,
+          'p_status': 'interviewing',
+          'p_notes': 'Entrevista agendada: $_fechaLegible',
+        });
+      } catch (e) {
+        debugPrint('agendar entrevista · mover etapa: $e');
+      }
+    }
+
+    if (!mounted) return;
+    Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ancho = MediaQuery.of(context).size.width;
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: ancho > 640 ? 560 : ancho),
+        child: MpSurface(
+          style: MpSurfaceStyle.light,
+          child: Builder(builder: (context) {
+            final s = context.mp;
+            return Container(
+              decoration: BoxDecoration(
+                color: s.bg,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(MpTokens.radiusXL),
+                ),
+              ),
+              padding: EdgeInsets.only(
+                left: MpTokens.screenPadding,
+                right: MpTokens.screenPadding,
+                top: MpTokens.space16,
+                bottom: MediaQuery.of(context).viewInsets.bottom + MpTokens.space24,
+              ),
+              child: SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: s.fill,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: MpTokens.space16),
+                      Text(
+                        tr('Entrevista con {1}', {'1': widget.nombreCandidato}),
+                        style: MpTokens.h2.copyWith(color: s.text),
+                      ),
+                      const SizedBox(height: MpTokens.space4),
+                      Text(
+                        tr('Es por videollamada dentro de Mploya. Le avisamos con la fecha y el link para entrar.'),
+                        style: MpTokens.body.copyWith(color: s.textSecondary, fontSize: 14),
+                      ),
+                      const SizedBox(height: MpTokens.space16),
+                      MpFieldLabel(tr('Día y hora')),
+                      const SizedBox(height: MpTokens.space8),
+                      Container(
+                        height: 180,
+                        decoration: BoxDecoration(
+                          color: s.card,
+                          borderRadius: BorderRadius.circular(MpTokens.radiusMD),
+                          border: Border.all(color: s.borderStrong),
+                        ),
+                        child: CupertinoDatePicker(
+                          mode: CupertinoDatePickerMode.dateAndTime,
+                          initialDateTime: _cuando,
+                          minimumDate: DateTime.now()
+                              .subtract(const Duration(minutes: 1)),
+                          maximumDate: DateTime.now().add(const Duration(days: 120)),
+                          minuteInterval: 15,
+                          use24hFormat: true,
+                          onDateTimeChanged: (v) => setState(() => _cuando = v),
+                        ),
+                      ),
+                      const SizedBox(height: MpTokens.space8),
+                      Text(
+                        _fechaLegible,
+                        style: MpTokens.label.copyWith(color: s.text, fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: MpTokens.space16),
+                      MpFieldLabel(tr('Duración')),
+                      const SizedBox(height: MpTokens.space8),
+                      Wrap(
+                        spacing: MpTokens.space8,
+                        children: [
+                          for (final m in const [30, 45, 60])
+                            GestureDetector(
+                              onTap: () => setState(() => _duracion = m),
+                              behavior: HitTestBehavior.opaque,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: MpTokens.space16, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: m == _duracion
+                                      ? s.tint(s.accent, alpha: 0.10)
+                                      : s.card,
+                                  borderRadius: BorderRadius.circular(MpTokens.radiusMD),
+                                  border: Border.all(
+                                    color: m == _duracion ? s.accent : s.borderStrong,
+                                    width: m == _duracion ? 1.5 : 1,
+                                  ),
+                                ),
+                                child: Text(
+                                  tr('{1} min', {'1': '$m'}),
+                                  style: MpTokens.label.copyWith(
+                                    color: m == _duracion ? s.accent : s.textSecondary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: MpTokens.space16),
+                      MpFieldLabel(tr('Mensaje para el candidato'), helper: tr('Opcional')),
+                      const SizedBox(height: MpTokens.space8),
+                      MpTextField(
+                        controller: _nota,
+                        placeholder: tr('Ej: vamos a charlar sobre tu experiencia con Flutter'),
+                        maxLines: 2,
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: MpTokens.space12),
+                        Text(
+                          _error!,
+                          style: MpTokens.caption.copyWith(color: MpTokens.danger),
+                        ),
+                      ],
+                      const SizedBox(height: MpTokens.space20),
+                      MpButton(
+                        label: _guardando ? tr('Agendando…') : tr('Agendar entrevista'),
+                        expand: true,
+                        onPressed: _guardando ? null : _guardar,
+                      ),
+                      const SizedBox(height: MpTokens.space8),
+                      MpButton(
+                        label: tr('Cancelar'),
+                        expand: true,
+                        variant: MpButtonVariant.ghost,
+                        onPressed: _guardando ? null : () => Navigator.of(context).pop(false),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+}

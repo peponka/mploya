@@ -6,6 +6,7 @@ import '../../models/models.dart';
 import '../../services/share_service.dart';
 import '../../services/social_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
+import '../../widgets/empresa/notas_internas.dart';
 import '../chat_inmail_screen.dart';
 import 'empresa_candidato_data.dart';
 import '../../l10n/tr.dart';
@@ -581,6 +582,8 @@ class _EmpresaCandidatoPerfilScreenState
         const SizedBox(height: MpTokens.space24),
         _perfilVacio(),
       ],
+      const SizedBox(height: MpTokens.space24),
+      NotasInternasCard(candidatoId: u.id),
     ];
   }
 

@@ -10,7 +10,9 @@ import '../../services/application_stage_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/ds/mp_desk.dart';
 import '../../services/job_offer_service.dart';
+import '../../widgets/empresa/agendar_entrevista_sheet.dart';
 import '../../widgets/empresa/cambio_etapa_sheet.dart';
+import '../../widgets/empresa/notas_internas.dart';
 import '../chat_inmail_screen.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_candidatura_historial_screen.dart';
@@ -101,12 +103,42 @@ class CandidatoPipeline {
   /// postulaciones distintas y se muestran por separado.
   final String? vacante;
 
+  /// `job_applications.job_id`. Lo usa "Agendar entrevista".
+  final String? jobId;
+
+  /// Desde cuándo está en la etapa actual (`stage_changed_at`, 029). Si nunca
+  /// se movió, la fecha de postulación.
+  final DateTime? enEtapaDesde;
+
   const CandidatoPipeline({
     required this.applicationId,
     required this.usuario,
     required this.etapa,
     this.vacante,
+    this.jobId,
+    this.enEtapaDesde,
   });
+
+  /// "Hoy en esta etapa", "Hace 1 día en esta etapa", "Hace 5 días…". Null si
+  /// no hay fecha.
+  String? get tiempoEnEtapa {
+    final d = enEtapaDesde;
+    if (d == null) return null;
+    final dias = DateTime.now().difference(d.toLocal()).inDays;
+    if (dias <= 0) return tr('Hoy en esta etapa');
+    if (dias == 1) return tr('Hace 1 día en esta etapa');
+    return tr('Hace {1} días en esta etapa', {'1': '$dias'});
+  }
+
+  /// Más de una semana esperando en Nuevo o Visto: conviene moverlo.
+  bool get demorado {
+    final d = enEtapaDesde;
+    if (d == null) return false;
+    if (etapa != EtapaPipeline.nuevos && etapa != EtapaPipeline.vistos) {
+      return false;
+    }
+    return DateTime.now().difference(d.toLocal()).inDays >= 7;
+  }
 }
 
 @immutable
@@ -185,7 +217,7 @@ Future<PipelineData> loadEmpresaPipeline() async {
     // ── 2. Postulaciones a esas vacantes ──
     final postulaciones = await client
         .from('job_applications')
-        .select('id, status, job_id, candidate_id, created_at')
+        .select('id, status, job_id, candidate_id, created_at, stage_changed_at')
         .inFilter('job_id', titulos.keys.toList())
         .order('created_at', ascending: false);
 
@@ -232,6 +264,9 @@ Future<PipelineData> loadEmpresaPipeline() async {
           applicationId: fila['id']?.toString() ?? '',
           etapa: etapa,
           vacante: titulos[jobId],
+          jobId: jobId.isEmpty ? null : jobId,
+          enEtapaDesde: DateTime.tryParse(
+              (fila['stage_changed_at'] ?? fila['created_at'] ?? '').toString()),
           usuario: NexUser.fromJson({
             'id': candidatoId,
             'name': perfil?['candidate_name']?.toString() ?? tr('Candidato'),
@@ -663,6 +698,10 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                       ],
                     ],
                   ),
+                  if (c.tiempoEnEtapa != null) ...[
+                    const SizedBox(height: 3),
+                    _lineaTiempo(c, 11.5),
+                  ],
                 ],
               ),
             ),
@@ -1518,6 +1557,34 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
 
   /// Tarjeta afiche de un candidato: color de su etapa, nombre grande, la
   /// vacante, el recorrido de etapas y la próxima acción.
+  /// "Hace 5 días en esta etapa". En naranja si lleva una semana o más
+  /// esperando en Nuevo o Visto, para que se note a quién hay que mover.
+  Widget _lineaTiempo(CandidatoPipeline c, double tam) {
+    final color =
+        c.demorado ? const Color(0xFFB45309) : const Color(0xFF6B7585);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(CupertinoIcons.clock, size: tam + 1, color: color),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            c.demorado
+                ? '${c.tiempoEnEtapa!} · ${tr('conviene moverlo')}'
+                : c.tiempoEnEtapa!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: tam,
+              fontWeight: c.demorado ? FontWeight.w700 : FontWeight.w500,
+              color: color,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _tarjetaPoster(CandidatoPipeline c) {
     final nombre = _nombre(c);
     final confidencial = _esConfidencial(c);
@@ -1538,8 +1605,8 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
         accion = tr('Pasar a "Visto"');
         onAccion = () => _moverEtapa(c, nombre);
       case EtapaPipeline.vistos:
-        accion = tr('Invitar a entrevista');
-        onAccion = () => _moverEtapa(c, nombre);
+        accion = tr('Agendar entrevista');
+        onAccion = () => _agendar(c, nombre);
       case EtapaPipeline.entrevista:
         accion = tr('Hacer una oferta');
         onAccion = () => _oferta(c, nombre);
@@ -1760,6 +1827,10 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                     color: MpTokens.lightTextSecondary,
                   ),
                 ),
+                if (c.tiempoEnEtapa != null) ...[
+                  const SizedBox(height: 6),
+                  _lineaTiempo(c, 13),
+                ],
                 const SizedBox(height: 18),
                 // Recorrido de etapas.
                 Row(
@@ -2265,6 +2336,23 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
             },
             child: Text(tr('Mover de etapa')),
           ),
+          if (c.etapa != EtapaPipeline.contratados &&
+              c.etapa != EtapaPipeline.descartados)
+            CupertinoActionSheetAction(
+              onPressed: () {
+                Navigator.pop(sheetContext);
+                _agendar(c, nombre);
+              },
+              child: Text(tr('Agendar entrevista')),
+            ),
+          CupertinoActionSheetAction(
+            onPressed: () {
+              Navigator.pop(sheetContext);
+              mostrarNotasInternas(context,
+                  candidatoId: c.usuario.id, nombreCandidato: nombre);
+            },
+            child: Text(tr('Notas internas')),
+          ),
           CupertinoActionSheetAction(
             onPressed: () {
               Navigator.pop(sheetContext);
@@ -2351,6 +2439,22 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
   /// El estado nuevo lo decide el servidor: acá no se toca `_data` a mano.
   /// Si la RPC acepta el cambio se recarga el tablero completo, así el
   /// contador de cada etapa y la etiqueta quedan siempre como los ve la base.
+  Future<void> _agendar(CandidatoPipeline c, String nombre) async {
+    final ok = await mostrarAgendarEntrevista(
+      context,
+      candidatoId: c.usuario.id,
+      nombreCandidato: nombre,
+      applicationId: c.applicationId,
+      jobId: c.jobId,
+      estadoActual: c.etapa.status,
+    );
+    if (!ok || !mounted) return;
+    await _load();
+    if (!mounted) return;
+    await _avisar(tr('Entrevista agendada'),
+        tr('Le avisamos a {1} con la fecha y el link de la videollamada. La ves en Entrevistas.', {'1': nombre}));
+  }
+
   Future<void> _moverEtapa(CandidatoPipeline c, String nombre) async {
     final eleccion = await mostrarCambioEtapa(
       context,

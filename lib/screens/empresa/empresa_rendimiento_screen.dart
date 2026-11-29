@@ -40,6 +40,9 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
   RendimientoData _data = RendimientoData.empty;
   bool _loading = true;
 
+  /// Período elegido: 7 o 30 días, o null = desde siempre.
+  int? _dias = 30;
+
   @override
   void initState() {
     super.initState();
@@ -55,7 +58,11 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
     if (widget.previewData != null) return;
     if (!mounted) return;
     setState(() => _loading = true);
-    final data = await loadRendimiento();
+    final data = await loadRendimiento(
+      desde: _dias == null
+          ? null
+          : DateTime.now().subtract(Duration(days: _dias!)),
+    );
     if (!mounted) return;
     setState(() {
       _data = data;
@@ -111,7 +118,9 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
 
     return [
       _encabezado(),
-      const SizedBox(height: MpTokens.space20),
+      const SizedBox(height: MpTokens.space16),
+      _periodo(),
+      const SizedBox(height: MpTokens.space16),
       _resumen(),
       const SizedBox(height: MpTokens.space24),
       Text(
@@ -205,6 +214,34 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
     );
   }
 
+  /// Ancho de cada casilla para que entren en una fila en compu y en dos
+  /// filas en el celular.
+  double _anchoNumero(int n) {
+    final total = MediaQuery.sizeOf(context).width - _margen(context) * 2;
+    final porFila = total > 600 ? n : 3;
+    return (total - 8 * (porFila - 1)) / porFila - 0.5;
+  }
+
+  Widget _periodo() {
+    const opciones = <(int?, String)>[
+      (7, 'Últimos 7 días'),
+      (30, 'Últimos 30 días'),
+      (null, 'Desde siempre'),
+    ];
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final o in opciones)
+          cpFiltro(tr(o.$2), _dias == o.$1, () {
+            if (_dias == o.$1) return;
+            setState(() => _dias = o.$1);
+            _load();
+          }),
+      ],
+    );
+  }
+
   Widget _resumen() {
 
     final items = <({String valor, String etiqueta})>[
@@ -213,6 +250,7 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
       (valor: '${_data.totalPostulaciones}', etiqueta: tr('Postulaciones')),
       if (!_data.entrevistasNoDisponibles)
         (valor: '${_data.totalEntrevistas}', etiqueta: tr('Entrevistas')),
+      (valor: '${_data.contratados}', etiqueta: tr('Contratados')),
     ];
 
     // Boceto: casillas de color separadas, número en serif.
@@ -221,14 +259,33 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
       Color(0xFFCDEFE0),
       Color(0xFFE3DCFF),
       Color(0xFFCFE2FA),
+      Color(0xFFFFD6E0),
     ];
-    return Row(
+    final dias = _data.diasHastaContratar;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: cpNumeroChico(
-                items[i].valor, items[i].etiqueta, colores[i % colores.length]),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              SizedBox(
+                width: _anchoNumero(items.length),
+                child: cpNumeroChico(items[i].valor, items[i].etiqueta,
+                    colores[i % colores.length]),
+              ),
+          ],
+        ),
+        if (dias != null) ...[
+          const SizedBox(height: MpTokens.space12),
+          Text(
+            dias < 1
+                ? tr('Tiempo hasta contratar: menos de un día en promedio.')
+                : tr('Tiempo hasta contratar: {1} días en promedio, desde que se postulan.',
+                    {'1': dias.round().toString()}),
+            style: MpTokens.body.copyWith(
+                color: context.mp.textSecondary, fontSize: 14),
           ),
         ],
       ],
@@ -311,7 +368,7 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
     return MpBanner(
       icon: CupertinoIcons.info,
       title: tr('Qué no se mide todavía'),
-      message: tr('No hay registro de cuántas veces se vio cada vacante, así que no se puede calcular conversión sobre visitas, costo por contratación ni tiempo hasta contratar.'),
+      message: tr('No hay registro de cuántas veces se vio cada vacante, así que no se puede calcular conversión sobre visitas ni costo por contratación.'),
       color: s.textTertiary,
     );
   }

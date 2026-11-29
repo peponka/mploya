@@ -1,3 +1,5 @@
+import '../widgets/moderation_sheet.dart';
+import '../widgets/respuestas_guardadas_sheet.dart';
 import '../utils/headhunter_paywall.dart';
 import 'package:flutter/cupertino.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
@@ -350,6 +352,22 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                     label: tr('Videollamada'),
                     onTap: () => _startVideoCall(context),
                   ),
+                  if (widget.targetUser != null) ...[
+                  const SizedBox(width: 8),
+                  _whiteRound(
+                    icon: CupertinoIcons.ellipsis,
+                    label: tr('Denunciar o bloquear'),
+                    onTap: () => showModerationSheet(
+                      context,
+                      userId: widget.targetUser!.id,
+                      displayName: name,
+                      contentType: 'perfil',
+                      onBlocked: () {
+                        if (mounted) Navigator.of(context).maybePop();
+                      },
+                    ),
+                  ),
+                  ],
                 ],
               ),
             ],
@@ -414,6 +432,27 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
           ),
           child: Row(
             children: [
+              Semantics(
+                button: true,
+                label: tr('Respuestas guardadas'),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: _usarRespuestaGuardada,
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFD6DAE1)),
+                      ),
+                      child: const Icon(CupertinoIcons.text_bubble, size: 19, color: _ink),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: CupertinoTextField(
                   controller: _msgController,
@@ -527,6 +566,17 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _usarRespuestaGuardada() async {
+    final texto = await elegirRespuestaGuardada(context);
+    if (texto == null || !mounted) return;
+    final actual = _msgController.text.trim();
+    final nuevo = actual.isEmpty ? texto : '$actual\n$texto';
+    _msgController.value = TextEditingValue(
+      text: nuevo,
+      selection: TextSelection.collapsed(offset: nuevo.length),
     );
   }
 

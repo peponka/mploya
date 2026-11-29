@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../videollamada_screen.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
 import '../scheduling_screen.dart';
@@ -94,9 +96,27 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
     return [for (var i = 0; i < 7; i++) inicio.add(Duration(days: i))];
   }
 
-  Future<void> _unirse(String url) async {
+  /// Las salas de Mploya (Jitsi) se abren embebidas, como en los mensajes.
+  /// Un link de otro servicio (Zoom, Meet) se abre afuera.
+  Future<void> _unirse(String url, {String otro = ''}) async {
     final uri = Uri.tryParse(url);
     if (uri == null) return;
+    if (uri.host == 'meet.jit.si' && uri.pathSegments.isNotEmpty) {
+      final yo = Supabase.instance.client.auth.currentUser
+              ?.userMetadata?['name']
+              ?.toString() ??
+          tr('Empresa');
+      await Navigator.of(context).push(
+        CupertinoPageRoute(
+          builder: (_) => VideollamadaScreen(
+            channelName: uri.pathSegments.last,
+            displayName: yo,
+            otherName: otro.isEmpty ? tr('el candidato') : otro,
+          ),
+        ),
+      );
+      return;
+    }
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
@@ -553,7 +573,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
                 icon: CupertinoIcons.videocam,
                 size: MpButtonSize.small,
                 expand: true,
-                onPressed: () => _unirse(e.meetingUrl!),
+                onPressed: () => _unirse(e.meetingUrl!, otro: e.candidato),
               ),
             ),
           ],
@@ -642,7 +662,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
               label: tr('Unirse a la entrevista'),
               icon: CupertinoIcons.videocam_fill,
               expand: true,
-              onPressed: () => _unirse(e.meetingUrl!),
+              onPressed: () => _unirse(e.meetingUrl!, otro: e.candidato),
             )
           else
             Text(
