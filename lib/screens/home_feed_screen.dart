@@ -760,8 +760,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           children: [
                             if (conLateral) ...[
                               SizedBox(
-                                width: 280,
+                                width: 294,
                                 child: SingleChildScrollView(
+                                  // Lugar para la barra de scroll, así no
+                                  // queda encima de las tarjetas.
+                                  padding: const EdgeInsets.only(right: 14),
                                   child: _columnaYo(perfil),
                                 ),
                               ),
@@ -870,6 +873,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                             const SizedBox(width: 20),
                             Expanded(
                               child: SingleChildScrollView(
+                                padding: const EdgeInsets.only(right: 14),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
