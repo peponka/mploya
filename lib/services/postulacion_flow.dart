@@ -160,7 +160,10 @@ class BusquedaAbierta {
   /// "Remoto · Asunción · USD 1.500" con lo que haya (sueldo vacío = A convenir).
   String get detalle => [
         if (modalidad.isNotEmpty) modalidad,
-        if (ubicacion.isNotEmpty) ubicacion,
+        // Hay búsquedas con "Remoto" escrito como lugar: no se repite.
+        if (ubicacion.isNotEmpty &&
+            ubicacion.toLowerCase() != modalidad.toLowerCase())
+          ubicacion,
         salario.isNotEmpty ? salario : tr('A convenir'),
       ].join(' · ');
 }

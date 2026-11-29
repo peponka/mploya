@@ -2785,7 +2785,8 @@ class _FichaInicioState extends State<_FichaInicio> {
           Row(
             children: [
               Expanded(
-                flex: 13,
+                // Más ancho con "Ver N búsquedas", que si no se cortaba.
+                flex: _busquedas.length > 1 ? 17 : 13,
                 child: _busquedas.isNotEmpty
                     // Buscar trabajo tipo TikTok: postularse sin salir del
                     // video (28/11/2026).
