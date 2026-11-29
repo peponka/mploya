@@ -655,8 +655,10 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                  // Filtros debajo del título, en una sola fila (29/11/2026):
+                  // a la derecha se apilaban en tres renglones.
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -684,11 +686,13 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           ),
                         ],
                       ),
-                      const Spacer(),
-                      if (visibleEntries.length > 1)
-                        Flexible(
+                      if (visibleEntries.length > 1) ...[
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
                           child: Wrap(
-                            alignment: WrapAlignment.end,
+                            alignment: WrapAlignment.start,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 8,
                             runSpacing: 8,
                             children: [
@@ -720,9 +724,10 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                             ],
                           ),
                         ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, c) {
@@ -1111,7 +1116,10 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                 borderRadius: BorderRadius.circular(9),
                 child: SizedBox(
                   height: 8,
+                  // fit.expand: sin esto la parte verde medía 0 de alto y la
+                  // barra se veía vacía aunque dijera 79%.
                   child: Stack(
+                    fit: StackFit.expand,
                     children: [
                       const Positioned.fill(
                         child: ColoredBox(color: Color(0xFFEEF0F3)),
@@ -1119,6 +1127,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                       FractionallySizedBox(
                         alignment: Alignment.centerLeft,
                         widthFactor: pct / 100,
+                        heightFactor: 1,
                         child: const ColoredBox(color: Color(0xFF12A46B)),
                       ),
                     ],
