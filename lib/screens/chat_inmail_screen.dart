@@ -390,8 +390,12 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                       : const EdgeInsets.fromLTRB(28, 24, 28, 16),
                   children: [
                     ...items,
-                    const SizedBox(height: 12),
-                    Center(child: _hint()),
+                    // Solo cuando del otro lado hay un candidato: el
+                    // recordatorio habla de responderle a él.
+                    if (!_otroEsEmpleador) ...[
+                      const SizedBox(height: 12),
+                      Center(child: _hint()),
+                    ],
                   ],
                 );
               },
@@ -526,25 +530,34 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
     );
   }
 
+  bool get _otroEsEmpleador {
+    final t = (widget.targetUser?.accountType ?? '').toLowerCase();
+    return t == 'empresa' || t == 'headhunter';
+  }
+
+  // Recordatorio compacto (29/11/2026): antes era una tarjeta grande
+  // arriba de la conversación.
   Widget _hint() => Container(
-        constraints: const BoxConstraints(maxWidth: 420),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        constraints: const BoxConstraints(maxWidth: 460),
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
         decoration: BoxDecoration(
           color: const Color(0xFFDDF6EA),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(999),
         ),
-        child: Column(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              tr('Respondé en 48 horas'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontFamily: 'Tinos', fontSize: 21, color: _ink),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              tr('Los candidatos que reciben respuesta rápido siguen con más ganas en el proceso.'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, height: 1.4, color: Color(0xFF1E3A2E)),
+            const Text('⏱', style: TextStyle(fontSize: 13)),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                tr('Respondé en 48 horas: así el candidato sigue con ganas.'),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF1E3A2E),
+                ),
+              ),
             ),
           ],
         ),

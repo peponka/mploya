@@ -317,7 +317,8 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         borderRadius: BorderRadius.circular(28),
       ),
       clipBehavior: Clip.antiAlias,
-      padding: const EdgeInsets.fromLTRB(44, 40, 32, 40),
+      // Más bajo (29/11/2026): deja ver más información sin bajar.
+      padding: const EdgeInsets.fromLTRB(44, 28, 32, 28),
       child: Row(
         children: [
           Expanded(
@@ -469,8 +470,12 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      _filaDato(d, tr('Vacantes activas'), _data.vacantesActivas),
-                      _filaDato(d, tr('Candidatos en proceso'), _data.candidatosEnProceso),
+                      // Cada cifra abre su lista (29/11/2026).
+                      _filaDato(d, tr('Vacantes activas'), _data.vacantesActivas,
+                          () => requestEmpresaTabNotifier.value = 6),
+                      _filaDato(d, tr('Candidatos en proceso'),
+                          _data.candidatosEnProceso,
+                          () => requestEmpresaTabNotifier.value = 1),
                       const SizedBox(height: 12),
                       _EnlaceEscritorio(
                         label: tr('Ver perfil de empresa'),
@@ -506,19 +511,26 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
     );
   }
 
-  Widget _filaDato(MpDesk d, String label, int value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(label, style: TextStyle(fontSize: 13.5, color: d.text2)),
+  Widget _filaDato(MpDesk d, String label, int value, VoidCallback onTap) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(label, style: TextStyle(fontSize: 13.5, color: d.text2)),
+              ),
+              Text(
+                '$value →',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: MpTokens.primary),
+              ),
+            ],
           ),
-          Text(
-            '$value',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: MpTokens.primary),
-          ),
-        ],
+        ),
       ),
     );
   }

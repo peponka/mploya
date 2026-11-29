@@ -1188,13 +1188,19 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
+                      // Dos renglones fijos (29/11/2026): un sueldo largo
+                      // ("USD 1.500 – 2.800 mensuales, dependiendo…") se
+                      // cortaba; con alto fijo las tarjetas quedan parejas.
+                      SizedBox(
+                        height: 42,
+                        child: Text(
                         v.salario ?? tr('Sin sueldo publicado'),
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: v.salario != null
                             ? const TextStyle(
-                                fontSize: 16,
+                                fontSize: 15,
+                                height: 1.3,
                                 fontWeight: FontWeight.w700,
                                 color: MpTokens.ink,
                               )
@@ -1203,6 +1209,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                                 fontWeight: FontWeight.w500,
                                 color: MpTokens.lightTextTertiary,
                               ),
+                      ),
                       ),
                       const SizedBox(height: 16),
                       Row(

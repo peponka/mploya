@@ -63,6 +63,13 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
     });
   }
 
+  double _margen(BuildContext context) {
+    final w = MediaQuery.sizeOf(context).width;
+    return w > 900 + MpTokens.screenPadding * 2
+        ? (w - 900) / 2
+        : MpTokens.screenPadding;
+  }
+
   @override
   Widget build(BuildContext context) {
     return MpSurface(
@@ -77,10 +84,11 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
                   slivers: [
                     CupertinoSliverRefreshControl(onRefresh: _load),
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        MpTokens.screenPadding,
+                      // En compu, columna centrada de 900 px (29/11/2026).
+                      padding: EdgeInsets.fromLTRB(
+                        _margen(context),
                         MpTokens.space8,
-                        MpTokens.screenPadding,
+                        _margen(context),
                         MpTokens.space32,
                       ),
                       sliver: SliverList(
@@ -292,7 +300,7 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
       title: cuantas == 1
           ? tr('Una vacante sin postulaciones')
           : tr('{1} vacantes sin postulaciones', {'1': cuantas}),
-      message: tr('Revisá que tengan descripción y habilidades cargadas: sin eso el match no las puede recomendar a nadie.'),
+      message: tr('Puede ser que les falten descripción o habilidades: sin esos datos el match no las recomienda. También puede ser que todavía no las vio nadie.'),
       color: MpTokens.premium,
     );
   }

@@ -1,3 +1,4 @@
+import '../../services/interes_service.dart';
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
@@ -9,7 +10,6 @@ import '../../models/models.dart';
 import '../../navigation/main_navigation.dart';
 import '../../screens/chat_inmail_screen.dart';
 import '../../screens/empresa/empresa_candidato_perfil_screen.dart';
-import '../../screens/empresa/empresa_pipeline_screen.dart';
 import '../../screens/scheduling_screen.dart';
 import '../../services/video_preload_manager.dart';
 import '../ds/mploya_ds.dart';
@@ -156,6 +156,9 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
     _initVideo();
     _loadSavedState();
     _scheduleChromeHide();
+    InteresService.yaMarcado(widget.candidate.id).then((ya) {
+      if (mounted && ya != null) setState(() => _interested = ya);
+    });
   }
 
   @override
@@ -403,17 +406,19 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
         ),
       );
 
-  void _markInterested() {
-    setState(() => _interested = !_interested);
+  /// "Interesado" registra el interés y le avisa al candidato (29/11/2026).
+  /// Antes solo abría el Pipeline sin guardar nada.
+  Future<void> _markInterested() async {
     if (widget.onShortlist != null) {
+      setState(() => _interested = !_interested);
       widget.onShortlist!();
       return;
     }
-    // Pipeline de Empresa, no el Kanban legacy: por ahí se llegaba al ATS
-    // viejo, que trae datos demo.
-    Navigator.of(context).push(
-      CupertinoPageRoute(builder: (_) => const EmpresaPipelineScreen()),
-    );
+    final antes = _interested;
+    setState(() => _interested = !antes);
+    final nuevo = await InteresService.alternar(widget.candidate.id);
+    if (!mounted) return;
+    setState(() => _interested = nuevo ?? antes);
   }
 
   Future<void> _share() async {

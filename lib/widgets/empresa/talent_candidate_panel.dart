@@ -6,7 +6,7 @@ import '../../l10n/tr.dart';
 import '../../models/models.dart';
 import '../../screens/chat_inmail_screen.dart';
 import '../../screens/empresa/empresa_candidato_perfil_screen.dart';
-import '../../screens/empresa/empresa_pipeline_screen.dart';
+import '../../services/interes_service.dart';
 import '../../screens/scheduling_screen.dart';
 import '../../theme/mploya_tokens.dart';
 import '../ds/mploya_ds.dart';
@@ -50,6 +50,8 @@ class TalentCandidatePanel extends StatefulWidget {
 
 class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
   bool _saved = false;
+  bool _interesado = false;
+  bool _avisoInteres = false;
 
   NexUser get c => widget.candidate;
 
@@ -57,6 +59,49 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
   void initState() {
     super.initState();
     _loadSaved();
+    _cargarInteres();
+  }
+
+  @override
+  void didUpdateWidget(covariant TalentCandidatePanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.candidate.id != widget.candidate.id) {
+      setState(() {
+        _saved = false;
+        _interesado = false;
+        _avisoInteres = false;
+      });
+      _loadSaved();
+      _cargarInteres();
+    }
+  }
+
+  Future<void> _cargarInteres() async {
+    final id = c.id;
+    final ya = await InteresService.yaMarcado(id);
+    if (mounted && id == c.id && ya != null) {
+      setState(() => _interesado = ya);
+    }
+  }
+
+  /// "Me interesa" ahora registra el interés y le avisa al candidato
+  /// (29/11/2026). Antes solo abría el Pipeline.
+  Future<void> _toggleInteres() async {
+    final antes = _interesado;
+    setState(() {
+      _interesado = !antes;
+      _avisoInteres = !antes;
+    });
+    final nuevo = await InteresService.alternar(c.id);
+    if (!mounted) return;
+    if (nuevo == null) {
+      setState(() {
+        _interesado = antes;
+        _avisoInteres = false;
+      });
+      return;
+    }
+    setState(() => _interesado = nuevo);
   }
 
   Future<void> _loadSaved() async {
@@ -98,6 +143,13 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
 
   void _push(Widget screen) => Navigator.of(context)
       .push(CupertinoPageRoute(builder: (_) => screen));
+
+  List<String> get _skills => habilidadesSinRepetir(c.skills);
+
+  bool get _pocosDatos =>
+      _skills.isEmpty &&
+      c.experience.isEmpty &&
+      (c.about ?? '').trim().isEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -217,8 +269,18 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                     match: widget.matchPercentage,
                     onSelectJob: widget.onSelectJob,
                   ),
+                  // Por qué ese porcentaje (29/11/2026): qué coincide, qué
+                  // no figura en su perfil y si faltan datos para juzgar.
+                  if (widget.selectedJobTitle != null) ...[
+                    const SizedBox(height: 10),
+                    _ExplicacionMatch(
+                      habilidades: _skills,
+                      requisitos: widget.jobTags,
+                      pocosDatos: _pocosDatos,
+                    ),
+                  ],
 
-                  if (c.skills.isNotEmpty) ...[
+                  if (_skills.isNotEmpty) ...[
                     const SizedBox(height: 22),
                     _SectionLabel(tr('Habilidades')),
                     const SizedBox(height: 10),
@@ -226,9 +288,30 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                       spacing: 6,
                       runSpacing: 6,
                       children: [
-                        for (final s in c.skills.take(10))
+                        for (final s in _skills.take(10))
                           _Skill(label: s, hit: _isHit(s)),
                       ],
+                    ),
+                  ],
+
+                  // Perfil casi vacío: se dice, en vez de dejar el panel en
+                  // blanco.
+                  if (_pocosDatos) ...[
+                    const SizedBox(height: 18),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF4D6),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        tr('Este candidato todavía cargó pocos datos (sin habilidades ni experiencia). Escribile para conocerlo mejor.'),
+                        style: MpTokens.caption.copyWith(
+                          color: const Color(0xFF5C4300),
+                          height: 1.4,
+                        ),
+                      ),
                     ),
                   ],
 
@@ -262,6 +345,20 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
             ),
           ),
 
+          if (_avisoInteres)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(24, 10, 24, 10),
+              color: const Color(0xFFDDF6EA),
+              child: Text(
+                tr('Le avisamos a {1} que te interesa su perfil.',
+                    {'1': c.isConfidential ? tr('este candidato') : c.name}),
+                style: MpTokens.caption.copyWith(
+                  color: const Color(0xFF0E7A4F),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           // ── Acciones: una sola fila, como en la muestra ──
           Container(
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
@@ -273,10 +370,15 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                 Expanded(
                   flex: 12,
                   child: MpButton(
-                    label: tr('Me interesa'),
-                    icon: CupertinoIcons.hand_thumbsup_fill,
+                    label: _interesado ? tr('Te interesa') : tr('Me interesa'),
+                    icon: _interesado
+                        ? CupertinoIcons.checkmark_alt
+                        : CupertinoIcons.hand_thumbsup_fill,
+                    variant: _interesado
+                        ? MpButtonVariant.outline
+                        : MpButtonVariant.primary,
                     expand: true,
-                    onPressed: () => _push(const EmpresaPipelineScreen()),
+                    onPressed: _toggleInteres,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -575,6 +677,64 @@ class _IconSquareState extends State<_IconSquare> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+/// Explicación del % de coincidencia, con datos reales: las habilidades del
+/// candidato contra las que pide la vacante. Distingue "no figura en su
+/// perfil" de "no hay datos para comparar".
+class _ExplicacionMatch extends StatelessWidget {
+  const _ExplicacionMatch({
+    required this.habilidades,
+    required this.requisitos,
+    required this.pocosDatos,
+  });
+
+  final List<String> habilidades;
+  final List<String> requisitos;
+  final bool pocosDatos;
+
+  static bool _coincide(String a, String b) {
+    final x = a.trim().toLowerCase();
+    final y = b.trim().toLowerCase();
+    if (x.isEmpty || y.isEmpty) return false;
+    return x == y || x.contains(y) || y.contains(x);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final req = habilidadesSinRepetir(requisitos);
+    final si = [
+      for (final r in req)
+        if (habilidades.any((h) => _coincide(h, r))) r,
+    ];
+    final no = [
+      for (final r in req)
+        if (!habilidades.any((h) => _coincide(h, r))) r,
+    ];
+
+    final String texto;
+    if (req.isEmpty) {
+      texto = tr('La vacante no tiene habilidades cargadas: el porcentaje se calcula con el texto del puesto y del perfil.');
+    } else if (pocosDatos || habilidades.isEmpty) {
+      texto = tr('Faltan datos: el candidato no cargó habilidades. Un porcentaje bajo puede ser por falta de información, no porque no encaje.');
+    } else {
+      final partes = <String>[
+        if (si.isNotEmpty) tr('Coinciden: {1}.', {'1': si.take(5).join(', ')}),
+        if (no.isNotEmpty)
+          tr('No figuran en su perfil: {1}.', {'1': no.take(5).join(', ')}),
+      ];
+      texto = partes.join(' ');
+    }
+
+    return Text(
+      texto,
+      style: MpTokens.caption.copyWith(
+        color: MpTokens.lightTextSecondary,
+        height: 1.45,
       ),
     );
   }

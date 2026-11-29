@@ -1573,6 +1573,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     Color(0xFFEDE7FF),
   ];
 
+  /// Categoría de una notificación. Una postulación nueva es una novedad de
+  /// Candidatos (29/11/2026): antes caía en Vacantes y Candidatos quedaba en 0.
+  String _deskCatDe(Map<String, dynamic> n) {
+    final t = (n['type'] ?? '').toString();
+    final texto =
+        '${n['title'] ?? ''} ${n['body'] ?? ''}'.toString().toLowerCase();
+    if (t == 'jobAlert' && texto.contains('postul')) return 'candidates';
+    return _deskCatOf(t);
+  }
+
   String _deskCatOf(String t) {
     if (t.contains('interview') || t.contains('schedul')) return 'interviews';
     if (t == 'jobAlert' || t.contains('job') || t.contains('application')) {
@@ -1596,6 +1606,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
         'system' => tr('Sistema'),
         _ => tr('Todo'),
       };
+
+  static String _cuando(DateTime dt) {
+    final hh =
+        '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    final hoy = DateTime.now();
+    final d0 = DateTime(hoy.year, hoy.month, hoy.day);
+    final d1 = DateTime(dt.year, dt.month, dt.day);
+    final dias = d0.difference(d1).inDays;
+    if (dias == 0) return '${tr('Hoy')} $hh';
+    if (dias == 1) return '${tr('Ayer')} $hh';
+    return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')} $hh';
+  }
 
   static String _deskClean(String s) =>
       s.replaceFirst(RegExp(r'^[^\p{L}\p{N}]+', unicode: true), '').trim();
@@ -1650,13 +1672,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       'system': 0,
     };
     for (final n in notifs) {
-      final c = _deskCatOf((n['type'] ?? '').toString());
+      final c = _deskCatDe(n);
       counts[c] = (counts[c] ?? 0) + 1;
     }
     final visible = notifs
         .where((n) =>
             _deskCat == 'all' ||
-            _deskCatOf((n['type'] ?? '').toString()) == _deskCat)
+            _deskCatDe(n) == _deskCat)
         .toList()
       ..sort((a, b) => (b['created_at']?.toString() ?? '')
           .compareTo(a['created_at']?.toString() ?? ''));
@@ -2041,15 +2063,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   }) {
     final type = (n['type'] ?? '').toString();
     final isRead = n['is_read'] == true;
-    final cat = _deskCatOf(type);
+    final cat = _deskCatDe(n);
     final rawTitle = _deskClean((n['title'] ?? '').toString());
     final title = rawTitle.isNotEmpty ? rawTitle : _titleForType(type);
     final body = (n['body'] ?? '').toString().trim();
     final sender = (n['sender_name'] ?? '').toString().trim();
     final dt = DateTime.tryParse(n['created_at']?.toString() ?? '')?.toLocal();
-    final hora = dt == null
-        ? ''
-        : '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+    // Fecha y hora (29/11/2026): "Hoy 16:15", "Ayer 08:39" o "27/11 08:39".
+    final hora = dt == null ? '' : _cuando(dt);
     final isConnection = type.startsWith('connection');
 
     // Texto con el nombre en negrita cuando el cuerpo empieza por él.
