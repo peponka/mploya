@@ -8,6 +8,10 @@ import '../widgets/candidato/cand_postular_dialog.dart';
 import 'ghost_apply_service.dart';
 import 'my_profile_service.dart';
 
+/// Sube cada vez que una postulación queda registrada: el Inicio lo escucha
+/// para refrescar "Mis postulaciones".
+final ValueNotifier<int> postulacionesCambiaron = ValueNotifier<int>(0);
+
 /// Flujo único de postulación del candidato (28/11/2026). Lo usan Vacantes y
 /// el feed de videos, así las dos puertas se comportan igual: mismo diálogo
 /// de video, modo anónimo para confidenciales, cámara si hace falta y los
@@ -69,6 +73,7 @@ Future<bool> postularseAVacante(
             tr('Tu perfil anónimo fue enviado a la empresa. Solo van a ver tu identidad si la desbloquean.'),
       );
     }
+    if (error == null) postulacionesCambiaron.value++;
     return error == null;
   }
 
@@ -87,6 +92,7 @@ Future<bool> postularseAVacante(
       'job_id': jobId,
       'candidate_id': uid,
     });
+    postulacionesCambiaron.value++;
     if (context.mounted) {
       _aviso(
         context,

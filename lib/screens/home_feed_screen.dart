@@ -83,6 +83,35 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   int _currentPage = 0;
   String _selectedCategory = 'todos';
 
+  /// Últimas postulaciones del candidato para la columna del Inicio
+  /// (29/11/2026). null = todavía no se pidieron.
+  List<Map<String, dynamic>>? _misPostulaciones;
+  bool _pidiendoPostulaciones = false;
+
+  Future<void> _cargarPostulaciones() async {
+    if (_pidiendoPostulaciones) return;
+    _pidiendoPostulaciones = true;
+    try {
+      final client = Supabase.instance.client;
+      final uid = client.auth.currentUser?.id;
+      if (uid == null) return;
+      final filas = await client
+          .from('job_applications')
+          .select('id, status, created_at, jobs(title)')
+          .eq('candidate_id', uid)
+          .order('created_at', ascending: false)
+          .limit(3);
+      if (!mounted) return;
+      setState(() => _misPostulaciones =
+          List<Map<String, dynamic>>.from(filas as List));
+    } catch (e) {
+      debugPrint('Inicio · postulaciones: $e');
+      if (mounted) setState(() => _misPostulaciones = const []);
+    } finally {
+      _pidiendoPostulaciones = false;
+    }
+  }
+
   static Map<String, String> get _categoryLabels => {
     'todos': tr('Para vos'),
     'empresas': 'Empresas',
@@ -94,6 +123,16 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     'administracion': tr('Administración'),
     'diseno': 'Diseño',
   };
+
+  /// Filtros por tipo de cuenta; el resto son áreas.
+  static const _categoriasTipo = {'todos', 'empresas', 'headhunter'};
+
+  bool _esPrimeraArea(
+      String key, List<MapEntry<String, String>> entradas) {
+    if (_categoriasTipo.contains(key)) return false;
+    final i = entradas.indexWhere((e) => e.key == key);
+    return i > 0 && _categoriasTipo.contains(entradas[i - 1].key);
+  }
 
   static const Map<String, List<String>> _categoryKeywords = {
     'tecnologia': [
@@ -145,6 +184,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   @override
   void initState() {
     super.initState();
+    postulacionesCambiaron.addListener(_cargarPostulaciones);
     final preview = widget.previewData;
     if (preview != null) {
       // Render aislado: datos ya resueltos, sin tour, sin streams y sin video.
@@ -201,6 +241,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
 
   @override
   void dispose() {
+    postulacionesCambiaron.removeListener(_cargarPostulaciones);
     currentMainTabNotifier.removeListener(_onTabChanged);
     _pageController.dispose();
     _likesSub?.cancel();
@@ -554,6 +595,25 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     return v.clamp(0, 100);
   }
 
+  /// Lo primero que le falta al perfil, con el beneficio de completarlo.
+  /// Mismo orden de peso que [_porcentajePerfil].
+  String? _queFalta(NexUser? u) {
+    if (u == null) return null;
+    if ((u.videoUrl ?? '').isEmpty) {
+      return tr('Grabá tu video de presentación: es lo primero que miran las empresas.');
+    }
+    if (u.skills.isEmpty) {
+      return tr('Agregá tus habilidades para recibir vacantes que encajen con vos.');
+    }
+    if ((u.about ?? '').trim().isEmpty) {
+      return tr('Contá quién sos en «Sobre mí» para que las empresas te entiendan rápido.');
+    }
+    if (u.education.isEmpty) {
+      return tr('Sumá tus estudios y tu perfil queda completo.');
+    }
+    return null;
+  }
+
   void _irA(int delta, int total) {
     if (!_pageController.hasClients) return;
     final destino = _currentPage + delta;
@@ -632,7 +692,17 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              for (final e in visibleEntries)
+                              for (final e in visibleEntries) ...[
+                                // Dos grupos (29/11/2026): tipo de cuenta y,
+                                // separado por una raya, el área.
+                                if (_esPrimeraArea(e.key, visibleEntries))
+                                  Container(
+                                    width: 1.5,
+                                    height: 30,
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 6),
+                                    color: MpTokens.lightBorderStrong,
+                                  ),
                                 _pildoraCategoria(
                                   e.value,
                                   activa: _selectedCategory == e.key,
@@ -646,6 +716,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                     }
                                   },
                                 ),
+                              ],
                             ],
                           ),
                         ),
@@ -1076,6 +1147,25 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                 ],
               ),
               ],
+              // Qué falta y para qué sirve (29/11/2026), en vez de solo el %.
+              if (!hh && _queFalta(perfil) != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF4D6),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    _queFalta(perfil)!,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      height: 1.4,
+                      color: Color(0xFF5C4300),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
               MouseRegion(
                 cursor: SystemMouseCursors.click,
@@ -1087,7 +1177,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   child: Text(
                     pct >= 100 || hh
                         ? '${tr('Ver mi perfil')} →'
-                        : '${tr('Completar mi perfil')} →',
+                        : '${tr('Completar ahora')} →',
                     style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
@@ -1120,7 +1210,14 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        // Boost
+        // Candidato: sus postulaciones van primero (lo que más consulta).
+        if (!hh) ...[
+          _tarjetaPostulaciones(),
+          const SizedBox(height: 16),
+        ],
+        // Headhunter: tarjeta grande "Publicá una búsqueda" (su acción
+        // principal). Candidato: el Boost va compacto al final.
+        if (hh)
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -1204,14 +1301,10 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                       builder: (_) => const HeadhunterTalentPoolScreen()));
                 }),
               ] else ...[
-                acceso('💼', const Color(0xFFE8F0FF), tr('Mis postulaciones'), () {
-                  Navigator.of(context).push(CupertinoPageRoute<void>(
-                      builder: (_) => const MisPostulacionesScreen()));
-                }, borde: false),
                 acceso('🔖', const Color(0xFFFFF4D6), tr('Guardados'), () {
                   Navigator.of(context).push(CupertinoPageRoute<void>(
                       builder: (_) => const SavedJobsScreen()));
-                }),
+                }, borde: false),
               ],
               acceso('🔔', const Color(0xFFDDF6EA), tr('Alertas'), () {
                 Navigator.of(context).push(CupertinoPageRoute<void>(
@@ -1220,7 +1313,210 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
             ],
           ),
         ),
+        // Boost compacto (29/11/2026): antes era una tarjeta amarilla grande
+        // que competía con las vacantes.
+        if (!hh) ...[
+          const SizedBox(height: 16),
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).push(
+                CupertinoPageRoute<void>(
+                  builder: (_) => const BoostProfileScreen(isCompany: false),
+                ),
+              ),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF4D6),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFF2D58A)),
+                ),
+                child: Row(
+                  children: [
+                    const Text('🚀', style: TextStyle(fontSize: 18)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        conf
+                            ? tr('Boost: aparecé primero, sin mostrar quién sos')
+                            : tr('Boost: aparecé primero ante las empresas'),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: _ink,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${tr('Ver')} →',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: MpTokens.lightTextSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ],
+    );
+  }
+
+  /// "Mis postulaciones" con el estado real de las últimas 3 (29/11/2026).
+  /// Estados del CHECK de job_applications: pending, viewed, accepted,
+  /// rejected (mismos nombres que en Mis postulaciones).
+  Widget _tarjetaPostulaciones() {
+    if (_misPostulaciones == null && !_pidiendoPostulaciones) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _cargarPostulaciones());
+    }
+    final lista = _misPostulaciones;
+
+    (String, Color, Color) estado(String? s) => switch (s) {
+          'viewed' => (tr('Vista'), const Color(0xFF1D4ED8), const Color(0xFFE8F0FF)),
+          'accepted' => (tr('Aceptada'), const Color(0xFF0E7A4F), const Color(0xFFDDF6EA)),
+          'rejected' => (tr('No seleccionada'), const Color(0xFF8A2C2C), const Color(0xFFFBE4E4)),
+          _ => (tr('Enviada'), const Color(0xFF5C4300), const Color(0xFFFFF4D6)),
+        };
+
+    String hace(String? iso) {
+      final d = DateTime.tryParse(iso ?? '');
+      if (d == null) return '';
+      final dias = DateTime.now().difference(d.toLocal()).inDays;
+      if (dias <= 0) return tr('hoy');
+      if (dias == 1) return tr('ayer');
+      return tr('hace {1} días', {'1': dias});
+    }
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: MpTokens.lightBorder),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  tr('Mis postulaciones'),
+                  style: const TextStyle(
+                    fontFamily: MpTokens.serif,
+                    fontSize: 21,
+                    height: 1.1,
+                    color: _ink,
+                  ),
+                ),
+              ),
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).push(
+                    CupertinoPageRoute<void>(
+                        builder: (_) => const MisPostulacionesScreen()),
+                  ),
+                  child: Text(
+                    '${tr('Ver todas')} →',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: _ink,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (lista == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: CupertinoActivityIndicator(),
+            )
+          else if (lista.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2, bottom: 6),
+              child: Text(
+                tr('Todavía no te postulaste. Tocá «Postularme» en un video o mirá Vacantes.'),
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.4,
+                  color: MpTokens.lightTextSecondary,
+                ),
+              ),
+            )
+          else
+            for (var i = 0; i < lista.length; i++)
+              Builder(builder: (_) {
+                final f = lista[i];
+                final titulo = ((f['jobs'] as Map?)?['title'] ?? '')
+                    .toString()
+                    .trim();
+                final (etiqueta, color, fondo) =
+                    estado(f['status']?.toString());
+                return Container(
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  decoration: BoxDecoration(
+                    border: i == 0
+                        ? null
+                        : const Border(
+                            top: BorderSide(color: Color(0xFFEEF0F3))),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              titulo.isEmpty ? tr('Vacante') : titulo,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: _ink,
+                              ),
+                            ),
+                            Text(
+                              hace(f['created_at']?.toString()),
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: MpTokens.lightTextTertiary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: fondo,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          etiqueta,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: color,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+        ],
+      ),
     );
   }
 
@@ -1324,14 +1620,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                             color: _ink,
                           ),
                         ),
-                        Text(
-                          personas[i].titulo,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: Color(0xFF6B7585),
-                          ),
+                        // Por qué aparece (29/11/2026): tipo de cuenta +
+                        // búsquedas abiertas reales, o su puesto y ciudad.
+                        _MotivoPersona(
+                          autor: _autorPorId(rows, personas[i].id),
+                          titulo: personas[i].titulo,
+                          ciudad: personas[i].ciudad,
                         ),
                       ],
                     ),
@@ -2386,6 +2680,75 @@ class _FichaInicioState extends State<_FichaInicio> {
               style: const TextStyle(fontSize: 15, height: 1.55, color: _ink),
             ),
           ],
+          // Qué trabajo ofrece, sin tener que mirar el video (29/11/2026):
+          // puesto, modalidad y sueldo de sus búsquedas abiertas reales.
+          if (_busquedas.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Text(
+              _busquedas.length == 1
+                  ? tr('Busca')
+                  : tr('{1} búsquedas abiertas', {'1': _busquedas.length}),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: MpTokens.lightTextSecondary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            for (final b in _busquedas.take(3))
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF6F7F9),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    const Text('💼', style: TextStyle(fontSize: 16)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            b.titulo,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: _ink,
+                            ),
+                          ),
+                          if (b.modalidad.isNotEmpty || b.salario.isNotEmpty)
+                            Text(
+                              [
+                                if (b.modalidad.isNotEmpty) b.modalidad,
+                                if (b.salario.isNotEmpty) b.salario,
+                              ].join(' · '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: MpTokens.lightTextSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (_busquedas.length > 3)
+              Text(
+                tr('y {1} más', {'1': _busquedas.length - 3}),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: MpTokens.lightTextSecondary,
+                ),
+              ),
+          ],
           const SizedBox(height: 22),
           Row(
             children: [
@@ -2473,6 +2836,54 @@ class _FichaInicioState extends State<_FichaInicio> {
           ),
         ],
       ),
+    );
+  }
+}
+
+
+class _MotivoPersona extends StatelessWidget {
+  const _MotivoPersona({
+    required this.autor,
+    required this.titulo,
+    required this.ciudad,
+  });
+
+  final NexUser? autor;
+  final String titulo;
+  final String ciudad;
+
+  static const _estilo = TextStyle(fontSize: 12.5, color: Color(0xFF6B7585));
+
+  @override
+  Widget build(BuildContext context) {
+    final tipo = (autor?.accountType ?? '').toLowerCase();
+    final esEmpleador = tipo == 'empresa' || tipo == 'headhunter';
+    final base = [
+      if (titulo.trim().isNotEmpty) titulo.trim(),
+      if (ciudad.trim().isNotEmpty) ciudad.trim(),
+    ].join(' · ');
+
+    if (!esEmpleador || autor == null) {
+      return Text(base, maxLines: 1, overflow: TextOverflow.ellipsis, style: _estilo);
+    }
+    final etiqueta = tipo == 'empresa' ? tr('Empresa') : tr('Headhunter');
+    return FutureBuilder<List<BusquedaAbierta>>(
+      future: busquedasAbiertasDe(autor!.id),
+      builder: (context, snap) {
+        final n = snap.data?.length ?? 0;
+        final texto = n > 0
+            ? '$etiqueta · ${n == 1 ? tr('1 búsqueda abierta') : tr('{1} búsquedas abiertas', {'1': n})}'
+            : (base.isEmpty ? etiqueta : '$etiqueta · $base');
+        return Text(
+          texto,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: n > 0
+              ? _estilo.copyWith(
+                  color: const Color(0xFF0E7A4F), fontWeight: FontWeight.w600)
+              : _estilo,
+        );
+      },
     );
   }
 }
