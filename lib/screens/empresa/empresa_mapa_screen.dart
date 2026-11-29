@@ -484,7 +484,29 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(alignment: Alignment.centerRight, child: _filtros(flotante: true)),
+          Row(
+            children: [
+              const Spacer(),
+              Flexible(
+                flex: 3,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _filtros(flotante: true),
+                ),
+              ),
+              // En la web, fuera del mapa (ver comentario en `_mapa`).
+              if (kIsWeb) ...[
+                const SizedBox(width: 10),
+                MpButton(
+                  label: tr('Buscar en esta zona'),
+                  icon: CupertinoIcons.arrow_clockwise,
+                  variant: MpButtonVariant.outline,
+                  size: MpButtonSize.small,
+                  onPressed: _load,
+                ),
+              ],
+            ],
+          ),
           _avisoSinUbicacion(),
           const SizedBox(height: 22),
           Container(
@@ -562,6 +584,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                         ),
                       ),
                   ),
+                  if (!kIsWeb)
                   Positioned(
                     right: 20,
                     bottom: 20,
@@ -923,6 +946,10 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                       ),
               ),
             ),
+            // En la web el mapa es un iframe y se queda con los toques: ahí
+            // estos botones no van encima (la ubicación se ofrece en el aviso
+            // de arriba y "Buscar en esta zona" junto a los filtros).
+            if (!kIsWeb)
             Positioned(
               right: desktop ? 16 : MpTokens.space12,
               // Full-bleed: la barra flotante de encabezado + filtros ocupa
