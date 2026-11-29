@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/tr.dart';
 
@@ -85,6 +86,8 @@ class JobOffer {
     this.message,
     this.decidedAt,
     this.declineReason,
+    this.contractPath,
+    this.contractAcceptedAt,
   });
 
   final String id;
@@ -109,6 +112,12 @@ class JobOffer {
   final String? declineReason;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Contrato en PDF en el bucket privado `contratos` (063).
+  final String? contractPath;
+
+  /// Cuándo aceptó el candidato la oferta con ese contrato.
+  final DateTime? contractAcceptedAt;
 
   bool get abierta => offerStatusAbierta(status);
 
@@ -148,6 +157,11 @@ class JobOffer {
       updatedAt:
           DateTime.tryParse(row['updated_at']?.toString() ?? '') ??
               DateTime.now(),
+      contractPath: (row['contract_path']?.toString().isNotEmpty ?? false)
+          ? row['contract_path'].toString()
+          : null,
+      contractAcceptedAt:
+          DateTime.tryParse(row['contract_accepted_at']?.toString() ?? ''),
     );
   }
 
@@ -166,7 +180,9 @@ class JobOffer {
       'hora' => '/hora',
       _ => '/mes',
     };
-    return '$moneda \$$conPuntos$periodo';
+    // "$" solo para pesos y dólares; guaraníes y reales van sin símbolo.
+    final simbolo = (moneda == 'ARS' || moneda == 'USD') ? '\$' : '';
+    return '$moneda $simbolo$conPuntos$periodo';
   }
 
   String get modalidadLabel => switch (modalidad) {
@@ -506,4 +522,34 @@ Future<List<JobOfferVersion>> loadOfferVersions(
       .eq('offer_id', offerId)
       .order('created_at', ascending: true);
   return [for (final r in rows) JobOfferVersion.fromRow(r)];
+}
+
+
+// ── Contrato en PDF (migración 063) ─────────────────────────────────────────
+
+/// Sube el PDF al bucket privado `contratos` (carpeta de la empresa) y lo
+/// adjunta a la oferta. Reemplaza el anterior si había.
+Future<void> adjuntarContratoOferta({
+  required String offerId,
+  required Uint8List bytes,
+  SupabaseClient? client,
+}) async {
+  final db = client ?? Supabase.instance.client;
+  final uid = db.auth.currentUser?.id;
+  if (uid == null) throw StateError('Sin sesión');
+  final ruta = '$uid/$offerId-${DateTime.now().millisecondsSinceEpoch}.pdf';
+  await db.storage.from('contratos').uploadBinary(
+        ruta,
+        bytes,
+        fileOptions: const FileOptions(contentType: 'application/pdf'),
+      );
+  await db.rpc('set_job_offer_contract',
+      params: {'p_offer_id': offerId, 'p_path': ruta});
+}
+
+/// Link temporal (1 hora) para abrir el contrato. Lo pueden pedir la empresa
+/// dueña y el candidato de la oferta; el resto recibe error.
+Future<String> linkContratoOferta(String ruta, {SupabaseClient? client}) {
+  final db = client ?? Supabase.instance.client;
+  return db.storage.from('contratos').createSignedUrl(ruta, 3600);
 }

@@ -132,7 +132,8 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
 
   String _estadoLegible(String estado) => switch (estado.toLowerCase()) {
         'confirmed' => tr('Confirmada'),
-        'pending' => tr('Pendiente'),
+        'pending' => tr('Esperando respuesta'),
+        'reschedule_requested' => tr('Pidió otro horario'),
         'cancelled' => tr('Cancelada'),
         'completed' => tr('Completada'),
         'in_progress' => tr('En curso'),
@@ -141,6 +142,7 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
 
   MpStatus _estadoChip(String estado) => switch (estado.toLowerCase()) {
         'confirmed' => MpStatus.active,
+        'reschedule_requested' => MpStatus.paused,
         'completed' => MpStatus.finished,
         'cancelled' => MpStatus.danger,
         'in_progress' => MpStatus.info,

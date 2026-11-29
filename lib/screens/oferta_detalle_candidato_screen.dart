@@ -8,6 +8,7 @@ import '../services/safe_profile_query_service.dart';
 import '../widgets/candidato/cand_ui.dart';
 import '../widgets/candidato/responder_oferta_sheet.dart';
 import '../widgets/ds/mploya_ds.dart';
+import '../widgets/contrato_oferta_card.dart';
 import 'chat_inmail_screen.dart';
 import '../l10n/tr.dart';
 
@@ -94,12 +95,22 @@ class _OfertaDetalleCandidatoScreenState
     }
   }
 
+  bool _contratoLeido = false;
+
   Future<void> _responder() async {
     final oferta = _oferta;
     if (oferta == null) return;
 
     final respuesta = await mostrarRespuestaOferta(context, vacante: _jobTitle);
     if (respuesta == null) return;
+
+    // Con contrato adjunto, aceptar pide haberlo leído (063).
+    if (respuesta.decision == 'accepted' &&
+        oferta.contractPath != null &&
+        !_contratoLeido) {
+      _avisar(tr('Antes de aceptar, abrí el contrato y marcá "Leí el contrato y estoy de acuerdo".'));
+      return;
+    }
 
     setState(() => _respondiendo = true);
     try {
@@ -272,6 +283,14 @@ class _OfertaDetalleCandidatoScreenState
             ],
           ),
         ),
+        if (oferta.contractPath != null) ...[
+          const SizedBox(height: MpTokens.space16),
+          ContratoOfertaCard(
+            oferta: oferta,
+            leido: oferta.abierta ? _contratoLeido : null,
+            onLeidoChanged: (v) => setState(() => _contratoLeido = v),
+          ),
+        ],
         const SizedBox(height: MpTokens.space16),
 
         if (oferta.abierta) ...[

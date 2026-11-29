@@ -250,6 +250,8 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
     final items = <({String valor, String etiqueta})>[
       (valor: '${_data.vacantes.length}', etiqueta: tr('Vacantes')),
       (valor: '${_data.activas}', etiqueta: tr('Activas')),
+      if (_data.totalVistas != null)
+        (valor: '${_data.totalVistas}', etiqueta: tr('Vistas')),
       (valor: '${_data.totalPostulaciones}', etiqueta: tr('Postulaciones')),
       if (!_data.entrevistasNoDisponibles)
         (valor: '${_data.totalEntrevistas}', etiqueta: tr('Entrevistas')),
@@ -263,6 +265,7 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
       Color(0xFFE3DCFF),
       Color(0xFFCFE2FA),
       Color(0xFFFFD6E0),
+      Color(0xFFFDE1C8),
     ];
     final dias = _data.diasHastaContratar;
     return Column(
@@ -342,8 +345,16 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
         const SizedBox(height: MpTokens.space4),
         Text(
           [
+            if (v.vistas != null)
+              '${v.vistas} ${tr(v.vistas == 1 ? 'vista' : 'vistas')}',
             '${v.postulaciones} '
                 '${tr(v.postulaciones == 1 ? 'postulación' : 'postulaciones')}',
+            // De cada 100 que la vieron, cuántos se postularon. Solo con
+            // suficientes vistas para que el porcentaje diga algo.
+            if (v.vistas != null && v.vistas! >= 10)
+              tr('{1}% se postuló', {
+                '1': (v.postulaciones * 100 / v.vistas!).clamp(0, 100).round().toString()
+              }),
             if (!_data.entrevistasNoDisponibles)
               '${v.entrevistas} '
                   '${tr(v.entrevistas == 1 ? 'entrevista' : 'entrevistas')}',
@@ -370,8 +381,8 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
 
     return MpBanner(
       icon: CupertinoIcons.info,
-      title: tr('Qué no se mide todavía'),
-      message: tr('No hay registro de cuántas veces se vio cada vacante, así que no se puede calcular conversión sobre visitas ni costo por contratación.'),
+      title: tr('Sobre estos números'),
+      message: tr('Las vistas se cuentan desde el 30/11/2026: lo anterior no quedó registrado. El porcentaje de postulación aparece cuando una vacante llega a 10 vistas. El costo por contratación todavía no se calcula.'),
       color: s.textTertiary,
     );
   }

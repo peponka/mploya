@@ -24,6 +24,8 @@ import 'interview_flow_screen.dart';
 import 'headhunter/headhunter_interview_flow_screen.dart';
 import 'scheduling_screen.dart';
 import 'videollamada_screen.dart';
+import 'empresa/empresa_entrevistas_screen.dart';
+import '../widgets/entrevista_candidato_sheet.dart';
 import '../l10n/tr.dart';
 import '../widgets/ds/mp_desk.dart' show MpShellScope;
 import '../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
@@ -144,7 +146,39 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   /// candidato ni saltarse la protección de identidad.
   /// Entrevista agendada por una empresa (migración 062): abre la sala de
   /// Jitsi embebida, la misma de los mensajes.
+  static bool _esEntrevistaAgendada(String t) =>
+      t == 'interview_scheduled' ||
+      t == 'interview_reminder' ||
+      t == 'interview_cancelled' ||
+      t == 'interview_response';
+
+  /// Avisos de entrevistas agendadas (062/063). La empresa va a su agenda;
+  /// el candidato ve la entrevista y responde (confirmar, otro horario…).
   void _abrirVideollamada(Map<String, dynamic> n) {
+    final viewerType = (widget.previewData?.viewerAccountType ??
+            ref.read(currentUserProvider).valueOrNull?.accountType ??
+            '')
+        .toLowerCase();
+    if (viewerType == 'empresa' || viewerType == 'headhunter') {
+      _markAsRead(n);
+      Navigator.of(context).push(
+        CupertinoPageRoute(builder: (_) => const EmpresaEntrevistasScreen()),
+      );
+      return;
+    }
+    final datos = n['data'];
+    final id = datos is Map ? datos['scheduled_interview_id']?.toString() ?? '' : '';
+    if (id.isNotEmpty) {
+      _markAsRead(n);
+      final yo = ref.read(currentUserProvider).valueOrNull?.name ?? '';
+      mostrarEntrevistaCandidato(
+        context,
+        entrevistaId: id,
+        nombreEmpresa: (n['sender_name'] ?? tr('la empresa')).toString(),
+        miNombre: yo.isEmpty ? tr('Candidato') : yo,
+      );
+      return;
+    }
     _markAsRead(n);
     final data = n['data'];
     final url = data is Map ? data['meeting_url']?.toString() ?? '' : '';
@@ -991,7 +1025,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
           // le faltaba al circuito para cerrarse.
           onTap: type == 'interview_request'
               ? () => _abrirEntrevista(n)
-              : type == 'interview_scheduled'
+              : _esEntrevistaAgendada(type)
                   ? () => _abrirVideollamada(n)
                   : () => _markAsRead(n),
           actions: (isConnection && !isRead)
@@ -2131,8 +2165,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     } else if (type == 'interview_request') {
       actions.add(_deskBtn(tr('Abrir entrevista'),
           filled: true, arrow: true, onTap: () => _abrirEntrevista(n)));
-    } else if (type == 'interview_scheduled') {
-      actions.add(_deskBtn(tr('Entrar a la videollamada'),
+    } else if (_esEntrevistaAgendada(type)) {
+      actions.add(_deskBtn(tr('Ver entrevista'),
           filled: true, arrow: true, onTap: () => _abrirVideollamada(n)));
     } else if (cat == 'jobs' && esEmpresa) {
       actions.add(_deskBtn(tr('Ver candidatos'), filled: true, arrow: true,

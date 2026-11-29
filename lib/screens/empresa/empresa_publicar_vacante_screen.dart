@@ -75,7 +75,15 @@ class EmpresaPublicarVacanteScreen extends StatefulWidget {
   /// Fuerza un paso inicial (sólo para los golden tests).
   final int pasoInicial;
 
-  const EmpresaPublicarVacanteScreen({super.key, this.pasoInicial = 0});
+  /// Si viene, el formulario EDITA esa vacante en vez de crear una nueva
+  /// (29/11/2026). Carga sus datos y guarda con un update.
+  final String? editarJobId;
+
+  const EmpresaPublicarVacanteScreen({
+    super.key,
+    this.pasoInicial = 0,
+    this.editarJobId,
+  });
 
   @override
   State<EmpresaPublicarVacanteScreen> createState() =>
@@ -103,6 +111,17 @@ class _EmpresaPublicarVacanteScreenState
   final _habilidades = <String>[];
   bool _confidencial = false;
 
+  bool get _editando => widget.editarJobId != null;
+  bool _cargandoEdicion = false;
+  String? _errorCarga;
+
+  /// Fila original, para no pisar con vacío lo que el formulario no sabe
+  /// mostrar (por ejemplo un nivel o una jornada escritos de otra forma).
+  Map<String, dynamic> _original = const {};
+
+  /// Texto de sueldo anterior cuando no se pudo pasar a mín/máx.
+  String? _sueldoAnterior;
+
   late int _paso = widget.pasoInicial;
   bool _generandoIa = false;
   bool _publicando = false;
@@ -119,6 +138,10 @@ class _EmpresaPublicarVacanteScreenState
   @override
   void initState() {
     super.initState();
+    if (_editando) {
+      _cargarParaEditar();
+      return;
+    }
     // Intro de 3 pasos, una sola vez por empresa — inspirada en JobToday
     // pero con el flujo real de Mploya (video, no texto). Se muestra
     // ANTES de que la empresa toque el wizard, así entiende qué viene
@@ -251,6 +274,179 @@ class _EmpresaPublicarVacanteScreenState
         if (_modalidad != null) _modalidad!,
       ];
 
+  /// Mapea valores viejos de `employment_type` a la jornada nueva, y los que
+  /// en realidad eran tipo de contrato al contrato nuevo.
+  static const _jornadaVieja = {
+    'Completa': 'Tiempo completo',
+    'Tiempo completo': 'Tiempo completo',
+    'Parcial': 'Medio tiempo',
+    'Medio tiempo': 'Medio tiempo',
+    'Por horas': 'Por horas',
+  };
+  static const _contratoViejo = {'Prácticas': 'Pasantía', 'Contrato': 'Temporal'};
+
+  Future<void> _cargarParaEditar() async {
+    setState(() {
+      _cargandoEdicion = true;
+      _errorCarga = null;
+    });
+    try {
+      final fila = await Supabase.instance.client
+          .from('jobs')
+          .select()
+          .eq('id', widget.editarJobId!)
+          .single();
+      if (!mounted) return;
+      _original = Map<String, dynamic>.from(fila);
+      String t(String k) => (fila[k] ?? '').toString().trim();
+
+      _titulo.text = t('title');
+      _ubicacion.text = t('location');
+      _descripcion.text = t('description');
+      _horario.text = t('schedule');
+      _extras.text = t('extras');
+      _confidencial = t('type') == 'Stealth';
+
+      final tags = (fila['tags'] is List)
+          ? (fila['tags'] as List).map((e) => e.toString()).toList()
+          : <String>[];
+      _modalidad = tags.firstWhere(_modalidades.contains, orElse: () => '');
+      if (_modalidad!.isEmpty) _modalidad = null;
+      _habilidades
+        ..clear()
+        ..addAll(tags.where((x) => !_modalidades.contains(x)));
+
+      final empleo = t('employment_type');
+      _jornada = _jornadaVieja[empleo];
+      final contrato = t('contract_type');
+      _contrato = _contratos.contains(contrato)
+          ? contrato
+          : _contratoViejo[empleo];
+      final nivel = t('experience_level');
+      _nivel = _niveles.contains(nivel) ? nivel : null;
+
+      // Sueldo: si ya tiene mín/máx, se usan. Si no, se intenta leer del
+      // texto viejo; lo que no se pueda leer se muestra para que lo pasen.
+      final minimo = fila['salary_min'];
+      final maximo = fila['salary_max'];
+      if (minimo != null || maximo != null) {
+        if (minimo != null) _salarioMin.text = _miles(num.parse('$minimo'));
+        if (maximo != null) _salarioMax.text = _miles(num.parse('$maximo'));
+        _moneda = _monedas.contains(t('salary_currency')) ? t('salary_currency') : _moneda;
+        _periodo = _periodos.containsKey(t('salary_period')) ? t('salary_period') : _periodo;
+      } else if (t('salary_range').isNotEmpty) {
+        final leido = _leerSueldoViejo(t('salary_range'));
+        if (leido != null) {
+          if (leido.$1 != null) _salarioMin.text = _miles(leido.$1!);
+          if (leido.$2 != null) _salarioMax.text = _miles(leido.$2!);
+          if (leido.$3 != null) _moneda = leido.$3!;
+          _periodo = leido.$4;
+        }
+        _sueldoAnterior = t('salary_range');
+      }
+
+      setState(() => _cargandoEdicion = false);
+    } catch (e) {
+      debugPrint('editar vacante · cargar: $e');
+      if (!mounted) return;
+      setState(() {
+        _cargandoEdicion = false;
+        _errorCarga = tr('No pudimos abrir la vacante para editarla.');
+      });
+    }
+  }
+
+  /// Lee un sueldo escrito a mano ("USD 1.500 - 2.800 mensuales"). Devuelve
+  /// (mínimo, máximo, moneda, período) o null si no encuentra números.
+  static (num?, num?, String?, String)? _leerSueldoViejo(String texto) {
+    final t = texto.toUpperCase();
+    String? moneda;
+    if (t.contains('USD') || t.contains('US\$') || t.contains('DÓLAR') || t.contains('DOLAR')) {
+      moneda = 'USD';
+    } else if (t.contains('PYG') || t.contains('GS') || t.contains('₲') || t.contains('GUARAN')) {
+      moneda = 'PYG';
+    } else if (t.contains('ARS') || t.contains('PESOS')) {
+      moneda = 'ARS';
+    } else if (t.contains('BRL') || t.contains('R\$') || t.contains('REAIS')) {
+      moneda = 'BRL';
+    }
+    final periodo = t.contains('HORA')
+        ? 'hora'
+        : (t.contains('AÑO') || t.contains('ANUAL') ? 'año' : 'mes');
+    final numeros = RegExp(r'\d[\d.,]*')
+        .allMatches(texto)
+        .map((m) => num.tryParse(m.group(0)!.replaceAll(RegExp(r'[.,]'), '')))
+        .whereType<num>()
+        .where((n) => n > 0)
+        .toList();
+    if (numeros.isEmpty) return null;
+    final a = numeros.first;
+    final b = numeros.length > 1 ? numeros[1] : null;
+    if (b != null && b < a) return (b, a, moneda, periodo);
+    return (a, b, moneda, periodo);
+  }
+
+  Future<void> _guardarEdicion() async {
+    if (!_tituloListo || _publicando || _sueldoInvertido) return;
+    setState(() {
+      _publicando = true;
+      _errorPublicar = null;
+    });
+    String? nn(String s) => s.trim().isEmpty ? null : s.trim();
+    final minimo = _leerMonto(_salarioMin.text);
+    final maximo = _leerMonto(_salarioMax.text);
+    final haySueldo = minimo != null || maximo != null;
+    final o = _original;
+
+    final cambios = <String, dynamic>{
+      'title': _titulo.text.trim(),
+      'location': nn(_ubicacion.text),
+      'description': nn(_descripcion.text),
+      'schedule': nn(_horario.text),
+      'extras': nn(_extras.text),
+      'tags': _tags,
+      'type': _confidencial ? 'Stealth' : (o['type'] == 'Stealth' ? 'Público' : o['type']),
+      // Lo que el formulario no supo mostrar se conserva tal cual.
+      'employment_type': _jornada ?? o['employment_type'],
+      'experience_level': _nivel ?? o['experience_level'],
+      'contract_type': _contrato ?? o['contract_type'],
+      if (_modalidad != null) 'is_remote': _modalidad == 'Remoto',
+      if (haySueldo) ...{
+        'salary_min': minimo,
+        'salary_max': maximo,
+        'salary_currency': _moneda,
+        'salary_period': _periodo,
+        'salary_range': _salarioTexto,
+      } else if (_sueldoAnterior == null) ...{
+        // Borraron el sueldo a propósito.
+        'salary_min': null,
+        'salary_max': null,
+        'salary_currency': null,
+        'salary_period': null,
+        'salary_range': null,
+      },
+    };
+
+    try {
+      await Supabase.instance.client
+          .from('jobs')
+          .update(cambios)
+          .eq('id', widget.editarJobId!);
+      // La descripción o las habilidades pueden haber cambiado: se vuelve a
+      // calcular el match (best-effort, igual que al publicar).
+      AIMatchService.instance.generateJobEmbedding(widget.editarJobId!);
+      if (!mounted) return;
+      Navigator.pop(context, true);
+    } catch (e) {
+      debugPrint('editar vacante · guardar: $e');
+      if (!mounted) return;
+      setState(() {
+        _publicando = false;
+        _errorPublicar = tr('No pudimos guardar los cambios. Revisá tu conexión y volvé a intentar.');
+      });
+    }
+  }
+
   Future<void> _publicar() async {
     if (!_tituloListo || _publicando || _sueldoInvertido) return;
     final client = Supabase.instance.client;
@@ -351,6 +547,25 @@ class _EmpresaPublicarVacanteScreenState
 
   @override
   Widget build(BuildContext context) {
+    if (_editando && (_cargandoEdicion || _errorCarga != null)) {
+      return MpSurface(
+        style: MpSurfaceStyle.light,
+        child: CupertinoPageScaffold(
+          backgroundColor: MpTokens.lightBg,
+          child: SafeArea(
+            child: _errorCarga == null
+                ? const Center(child: CupertinoActivityIndicator(radius: 15))
+                : MpEmptyState(
+                    icon: CupertinoIcons.exclamationmark_triangle,
+                    title: _errorCarga!,
+                    message: tr('Revisá tu conexión y volvé a intentar.'),
+                    actionLabel: tr('Reintentar'),
+                    onAction: _cargarParaEditar,
+                  ),
+          ),
+        ),
+      );
+    }
     return MpSurface(
       style: MpSurfaceStyle.light,
       child: CupertinoPageScaffold(
@@ -367,8 +582,10 @@ class _EmpresaPublicarVacanteScreenState
                   0,
                 ),
                 child: MpHeader(
-                  title: tr('Publicar vacante'),
-                  subtitle: tr('Publicá una posición y recibí candidatos.'),
+                  title: _editando ? tr('Editar vacante') : tr('Publicar vacante'),
+                  subtitle: _editando
+                      ? tr('Los cambios se ven apenas guardás.')
+                      : tr('Publicá una posición y recibí candidatos.'),
                   onBack: _retroceder,
                 ),
               ),
@@ -551,6 +768,13 @@ class _EmpresaPublicarVacanteScreenState
           (v) => setState(() => _periodo =
               _periodos.entries.firstWhere((e) => e.value == v).key),
         ),
+        if (_sueldoAnterior != null) ...[
+          const SizedBox(height: MpTokens.space8),
+          Text(
+            tr('Antes decía: "{1}". Revisá que los montos estén bien.', {'1': _sueldoAnterior!}),
+            style: MpTokens.caption.copyWith(color: const Color(0xFFB45309)),
+          ),
+        ],
         if (_sueldoInvertido) ...[
           const SizedBox(height: MpTokens.space8),
           Text(
@@ -1036,11 +1260,15 @@ class _EmpresaPublicarVacanteScreenState
             flex: 2,
             child: ultimo
                 ? MpButton(
-                    label: tr('Publicar vacante'),
-                    icon: CupertinoIcons.paperplane_fill,
+                    label: _editando ? tr('Guardar cambios') : tr('Publicar vacante'),
+                    icon: _editando
+                        ? CupertinoIcons.checkmark_alt
+                        : CupertinoIcons.paperplane_fill,
                     expand: true,
                     loading: _publicando,
-                    onPressed: _tituloListo ? _publicar : null,
+                    onPressed: _tituloListo
+                        ? (_editando ? _guardarEdicion : _publicar)
+                        : null,
                   )
                 : MpButton(
                     label: tr('Continuar'),

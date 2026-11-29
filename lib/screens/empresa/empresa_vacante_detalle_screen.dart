@@ -4,6 +4,7 @@ import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_comparar_screen.dart';
 import 'empresa_pipeline_screen.dart';
+import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_shortlist_data.dart';
 import 'empresa_shortlist_screen.dart';
 import 'empresa_vacante_analytics_screen.dart';
@@ -111,6 +112,21 @@ class _EmpresaVacanteDetalleScreenState
     setState(() => _cambiandoEstado = false);
   }
 
+  /// Volvió de editar: la vacante cambió (29/11/2026).
+  bool _editada = false;
+
+  Future<void> _editar() async {
+    final ok = await Navigator.of(context).push<bool>(
+      CupertinoPageRoute(
+        builder: (_) => EmpresaPublicarVacanteScreen(editarJobId: _vacante.id),
+      ),
+    );
+    if (ok == true && mounted) {
+      _editada = true;
+      await _load();
+    }
+  }
+
   void _abrirShortlist() {
     Navigator.of(context).push(
       CupertinoPageRoute(
@@ -141,7 +157,7 @@ class _EmpresaVacanteDetalleScreenState
                 child: MpHeader(
                   title: tr('Detalle de vacante'),
                   centerTitle: true,
-                  onBack: () => Navigator.of(context).maybePop(),
+                  onBack: () => Navigator.of(context).maybePop(_editada),
                   actions: [
                     MpIconButton(
                       icon: CupertinoIcons.refresh,
@@ -780,6 +796,16 @@ class _EmpresaVacanteDetalleScreenState
             ),
             const SizedBox(width: MpTokens.space8),
           ],
+          Expanded(
+            child: MpButton(
+              label: tr('Editar'),
+              icon: CupertinoIcons.pencil,
+              variant: MpButtonVariant.neutral,
+              expand: true,
+              onPressed: _editar,
+            ),
+          ),
+          const SizedBox(width: MpTokens.space8),
           Expanded(
             flex: puedePausar ? 1 : 2,
             child: MpButton(

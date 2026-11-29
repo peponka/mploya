@@ -8,6 +8,8 @@ import '../videollamada_screen.dart';
 import '../chat_inmail_screen.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_entrevistas_data.dart';
+import '../../services/my_profile_service.dart';
+import '../../widgets/empresa/agendar_entrevista_sheet.dart';
 import '../../l10n/tr.dart';
 
 /// Link determinista de la sala de una entrevista.
@@ -120,7 +122,8 @@ class _EmpresaSalaEntrevistaScreenState
 
   String get _estadoLegible => switch (_e.estado.toLowerCase()) {
         'confirmed' => tr('Confirmada'),
-        'pending' => tr('Pendiente'),
+        'pending' => tr('Esperando respuesta'),
+        'reschedule_requested' => tr('Pidió otro horario'),
         'cancelled' => tr('Cancelada'),
         'completed' => tr('Completada'),
         'in_progress' => tr('En curso'),
@@ -129,6 +132,7 @@ class _EmpresaSalaEntrevistaScreenState
 
   MpStatus get _estadoChip => switch (_e.estado.toLowerCase()) {
         'confirmed' => MpStatus.active,
+        'reschedule_requested' => MpStatus.paused,
         'completed' => MpStatus.finished,
         'cancelled' => MpStatus.danger,
         'in_progress' => MpStatus.info,
@@ -157,13 +161,28 @@ class _EmpresaSalaEntrevistaScreenState
     });
   }
 
-  void _entrar() {
+  Future<void> _entrar() async {
     if (widget.previewMode) return;
+    // La MISMA sala del link que recibió el candidato. Antes se armaba otra
+    // con el id de la entrevista y cada uno entraba a una sala distinta.
+    final segmentos = Uri.tryParse(_meetingUrl ?? '')?.pathSegments ?? const [];
+    final sala = segmentos.isNotEmpty
+        ? segmentos.last
+        : 'mploya-entrevista-${_e.id}';
+    var nombre = widget.nombreEmpresa;
+    if (nombre == 'Empresa') {
+      try {
+        final p = await loadMyProfile();
+        final n = (p?['company'] ?? p?['name'] ?? '').toString().trim();
+        if (n.isNotEmpty) nombre = n;
+      } catch (_) {}
+    }
+    if (!mounted) return;
     Navigator.of(context).push(
       CupertinoPageRoute(
         builder: (_) => VideollamadaScreen(
-          channelName: 'mploya-entrevista-${_e.id}',
-          displayName: widget.nombreEmpresa,
+          channelName: sala,
+          displayName: nombre,
           otherName: _e.candidato,
         ),
       ),
@@ -234,6 +253,17 @@ class _EmpresaSalaEntrevistaScreenState
       _fichaCandidato(context),
       const SizedBox(height: MpTokens.space16),
       _cuandoYEstado(context),
+      if (_esAgenda && _e.notaCandidato != null) ...[
+        const SizedBox(height: MpTokens.space16),
+        MpBanner(
+          icon: CupertinoIcons.chat_bubble_text,
+          color: MpTokens.premium,
+          title: _e.estado == 'cancelled'
+              ? tr('Mensaje del candidato')
+              : tr('El candidato pidió otro horario'),
+          message: '"${_e.notaCandidato!}"',
+        ),
+      ],
       if (_aviso != null) ...[
         const SizedBox(height: MpTokens.space16),
         _bannerAviso(),
@@ -242,7 +272,92 @@ class _EmpresaSalaEntrevistaScreenState
       _sala(context),
       const SizedBox(height: MpTokens.space24),
       _antesDeEmpezar(context),
+      if (_esAgenda && !_e.cancelada && !widget.previewMode) ...[
+        const SizedBox(height: MpTokens.space16),
+        _cambiarOCancelar(context),
+      ],
     ];
+  }
+
+  /// Cambiar día u hora, o cancelar (063). Cada cambio le avisa al candidato.
+  Widget _cambiarOCancelar(BuildContext context) {
+    return MpCard(
+      radius: MpTokens.radiusXL,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MpListRow(
+            leading: const MpIconTile(
+              icon: CupertinoIcons.calendar,
+              color: MpTokens.premium,
+              size: 38,
+            ),
+            title: tr('Cambiar día u hora'),
+            subtitle: tr('Le avisamos y le pedimos que confirme otra vez.'),
+            onTap: _e.candidatoId == null
+                ? null
+                : () async {
+                    final ok = await mostrarCambiarHorario(
+                      context,
+                      entrevistaId: _e.id,
+                      candidatoId: _e.candidatoId!,
+                      nombreCandidato: _e.candidato,
+                      actual: _e.cuando,
+                      duracion: _e.duracionMinutos,
+                    );
+                    if (ok && context.mounted) Navigator.of(context).pop(true);
+                  },
+          ),
+          MpListRow(
+            leading: const MpIconTile(
+              icon: CupertinoIcons.xmark_circle,
+              color: MpTokens.danger,
+              size: 38,
+            ),
+            title: tr('Cancelar entrevista'),
+            subtitle: tr('Le avisamos al candidato.'),
+            onTap: () => _cancelar(context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _cancelar(BuildContext context) async {
+    final seguro = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(tr('¿Cancelar la entrevista?')),
+        content: Text(tr('Le avisamos a {1}.', {'1': _e.candidato})),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr('No')),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tr('Cancelar entrevista')),
+          ),
+        ],
+      ),
+    );
+    if (seguro != true) return;
+    try {
+      await Supabase.instance.client
+          .from('scheduled_interviews')
+          .update({'status': 'cancelled'}).eq('id', _e.id);
+      if (_e.candidatoId != null) {
+        avisarPush(_e.candidatoId!, tr('Se canceló tu entrevista'),
+            tr('Abrí Mploya para ver el detalle.'));
+      }
+      if (context.mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      debugPrint('cancelar entrevista: $e');
+      if (mounted) {
+        setState(() => _aviso = tr('No pudimos cancelar la entrevista. Probá de nuevo.'));
+      }
+    }
   }
 
   Widget _fichaCandidato(BuildContext context) {

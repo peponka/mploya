@@ -1,3 +1,4 @@
+import '../../widgets/contrato_oferta_card.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../../services/job_offer_service.dart';
@@ -204,6 +205,10 @@ class _EmpresaOfertaDetalleScreenState
         )
       else ...[
         _tarjetaOferta(oferta),
+        if (oferta.contractPath != null) ...[
+          const SizedBox(height: MpTokens.space16),
+          ContratoOfertaCard(oferta: oferta),
+        ],
         const SizedBox(height: MpTokens.space20),
         if (oferta.abierta) ...[
           MpButton(

@@ -36,6 +36,9 @@ class EntrevistaEmpresa {
 
   final String? meetingUrl;
 
+  /// Mensaje del candidato al pedir otro horario o cancelar (063).
+  final String? notaCandidato;
+
   const EntrevistaEmpresa({
     required this.id,
     required this.fuente,
@@ -49,6 +52,7 @@ class EntrevistaEmpresa {
     this.cuando,
     this.duracionMinutos,
     this.meetingUrl,
+    this.notaCandidato,
   });
 
   bool get cancelada => estado.toLowerCase() == 'cancelled';
@@ -246,7 +250,14 @@ Future<EntrevistasData> loadEmpresaEntrevistas() async {
         candidato: nombre(candidatoId),
         candidatoAvatar: avatar(candidatoId),
         candidatoHeadline: headline(candidatoId),
-        cuando: _fechaHora(f['scheduled_date'], f['scheduled_time']),
+        // Si está el momento exacto (063) se usa ese, en la hora local de
+        // quien mira; si no, la fecha y hora tal como se guardaron.
+        cuando: DateTime.tryParse('${f['scheduled_at'] ?? ''}')?.toLocal() ??
+            _fechaHora(f['scheduled_date'], f['scheduled_time']),
+        vacanteId: f['job_id']?.toString(),
+        notaCandidato: (f['candidate_note']?.toString().trim().isNotEmpty ?? false)
+            ? f['candidate_note'].toString().trim()
+            : null,
         duracionMinutos: (f['duration_minutes'] as num?)?.toInt(),
         estado: f['status']?.toString() ?? 'pending',
         meetingUrl: (f['meeting_url']?.toString().isNotEmpty ?? false)

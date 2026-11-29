@@ -811,6 +811,15 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
     ];
   }
 
+  Future<void> _editarVacante(Vacante vacante) async {
+    final ok = await Navigator.of(context).push<bool>(
+      CupertinoPageRoute(
+        builder: (_) => EmpresaPublicarVacanteScreen(editarJobId: vacante.id),
+      ),
+    );
+    if (ok == true) await _load();
+  }
+
   Future<void> _abrirVacante(Vacante vacante) async {
     await Navigator.of(context).push(
       CupertinoPageRoute(
@@ -1106,15 +1115,27 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                                   chip(tr('Confidencial'),
                                       icon: CupertinoIcons.eye_slash),
                                 const Spacer(),
-                                Container(
-                                  width: 34,
-                                  height: 34,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xE6FFFFFF),
-                                    shape: BoxShape.circle,
+                                // Antes era solo un adorno: ahora edita la
+                                // vacante (29/11/2026).
+                                Semantics(
+                                  button: true,
+                                  label: tr('Editar vacante'),
+                                  child: MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                    child: GestureDetector(
+                                      onTap: () => _editarVacante(v),
+                                      child: Container(
+                                        width: 34,
+                                        height: 34,
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xE6FFFFFF),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(CupertinoIcons.pencil,
+                                            size: 16, color: MpTokens.ink),
+                                      ),
+                                    ),
                                   ),
-                                  child: const Icon(CupertinoIcons.ellipsis,
-                                      size: 16, color: MpTokens.ink),
                                 ),
                               ],
                             ),

@@ -286,12 +286,16 @@ class RendimientoVacante {
   final int entrevistas;
   final bool activa;
 
+  /// Vistas del detalle (063). Null si todavía no se pueden leer.
+  final int? vistas;
+
   const RendimientoVacante({
     required this.id,
     required this.titulo,
     required this.postulaciones,
     required this.entrevistas,
     required this.activa,
+    this.vistas,
   });
 }
 
@@ -325,6 +329,11 @@ class RendimientoData {
       vacantes.fold<int>(0, (s, v) => s + v.entrevistas);
 
   int get activas => vacantes.where((v) => v.activa).length;
+
+  /// Null si las vistas no se pudieron leer (antes de la 063).
+  int? get totalVistas => vacantes.any((v) => v.vistas != null)
+      ? vacantes.fold<int>(0, (s, v) => s + (v.vistas ?? 0))
+      : null;
 
   int get maxPostulaciones =>
       vacantes.fold<int>(0, (m, v) => v.postulaciones > m ? v.postulaciones : m);
@@ -424,6 +433,20 @@ Future<RendimientoData> loadRendimiento({DateTime? desde}) async {
     debugPrint('rendimiento · scheduled_interviews: $e');
   }
 
+  // Vistas de cada vacante (063). Si la función no existe todavía, no se
+  // muestran en vez de mostrar ceros que no son ciertos.
+  Map<String, int>? vistas;
+  try {
+    final filas = await client.rpc('vistas_de_mis_vacantes',
+        params: {'p_desde': desdeIso}) as List<dynamic>;
+    vistas = {
+      for (final f in filas)
+        (f as Map)['job_id'].toString(): (f['vistas'] as num?)?.toInt() ?? 0,
+    };
+  } catch (e) {
+    debugPrint('rendimiento · vistas: $e');
+  }
+
   // Contrataciones y días hasta contratar (`hired_at`, migración 029).
   var contratados = 0;
   double? diasHastaContratar;
@@ -461,6 +484,7 @@ Future<RendimientoData> loadRendimiento({DateTime? desde}) async {
         postulaciones: postulaciones[id] ?? 0,
         entrevistas: entrevistas[id] ?? 0,
         activa: fila['is_active'] != false,
+        vistas: vistas == null ? null : (vistas[id] ?? 0),
       ),
     );
   }

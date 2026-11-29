@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:geolocator/geolocator.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
+import '../../services/my_profile_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
@@ -230,6 +232,12 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
   /// 0 = Todos · 1 = Con video · 2 = Cerca (≤ 25 km)
   int _filtro = 0;
 
+  /// La empresa tiene ubicación guardada y el mapa se centra ahí (29/11/2026).
+  /// Si no, se usa un centro por defecto y se le ofrece guardar la suya.
+  bool _ubicacionPropia = false;
+  bool _ubicando = false;
+  String? _avisoUbicacion;
+
   @override
   void initState() {
     super.initState();
@@ -245,12 +253,105 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
     if (widget.previewData != null) return;
     if (!mounted) return;
     setState(() => _loading = true);
-    final data = await loadCandidatosCercanos();
+    double? lat, lng;
+    try {
+      final p = await loadMyProfile();
+      lat = (p?['latitude'] as num?)?.toDouble();
+      lng = (p?['longitude'] as num?)?.toDouble();
+    } catch (e) {
+      debugPrint('mapa · perfil: $e');
+    }
+    final propia = lat != null && lng != null && !(lat == 0 && lng == 0);
+    final data = propia
+        ? await loadCandidatosCercanos(lat: lat!, lng: lng!)
+        : await loadCandidatosCercanos();
     if (!mounted) return;
     setState(() {
       _data = data;
+      _ubicacionPropia = propia;
       _loading = false;
     });
+  }
+
+  /// Toma la ubicación del navegador o del celular y la guarda como la de la
+  /// empresa (`set_my_location`, 063). Desde ahí el mapa se centra ahí.
+  Future<void> _usarMiUbicacion() async {
+    if (_ubicando || widget.previewData != null) return;
+    setState(() {
+      _ubicando = true;
+      _avisoUbicacion = null;
+    });
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        throw tr('La ubicación del dispositivo está apagada.');
+      }
+      var permiso = await Geolocator.checkPermission();
+      if (permiso == LocationPermission.denied) {
+        permiso = await Geolocator.requestPermission();
+      }
+      if (permiso == LocationPermission.denied ||
+          permiso == LocationPermission.deniedForever) {
+        throw tr('No diste permiso para usar tu ubicación.');
+      }
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium),
+      );
+      await Supabase.instance.client.rpc('set_my_location', params: {
+        'p_latitude': pos.latitude,
+        'p_longitude': pos.longitude,
+      });
+      if (!mounted) return;
+      setState(() => _ubicando = false);
+      await _load();
+    } catch (e) {
+      debugPrint('mapa · ubicación: $e');
+      if (!mounted) return;
+      setState(() {
+        _ubicando = false;
+        _avisoUbicacion = e is String
+            ? e
+            : tr('No pudimos tomar tu ubicación. Probá de nuevo.');
+      });
+    }
+  }
+
+  /// Aviso cuando la empresa todavía no tiene ubicación guardada.
+  Widget _avisoSinUbicacion() {
+    if (_ubicacionPropia || widget.previewData != null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: MpTokens.space12),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8E1),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFF2D27A)),
+        ),
+        child: Row(
+          children: [
+            const Icon(CupertinoIcons.location, size: 16, color: Color(0xFF8A6A00)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _avisoUbicacion ??
+                    tr('Tu empresa no tiene ubicación: el mapa usa Buenos Aires como centro.'),
+                style: const TextStyle(fontSize: 12.5, color: MpTokens.ink, height: 1.3),
+              ),
+            ),
+            const SizedBox(width: 8),
+            MpButton(
+              label: tr('Usar mi ubicación'),
+              size: MpButtonSize.small,
+              variant: MpButtonVariant.outline,
+              loading: _ubicando,
+              onPressed: _usarMiUbicacion,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   List<CandidatoCercano> get _visibles {
@@ -384,6 +485,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Align(alignment: Alignment.centerRight, child: _filtros(flotante: true)),
+          _avisoSinUbicacion(),
           const SizedBox(height: 22),
           Container(
             height: 540,
@@ -439,7 +541,11 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                               ),
                             ),
                             const SizedBox(width: 6),
-                            Text(tr('Centro de búsqueda'), style: _leyenda),
+                            Text(
+                                _ubicacionPropia
+                                    ? tr('Tu empresa')
+                                    : tr('Centro de búsqueda'),
+                                style: _leyenda),
                             const SizedBox(width: 16),
                             Container(
                               width: 12,
@@ -684,6 +790,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
           _encabezado(flotante: true),
           const SizedBox(height: MpTokens.space12),
           _filtros(flotante: true),
+          _avisoSinUbicacion(),
         ],
       ),
     );
@@ -821,11 +928,11 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
               // Full-bleed: la barra flotante de encabezado + filtros ocupa
               // la parte de arriba, así que estos botones bajan para no
               // quedar tapados por ella. En escritorio no hay barra arriba.
-              top: desktop ? 16 : (fullBleed && !kIsWeb ? 148 : MpTokens.space12),
+              top: desktop ? 16 : (fullBleed && !kIsWeb ? (_ubicacionPropia ? 148 : 210) : MpTokens.space12),
               child: PointerInterceptor(
                 child: Column(
                 children: [
-                  _controlMapa(CupertinoIcons.location_fill, _load),
+                  _controlMapa(CupertinoIcons.location_fill, _usarMiUbicacion),
                   const SizedBox(height: MpTokens.space8),
                   _controlMapa(
                     CupertinoIcons.square_stack_3d_up,

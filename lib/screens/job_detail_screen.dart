@@ -1,3 +1,4 @@
+import '../services/vistas_vacante.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../widgets/ds/adaptive_sheet.dart';
 import 'package:flutter/material.dart' show Colors;
@@ -62,6 +63,9 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
     super.initState();
     _applied = widget.isApplied;
     _saved = widget.isSaved;
+    if (!widget.previewMode) {
+      registrarVistaVacante(widget.job['id']?.toString() ?? '');
+    }
     if (!widget.previewMode && !_isHeadhunter) {
       _loadCompanyVideo();
       _computeDistance();

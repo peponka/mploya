@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../../widgets/candidato/cand_pagina.dart';
 import '../../widgets/ds/adaptive_sheet.dart';
 
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import '../../services/job_offer_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../l10n/tr.dart';
@@ -45,7 +47,11 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
   final _mensaje = TextEditingController();
   final _beneficioNuevo = TextEditingController();
 
-  int _monedaIdx = 0; // ARS, USD
+  int _monedaIdx = 0; // PYG, USD, ARS, BRL
+
+  /// Contrato en PDF elegido (se sube al enviar). 063.
+  Uint8List? _contratoBytes;
+  String? _contratoNombre;
   int _periodoIdx = 0; // mensual, anual, hora
   int? _modalidadIdx; // presencial, hibrido, remoto — sin elegir por defecto
 
@@ -56,7 +62,7 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
   bool _enviando = false;
   String? _error;
 
-  static const _monedas = ['ARS', 'USD'];
+  static const _monedas = ['PYG', 'USD', 'ARS', 'BRL'];
   static const _periodos = ['mensual', 'anual', 'hora'];
   static const _modalidades = ['presencial', 'hibrido', 'remoto'];
 
@@ -67,7 +73,7 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
     if (o != null) {
       _monto.text =
           o.salaryAmount == null ? '' : o.salaryAmount!.toStringAsFixed(0);
-      _monedaIdx = _monedas.indexOf(o.salaryCurrency ?? 'ARS').clamp(0, 1);
+      _monedaIdx = _monedas.indexOf(o.salaryCurrency ?? 'PYG').clamp(0, _monedas.length - 1);
       _periodoIdx = _periodos.indexOf(o.salaryPeriod).clamp(0, 2);
       _modalidadIdx =
           o.modalidad == null ? null : _modalidades.indexOf(o.modalidad!);
@@ -155,6 +161,9 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
           expiresAt: _vencimiento,
           message: mensaje.isEmpty ? null : mensaje,
         );
+        if (_contratoBytes != null) {
+          await adjuntarContratoOferta(offerId: existente.id, bytes: _contratoBytes!);
+        }
       } else {
         final offerId = await createJobOffer(
           applicationId: widget.applicationId,
@@ -167,6 +176,11 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
           expiresAt: _vencimiento,
           message: mensaje.isEmpty ? null : mensaje,
         );
+        // El contrato va adjunto ANTES de enviar, así el candidato lo ve
+        // desde el primer momento.
+        if (_contratoBytes != null) {
+          await adjuntarContratoOferta(offerId: offerId, bytes: _contratoBytes!);
+        }
         await sendJobOffer(offerId);
       }
       if (!mounted) return;
@@ -218,7 +232,12 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
 
               MpFieldLabel(tr('Moneda')),
               MpSegmentedFilter(
-                options: const [MpFilterOption('ARS'), MpFilterOption('USD')],
+                options: const [
+                  MpFilterOption('PYG'),
+                  MpFilterOption('USD'),
+                  MpFilterOption('ARS'),
+                  MpFilterOption('BRL'),
+                ],
                 selectedIndex: _monedaIdx,
                 onChanged: (i) => setState(() => _monedaIdx = i),
               ),
@@ -326,6 +345,10 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
                 maxLines: 3,
               ),
 
+              const SizedBox(height: MpTokens.space16),
+              MpFieldLabel(tr('Contrato'), helper: tr('Opcional · PDF')),
+              _campoContrato(),
+
               if (_error != null) ...[
                 const SizedBox(height: MpTokens.space16),
                 MpBanner(
@@ -351,6 +374,61 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
   }
 
   String _fechaLarga(DateTime d) => '${d.day}/${d.month}/${d.year}';
+
+  Future<void> _elegirContrato() async {
+    final r = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf'],
+      withData: true,
+    );
+    final f = r?.files.single;
+    if (f == null || f.bytes == null) return;
+    if (f.bytes!.length > 10 * 1024 * 1024) {
+      setState(() => _error = tr('El PDF no puede pasar de 10 MB.'));
+      return;
+    }
+    setState(() {
+      _contratoBytes = f.bytes;
+      _contratoNombre = f.name;
+      _error = null;
+    });
+  }
+
+  Widget _campoContrato() {
+    final s = context.mp;
+    final yaTiene = widget.ofertaExistente?.contractPath != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _contratoNombre ??
+                    (yaTiene
+                        ? tr('Ya tiene un contrato adjunto. Elegí otro para reemplazarlo.')
+                        : tr('Sin contrato adjunto')),
+                style: MpTokens.body.copyWith(color: s.text, fontSize: 14),
+              ),
+            ),
+            const SizedBox(width: MpTokens.space8),
+            MpButton(
+              label: _contratoNombre == null ? tr('Elegir PDF') : tr('Cambiar'),
+              icon: CupertinoIcons.doc,
+              variant: MpButtonVariant.outline,
+              size: MpButtonSize.small,
+              onPressed: _enviando ? null : _elegirContrato,
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          tr('El candidato lo puede abrir y queda registrado cuándo aceptó la oferta. No reemplaza una firma digital con validez legal.'),
+          style: MpTokens.micro.copyWith(color: s.textTertiary),
+        ),
+      ],
+    );
+  }
 }
 
 Future<DateTime?> _mostrarSelectorFecha(

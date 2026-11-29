@@ -21,6 +21,9 @@ Future<bool> mostrarAgendarEntrevista(
   String? applicationId,
   String? jobId,
   String? estadoActual,
+  String? entrevistaId,
+  DateTime? inicial,
+  int? duracionInicial,
 }) async {
   final r = await showCupertinoModalPopup<bool>(
     context: context,
@@ -30,9 +33,45 @@ Future<bool> mostrarAgendarEntrevista(
       applicationId: applicationId,
       jobId: jobId,
       estadoActual: estadoActual,
+      entrevistaId: entrevistaId,
+      inicial: inicial,
+      duracionInicial: duracionInicial,
     ),
   );
   return r == true;
+}
+
+/// Cambiar día u hora de una entrevista ya agendada. Vuelve a quedar
+/// pendiente de respuesta y el candidato recibe un aviso (trigger de la 063).
+Future<bool> mostrarCambiarHorario(
+  BuildContext context, {
+  required String entrevistaId,
+  required String candidatoId,
+  required String nombreCandidato,
+  DateTime? actual,
+  int? duracion,
+}) =>
+    mostrarAgendarEntrevista(
+      context,
+      candidatoId: candidatoId,
+      nombreCandidato: nombreCandidato,
+      entrevistaId: entrevistaId,
+      inicial: actual,
+      duracionInicial: duracion,
+    );
+
+/// Push al celular, además del aviso en la app. Best-effort.
+Future<void> avisarPush(String userId, String titulo, String cuerpo) async {
+  try {
+    await Supabase.instance.client.functions.invoke('send-fcm', body: {
+      'target_user_id': userId,
+      'title': titulo,
+      'body': cuerpo,
+      'data': {'type': 'interview'},
+    });
+  } catch (e) {
+    debugPrint('push entrevista: $e');
+  }
 }
 
 class _AgendarSheet extends StatefulWidget {
@@ -42,8 +81,14 @@ class _AgendarSheet extends StatefulWidget {
     this.applicationId,
     this.jobId,
     this.estadoActual,
+    this.entrevistaId,
+    this.inicial,
+    this.duracionInicial,
   });
 
+  final String? entrevistaId;
+  final DateTime? inicial;
+  final int? duracionInicial;
   final String candidatoId;
   final String nombreCandidato;
   final String? applicationId;
@@ -55,8 +100,12 @@ class _AgendarSheet extends StatefulWidget {
 }
 
 class _AgendarSheetState extends State<_AgendarSheet> {
-  late DateTime _cuando = _sugerida();
-  int _duracion = 30;
+  bool get _editando => widget.entrevistaId != null;
+  late DateTime _cuando =
+      (widget.inicial != null && widget.inicial!.isAfter(DateTime.now()))
+          ? widget.inicial!
+          : _sugerida();
+  late int _duracion = widget.duracionInicial ?? 30;
   final _nota = TextEditingController();
   bool _guardando = false;
   String? _error;
@@ -105,18 +154,39 @@ class _AgendarSheetState extends State<_AgendarSheet> {
     final nota = _nota.text.trim();
 
     try {
-      await client.from('scheduled_interviews').insert({
-        'company_id': uid,
-        'candidate_id': widget.candidatoId,
-        if (widget.applicationId != null) 'application_id': widget.applicationId,
-        if (widget.jobId != null) 'job_id': widget.jobId,
-        'scheduled_date': fecha,
-        'scheduled_time': hora,
-        'duration_minutes': _duracion,
-        'meeting_url': 'https://meet.jit.si/$sala',
-        'status': 'confirmed',
-        if (nota.isNotEmpty) 'notes': nota,
-      });
+      if (_editando) {
+        await client.from('scheduled_interviews').update({
+          'scheduled_date': fecha,
+          'scheduled_time': hora,
+          'scheduled_at': d.toUtc().toIso8601String(),
+          'duration_minutes': _duracion,
+          'status': 'pending',
+          if (nota.isNotEmpty) 'notes': nota,
+        }).eq('id', widget.entrevistaId!);
+      } else {
+        await client.from('scheduled_interviews').insert({
+          'company_id': uid,
+          'candidate_id': widget.candidatoId,
+          if (widget.applicationId != null) 'application_id': widget.applicationId,
+          if (widget.jobId != null) 'job_id': widget.jobId,
+          'scheduled_date': fecha,
+          'scheduled_time': hora,
+          // Momento exacto (con zona horaria): lo usa el recordatorio.
+          'scheduled_at': d.toUtc().toIso8601String(),
+          'duration_minutes': _duracion,
+          'meeting_url': 'https://meet.jit.si/$sala',
+          // Queda esperando que el candidato confirme (063).
+          'status': 'pending',
+          if (nota.isNotEmpty) 'notes': nota,
+        });
+      }
+      avisarPush(
+        widget.candidatoId,
+        _editando
+            ? tr('Cambió el horario de tu entrevista')
+            : tr('Te invitaron a una entrevista'),
+        tr('Videollamada el {1}. Abrí Mploya para confirmar.', {'1': _fechaLegible}),
+      );
     } catch (e) {
       debugPrint('agendar entrevista: $e');
       if (!mounted) return;
@@ -130,7 +200,8 @@ class _AgendarSheetState extends State<_AgendarSheet> {
     // Si todavía estaba en Nuevo o Visto, pasa a Entrevista. Best-effort: la
     // entrevista ya quedó agendada aunque esto falle.
     final estado = widget.estadoActual;
-    if (widget.applicationId != null &&
+    if (!_editando &&
+        widget.applicationId != null &&
         (estado == 'pending' || estado == 'viewed')) {
       try {
         await client.rpc('update_application_status', params: {
@@ -190,12 +261,16 @@ class _AgendarSheetState extends State<_AgendarSheet> {
                       ),
                       const SizedBox(height: MpTokens.space16),
                       Text(
-                        tr('Entrevista con {1}', {'1': widget.nombreCandidato}),
+                        _editando
+                            ? tr('Cambiar horario con {1}', {'1': widget.nombreCandidato})
+                            : tr('Entrevista con {1}', {'1': widget.nombreCandidato}),
                         style: MpTokens.h2.copyWith(color: s.text),
                       ),
                       const SizedBox(height: MpTokens.space4),
                       Text(
-                        tr('Es por videollamada dentro de Mploya. Le avisamos con la fecha y el link para entrar.'),
+                        _editando
+                            ? tr('Le avisamos el nuevo horario y le pedimos que confirme otra vez.')
+                            : tr('Es por videollamada dentro de Mploya. Le avisamos con la fecha y el link para entrar.'),
                         style: MpTokens.body.copyWith(color: s.textSecondary, fontSize: 14),
                       ),
                       const SizedBox(height: MpTokens.space16),
@@ -275,7 +350,9 @@ class _AgendarSheetState extends State<_AgendarSheet> {
                       ],
                       const SizedBox(height: MpTokens.space20),
                       MpButton(
-                        label: _guardando ? tr('Agendando…') : tr('Agendar entrevista'),
+                        label: _guardando
+                            ? tr('Guardando…')
+                            : (_editando ? tr('Guardar nuevo horario') : tr('Agendar entrevista')),
                         expand: true,
                         onPressed: _guardando ? null : _guardar,
                       ),

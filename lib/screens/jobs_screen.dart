@@ -1,3 +1,4 @@
+import '../services/vistas_vacante.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../widgets/ds/adaptive_sheet.dart';
@@ -1138,6 +1139,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       onTap: () {
         if (candFormatoDe(context) == CandFormato.desktop) {
           setState(() => _selectedJobId = vista.id);
+          if (widget.previewData == null) registrarVistaVacante(vista.id);
         } else {
           _abrirDetalle(job);
         }
@@ -2073,7 +2075,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: () => setState(() => _selectedJobId = v.id),
+        onTap: () {
+          setState(() => _selectedJobId = v.id);
+          if (widget.previewData == null) registrarVistaVacante(v.id);
+        },
         child: Container(
           decoration: BoxDecoration(
             color: const Color(0xFFFFFFFF),
