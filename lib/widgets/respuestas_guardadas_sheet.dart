@@ -119,6 +119,15 @@ class _RespuestasSheetState extends State<_RespuestasSheet> {
     if (mounted) setState(() => _guardando = false);
   }
 
+  /// Ejemplos que todavía no están entre las guardadas (por nombre).
+  List<(String, String)> get _ejemplosPendientes {
+    final ya = {for (final r in _lista) r.titulo.trim().toLowerCase()};
+    return [
+      for (final e in _ejemplos)
+        if (!ya.contains(tr(e.$1).toLowerCase())) (tr(e.$1), tr(e.$2)),
+    ];
+  }
+
   Future<void> _borrar(_Respuesta r) async {
     try {
       await _db.from('saved_replies').delete().eq('id', r.id);
@@ -175,13 +184,16 @@ class _RespuestasSheetState extends State<_RespuestasSheet> {
                         const Center(child: CupertinoActivityIndicator())
                       else ...[
                         for (final r in _lista) _fila(s, r),
-                        if (_lista.isEmpty && !_creando) ...[
+                        if (!_creando && _ejemplosPendientes.isNotEmpty) ...[
+                          if (_lista.isNotEmpty) const SizedBox(height: MpTokens.space8),
                           Text(
-                            tr('Todavía no guardaste ninguna. Podés empezar con estos ejemplos:'),
+                            _lista.isEmpty
+                                ? tr('Todavía no guardaste ninguna. Podés empezar con estos ejemplos:')
+                                : tr('Más ejemplos para agregar:'),
                             style: MpTokens.caption.copyWith(color: s.textSecondary),
                           ),
                           const SizedBox(height: MpTokens.space8),
-                          for (final e in _ejemplos) _ejemplo(s, tr(e.$1), tr(e.$2)),
+                          for (final e in _ejemplosPendientes) _ejemplo(s, e.$1, e.$2),
                         ],
                       ],
                       if (_error != null) ...[

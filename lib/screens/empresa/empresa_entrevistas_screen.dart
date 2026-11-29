@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../services/my_profile_service.dart';
 import '../videollamada_screen.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
@@ -102,10 +102,13 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
     final uri = Uri.tryParse(url);
     if (uri == null) return;
     if (uri.host == 'meet.jit.si' && uri.pathSegments.isNotEmpty) {
-      final yo = Supabase.instance.client.auth.currentUser
-              ?.userMetadata?['name']
-              ?.toString() ??
-          tr('Empresa');
+      var yo = '';
+      try {
+        final p = await loadMyProfile();
+        yo = (p?['company'] ?? p?['name'] ?? '').toString().trim();
+      } catch (_) {}
+      if (yo.isEmpty) yo = tr('Empresa');
+      if (!mounted) return;
       await Navigator.of(context).push(
         CupertinoPageRoute(
           builder: (_) => VideollamadaScreen(

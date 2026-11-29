@@ -69,7 +69,6 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
       return;
     }
     _load();
-    _loadPostulaciones();
     _contactosParaEscribir().then((c) {
       if (mounted && c.isNotEmpty) setState(() => _hayContactos = true);
     });
@@ -93,6 +92,9 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
       _data = data;
       _loading = false;
     });
+    // La etapa puede haber cambiado en Candidatos mientras esta pestaña
+    // seguía abierta: se vuelve a leer en cada refresco.
+    _loadPostulaciones();
   }
 
   List<Conversacion> get _visibles {
@@ -357,12 +359,17 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
                                   final nombre = abierta.confidencial
                                       ? tr('Candidato confidencial')
                                       : abierta.nombre;
+                                  final post = _postulaciones[abierta.otroId];
                                   final ok = await mostrarAgendarEntrevista(
                                     context,
                                     candidatoId: abierta.otroId,
                                     nombreCandidato: nombre,
+                                    applicationId: post?.applicationId,
+                                    jobId: post?.jobId,
+                                    estadoActual: post?.etapa.status,
                                   );
                                   if (!ok || !context.mounted) return;
+                                  _load(silencioso: true);
                                   showCupertinoDialog<void>(
                                     context: context,
                                     builder: (ctx) => CupertinoAlertDialog(

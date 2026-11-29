@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:pointer_interceptor/pointer_interceptor.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../models/models.dart';
@@ -300,6 +301,21 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                   final alto = constraints.maxHeight;
                   final alturaHoja = (alto * 0.30).clamp(200.0, 300.0);
 
+                  // En la web el mapa es un iframe (Leaflet) y en el navegador
+                  // un iframe se queda con los toques aunque Flutter dibuje
+                  // algo encima: la flecha de volver y la lista no respondían
+                  // (29/11/2026). Ahí el mapa va ENTRE el encabezado y la
+                  // lista, sin nada flotando sobre él.
+                  if (kIsWeb) {
+                    return Column(
+                      children: [
+                        _controlesFlotantes(),
+                        Expanded(child: _mapa(fullBleed: true)),
+                        SizedBox(height: alturaHoja, child: _hoja()),
+                      ],
+                    );
+                  }
+
                   return Stack(
                     children: [
                       Positioned.fill(child: _mapa(fullBleed: true)),
@@ -443,13 +459,15 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                   Positioned(
                     right: 20,
                     bottom: 20,
-                    child: MpButton(
+                    child: PointerInterceptor(
+                      child: MpButton(
                         label: tr('Buscar en esta zona'),
                         icon: CupertinoIcons.arrow_clockwise,
                         variant: MpButtonVariant.outline,
                         size: MpButtonSize.small,
                         onPressed: _load,
                       ),
+                    ),
                   ),
                 ],
               ),
@@ -803,8 +821,9 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
               // Full-bleed: la barra flotante de encabezado + filtros ocupa
               // la parte de arriba, así que estos botones bajan para no
               // quedar tapados por ella. En escritorio no hay barra arriba.
-              top: desktop ? 16 : (fullBleed ? 148 : MpTokens.space12),
-              child: Column(
+              top: desktop ? 16 : (fullBleed && !kIsWeb ? 148 : MpTokens.space12),
+              child: PointerInterceptor(
+                child: Column(
                 children: [
                   _controlMapa(CupertinoIcons.location_fill, _load),
                   const SizedBox(height: MpTokens.space8),
@@ -813,6 +832,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                     () => setState(() => _seleccionado = null),
                   ),
                 ],
+                ),
               ),
             ),
           ],

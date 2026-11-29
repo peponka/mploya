@@ -1775,6 +1775,7 @@ const Map<String, String> translationsPt = {
   'Más cercanos': 'Mais próximos',
   'Más contexto y casos de estudio van a estar disponibles pronto.': 'Mais contexto e estudos de caso estarão disponíveis em breve.',
   'Más de 1 semana': 'Mais de 1 semana',
+  'Más ejemplos para agregar:': 'Mais exemplos para adicionar:',
   'Más herramientas': 'Mais ferramentas',
   'Más herramientas van a estar disponibles pronto.': 'Mais ferramentas estarão disponíveis em breve.',
   'Más opciones': 'Mais opções',

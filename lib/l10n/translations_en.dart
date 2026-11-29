@@ -1775,6 +1775,7 @@ const Map<String, String> translationsEn = {
   'Más cercanos': 'Closest',
   'Más contexto y casos de estudio van a estar disponibles pronto.': 'More context and case studies will be available soon.',
   'Más de 1 semana': 'More than 1 week',
+  'Más ejemplos para agregar:': 'More examples to add:',
   'Más herramientas': 'More tools',
   'Más herramientas van a estar disponibles pronto.': 'More tools will be available soon.',
   'Más opciones': 'More options',

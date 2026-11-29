@@ -233,11 +233,14 @@ class _EmpresaRendimientoScreenState extends State<EmpresaRendimientoScreen> {
       runSpacing: 8,
       children: [
         for (final o in opciones)
-          cpFiltro(tr(o.$2), _dias == o.$1, () {
-            if (_dias == o.$1) return;
-            setState(() => _dias = o.$1);
-            _load();
-          }),
+          // cpFiltro se estira a todo el ancho si nadie lo limita.
+          IntrinsicWidth(
+            child: cpFiltro(tr(o.$2), _dias == o.$1, () {
+              if (_dias == o.$1) return;
+              setState(() => _dias = o.$1);
+              _load();
+            }),
+          ),
       ],
     );
   }

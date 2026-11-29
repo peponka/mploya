@@ -86,6 +86,9 @@ dependencies:
   webview_flutter: ^4.13.1
   # Jitsi embebido en el celular (permisos de cámara/micrófono y video en línea).
   webview_flutter_android: ^4.13.0
+  # Botones de Flutter encima del mapa (iframe) en la web: sin esto el
+  # iframe se queda con los toques.
+  pointer_interceptor: ^0.10.1
   webview_flutter_wkwebview: ^3.26.0
 
   # Video calls
