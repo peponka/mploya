@@ -424,17 +424,24 @@ class _BarraSoloPrincipal extends StatefulWidget {
 
 class _BarraSoloPrincipalState extends State<_BarraSoloPrincipal> {
   bool _principal = false;
+  bool _panel = false;
   double _anchoVentana = 0;
 
   void _medido(double ancho) {
     // El contenido de cada pantalla va en una columna de hasta 1280 px:
-    // con 0,6 entra la columna principal aun en monitores grandes, y quedan
-    // afuera las columnas laterales y las tarjetas.
+    // con 0,6 entra la columna principal aun en monitores grandes.
     final principal = _anchoVentana > 0 && ancho >= _anchoVentana * 0.6;
-    if (principal == _principal) return;
+    // Columnas laterales y paneles con contenido propio (29/11/2026): en la
+    // compu también muestran su barra para que se note que hay más abajo.
+    final panel = ancho >= 220;
+    if (principal == _principal && panel == _panel) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && principal != _principal) {
-        setState(() => _principal = principal);
+      if (!mounted) return;
+      if (principal != _principal || panel != _panel) {
+        setState(() {
+          _principal = principal;
+          _panel = panel;
+        });
       }
     });
   }
@@ -442,11 +449,31 @@ class _BarraSoloPrincipalState extends State<_BarraSoloPrincipal> {
   @override
   Widget build(BuildContext context) {
     _anchoVentana = MediaQuery.sizeOf(context).width;
+    final medido = _MedidorDeAncho(onAncho: _medido, child: widget.child);
+
+    // Compu (29/11/2026, Pedro: "que el scroll se vea claro"): la barra
+    // queda siempre visible, gris oscura, en todo lo que tenga más contenido.
+    // Si no hay nada para bajar, no se dibuja.
+    if (kIsWeb && _anchoVentana >= 900) {
+      final visible = _principal || _panel;
+      return RawScrollbar(
+        controller: widget.controller,
+        thumbVisibility: visible,
+        thickness: visible ? (_principal ? 9 : 7) : 0,
+        radius: const Radius.circular(8),
+        thumbColor: const Color(0x8C0B1220),
+        crossAxisMargin: 2,
+        mainAxisMargin: 4,
+        child: medido,
+      );
+    }
+
+    // Celular: barra fina de iOS que aparece al deslizar.
     return CupertinoScrollbar(
       controller: widget.controller,
       thickness: _principal ? 6 : 0,
       thicknessWhileDragging: _principal ? 8 : 0,
-      child: _MedidorDeAncho(onAncho: _medido, child: widget.child),
+      child: medido,
     );
   }
 }
