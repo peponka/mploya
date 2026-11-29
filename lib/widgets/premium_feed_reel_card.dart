@@ -470,7 +470,10 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     final title = author.headline.isNotEmpty
         ? author.headline
         : (author.isCompanyAct ? tr('Oportunidad destacada') : author.name);
-    final subtitle = author.isCompanyAct ? author.name : author.headline;
+    // La línea chica siempre es el nombre de quien publica (29/11/2026):
+    // antes el headhunter mostraba su titular dos veces y su nombre no
+    // aparecía, así no se entendía quién era.
+    final subtitle = author.name;
     // El CTA describe el destino, no el rol del espectador: un candidato
     // puede ver empresas y headhunters en el mismo feed.
     final detailActionLabel = isCompany ? 'Ver vacante' : tr('Ver perfil');
@@ -858,7 +861,8 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                         child: Text(
                           _busquedas.length == 1
                               ? tr('Postularme')
-                              : '${tr('Postularme')} · ${_busquedas.length}',
+                              : tr('Ver {1} búsquedas',
+                                  {'1': _busquedas.length}),
                           style: const TextStyle(
                             color: Color(0xFF0B1220),
                             fontSize: 13.5,

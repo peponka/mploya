@@ -1510,60 +1510,44 @@ class _MessagingScreenState extends State<MessagingScreen> {
     );
   }
 
-  Widget _mBoost() => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFC93C),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: _mInk, width: 1.5),
-          boxShadow: const [BoxShadow(color: _mInk, offset: Offset(0, 5))],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              '🚀 ${tr('Que te escriban más')}',
-              style: const TextStyle(
-                fontFamily: MpTokens.serif,
-                fontSize: 24,
-                height: 1.05,
-                color: _mInk,
-              ),
+  // Boost compacto (29/11/2026): la tarjeta amarilla grande le quitaba
+  // espacio a la conversación.
+  Widget _mBoost() => MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => Navigator.of(context).push(
+            CupertinoPageRoute(
+              builder: (_) => const BoostProfileScreen(isCompany: false),
             ),
-            const SizedBox(height: 8),
-            Text(
-              tr('Con Boost aparecés primero cuando las empresas buscan talento.'),
-              style: const TextStyle(
-                  fontSize: 14, height: 1.45, color: Color(0xFF3A2A00)),
+          ),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF4D6),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFF2D58A)),
             ),
-            const SizedBox(height: 14),
-            MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).push(
-                  CupertinoPageRoute(
-                    builder: (_) => const BoostProfileScreen(isCompany: false),
-                  ),
-                ),
-                child: Container(
-                  height: 46,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: _mInk,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
+            child: Row(
+              children: [
+                const Text('🚀', style: TextStyle(fontSize: 18)),
+                const SizedBox(width: 10),
+                Expanded(
                   child: Text(
-                    '${tr('Destacar mi perfil')} →',
+                    tr('Boost: destacá tu perfil ante las empresas'),
                     style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFFFFFFF),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: _mInk,
                     ),
                   ),
                 ),
-              ),
+                Text(
+                  '${tr('Ver')} →',
+                  style: const TextStyle(fontSize: 12, color: Color(0xFF6B7585)),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
 

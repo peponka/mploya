@@ -147,13 +147,22 @@ class BusquedaAbierta {
     required this.id,
     required this.titulo,
     this.modalidad = '',
+    this.ubicacion = '',
     this.salario = '',
   });
 
   final String id;
   final String titulo;
   final String modalidad;
+  final String ubicacion;
   final String salario;
+
+  /// "Remoto · Asunción · USD 1.500" con lo que haya (sueldo vacío = A convenir).
+  String get detalle => [
+        if (modalidad.isNotEmpty) modalidad,
+        if (ubicacion.isNotEmpty) ubicacion,
+        salario.isNotEmpty ? salario : tr('A convenir'),
+      ].join(' · ');
 }
 
 final Map<String, Future<List<BusquedaAbierta>>> _cacheBusquedas = {};
@@ -166,7 +175,7 @@ Future<List<BusquedaAbierta>> busquedasAbiertasDe(String autorId) {
     try {
       final filas = await Supabase.instance.client
           .from('jobs')
-          .select('id, title, modality, is_remote, salary_range')
+          .select('id, title, modality, is_remote, location, salary_range')
           .eq('company_id', autorId)
           .eq('is_active', true)
           .inFilter('search_status', ['abierta', 'en_proceso'])
@@ -180,6 +189,9 @@ Future<List<BusquedaAbierta>> busquedasAbiertasDe(String autorId) {
                 ? j['title'].toString().trim()
                 : tr('Vacante'),
             modalidad: _modalidad(j['modality']?.toString(), j['is_remote']),
+            ubicacion: j['is_remote'] == true
+                ? ''
+                : (j['location']?.toString().trim() ?? ''),
             salario: j['salary_range']?.toString().trim() ?? '',
           ),
       ];
@@ -303,10 +315,7 @@ class _ElegirBusqueda extends StatelessWidget {
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (ctx, i) {
                         final b = busquedas[i];
-                        final detalle = [
-                          if (b.modalidad.isNotEmpty) b.modalidad,
-                          if (b.salario.isNotEmpty) b.salario,
-                        ].join(' · ');
+                        final detalle = b.detalle;
                         return Container(
                           padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
                           decoration: cpTarjeta(radio: 20),

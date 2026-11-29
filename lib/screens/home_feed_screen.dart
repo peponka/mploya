@@ -30,6 +30,9 @@ import 'boost_profile_screen.dart';
 import 'chat_inmail_screen.dart';
 import 'jobs_screen.dart';
 import 'mis_postulaciones_screen.dart';
+import 'camera_screen.dart';
+import 'stealth_profile_form_screen.dart';
+import 'candidate_profile_form_screen.dart';
 import 'saved_jobs_screen.dart';
 import '../services/social_service.dart';
 import 'notifications_screen.dart';
@@ -614,6 +617,22 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     return null;
   }
 
+  /// Lleva directo a lo que falta: la cámara si no hay video, si no el
+  /// formulario de perfil (el del confidencial si corresponde).
+  Future<void> _completarPerfil(NexUser? u) async {
+    final Widget destino;
+    if ((u?.videoUrl ?? '').isEmpty) {
+      destino = const CameraScreen();
+    } else if (isConfidentialAccountType(u?.accountType)) {
+      destino = const StealthProfileFormScreen(editando: true);
+    } else {
+      destino = const CandidateProfileFormScreen(isEditing: true);
+    }
+    await Navigator.of(context)
+        .push(CupertinoPageRoute<void>(builder: (_) => destino));
+    if (mounted) ref.invalidate(currentUserProvider);
+  }
+
   void _irA(int delta, int total) {
     if (!_pageController.hasClients) return;
     final destino = _currentPage + delta;
@@ -675,9 +694,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
+                            // Cada video es una persona o empresa (que puede
+                            // tener varias búsquedas), no una vacante.
                             tr(rows.length == 1
-                                ? '1 oportunidad en video, elegida para tu perfil.'
-                                : '{1} oportunidades en video, elegidas para tu perfil.',
+                                ? '1 video elegido para tu perfil.'
+                                : '{1} videos de empresas, headhunters y talento, elegidos para tu perfil.',
                                 {'1': rows.length}),
                             style: const TextStyle(
                               fontSize: 15,
@@ -1179,10 +1200,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
-                  onTap: () => Navigator.of(context).push(
-                    CupertinoPageRoute<void>(
-                        builder: (_) => const ProfileScreen()),
-                  ),
+                  onTap: () => pct >= 100 || hh
+                      ? Navigator.of(context).push(
+                          CupertinoPageRoute<void>(
+                              builder: (_) => const ProfileScreen()),
+                        )
+                      : _completarPerfil(perfil),
                   child: Text(
                     pct >= 100 || hh
                         ? '${tr('Ver mi perfil')} →'
@@ -1348,8 +1371,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                     Expanded(
                       child: Text(
                         conf
-                            ? tr('Boost: aparecé primero, sin mostrar quién sos')
-                            : tr('Boost: aparecé primero ante las empresas'),
+                            ? tr('Boost: destacá tu perfil sin mostrar quién sos')
+                            : tr('Boost: destacá tu perfil ante las empresas'),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -2730,12 +2753,8 @@ class _FichaInicioState extends State<_FichaInicio> {
                               color: _ink,
                             ),
                           ),
-                          if (b.modalidad.isNotEmpty || b.salario.isNotEmpty)
-                            Text(
-                              [
-                                if (b.modalidad.isNotEmpty) b.modalidad,
-                                if (b.salario.isNotEmpty) b.salario,
-                              ].join(' · '),
+                          Text(
+                              b.detalle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -2767,9 +2786,11 @@ class _FichaInicioState extends State<_FichaInicio> {
                     // Buscar trabajo tipo TikTok: postularse sin salir del
                     // video (28/11/2026).
                     ? _boton(
+                        // Con varias búsquedas primero se elige: el botón
+                        // dice lo que pasa al tocarlo (29/11/2026).
                         _busquedas.length == 1
                             ? tr('Postularme')
-                            : '${tr('Postularme')} · ${_busquedas.length}',
+                            : tr('Ver {1} búsquedas', {'1': _busquedas.length}),
                         CupertinoIcons.paperplane_fill,
                         () => postularseDesdeFeed(
                           context,

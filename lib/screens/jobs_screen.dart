@@ -1810,7 +1810,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     final primeras = _jobs.take(2).toList();
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(40, 34, 40, 34),
+      // Más bajo (29/11/2026): dejaba poco lugar para los resultados.
+      padding: const EdgeInsets.fromLTRB(40, 22, 40, 22),
       decoration: BoxDecoration(
         color: MpTokens.primary,
         borderRadius: BorderRadius.circular(28),
@@ -2384,7 +2385,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   crossAxisSpacing: 10,
                   childAspectRatio: 2.6,
                   children: [
-                    dato(tr('Sueldo'), v.salario),
+                    // Igual que la tarjeta: sin sueldo cargado dice
+                    // "A convenir", no un guion (29/11/2026).
+                    dato(tr('Sueldo'),
+                        v.salario.trim().isEmpty ? tr('A convenir') : v.salario),
                     dato(tr('Modalidad'), v.modalidad),
                     dato(tr('Lugar'), v.ubicacion),
                     dato(tr('Publicada'), v.publicada),
