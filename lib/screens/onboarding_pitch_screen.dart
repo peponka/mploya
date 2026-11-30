@@ -36,6 +36,28 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
   int _seconds = 0;
   Timer? _timer;
 
+  /// El confidencial: la empresa no ve su video hasta desbloquearlo, así que
+  /// no se le dice "es lo primero que ven las empresas".
+  bool _esConfidencial = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.isCompany) {
+      loadMyProfile().then((u) {
+        final t = (u?['account_type'] ?? '').toString().toLowerCase();
+        if (!mounted) return;
+        if (t == 'confidencial' || t == 'stealth') {
+          setState(() => _esConfidencial = true);
+        }
+      }).catchError((_) {});
+    }
+  }
+
+  String get _bajadaCandidato => _esConfidencial
+      ? tr('Solo lo ven las empresas que te desbloquean. Seguí estos 3 pasos y listo.')
+      : tr('Es lo primero que ven las empresas. Seguí estos 3 pasos y listo.');
+
   void _finishAndEnterMploya() async {
     _timer?.cancel();
 
@@ -473,7 +495,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                 const SizedBox(height: 8),
                 cpTitular(
                   tr('Presentate en un minuto'),
-                  bajada: tr('Es lo primero que ven las empresas. Seguí estos 3 pasos y listo.'),
+                  bajada: _bajadaCandidato,
                   tamano: 46,
                 ),
                 const SizedBox(height: 22),
@@ -714,7 +736,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                   Text(
                     widget.isCompany
                         ? tr('Es lo primero que ven los candidatos. Seguí estos 3 pasos.')
-                        : tr('Es lo primero que ven las empresas. Seguí estos 3 pasos y listo.'),
+                        : _bajadaCandidato,
                     style: const TextStyle(
                         fontSize: 14, height: 1.4, color: cpTexto2),
                   ),

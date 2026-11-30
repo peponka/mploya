@@ -729,7 +729,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                     chip('🎥 ${tr('Con video')}', const Color(0xFFE8F0FF),
                         const Color(0xFF1E40AF)),
                   if (b._esConfidencial)
-                    chip(tr('Solo vos ves tu nombre'), const Color(0xFFFFF4D6),
+                    chip(tr('Nombre oculto hasta que te desbloqueen'), const Color(0xFFFFF4D6),
                         const Color(0xFF7A4B00)),
                   if (p.isOpenToWork)
                     chip(tr('Abierto a ofertas'), const Color(0xFFFFF4D6),
@@ -864,12 +864,27 @@ class _PerfilDeskCandidato extends StatelessWidget {
         b.onOpenSaved,
       ),
       (
+        '📨',
+        const Color(0xFFFFEFD9),
+        tr('Mis postulaciones'),
+        tr('Dónde te postulaste'),
+        () => Navigator.of(context).push(CupertinoPageRoute(
+            builder: (_) => const MisPostulacionesScreen())),
+      ),
+      (
         '📄',
         const Color(0xFFE6F4FF),
         tr('Ofertas recibidas'),
         tr('Ofertas y contratos'),
         () => Navigator.of(context).push(CupertinoPageRoute(
             builder: (_) => const OfertasRecibidasScreen())),
+      ),
+      (
+        '⚙️',
+        const Color(0xFFEEF0F3),
+        tr('Cuenta y seguridad'),
+        tr('Contraseña, avisos y cerrar sesión'),
+        b.onOpenSettings,
       ),
     ];
     return Container(
@@ -1067,7 +1082,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                                     const Color(0xFFE8F0FF),
                                     const Color(0xFF1E40AF)),
                               if (b._esConfidencial)
-                                chip(tr('Solo vos ves tu nombre'),
+                                chip(tr('Nombre oculto hasta que te desbloqueen'),
                                     const Color(0xFFFFF4D6),
                                     const Color(0xFF7A4B00)),
                               if (p.isOpenToWork)
@@ -1369,7 +1384,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                             fontFamily: MpTokens.serif,
                             fontSize: 24,
                             color: Color(0xFFFFFFFF))),
-                    Text(tr('Nombre, foto y empresa actual ocultos'),
+                    Text(tr('Nombre, foto, empresa y ubicación ocultos'),
                         style: const TextStyle(
                             fontSize: 13.5, color: Color(0xBFFFFFFF))),
                   ],
@@ -1399,14 +1414,67 @@ class _PerfilDeskCandidato extends StatelessWidget {
               ],
             ),
           ],
-          const SizedBox(height: 14),
-          Text(tr('Recién cuando una empresa te desbloquea ve quién sos.'),
+          if (p.headline.trim().isNotEmpty ||
+              (p.salaryExpectation ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              [
+                if (p.headline.trim().isNotEmpty) p.headline.trim(),
+                if ((p.salaryExpectation ?? '').trim().isNotEmpty)
+                  '${tr('Busca')} ${p.salaryExpectation!.trim()}',
+              ].join(' · '),
               style: const TextStyle(
-                  fontSize: 13.5, height: 1.45, color: Color(0xD9FFFFFF))),
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFFFFFFFF)),
+            ),
+          ],
+          const SizedBox(height: 18),
+          _privacidadFila(
+            '👀',
+            tr('Antes de desbloquearte'),
+            tr('Ven tu puesto, tus habilidades y el sueldo que buscás. No ven tu nombre, tu foto, tu empresa actual, tu ubicación ni tu video.'),
+          ),
+          const SizedBox(height: 12),
+          _privacidadFila(
+            '🔓',
+            tr('Si una empresa te desbloquea'),
+            tr('Esa empresa ve quién sos y tu video, y te llega un aviso. Las demás te siguen viendo oculto.'),
+          ),
+          const SizedBox(height: 12),
+          _privacidadFila(
+            '💳',
+            tr('Quién paga qué'),
+            tr('La empresa paga por desbloquearte. Vos solo pagás el Plan Confidencial, y hoy es sin cargo.'),
+          ),
         ],
       ),
     );
   }
+
+  Widget _privacidadFila(String icono, String titulo, String texto) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(icono, style: const TextStyle(fontSize: 16)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titulo,
+                    style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFFFFFFF))),
+                const SizedBox(height: 2),
+                Text(texto,
+                    style: const TextStyle(
+                        fontSize: 13, height: 1.45, color: Color(0xD9FFFFFF))),
+              ],
+            ),
+          ),
+        ],
+      );
 
   Widget _planConfidencial() => Container(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
@@ -1472,7 +1540,9 @@ class _PerfilDeskCandidato extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          tr('Es lo primero que ven las empresas.'),
+          b._esConfidencial
+              ? tr('Solo lo ven las empresas que te desbloquean.')
+              : tr('Es lo primero que ven las empresas.'),
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 14, color: _pTexto2),
         ),
@@ -1496,7 +1566,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
             children: [
               Expanded(
                 child: _pPildora(
-                  '▶ ${tr('Verlo como empresa')}',
+                  '▶ ${tr('Reproducir mi video')}',
                   () => showCupertinoModalPopup<void>(
                     context: context,
                     builder: (_) =>
@@ -1727,6 +1797,14 @@ class _PerfilDeskCandidato extends StatelessWidget {
               b.onOpenSaved,
             ),
       (
+        '📨',
+        const Color(0xFFFFEFD9),
+        tr('Mis postulaciones'),
+        tr('Dónde te postulaste'),
+        () => Navigator.of(context).push(CupertinoPageRoute(
+            builder: (_) => const MisPostulacionesScreen())),
+      ),
+      (
         '📄',
         const Color(0xFFE6F4FF),
         tr('Ofertas recibidas'),
@@ -1741,13 +1819,25 @@ class _PerfilDeskCandidato extends StatelessWidget {
         tr('CV, referidos e impulsar perfil'),
         b.onOpenTools,
       ),
+      (
+        '⚙️',
+        const Color(0xFFEEF0F3),
+        tr('Cuenta y seguridad'),
+        tr('Contraseña, avisos y cerrar sesión'),
+        b.onOpenSettings,
+      ),
     ];
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // De a 4 por fila: con postulaciones y ofertas ya no entraban en una.
+    return LayoutBuilder(builder: (context, c) {
+      const gap = 16.0;
+      final ancho = (c.maxWidth - gap * 3) / 4;
+      return Wrap(
+      spacing: gap,
+      runSpacing: gap,
       children: [
         for (var i = 0; i < tiles.length; i++) ...[
-          if (i > 0) const SizedBox(width: 16),
-          Expanded(
+          SizedBox(
+            width: ancho,
             child: _clic(
               onTap: tiles[i].$5,
               child: Container(
@@ -1803,6 +1893,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
         ],
       ],
     );
+    });
   }
 }
 

@@ -1123,8 +1123,9 @@ class _DesktopTopNav extends StatelessWidget {
                   ),
                 ),
                 // ── Boost (candidato): siempre a mano, al lado de Crear ──
-                if (accountType == 'candidato' ||
-                    accountType == 'confidencial') ...[
+                // Al confidencial no: su prioridad es la privacidad y el Boost
+                // competía con eso en la barra (30/11/2026).
+                if (accountType == 'candidato') ...[
                   const _TopNavBoost(),
                   const SizedBox(width: 10),
                 ],

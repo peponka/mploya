@@ -907,6 +907,17 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     return tipo != 'empresa' && tipo != 'headhunter';
   }
 
+  bool get _esConfidencialVacantes {
+    if (widget.previewData != null) return false;
+    final t = ref
+            .watch(currentUserProvider)
+            .valueOrNull
+            ?.accountType
+            .toLowerCase() ??
+        '';
+    return t == 'confidencial' || t == 'stealth';
+  }
+
   bool get _esHeadhunter {
     if (widget.previewData != null) {
       return widget.previewData!.viewerAccountType.toLowerCase() ==
@@ -1859,7 +1870,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                '${_subtitulo(cantidad)}. ${tr('Postulate con tu video en un toque.')}',
+                // Al confidencial no se le dice "con tu video": la empresa
+                // no lo ve hasta desbloquearlo.
+                '${_subtitulo(cantidad)}. ${_esConfidencialVacantes ? tr('Postulate sin mostrar quién sos.') : tr('Postulate con tu video en un toque.')}',
                 style: const TextStyle(
                   fontSize: 16.5,
                   color: Color(0xE0FFFFFF),

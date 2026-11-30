@@ -28,7 +28,6 @@ import '../config/features.dart';
 const _kPushNotif    = 'settings_push_notifications';
 const _kEmailNotif   = 'settings_email_notifications';
 const _kJobAlerts    = 'settings_job_alerts';
-const _kProfileVis   = 'settings_profile_visibility';
 const _kDarkMode     = 'settings_dark_mode';
 const _kBlindHiring  = 'settings_blind_hiring';
 
@@ -44,7 +43,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _pushNotifications = true;
   bool _emailNotifications = true;
   bool _jobAlerts = true;
-  bool _profileVisibility = true;
   String _themeMode = 'light'; // 'auto' | 'light' | 'dark'
   bool _blindHiring = false;
   bool _prefsLoaded = false;
@@ -76,7 +74,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _pushNotifications = prefs.getBool(_kPushNotif)  ?? true;
       _emailNotifications = prefs.getBool(_kEmailNotif) ?? true;
       _jobAlerts          = prefs.getBool(_kJobAlerts)  ?? true;
-      _profileVisibility  = prefs.getBool(_kProfileVis) ?? true;
       _themeMode          = readThemeMode(prefs);
       _blindHiring        = prefs.getBool(_kBlindHiring) ?? false;
       _prefsLoaded        = true;
@@ -223,16 +220,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             _SectionHeader(title: tr('Privacidad').toUpperCase()),
             _SettingsGroup(
               children: [
-                _SettingsToggle(
-                  icon: CupertinoIcons.eye_fill,
-                  iconBg: const Color(0xFF00838F),
-                  title: tr('Visibilidad de perfil'),
-                  value: _profileVisibility,
-                  onChanged: (v) {
-                    setState(() => _profileVisibility = v);
-                    _save(_kProfileVis, v);
-                  },
-                ),
+                // "Visibilidad de perfil" se quitó (30/11/2026): se guardaba
+                // solo en el teléfono y nadie la leía, así que no ocultaba
+                // nada. La privacidad real es el modo confidencial.
                 // ── Blind Hiring (solo para empresas) ──
                 if (_accountType == 'empresa' || _accountType == 'headhunter')
                   _SettingsToggle(

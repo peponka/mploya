@@ -38,7 +38,6 @@ import '../services/social_service.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import '../l10n/tr.dart';
-import 'tools_hub_entry_screen.dart';
 import '../navigation/main_navigation.dart' show currentMainTabNotifier;
 import 'headhunter/headhunter_busquedas_screen.dart';
 import 'headhunter/headhunter_publish_job_screen.dart';
@@ -1234,12 +1233,15 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                 MouseRegion(
                   cursor: SystemMouseCursors.click,
                   child: GestureDetector(
+                    // Antes decía "Mostrar mi nombre (modo normal)" y solo
+                    // abría Herramientas: prometía algo que no hacía. Lleva
+                    // al perfil, donde se explica qué ven las empresas.
                     onTap: () => Navigator.of(context).push(
                       CupertinoPageRoute<void>(
-                          builder: (_) => const ToolsHubEntryScreen()),
+                          builder: (_) => const ProfileScreen()),
                     ),
                     child: Text(
-                      '${tr('Mostrar mi nombre (modo normal)')} →',
+                      '${tr('Cómo funciona tu privacidad')} →',
                       style: const TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,

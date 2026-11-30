@@ -1516,7 +1516,15 @@ class _MessagingScreenState extends State<MessagingScreen> {
 
   // Boost compacto (29/11/2026): la tarjeta amarilla grande le quitaba
   // espacio a la conversación.
-  Widget _mBoost() => MouseRegion(
+  // Al confidencial no se le ofrece el Boost acá: en Mensajes lo importante
+  // es su conversación, y la promoción le restaba claridad (30/11/2026).
+  Widget _mBoost() {
+    final t = (_viewerAccountType ?? '').toLowerCase();
+    if (t == 'confidencial' || t == 'stealth') return const SizedBox.shrink();
+    return _mBoostTarjeta();
+  }
+
+  Widget _mBoostTarjeta() => MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
           onTap: () => Navigator.of(context).push(
