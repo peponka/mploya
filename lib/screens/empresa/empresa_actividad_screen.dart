@@ -6,6 +6,8 @@ import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/candidato/cand_pagina.dart';
 import '../../widgets/ds/mp_desk.dart';
 import '../../l10n/tr.dart';
+import 'empresa_entrevistas_screen.dart';
+import 'empresa_oferta_detalle_screen.dart';
 
 /// Categorías de la barra superior de `actividad y notificaciones.png`.
 enum ActividadTipo { candidatos, entrevistas, vacantes, sistema }
@@ -20,6 +22,11 @@ class Actividad {
   final DateTime? fecha;
   final bool leida;
 
+  /// `notifications.type` y `notifications.data` tal cual, para saber a
+  /// dónde lleva el aviso al tocarlo.
+  final String tipoOriginal;
+  final Map<String, dynamic> datos;
+
   const Actividad({
     required this.id,
     required this.titulo,
@@ -27,6 +34,8 @@ class Actividad {
     this.detalle,
     this.fecha,
     this.leida = false,
+    this.tipoOriginal = '',
+    this.datos = const {},
   });
 
   /// "Hoy" / "Ayer" / "Anteriores": los grupos del mockup.
@@ -85,7 +94,8 @@ ActividadTipo _clasificar(String type) {
   }
   if (t.contains('connection') || t.contains('profileview') ||
       t.contains('match') || t.contains('like') || t.contains('comment') ||
-      t.contains('mention') || t.contains('candidat')) {
+      t.contains('mention') || t.contains('candidat') ||
+      t.contains('offer')) {
     return ActividadTipo.candidatos;
   }
   return ActividadTipo.sistema;
@@ -100,7 +110,7 @@ Future<ActividadData> loadEmpresaActividad() async {
     final filas = List<Map<String, dynamic>>.from(
       await client
           .from('notifications')
-          .select('id, type, title, body, is_read, created_at')
+          .select('id, type, title, body, is_read, created_at, data')
           .eq('user_id', uid)
           .order('created_at', ascending: false)
           .limit(100),
@@ -120,6 +130,10 @@ Future<ActividadData> loadEmpresaActividad() async {
             tipo: _clasificar(fila['type']?.toString() ?? ''),
             fecha: DateTime.tryParse(fila['created_at']?.toString() ?? '')?.toLocal(),
             leida: fila['is_read'] == true,
+            tipoOriginal: fila['type']?.toString() ?? '',
+            datos: fila['data'] is Map
+                ? Map<String, dynamic>.from(fila['data'] as Map)
+                : const {},
           ),
       ],
     );
@@ -580,6 +594,42 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
       subtitle: item.detalle,
       trailingText: item.hora,
       showChevron: false,
+      onTap: () => _abrir(item),
     );
+  }
+
+  /// Al tocar un aviso: las entrevistas abren la agenda (desde ahí se entra
+  /// a la videollamada) y las respuestas a una oferta abren esa oferta. El
+  /// resto sólo se marca como leído.
+  Future<void> _abrir(Actividad item) async {
+    if (widget.previewData != null) return;
+    if (!item.leida) {
+      try {
+        await Supabase.instance.client
+            .from('notifications')
+            .update({'is_read': true}).eq('id', item.id);
+      } catch (_) {}
+    }
+    if (!mounted) return;
+
+    Widget? destino;
+    if (item.tipo == ActividadTipo.entrevistas) {
+      destino = const EmpresaEntrevistasScreen();
+    } else if (item.tipoOriginal == 'offer_response') {
+      final appId = (item.datos['application_id'] ?? '').toString();
+      if (appId.isNotEmpty) {
+        destino = EmpresaOfertaDetalleScreen(
+          applicationId: appId,
+          candidatoNombre: (item.datos['candidato'] ?? '').toString(),
+          vacante: (item.datos['vacante'] ?? '').toString(),
+        );
+      }
+    }
+    if (destino != null) {
+      final pantalla = destino;
+      await Navigator.of(context)
+          .push(CupertinoPageRoute<void>(builder: (_) => pantalla));
+    }
+    _load();
   }
 }
