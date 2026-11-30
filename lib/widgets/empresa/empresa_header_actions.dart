@@ -1,3 +1,4 @@
+import '../../services/cerrar_sesion.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../ds/adaptive_sheet.dart';
 
@@ -218,6 +219,8 @@ class _EmpresaHubSheet extends StatelessWidget {
                   onTap: () => _push(context, const SettingsScreen()),
                 ),
               ]),
+              const SizedBox(height: MpTokens.space16),
+              const BotonCerrarSesion(),
             ],
           ),
         ),

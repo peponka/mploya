@@ -43,6 +43,7 @@ import '../widgets/ds/mp_desk.dart';
 import '../theme/mploya_tokens.dart';
 import '../services/connectivity_service.dart';
 import '../services/revenuecat_service.dart';
+import '../services/cerrar_sesion.dart';
 import '../services/video_preload_manager.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ds/mp_roles.dart';
@@ -1136,6 +1137,8 @@ class _DesktopTopNav extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 const LanguagePill(),
+                const SizedBox(width: 8),
+                const _TopNavSalir(),
               ],
             ),
           ),
@@ -1792,6 +1795,71 @@ class _CrearMenu extends StatelessWidget {
               decoration: TextDecoration.none,
             ),
             child: tarjeta,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Salir" a la vista en la barra de arriba, para los 4 roles (30/11/2026).
+/// Antes cerrar sesión estaba escondido dentro de Configuración.
+class _TopNavSalir extends StatefulWidget {
+  const _TopNavSalir();
+
+  @override
+  State<_TopNavSalir> createState() => _TopNavSalirState();
+}
+
+class _TopNavSalirState extends State<_TopNavSalir> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = MpDesk.of(context);
+    // En pantallas angostas queda solo el ícono, para no empujar la barra.
+    final conTexto = MediaQuery.sizeOf(context).width >= 1360;
+    return Semantics(
+      button: true,
+      label: tr('Cerrar sesión'),
+      child: Tooltip(
+        message: tr('Cerrar sesión'),
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: GestureDetector(
+            onTap: () => confirmarCerrarSesion(context),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              height: 40,
+              padding: EdgeInsets.symmetric(horizontal: conTexto ? 14 : 11),
+              decoration: BoxDecoration(
+                color: _hover ? const Color(0xFFFDECEC) : null,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                    color: _hover ? const Color(0xFFE5484D) : d.border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(CupertinoIcons.square_arrow_right,
+                      size: 17,
+                      color: _hover ? const Color(0xFFC62828) : d.text2),
+                  if (conTexto) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      tr('Salir'),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: _hover ? const Color(0xFFC62828) : d.text2,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

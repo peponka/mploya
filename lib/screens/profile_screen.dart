@@ -48,6 +48,7 @@ import 'headhunter/headhunter_edit_profile_screen.dart';
 import 'headhunter/headhunter_settings_screen.dart';
 import 'headhunter/headhunter_video_pitch_screen.dart';
 import 'job_detail_screen.dart';
+import '../services/cerrar_sesion.dart';
 import 'mis_postulaciones_screen.dart';
 import 'ofertas_recibidas_screen.dart';
 import 'onboarding_pitch_screen.dart';

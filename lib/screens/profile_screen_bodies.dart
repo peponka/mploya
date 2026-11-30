@@ -546,6 +546,8 @@ class _PerfilDeskCandidato extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               _todoMovil(context),
+              const SizedBox(height: 18),
+              const BotonCerrarSesion(),
             ],
           ),
         ),

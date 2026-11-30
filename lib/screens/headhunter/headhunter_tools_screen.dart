@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../services/cerrar_sesion.dart';
 import '../../widgets/ds/mp_nav.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
@@ -617,6 +618,8 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
               ),
             ),
           ),
+          const SizedBox(height: 18),
+          const BotonCerrarSesion(),
         ],
       ),
     );

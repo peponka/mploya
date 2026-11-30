@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:flutter/cupertino.dart';
+import '../../services/cerrar_sesion.dart';
 import '../../widgets/ds/mp_nav.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
@@ -1082,6 +1083,8 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
               const SizedBox(height: 12),
               _grupo(tr('Tu empresa'), tr('Cómo te ven y tu cuenta.'),
                   const Color(0xFFDDF6EA), const Color(0xFF0E7A4F), _empresa),
+              const SizedBox(height: 20),
+              const BotonCerrarSesion(),
             ],
           ],
         ),
