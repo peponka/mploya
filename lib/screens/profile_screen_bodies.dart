@@ -419,7 +419,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _todo(),
+                _todo(context),
               ],
             ),
           ),
@@ -545,7 +545,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
-              _todoMovil(),
+              _todoMovil(context),
             ],
           ),
         ),
@@ -824,7 +824,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
         ),
       );
 
-  Widget _todoMovil() {
+  Widget _todoMovil(BuildContext context) {
     final exp = p.experience.length;
     final filas = <(String, Color, String, String, VoidCallback)>[
       (
@@ -862,6 +862,14 @@ class _PerfilDeskCandidato extends StatelessWidget {
         tr('Guardados'),
         tr('Empresas y ofertas que marcaste'),
         b.onOpenSaved,
+      ),
+      (
+        '📄',
+        const Color(0xFFE6F4FF),
+        tr('Ofertas recibidas'),
+        tr('Ofertas y contratos'),
+        () => Navigator.of(context).push(CupertinoPageRoute(
+            builder: (_) => const OfertasRecibidasScreen())),
       ),
     ];
     return Container(
@@ -1671,7 +1679,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
 
   // ── Todo tu perfil ──
 
-  Widget _todo() {
+  Widget _todo(BuildContext context) {
     final exp = p.experience.length;
     final tiles = <(String, Color, String, String, VoidCallback)>[
       (
@@ -1718,6 +1726,14 @@ class _PerfilDeskCandidato extends StatelessWidget {
               tr('Vacantes que guardaste'),
               b.onOpenSaved,
             ),
+      (
+        '📄',
+        const Color(0xFFE6F4FF),
+        tr('Ofertas recibidas'),
+        tr('Ofertas y contratos'),
+        () => Navigator.of(context).push(CupertinoPageRoute(
+            builder: (_) => const OfertasRecibidasScreen())),
+      ),
       (
         '🧰',
         const Color(0xFFFFE4DA),

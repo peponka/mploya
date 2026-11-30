@@ -26,6 +26,8 @@ import 'headhunter/headhunter_interview_flow_screen.dart';
 import 'videollamada_screen.dart';
 import 'empresa/empresa_entrevistas_screen.dart';
 import '../widgets/entrevista_candidato_sheet.dart';
+import 'oferta_detalle_candidato_screen.dart';
+import 'empresa/empresa_oferta_detalle_screen.dart';
 import '../l10n/tr.dart';
 import '../widgets/ds/mp_desk.dart' show MpShellScope;
 import '../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
@@ -151,6 +153,33 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       t == 'interview_reminder' ||
       t == 'interview_cancelled' ||
       t == 'interview_response';
+
+  /// Avisos de ofertas (migración 065): el candidato abre la oferta para
+  /// responderla; la empresa ve la respuesta en el detalle de la oferta.
+  static bool _esOferta(String t) =>
+      t == 'offer_received' || t == 'offer_response';
+
+  void _abrirOferta(Map<String, dynamic> n) {
+    _markAsRead(n);
+    final raw = n['data'];
+    final data = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+    final type = (n['type'] ?? '').toString();
+    if (type == 'offer_received') {
+      final id = (data['job_offer_id'] ?? '').toString();
+      if (id.isEmpty) return;
+      Navigator.of(context).push(CupertinoPageRoute<void>(
+          builder: (_) => OfertaDetalleCandidatoScreen(offerId: id)));
+      return;
+    }
+    final appId = (data['application_id'] ?? '').toString();
+    if (appId.isEmpty) return;
+    Navigator.of(context).push(CupertinoPageRoute<void>(
+        builder: (_) => EmpresaOfertaDetalleScreen(
+              applicationId: appId,
+              candidatoNombre: (data['candidato'] ?? '').toString(),
+              vacante: (data['vacante'] ?? '').toString(),
+            )));
+  }
 
   /// Avisos de entrevistas agendadas (062/063). La empresa va a su agenda;
   /// el candidato ve la entrevista y responde (confirmar, otro horario…).
@@ -972,6 +1001,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
       if (t.startsWith('connection')) return 'connections';
       if (t.contains('interview') || t.contains('schedul')) return 'interviews';
       if (t.contains('job') ||
+          t.startsWith('offer') ||
           t == 'jobAlert' ||
           t == 'profileView' ||
           t.contains('application')) {
@@ -1027,7 +1057,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               ? () => _abrirEntrevista(n)
               : _esEntrevistaAgendada(type)
                   ? () => _abrirVideollamada(n)
-                  : () => _markAsRead(n),
+                  : _esOferta(type)
+                      ? () => _abrirOferta(n)
+                      : () => _markAsRead(n),
           actions: (isConnection && !isRead)
               ? [
                   _miniBtn(
@@ -1657,7 +1689,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
 
   String _deskCatOf(String t) {
     if (t.contains('interview') || t.contains('schedul')) return 'interviews';
-    if (t == 'jobAlert' || t.contains('job') || t.contains('application')) {
+    if (t == 'jobAlert' ||
+        t.contains('job') ||
+        t.startsWith('offer') ||
+        t.contains('application')) {
       return 'jobs';
     }
     if (t.startsWith('connection') ||
@@ -2168,6 +2203,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     } else if (_esEntrevistaAgendada(type)) {
       actions.add(_deskBtn(tr('Ver entrevista'),
           filled: true, arrow: true, onTap: () => _abrirVideollamada(n)));
+    } else if (_esOferta(type)) {
+      actions.add(_deskBtn(tr('Ver oferta'),
+          filled: true, arrow: true, onTap: () => _abrirOferta(n)));
     } else if (cat == 'jobs' && esEmpresa) {
       actions.add(_deskBtn(tr('Ver candidatos'), filled: true, arrow: true,
           onTap: () {
@@ -2405,9 +2443,30 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     if (MpShellScope.isDesktop(context)) return _buildDesk(context);
     // Columna centrada (maxWidth 620) — misma lección de ancho que Perfil/Feed:
     // en web ancha una lista tipo "columna" no se debe estirar a 1400px.
+    // Abierta encima de otra pantalla (campanita del inicio): sin la flecha
+    // no había forma de volver, porque la barra de navegación queda tapada.
+    final pushed = Navigator.of(context).canPop();
     return WebPage(
       title: tr('Novedades'),
       subtitle: tr('Alertas y actividad de tu cuenta'),
+      leading: !pushed
+          ? null
+          : GestureDetector(
+              onTap: () => Navigator.of(context).maybePop(),
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: context.cardColor,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(
+                      color: context.dividerColor.withValues(alpha: 0.5),
+                      width: 0.5),
+                ),
+                child: Icon(CupertinoIcons.chevron_left,
+                    size: 18, color: context.textSecondary),
+              ),
+            ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 620),
