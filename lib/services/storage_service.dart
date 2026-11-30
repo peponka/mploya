@@ -53,6 +53,9 @@ class StorageService {
             storagePath,
             bytes,
             fileOptions: FileOptions(
+              // Nombre único por subida: el archivo nunca cambia, así el navegador
+              // lo guarda un año y no lo vuelve a bajar (menos tráfico de Supabase).
+              cacheControl: '31536000',
               contentType: fmt.contentType,
               upsert: true,
             ),
@@ -88,6 +91,9 @@ class StorageService {
             storagePath,
             bytes,
             fileOptions: FileOptions(
+              // Nombre único por subida: el archivo nunca cambia, así el navegador
+              // lo guarda un año y no lo vuelve a bajar (menos tráfico de Supabase).
+              cacheControl: '31536000',
               contentType: fmt.contentType,
               upsert: true,
             ),
@@ -165,6 +171,9 @@ class StorageService {
             storagePath,
             bytes,
             fileOptions: FileOptions(
+              // Nombre único por subida: el archivo nunca cambia, así el navegador
+              // lo guarda un año y no lo vuelve a bajar (menos tráfico de Supabase).
+              cacheControl: '31536000',
               contentType: contentType,
               upsert: true,
             ),
@@ -200,6 +209,9 @@ class StorageService {
             storagePath,
             bytes,
             fileOptions: FileOptions(
+              // Nombre único por subida: el archivo nunca cambia, así el navegador
+              // lo guarda un año y no lo vuelve a bajar (menos tráfico de Supabase).
+              cacheControl: '31536000',
               contentType: fmt.contentType,
               upsert: true,
             ),

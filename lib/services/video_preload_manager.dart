@@ -22,7 +22,9 @@ class VideoPreloadManager {
   static final int _maxCache = kIsWeb ? 6 : 3;
 
   /// Cuántos videos pre-cargar adelante (1 en el celular, 2 en web).
-  int _preloadAhead = kIsWeb ? 2 : 1;
+  // 1 adelante también en la web (antes 2): cada video precargado es tráfico
+  // de Supabase aunque nadie lo mire (30/11/2026).
+  int _preloadAhead = 1;
 
   /// Ajustar la agresividad de pre-carga según el tipo de conexión.
   /// Llamar desde el feed cuando se detecte WiFi/cellular.
