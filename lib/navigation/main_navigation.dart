@@ -1822,9 +1822,7 @@ class _TopNavSalirState extends State<_TopNavSalir> {
     return Semantics(
       button: true,
       label: tr('Cerrar sesión'),
-      child: Tooltip(
-        message: tr('Cerrar sesión'),
-        child: MouseRegion(
+      child: MouseRegion(
           cursor: SystemMouseCursors.click,
           onEnter: (_) => setState(() => _hover = true),
           onExit: (_) => setState(() => _hover = false),
@@ -1862,7 +1860,6 @@ class _TopNavSalirState extends State<_TopNavSalir> {
             ),
           ),
         ),
-      ),
     );
   }
 }
