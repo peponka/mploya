@@ -304,10 +304,17 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
 
   Set<String> _categoriesWithData(List<Map<String, dynamic>> items) {
     final present = <String>{};
-    if (items.any((row) => row['account_type']?.toString() == 'empresa')) {
+    // Al candidato no se le muestran "Empresas" y "Headhunters" como filtros:
+    // parecían los tipos de cuenta y confundían (30/11/2026). Ve todas las
+    // oportunidades juntas en "Para vos" y filtra por área.
+    final tipo = _viewerAccountType?.toLowerCase();
+    final esCandidato = tipo != 'empresa' && tipo != 'headhunter';
+    if (!esCandidato &&
+        items.any((row) => row['account_type']?.toString() == 'empresa')) {
       present.add('empresas');
     }
-    if (items.any((row) => row['account_type']?.toString() == 'headhunter')) {
+    if (!esCandidato &&
+        items.any((row) => row['account_type']?.toString() == 'headhunter')) {
       present.add('headhunter');
     }
     for (final entry in _categoryKeywords.entries) {
