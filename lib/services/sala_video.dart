@@ -140,6 +140,15 @@ class SalaVideo extends ChangeNotifier {
         await soloVideo.addTrack(t);
       }
       miVideo.srcObject = soloVideo;
+      // En el celular (app), WebRTC manda el audio al auricular de llamada,
+      // muy bajito si el teléfono no está en la oreja: se pasa al altavoz.
+      if (!kIsWeb) {
+        try {
+          await Helper.setSpeakerphoneOn(true);
+        } catch (e) {
+          debugPrint('sala · altavoz: $e');
+        }
+      }
     } catch (e) {
       debugPrint('sala · cámara/micrófono: $e');
       estado = EstadoSala.error;

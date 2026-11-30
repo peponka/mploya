@@ -819,12 +819,20 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
           if (match != null) ...[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              // El verde queda para un match alto. Con 0% no se muestra un
+              // "0%" festivo: se dice que no hay coincidencias.
               decoration: BoxDecoration(
-                color: const Color(0xFF7FE0B6),
+                color: match >= 60
+                    ? const Color(0xFF7FE0B6)
+                    : match >= 30
+                        ? const Color(0xFFFFD66B)
+                        : const Color(0xE6FFFFFF),
                 borderRadius: BorderRadius.circular(MpTokens.radiusPill),
               ),
               child: Text(
-                '✦ ${tr('{1}% match con tu vacante', {'1': match})}',
+                match == 0
+                    ? tr('Sin coincidencias con tu vacante')
+                    : '✦ ${tr('{1}% match con tu vacante', {'1': match})}',
                 style: MpTokens.micro.copyWith(
                   color: MpTokens.ink,
                   fontSize: 11.5,

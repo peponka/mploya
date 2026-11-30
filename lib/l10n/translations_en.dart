@@ -2667,6 +2667,7 @@ const Map<String, String> translationsEn = {
   'Sin candidatos todavía': 'No candidates yet',
   'Sin cliente': 'No client',
   'Sin clientes todavía': 'No clients yet',
+  'Sin coincidencias con tu vacante': 'No overlap with your job',
   'Sin conexión a internet': 'No internet connection',
   'Sin conexión a internet. Revisá tu red.': 'No internet connection. Check your network.',
   'Sin contrataciones registradas en los últimos 6 meses.': 'No hires in the last 6 months.',

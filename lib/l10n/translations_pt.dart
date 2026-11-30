@@ -2667,6 +2667,7 @@ const Map<String, String> translationsPt = {
   'Sin candidatos todavía': 'Ainda sem candidatos',
   'Sin cliente': 'Sem cliente',
   'Sin clientes todavía': 'Ainda sem clientes',
+  'Sin coincidencias con tu vacante': 'Sem coincidências com sua vaga',
   'Sin conexión a internet': 'Sem conexão com a internet',
   'Sin conexión a internet. Revisá tu red.': 'Sem conexão com a internet. Verifique sua rede.',
   'Sin contrataciones registradas en los últimos 6 meses.': 'Nenhuma contratação nos últimos 6 meses.',
