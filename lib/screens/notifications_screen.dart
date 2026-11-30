@@ -1,3 +1,4 @@
+import '../services/sala_video.dart';
 import 'dart:math';
 import '../utils/user_columns.dart';
 import '../utils/headhunter_candidate_privacy.dart';
@@ -182,7 +183,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     _markAsRead(n);
     final data = n['data'];
     final url = data is Map ? data['meeting_url']?.toString() ?? '' : '';
-    final sala = Uri.tryParse(url)?.pathSegments.lastOrNull ?? '';
+    final sala = salaDeLink(url) ?? '';
     if (sala.isEmpty) {
       showCupertinoDialog<void>(
         context: context,

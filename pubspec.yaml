@@ -89,6 +89,8 @@ dependencies:
   # Botones de Flutter encima del mapa (iframe) en la web: sin esto el
   # iframe se queda con los toques.
   pointer_interceptor: ^0.10.1
+  # Videollamada propia (30/11/2026): video directo entre participantes.
+  flutter_webrtc: ^1.6.3
   webview_flutter_wkwebview: ^3.26.0
 
   # Video calls

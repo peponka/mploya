@@ -1,3 +1,4 @@
+import '../../services/sala_video.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../services/my_profile_service.dart';
@@ -101,7 +102,8 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
   Future<void> _unirse(String url, {String otro = ''}) async {
     final uri = Uri.tryParse(url);
     if (uri == null) return;
-    if (uri.host == 'meet.jit.si' && uri.pathSegments.isNotEmpty) {
+    final sala = salaDeLink(url);
+    if (sala != null && (uri.host == 'meet.jit.si' || uri.host == 'app.mploya.ai')) {
       var yo = '';
       try {
         final p = await loadMyProfile();
@@ -112,7 +114,8 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
       await Navigator.of(context).push(
         CupertinoPageRoute(
           builder: (_) => VideollamadaScreen(
-            channelName: uri.pathSegments.last,
+            channelName: sala,
+            linkInvitado: url.contains('?sala=') ? url : null,
             displayName: yo,
             otherName: otro.isEmpty ? tr('el candidato') : otro,
           ),

@@ -1,3 +1,4 @@
+import 'screens/invitado_sala_screen.dart';
 import 'package:flutter/foundation.dart'
     show kDebugMode, kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'dart:ui' show PlatformDispatcher;
@@ -249,6 +250,11 @@ class MployaApp extends StatelessWidget {
   const MployaApp({super.key});
 
   Widget _resolveInitialScreen() {
+    // Link de invitado a una videollamada (30/11/2026): entra sin cuenta.
+    final sala = kIsWeb ? Uri.base.queryParameters['sala'] : null;
+    if (sala != null && sala.isNotEmpty) {
+      return InvitadoSalaScreen(sala: sala);
+    }
     if (kIsWeb && Uri.base.path == '/debug-candidate-profile') {
       return const ProfileScreen();
     }

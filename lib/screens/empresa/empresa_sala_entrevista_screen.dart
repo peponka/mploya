@@ -1,3 +1,4 @@
+import '../../services/sala_video.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -18,8 +19,7 @@ import '../../l10n/tr.dart';
 /// empresa y el candidato llegan a la MISMA sala sin necesidad de un servicio
 /// de reuniones aparte. Es el mismo dominio que ya usa el fallback web de
 /// [VideollamadaScreen].
-String salaDeEntrevista(String interviewId) =>
-    'https://meet.jit.si/mploya-entrevista-$interviewId';
+String salaDeEntrevista(String interviewId) => linkDeSala(nuevaSala());
 
 /// Guarda el link de la sala en `scheduled_interviews.meeting_url`.
 ///
@@ -165,10 +165,7 @@ class _EmpresaSalaEntrevistaScreenState
     if (widget.previewMode) return;
     // La MISMA sala del link que recibió el candidato. Antes se armaba otra
     // con el id de la entrevista y cada uno entraba a una sala distinta.
-    final segmentos = Uri.tryParse(_meetingUrl ?? '')?.pathSegments ?? const [];
-    final sala = segmentos.isNotEmpty
-        ? segmentos.last
-        : 'mploya-entrevista-${_e.id}';
+    final sala = salaDeLink(_meetingUrl) ?? 'mploya-entrevista-${_e.id}';
     var nombre = widget.nombreEmpresa;
     if (nombre == 'Empresa') {
       try {
@@ -184,6 +181,8 @@ class _EmpresaSalaEntrevistaScreenState
           channelName: sala,
           displayName: nombre,
           otherName: _e.candidato,
+          // Solo las salas nuevas (?sala=…) admiten invitados por link.
+          linkInvitado: (_meetingUrl ?? '').contains('?sala=') ? _meetingUrl : null,
         ),
       ),
     );
@@ -551,7 +550,7 @@ class _EmpresaSalaEntrevistaScreenState
                     Text(
                       _meetingUrl == null
                           ? tr('Creá la sala y el candidato la va a ver en su agenda.')
-                          : tr('La misma sala para vos y para el candidato.'),
+                          : tr('Con este link tus compañeros entran a la entrevista sin crear cuenta.'),
                       style: MpTokens.micro.copyWith(color: s.textSecondary),
                     ),
                   ],

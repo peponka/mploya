@@ -1,3 +1,5 @@
+import '../services/my_profile_service.dart';
+import '../services/sala_video.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -136,17 +138,28 @@ class _EntrevistaSheetState extends State<_EntrevistaSheet> {
     if (mounted) setState(() => _guardando = false);
   }
 
-  void _entrar() {
+  Future<void> _entrar() async {
     final url = _fila?['meeting_url']?.toString() ?? '';
-    final sala = Uri.tryParse(url)?.pathSegments.lastOrNull ?? '';
+    final sala = salaDeLink(url) ?? '';
     if (sala.isEmpty) return;
+    // Si el nombre todavía no estaba cargado, se busca acá: si no, en la
+    // llamada aparecía "Candidato" en vez del nombre real.
+    var nombre = widget.miNombre;
+    if (nombre.isEmpty || nombre == tr('Candidato')) {
+      try {
+        final p = await loadMyProfile();
+        final n = (p?['name'] ?? '').toString().trim();
+        if (n.isNotEmpty) nombre = n;
+      } catch (_) {}
+    }
+    if (!mounted) return;
     final nav = Navigator.of(context);
     nav.pop();
     nav.push(
       CupertinoPageRoute(
         builder: (_) => VideollamadaScreen(
           channelName: sala,
-          displayName: widget.miNombre,
+          displayName: nombre,
           otherName: widget.nombreEmpresa,
         ),
       ),

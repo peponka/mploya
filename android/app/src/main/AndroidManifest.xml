@@ -7,6 +7,7 @@
     <!-- Permisos de cámara y audio -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <!-- Permisos de notificaciones (Android 13+ / API 33) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

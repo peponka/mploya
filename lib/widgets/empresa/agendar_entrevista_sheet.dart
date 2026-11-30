@@ -1,3 +1,4 @@
+import '../../services/sala_video.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -149,8 +150,9 @@ class _AgendarSheetState extends State<_AgendarSheet> {
     final d = _cuando;
     final fecha = '${d.year}-${_dosDigitos(d.month)}-${_dosDigitos(d.day)}';
     final hora = '${_dosDigitos(d.hour)}:${_dosDigitos(d.minute)}:00';
-    final sala =
-        'mploya-entrevista-${(widget.applicationId ?? widget.candidatoId).substring(0, 8)}-${d.millisecondsSinceEpoch ~/ 60000}';
+    // Sala propia de Mploya (30/11/2026), con nombre al azar: el mismo link
+    // sirve para invitar compañeros de la empresa.
+    final sala = nuevaSala();
     final nota = _nota.text.trim();
 
     try {
@@ -174,7 +176,7 @@ class _AgendarSheetState extends State<_AgendarSheet> {
           // Momento exacto (con zona horaria): lo usa el recordatorio.
           'scheduled_at': d.toUtc().toIso8601String(),
           'duration_minutes': _duracion,
-          'meeting_url': 'https://meet.jit.si/$sala',
+          'meeting_url': linkDeSala(sala),
           // Queda esperando que el candidato confirme (063).
           'status': 'pending',
           if (nota.isNotEmpty) 'notes': nota,
