@@ -602,8 +602,8 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 )
               : mostrarAgendarEntrevista(
                   context,
-                  candidatoId: _otherId,
-                  nombreCandidato: widget.otherUser.name,
+                  candidatoId: u.id,
+                  nombreCandidato: u.name,
                 ),
         ),
       ];
