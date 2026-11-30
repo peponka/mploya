@@ -94,7 +94,7 @@ class _VideollamadaScreenState extends State<VideollamadaScreen> {
             children: [
               Text(tr('Mandáselo a tus compañeros. Entran desde el navegador, ponen su nombre y listo, sin crear cuenta.')),
               const SizedBox(height: 10),
-              SelectableText(link, style: const TextStyle(fontSize: 12.5)),
+              Text(link, style: const TextStyle(fontSize: 12.5)),
               const SizedBox(height: 8),
               Text(
                 tr('Hasta {1} personas en total. El link deja de funcionar cuando la entrevista termina o se cancela.',
