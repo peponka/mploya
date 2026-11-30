@@ -170,7 +170,7 @@ Future<MensajesData> loadEmpresaConversaciones() async {
           ),
           tipo: (perfil?['account_type']?.toString() ?? '').toLowerCase(),
           ultimoMensaje: fila['text']?.toString() ?? '',
-          fecha: DateTime.tryParse(fila['created_at']?.toString() ?? ''),
+          fecha: DateTime.tryParse(fila['created_at']?.toString() ?? '')?.toLocal(),
           sinLeer: sinLeer[otro] ?? 0,
           ultimoEsMio: fila['sender_id']?.toString() == uid,
         ),

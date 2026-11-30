@@ -118,7 +118,7 @@ Future<ActividadData> loadEmpresaActividad() async {
                 ? fila['body'].toString()
                 : null,
             tipo: _clasificar(fila['type']?.toString() ?? ''),
-            fecha: DateTime.tryParse(fila['created_at']?.toString() ?? ''),
+            fecha: DateTime.tryParse(fila['created_at']?.toString() ?? '')?.toLocal(),
             leida: fila['is_read'] == true,
           ),
       ],
