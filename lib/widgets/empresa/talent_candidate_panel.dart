@@ -1,3 +1,4 @@
+import 'agendar_entrevista_sheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,7 +8,6 @@ import '../../models/models.dart';
 import '../../screens/chat_inmail_screen.dart';
 import '../../screens/empresa/empresa_candidato_perfil_screen.dart';
 import '../../services/interes_service.dart';
-import '../../screens/scheduling_screen.dart';
 import '../../theme/mploya_tokens.dart';
 import '../ds/mploya_ds.dart';
 import '../ds/mp_desk.dart';
@@ -400,8 +400,11 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                     icon: CupertinoIcons.calendar,
                     variant: MpButtonVariant.outline,
                     expand: true,
-                    onPressed: () =>
-                        _push(const SchedulingScreen(isCompany: true)),
+                    onPressed: () => mostrarAgendarEntrevista(
+                      context,
+                      candidatoId: c.id,
+                      nombreCandidato: c.name,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),

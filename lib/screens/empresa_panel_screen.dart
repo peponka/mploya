@@ -1,3 +1,4 @@
+import 'empresa/empresa_entrevistas_screen.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
@@ -17,7 +18,6 @@ import 'ats_dashboard_screen.dart';
 import 'explore_screen.dart';
 import 'messaging_screen.dart';
 import 'nueva_vacante_screen.dart';
-import 'scheduling_screen.dart';
 import 'vacantes_screen.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
@@ -408,7 +408,7 @@ class _EmpresaPanelScreenState extends State<EmpresaPanelScreen> {
         value: '$_entrevistas',
         label: 'Entrevistas esta semana',
         cta: 'Ver agenda',
-        onTap: () => _push(const SchedulingScreen(isCompany: true)),
+        onTap: () => _push(const EmpresaEntrevistasScreen()),
       ),
       _DashboardKpi(
         icon: CupertinoIcons.checkmark_circle_fill,
@@ -929,7 +929,7 @@ class _EmpresaPanelScreenState extends State<EmpresaPanelScreen> {
         icon: CupertinoIcons.calendar,
         label: 'Agenda de entrevistas',
         color: NexTheme.brandOrange,
-        onTap: () => _push(const SchedulingScreen(isCompany: true)),
+        onTap: () => _push(const EmpresaEntrevistasScreen()),
       ),
       _QuickAction(
         icon: CupertinoIcons.chart_bar_fill,

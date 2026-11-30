@@ -1,3 +1,4 @@
+import 'empresa/empresa_entrevistas_screen.dart';
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import '../widgets/ds/mp_nav.dart';
@@ -17,7 +18,6 @@ import 'interview_prep_screen.dart';
 import 'pitch_challenge_screen.dart';
 import 'referral_screen.dart';
 import 'resume_builder_screen.dart';
-import 'scheduling_screen.dart';
 import 'ats_dashboard_screen.dart';
 import 'onboarding_pitch_screen.dart';
 import 'settings_screen.dart';
@@ -240,7 +240,7 @@ class MisHerramientasScreen extends StatelessWidget {
               icon: CupertinoIcons.calendar,
               color: const Color(0xFFD97706),
               title: tr('Agenda de entrevistas'),
-              onTap: () => _push(context, const SchedulingScreen(isCompany: true)),
+              onTap: () => _push(context, const EmpresaEntrevistasScreen()),
             ),
           ],
         ),

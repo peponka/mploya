@@ -53,7 +53,14 @@ class _SchedulingScreenState extends State<SchedulingScreen> {
                     const SizedBox(width: 14),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${iv.date}  ${iv.time.substring(0, 5)}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1C1C1E))),
-                      Text('${iv.duration} min · ${iv.status}', style: const TextStyle(fontSize: 13, color: Color(0xFF8E8E93))),
+                      Text('${iv.duration} min · ${switch (iv.status) {
+                        'confirmed' => tr('Confirmada'),
+                        'pending' => tr('Esperando respuesta'),
+                        'reschedule_requested' => tr('Pidió otro horario'),
+                        'cancelled' => tr('Cancelada'),
+                        'completed' => tr('Realizada'),
+                        _ => iv.status,
+                      }}', style: const TextStyle(fontSize: 13, color: Color(0xFF8E8E93))),
                     ])),
                     if (iv.status != 'cancelled')
                       CupertinoButton(padding: EdgeInsets.zero, minimumSize: Size.zero,

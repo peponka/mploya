@@ -1,3 +1,4 @@
+import '../widgets/empresa/agendar_entrevista_sheet.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../widgets/ds/adaptive_sheet.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -15,7 +16,6 @@ import 'ats_dashboard_screen.dart';
 import 'chat_inmail_screen.dart';
 import 'nueva_vacante_screen.dart';
 import 'profile_screen.dart';
-import 'scheduling_screen.dart';
 
 class CompanyTalentFeedScreen extends ConsumerStatefulWidget {
   const CompanyTalentFeedScreen({super.key});
@@ -624,11 +624,10 @@ class _CompanyTalentFeedScreenState
                     _sidebarButton(
                       label: 'Entrevista',
                       filled: false,
-                      onTap: () => Navigator.of(context).push(
-                        CupertinoPageRoute(
-                          builder: (_) =>
-                              const SchedulingScreen(isCompany: true),
-                        ),
+                      onTap: () => mostrarAgendarEntrevista(
+                        context,
+                        candidatoId: candidate.id,
+                        nombreCandidato: candidate.name,
                       ),
                     ),
                     _sidebarButton(

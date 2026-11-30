@@ -1,3 +1,4 @@
+import 'agendar_entrevista_sheet.dart';
 import '../../services/interes_service.dart';
 import 'dart:async';
 
@@ -10,7 +11,6 @@ import '../../models/models.dart';
 import '../../navigation/main_navigation.dart';
 import '../../screens/chat_inmail_screen.dart';
 import '../../screens/empresa/empresa_candidato_perfil_screen.dart';
-import '../../screens/scheduling_screen.dart';
 import '../../services/video_preload_manager.dart';
 import '../ds/mploya_ds.dart';
 import '../reel_card_video.dart';
@@ -400,10 +400,10 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
         ),
       );
 
-  Future<void> _openScheduling() => Navigator.of(context).push(
-        CupertinoPageRoute(
-          builder: (_) => const SchedulingScreen(isCompany: true),
-        ),
+  Future<void> _openScheduling() => mostrarAgendarEntrevista(
+        context,
+        candidatoId: widget.candidate.id,
+        nombreCandidato: widget.candidate.name,
       );
 
   /// "Interesado" registra el interés y le avisa al candidato (29/11/2026).

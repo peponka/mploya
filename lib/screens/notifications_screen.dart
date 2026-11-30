@@ -23,7 +23,6 @@ import 'profile_screen.dart';
 import 'ats_dashboard_screen.dart';
 import 'interview_flow_screen.dart';
 import 'headhunter/headhunter_interview_flow_screen.dart';
-import 'scheduling_screen.dart';
 import 'videollamada_screen.dart';
 import 'empresa/empresa_entrevistas_screen.dart';
 import '../widgets/entrevista_candidato_sheet.dart';
@@ -2768,11 +2767,11 @@ class _CompanyAlertsWebState extends State<_CompanyAlertsWeb> {
                 SizedBox(
                   width: double.infinity,
                   child: WebButton(
-                    icon: CupertinoIcons.add,
-                    label: tr('Agregar entrevista'),
+                    icon: CupertinoIcons.calendar,
+                    label: tr('Ver agenda de entrevistas'),
                     onTap: () => Navigator.of(context).push(
                       CupertinoPageRoute(
-                        builder: (_) => const SchedulingScreen(isCompany: true),
+                        builder: (_) => const EmpresaEntrevistasScreen(),
                       ),
                     ),
                   ),

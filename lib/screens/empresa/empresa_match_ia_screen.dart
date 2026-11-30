@@ -1,9 +1,9 @@
+import '../../widgets/empresa/agendar_entrevista_sheet.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../../models/models.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../chat_inmail_screen.dart';
-import '../scheduling_screen.dart';
 import 'empresa_candidato_data.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_match_ia_data.dart';
@@ -134,10 +134,11 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
   }
 
   void _agendar() {
-    Navigator.of(context).push(
-      CupertinoPageRoute(
-        builder: (_) => const SchedulingScreen(isCompany: true),
-      ),
+    mostrarAgendarEntrevista(
+      context,
+      candidatoId: widget.candidatoId,
+      nombreCandidato: tr('el candidato'),
+      jobId: widget.jobId,
     );
   }
 

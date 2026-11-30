@@ -1,3 +1,4 @@
+import '../widgets/empresa/agendar_entrevista_sheet.dart';
 import '../utils/headhunter_paywall.dart';
 import 'dart:ui';
 import '../utils/user_columns.dart';
@@ -27,7 +28,6 @@ import '../utils/headhunter_candidate_privacy.dart';
 import 'videollamada_screen.dart';
 import 'headhunter/headhunter_interviews_screen.dart';
 import 'profile_screen.dart';
-import 'scheduling_screen.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
 import '../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
@@ -594,13 +594,17 @@ class _MessagingScreenState extends State<MessagingScreen> {
           etiqueta: _viewerAccountType == 'headhunter'
               ? tr('Ver entrevistas')
               : tr('Agendar entrevista'),
-          onTap: () => Navigator.of(context).push(
-            CupertinoPageRoute(
-              builder: (_) => _viewerAccountType == 'headhunter'
-                  ? const HeadhunterInterviewsScreen()
-                  : const SchedulingScreen(isCompany: true),
-            ),
-          ),
+          onTap: () => _viewerAccountType == 'headhunter'
+              ? Navigator.of(context).push(
+                  CupertinoPageRoute(
+                    builder: (_) => const HeadhunterInterviewsScreen(),
+                  ),
+                )
+              : mostrarAgendarEntrevista(
+                  context,
+                  candidatoId: _otherId,
+                  nombreCandidato: widget.otherUser.name,
+                ),
         ),
       ];
 

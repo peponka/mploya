@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -25,17 +27,46 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 const int kMaxParticipantes = 5;
 
-const Map<String, dynamic> _iceServers = {
-  'iceServers': [
-    {
-      'urls': [
-        'stun:stun.l.google.com:19302',
-        'stun:stun1.l.google.com:19302',
-      ],
-    },
-  ],
-  'sdpSemantics': 'unified-plan',
-};
+// Relé TURN gratis de Open Relay (Metered): 20 GB por mes. Se usa solo
+// cuando la conexión directa no pasa (firewalls, algunos datos móviles).
+// Con estos dos valores vacíos la llamada funciona igual, sin relé.
+const String _meteredApp = '';
+const String _meteredKey = '';
+
+const List<Map<String, dynamic>> _stun = [
+  {
+    'urls': [
+      'stun:stun.l.google.com:19302',
+      'stun:stun1.l.google.com:19302',
+    ],
+  },
+];
+
+List<Map<String, dynamic>>? _turnCache;
+
+/// STUN siempre; TURN si está configurado. Las credenciales del relé se piden
+/// una vez por sesión; si falla, se sigue solo con STUN.
+Future<Map<String, dynamic>> _iceServers() async {
+  if (_meteredApp.isNotEmpty && _meteredKey.isNotEmpty && _turnCache == null) {
+    try {
+      final r = await http
+          .get(Uri.parse(
+              'https://$_meteredApp.metered.live/api/v1/turn/credentials?apiKey=$_meteredKey'))
+          .timeout(const Duration(seconds: 5));
+      if (r.statusCode == 200) {
+        _turnCache = (jsonDecode(r.body) as List)
+            .map((e) => Map<String, dynamic>.from(e as Map))
+            .toList();
+      }
+    } catch (e) {
+      debugPrint('sala · relé: $e');
+    }
+  }
+  return {
+    'iceServers': [..._stun, ...?_turnCache],
+    'sdpSemantics': 'unified-plan',
+  };
+}
 
 /// Sala nueva para una entrevista: 32 caracteres al azar, imposible de
 /// adivinar. Es también lo que lleva el link de invitado.
@@ -204,7 +235,7 @@ class SalaVideo extends ChangeNotifier {
     final p = Participante(id, nombre);
     participantes[id] = p;
     await p.renderer.initialize();
-    final pc = await createPeerConnection(_iceServers);
+    final pc = await createPeerConnection(await _iceServers());
     p.pc = pc;
     for (final t in _local?.getTracks() ?? const <MediaStreamTrack>[]) {
       await pc.addTrack(t, _local!);

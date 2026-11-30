@@ -1,3 +1,4 @@
+import 'empresa/agendar_entrevista_sheet.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -8,7 +9,6 @@ import '../navigation/main_navigation.dart';
 import '../screens/ats_dashboard_screen.dart';
 import '../screens/chat_inmail_screen.dart';
 import '../screens/profile_screen.dart';
-import '../screens/scheduling_screen.dart';
 import '../services/video_preload_manager.dart';
 import '../theme/app_theme.dart';
 import 'reel_card_video.dart';
@@ -241,10 +241,10 @@ class _CandidateTalentReelCardState extends State<CandidateTalentReelCard>
   }
 
   Future<void> _openScheduling() async {
-    await Navigator.of(context).push(
-      CupertinoPageRoute(
-        builder: (_) => const SchedulingScreen(isCompany: true),
-      ),
+    await mostrarAgendarEntrevista(
+      context,
+      candidatoId: widget.candidate.id,
+      nombreCandidato: widget.candidate.name,
     );
   }
 
