@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
-import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -20,53 +18,42 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 //     otro. Más que eso se vuelve pesado para celulares y conexiones lentas.
 //   · Para no chocar, de cada par llama el que tiene el id más chico.
 //
-// Límite conocido: sin un relé TURN, algunas redes muy cerradas (firewalls de
-// oficina, algunos datos móviles) no permiten la conexión directa. Si pasa,
-// se agrega un TURN gratis en [_iceServers].
+// Para redes muy cerradas (firewalls de oficina, algunos datos móviles) hay
+// un relé TURN gratis configurado en [_configIce].
 // ─────────────────────────────────────────────────────────────────────────────
 
 const int kMaxParticipantes = 5;
 
-// Relé TURN gratis de Open Relay (Metered): 20 GB por mes. Se usa solo
-// cuando la conexión directa no pasa (firewalls, algunos datos móviles).
-// Con estos dos valores vacíos la llamada funciona igual, sin relé.
-const String _meteredApp = '';
-const String _meteredKey = '';
+// Relé TURN de Metered (plan gratis de 20 GB por mes, sin excedentes: si se
+// llega al tope, el relé se apaga hasta el mes siguiente y no se cobra nada).
+// Se usa solo cuando la conexión directa no pasa (firewalls, algunos datos
+// móviles). Estas credenciales quedan dentro de la app, como en cualquier app
+// con relé: si alguien las usara, a lo sumo gasta la cuota del mes; en ese
+// caso se generan otras en dashboard.metered.ca (app "mploya").
+const String _turnUsuario = 'f06dfd6d4ddaf9aab309ea66';
+const String _turnClave = 'nLSFaZzihOfsxcUE';
 
-const List<Map<String, dynamic>> _stun = [
-  {
-    'urls': [
-      'stun:stun.l.google.com:19302',
-      'stun:stun1.l.google.com:19302',
-    ],
-  },
-];
-
-List<Map<String, dynamic>>? _turnCache;
-
-/// STUN siempre; TURN si está configurado. Las credenciales del relé se piden
-/// una vez por sesión; si falla, se sigue solo con STUN.
-Future<Map<String, dynamic>> _iceServers() async {
-  if (_meteredApp.isNotEmpty && _meteredKey.isNotEmpty && _turnCache == null) {
-    try {
-      final r = await http
-          .get(Uri.parse(
-              'https://$_meteredApp.metered.live/api/v1/turn/credentials?apiKey=$_meteredKey'))
-          .timeout(const Duration(seconds: 5));
-      if (r.statusCode == 200) {
-        _turnCache = (jsonDecode(r.body) as List)
-            .map((e) => Map<String, dynamic>.from(e as Map))
-            .toList();
-      }
-    } catch (e) {
-      debugPrint('sala · relé: $e');
-    }
-  }
-  return {
-    'iceServers': [..._stun, ...?_turnCache],
-    'sdpSemantics': 'unified-plan',
-  };
-}
+const Map<String, dynamic> _configIce = {
+  'iceServers': [
+    {
+      'urls': [
+        'stun:stun.l.google.com:19302',
+        'stun:stun.relay.metered.ca:80',
+      ],
+    },
+    {
+      'urls': [
+        'turn:global.relay.metered.ca:80',
+        'turn:global.relay.metered.ca:80?transport=tcp',
+        'turn:global.relay.metered.ca:443',
+        'turns:global.relay.metered.ca:443?transport=tcp',
+      ],
+      'username': _turnUsuario,
+      'credential': _turnClave,
+    },
+  ],
+  'sdpSemantics': 'unified-plan',
+};
 
 /// Sala nueva para una entrevista: 32 caracteres al azar, imposible de
 /// adivinar. Es también lo que lleva el link de invitado.
@@ -235,7 +222,7 @@ class SalaVideo extends ChangeNotifier {
     final p = Participante(id, nombre);
     participantes[id] = p;
     await p.renderer.initialize();
-    final pc = await createPeerConnection(await _iceServers());
+    final pc = await createPeerConnection(_configIce);
     p.pc = pc;
     for (final t in _local?.getTracks() ?? const <MediaStreamTrack>[]) {
       await pc.addTrack(t, _local!);
