@@ -254,25 +254,48 @@ class SalaVideo extends ChangeNotifier {
     pc.onConnectionState = (s) {
       p.conectado = s == RTCPeerConnectionState.RTCPeerConnectionStateConnected;
       notifyListeners();
-      // Si la conexión se cae, quien llamó vuelve a llamar (una vez cada 3 s
-      // mientras la otra persona siga en la sala).
-      if (s == RTCPeerConnectionState.RTCPeerConnectionStateFailed &&
-          miId.compareTo(id) < 0) {
-        Future.delayed(const Duration(seconds: 3), () => _reintentar(id));
+      // Si la conexión se cae (por ejemplo, el celular pasa de datos a WiFi),
+      // se reconecta rápido: "Failed" tarda ~30 s en llegar, así que también
+      // se actúa si sigue "Disconnected" 4 s. Llama de nuevo quien había
+      // llamado; el otro le pide que lo haga.
+      final caida =
+          s == RTCPeerConnectionState.RTCPeerConnectionStateFailed ||
+              s == RTCPeerConnectionState.RTCPeerConnectionStateDisconnected;
+      if (caida) {
+        final espera = s == RTCPeerConnectionState.RTCPeerConnectionStateFailed
+            ? 1
+            : 4;
+        Future.delayed(Duration(seconds: espera), () {
+          if (_cerrada || participantes[id] != p || p.conectado) return;
+          if (miId.compareTo(id) < 0) {
+            _reintentar(id);
+          } else {
+            _enviar(id, {'tipo': 'reconectar'});
+          }
+        });
       }
     };
     return p;
   }
 
+  /// Personas con una reconexión en curso, para no abrir dos a la vez.
+  final Set<String> _reintentando = {};
+
   Future<void> _reintentar(String id) async {
-    if (_cerrada) return;
+    if (_cerrada || _reintentando.contains(id)) return;
     final viejo = participantes[id];
     if (viejo == null || viejo.conectado) return;
-    final nombre = viejo.nombre;
-    await _quitar(id);
-    final p = await _crear(id, nombre);
-    await _llamar(p);
-    notifyListeners();
+    _reintentando.add(id);
+    try {
+      final nombre = viejo.nombre;
+      await _quitar(id);
+      final p = await _crear(id, nombre);
+      await _llamar(p);
+      notifyListeners();
+    } finally {
+      // Se libera después de un rato, para dar tiempo a que conecte.
+      Future.delayed(const Duration(seconds: 6), () => _reintentando.remove(id));
+    }
   }
 
   Future<void> _llamar(Participante p) async {
@@ -313,6 +336,9 @@ class SalaVideo extends ChangeNotifier {
           if (p?.pc == null) return;
           await p!.pc!.setRemoteDescription(RTCSessionDescription(m['sdp'], 'answer'));
           await _vaciarPendientes(p);
+        case 'reconectar':
+          // La otra persona perdió la conexión y pide que la llamen de nuevo.
+          if (miId.compareTo(de) < 0) await _reintentar(de);
         case 'ice':
           final p = participantes[de];
           if (p == null) return;
