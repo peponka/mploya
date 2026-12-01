@@ -32,8 +32,10 @@ Future<(int, List<int>)> pedir(String metodo, String url,
     Map<String, String> headers = const {},
     List<int>? cuerpo}) async {
   final req = await _http.openUrl(metodo, Uri.parse(url));
-  req.headers.set('Authorization', 'Bearer $clave');
+  // Las claves nuevas (sb_secret_…) van sólo en `apikey`; la vieja
+  // service_role (JWT) va en los dos encabezados.
   req.headers.set('apikey', clave);
+  if (!clave.startsWith('sb_')) req.headers.set('Authorization', 'Bearer $clave');
   headers.forEach(req.headers.set);
   if (cuerpo != null) {
     req.contentLength = cuerpo.length;
