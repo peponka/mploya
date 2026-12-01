@@ -949,7 +949,7 @@ class _DesktopShell extends StatelessWidget {
 /// Orden de la barra superior de escritorio: lo que no entra va a "Más".
 List<int> _topNavOrder(String accountType) => switch (accountType) {
       'empresa' => const [7, 0, 6, 1, 5, 3],
-      'headhunter' => const [0, 7, 1, 6, 2, 8, 9],
+      'headhunter' => const [0, 6, 2, 5],
       _ => const [0, 1, 2, 5, 9],
     };
 
