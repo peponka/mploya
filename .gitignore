@@ -65,3 +65,7 @@ google-services.json
 GoogleService-Info.plist
 firebase_options.dart
 supabase/.temp/
+
+# Recompresión de videos (1/12/2026): clave de admin y archivos temporales
+.env.recompress
+videos_tmp/
