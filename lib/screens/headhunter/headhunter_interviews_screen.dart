@@ -193,7 +193,7 @@ class _HeadhunterInterviewsScreenState
     }
     return MpSurface(
       style: MpSurfaceStyle.light,
-      child: CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cpBarraInterna(context, tr('Entrevistas')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
+      child: CupertinoPageScaffold(backgroundColor: cpFondo, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [if (Navigator.of(context).canPop()) cpBarraInterna(context, tr('Entrevistas')), Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: SafeArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -290,7 +290,7 @@ class _HeadhunterInterviewsScreenState
                   Text(
                       _data.error
                           ? tr('Revisá tu conexión y probá de nuevo.')
-                          : tr('Las entrevistas de tus vacantes van a aparecer acá.'),
+                          : tr('Las entrevistas de tus búsquedas van a aparecer acá.'),
                       style: const TextStyle(fontSize: 15, color: cpTexto2)),
                 ],
               ),
@@ -480,7 +480,7 @@ class _HeadhunterInterviewsScreenState
       return _empty(
         CupertinoIcons.calendar_badge_plus,
         tr('Todavía no hay entrevistas'),
-        tr('Las entrevistas de tus vacantes van a aparecer acá.'),
+        tr('Las entrevistas de tus búsquedas van a aparecer acá.'),
       );
     }
     return ListView(

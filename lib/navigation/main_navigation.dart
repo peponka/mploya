@@ -225,9 +225,9 @@ class _MainNavigationState extends State<MainNavigation> {
     // a ser pestañas de Búsquedas.
     if (_accountType == 'headhunter' && (index == 1 || index == 6 || index == 7)) {
       hhTrabajoPestanaNotifier.value = switch (index) {
-        1 => 1,
-        7 => 3,
-        _ => 0,
+        1 => 2, // Clientes
+        7 => 0, // Resumen (el Panel de antes)
+        _ => 1, // Búsquedas
       };
       _onTabTap(6);
       return;
@@ -824,7 +824,7 @@ String _screenSubtitle(String accountType, int currentIndex) {
       return isCompany || isHeadhunter
           ? isCompany
                 ? tr('Mirá los videos de quienes encajan con tu vacante.')
-                : tr('Contenido, video y señales en tiempo real.')
+                : tr('Videos de candidatos, empresas y headhunters.')
           : tr('Descubrí oportunidades en video.');
     case 1:
       return isCompany
@@ -845,7 +845,9 @@ String _screenSubtitle(String accountType, int currentIndex) {
     case 9:
       return tr('Tu presencia profesional.');
     case 5:
-      return tr('Tus conversaciones con candidatos.');
+      return isHeadhunter
+          ? tr('Tus conversaciones con candidatos y empresas.')
+          : tr('Tus conversaciones con candidatos.');
     case 6:
       return isCompany
           ? tr('Tus vacantes publicadas y quiénes se postularon.')
@@ -1127,9 +1129,17 @@ class _DesktopTopNav extends StatelessWidget {
                 const SizedBox(width: 12),
                 const LanguagePill(),
                 const SizedBox(width: 8),
-                accountType == 'headhunter'
-                    ? const BotonCuentaHeadhunter()
-                    : const _TopNavSalir(),
+                if (accountType == 'headhunter') ...[
+                  // Alertas a la vista, con contador (1/12/2026): antes
+                  // quedaban escondidas en el menú de la cuenta.
+                  _TopNavCampana(
+                    count: unreadNotifications,
+                    onTap: () => onTap(3),
+                  ),
+                  const SizedBox(width: 8),
+                  const BotonCuentaHeadhunter(),
+                ] else
+                  const _TopNavSalir(),
               ],
             ),
           ),
@@ -1786,6 +1796,74 @@ class _CrearMenu extends StatelessWidget {
               decoration: TextDecoration.none,
             ),
             child: tarjeta,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Campanita con contador de avisos sin leer (barra de compu del headhunter).
+class _TopNavCampana extends StatelessWidget {
+  const _TopNavCampana({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = MpDesk.of(context);
+    return Semantics(
+      button: true,
+      label: count > 0
+          ? tr('Alertas, {1} sin leer', {'1': count})
+          : tr('Alertas'),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: onTap,
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: d.border),
+                  ),
+                  child: Icon(CupertinoIcons.bell, size: 18, color: d.text),
+                ),
+                if (count > 0)
+                  Positioned(
+                    right: -2,
+                    top: -2,
+                    child: Container(
+                      constraints:
+                          const BoxConstraints(minWidth: 18, minHeight: 18),
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE5484D),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                            color: const Color(0xFFFFFFFF), width: 1.5),
+                      ),
+                      child: Text(
+                        count > 9 ? '9+' : '$count',
+                        style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFFFFFFF)),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

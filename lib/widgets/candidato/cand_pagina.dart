@@ -38,11 +38,15 @@ class CandPaginaCompu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Montada como pestaña (sin pantalla a la que volver), la barra con la X
+    // no tiene sentido y se veía como un encabezado repetido (1/12/2026).
+    final conBarra = onCerrar != null || Navigator.of(context).canPop();
     return CupertinoPageScaffold(
       backgroundColor: fondo,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (conBarra)
           Container(
             height: 68,
             padding: const EdgeInsets.symmetric(horizontal: 40),

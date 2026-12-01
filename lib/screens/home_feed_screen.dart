@@ -393,6 +393,10 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   @override
   Widget build(BuildContext context) {
     final preview = widget.previewData;
+    // Se redibuja cuando termina de cargar quién está mirando: antes, si el
+    // feed se armaba antes, el headhunter veía el panel de candidato
+    // ("Mis postulaciones") y le faltaban sus filtros (1/12/2026).
+    ref.watch(currentUserProvider);
     if (preview == null) {
       ref.listen(feedProvider, (prev, next) {
         if (prev?.items != next.items) {
@@ -993,9 +997,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     final conf = isConfidentialAccountType(perfil?.accountType);
     // El headhunter ve el mismo diseño, con su contenido: no se postula ni
     // se destaca para que lo contraten; publica búsquedas y arma su pool.
-    final hh = ((perfil?.accountType ?? _viewerAccountType) ?? '')
-            .toLowerCase() ==
-        'headhunter';
+    final hh = [perfil?.accountType, _viewerAccountType]
+        .any((t) => (t ?? '').toLowerCase() == 'headhunter');
     final nombre = (perfil?.name ?? '').trim();
     final iniciales = nombre.isEmpty
         ? 'TU'

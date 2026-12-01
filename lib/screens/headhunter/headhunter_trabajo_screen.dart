@@ -12,8 +12,9 @@ import 'headhunter_interviews_screen.dart';
 import 'headhunter_talent_pool_screen.dart';
 import '../empresa/empresa_confidenciales_screen.dart';
 
-/// Pestaña elegida dentro de "Búsquedas": 0 búsquedas, 1 clientes,
-/// 2 entrevistas, 3 resumen. Otras pantallas la usan para llevar directo a
+/// Pestaña elegida dentro de "Búsquedas": 0 resumen, 1 búsquedas,
+/// 2 clientes, 3 entrevistas. El Resumen va primero (1/12/2026): es lo que
+/// orienta — cómo viene todo y qué sigue. Otras pantallas la usan para llevar directo a
 /// Clientes o al Resumen (antes eran secciones aparte de la barra).
 final hhTrabajoPestanaNotifier = ValueNotifier<int>(0);
 
@@ -58,10 +59,10 @@ class _HeadhunterTrabajoScreenState extends State<HeadhunterTrabajoScreen> {
   Widget _pantalla(int i) {
     if (!_abiertas.contains(i)) return const SizedBox.shrink();
     return switch (i) {
-      0 => const HeadhunterBusquedasScreen(),
-      1 => const HeadhunterClientsScreen(),
-      2 => const HeadhunterInterviewsScreen(),
-      _ => const HeadhunterDashboardScreen(),
+      0 => const HeadhunterDashboardScreen(),
+      1 => const HeadhunterBusquedasScreen(),
+      2 => const HeadhunterClientsScreen(),
+      _ => const HeadhunterInterviewsScreen(),
     };
   }
 
@@ -69,10 +70,10 @@ class _HeadhunterTrabajoScreenState extends State<HeadhunterTrabajoScreen> {
   Widget build(BuildContext context) {
     final compu = MpShellScope.isDesktop(context);
     final pestanas = [
+      tr('Resumen'),
       tr('Búsquedas'),
       tr('Clientes'),
       tr('Entrevistas'),
-      tr('Resumen'),
     ];
     final actual = hhTrabajoPestanaNotifier.value;
 

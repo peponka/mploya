@@ -129,8 +129,12 @@ class _EmpresaConfidencialesScreenState
 
   // ── Build ───────────────────────────────────────────────────────────────────
 
+  // Ancho real del lugar donde se dibuja (no el de toda la ventana): montada
+  // como pestaña en "Talento" la columna salía mucho más angosta (1/12/2026).
+  double _ancho = 0;
+
   double _margen(BuildContext context) {
-    final w = MediaQuery.sizeOf(context).width;
+    final w = _ancho > 0 ? _ancho : MediaQuery.sizeOf(context).width;
     return w > 760 + MpTokens.screenPadding * 2
         ? (w - 760) / 2
         : MpTokens.screenPadding;
@@ -144,7 +148,9 @@ class _EmpresaConfidencialesScreenState
         backgroundColor: MpTokens.lightBg,
         child: SafeArea(
           bottom: false,
-          child: _loading
+          child: LayoutBuilder(builder: (context, c) {
+            _ancho = c.maxWidth;
+            return _loading
               ? const Center(child: CupertinoActivityIndicator(radius: 15))
               : CustomScrollView(
                   slivers: [
@@ -162,7 +168,8 @@ class _EmpresaConfidencialesScreenState
                       ),
                     ),
                   ],
-                ),
+                );
+          }),
         ),
       ),
     );
