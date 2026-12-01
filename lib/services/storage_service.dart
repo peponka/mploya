@@ -1,5 +1,9 @@
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'video_shrink/video_shrink.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // StorageService — Singleton para subida de archivos a Supabase Storage.
@@ -27,6 +31,30 @@ class StorageService {
   String? _lastError;
   String? get lastError => _lastError;
 
+  /// Tope propio, por debajo de los 50 MB por archivo de Supabase: así el
+  /// usuario recibe un mensaje claro en vez del error del servidor.
+  static const int _maxVideoBytes = 45 * 1024 * 1024;
+
+  /// Bytes del video listos para subir (1/12/2026): en el celular se achican
+  /// primero; si aun así pasan el tope, devuelve null y deja el motivo en
+  /// [lastError].
+  Future<(Uint8List, ({String ext, String contentType}))?> _prepararVideo(
+      XFile file) async {
+    Uint8List? chico;
+    if (!kIsWeb) chico = await achicarVideo(file.path);
+    final bytes = chico ?? await file.readAsBytes();
+    final fmt = chico != null
+        ? (ext: 'mp4', contentType: 'video/mp4')
+        : _videoFormat(file, bytes);
+    if (bytes.length > _maxVideoBytes) {
+      final mb = (bytes.length / (1024 * 1024)).toStringAsFixed(0);
+      _lastError =
+          'El video pesa $mb MB y el máximo es 45 MB. Grabalo un poco más corto y probá de nuevo.';
+      return null;
+    }
+    return (bytes, fmt);
+  }
+
   // ── Upload principal ───────────────────────────────────────────────────────
 
   /// Sube el Video-Pitch al bucket "videos" en la ruta `pitches/<userId>.mp4`.
@@ -39,13 +67,11 @@ class StorageService {
 
     try {
       // ── 1. Leer como bytes (compatible Web + móvil) ──
-      final bytes = await file.readAsBytes();
+      final listo = await _prepararVideo(file);
+      if (listo == null) return null;
+      final (bytes, fmt) = listo;
 
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      // En Chrome web el package `camera` graba WebM (no MP4); detectar el
-      // formato real para no subir bytes WebM etiquetados como MP4 (eso
-      // congelaba el <video> en el primer frame).
-      final fmt = _videoFormat(file, bytes);
       final storagePath = 'pitches/${userId}_$timestamp.${fmt.ext}';
 
       // ── 2. Subir con upsert para sobrescribir si ya existe ──
@@ -82,9 +108,10 @@ class StorageService {
   Future<String?> uploadMicroPitch(String senderId, String receiverId, XFile file) async {
     _lastError = null;
     try {
-      final bytes = await file.readAsBytes();
+      final listo = await _prepararVideo(file);
+      if (listo == null) return null;
+      final (bytes, fmt) = listo;
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final fmt = _videoFormat(file, bytes); // WebM en Chrome web, MP4 en móvil
       final storagePath = 'nexus/${senderId}_${receiverId}_$timestamp.${fmt.ext}';
 
       await _client.storage.from('videos').uploadBinary(
@@ -144,27 +171,13 @@ class StorageService {
   Future<String?> uploadStoryVideo(String userId, XFile file) async {
     _lastError = null;
     try {
-      final bytes = await file.readAsBytes();
+      // WebM en Chrome web, MP4 en el celular (achicado antes de subir).
+      final listo = await _prepararVideo(file);
+      if (listo == null) return null;
+      final (bytes, fmt) = listo;
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-
-      // Detectar el formato REAL del archivo. En Chrome web el package `camera`
-      // graba con MediaRecorder => los bytes son WebM (VP8/VP9), NO MP4.
-      // Antes se subía SIEMPRE como .mp4 con contentType 'video/mp4': el
-      // navegador recibía bytes WebM etiquetados como MP4 y el <video> se
-      // quedaba en el primer frame (imagen congelada, audio sonando).
-      final mime = (file.mimeType ?? '').toLowerCase();
-      final isWebm = mime.contains('webm') ||
-          file.path.toLowerCase().contains('.webm') ||
-          file.name.toLowerCase().endsWith('.webm') ||
-          // Magic header EBML (1A 45 DF A3) => Matroska / WebM
-          (bytes.length >= 4 &&
-              bytes[0] == 0x1A &&
-              bytes[1] == 0x45 &&
-              bytes[2] == 0xDF &&
-              bytes[3] == 0xA3);
-
-      final ext = isWebm ? 'webm' : 'mp4';
-      final contentType = isWebm ? 'video/webm' : 'video/mp4';
+      final ext = fmt.ext;
+      final contentType = fmt.contentType;
       final storagePath = 'stories/${userId}_$timestamp.$ext';
 
       await _client.storage.from('videos').uploadBinary(
@@ -200,9 +213,10 @@ class StorageService {
   Future<String?> uploadCultureVideo(String userId, XFile file, {required String slot}) async {
     _lastError = null;
     try {
-      final bytes = await file.readAsBytes();
+      final listo = await _prepararVideo(file);
+      if (listo == null) return null;
+      final (bytes, fmt) = listo;
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final fmt = _videoFormat(file, bytes);
       final storagePath = 'culture/${userId}_${slot}_$timestamp.${fmt.ext}';
 
       await _client.storage.from('videos').uploadBinary(
@@ -234,8 +248,9 @@ class StorageService {
   Future<String?> uploadInterviewVideo(String interviewId, String questionId, XFile file) async {
     _lastError = null;
     try {
-      final bytes = await file.readAsBytes();
-      final fmt = _videoFormat(file, bytes);
+      final listo = await _prepararVideo(file);
+      if (listo == null) return null;
+      final (bytes, fmt) = listo;
       final storagePath = 'interviews/${interviewId}_$questionId.${fmt.ext}';
 
       await _client.storage.from('videos').uploadBinary(

@@ -252,6 +252,8 @@ class AuthService {
       );
 
       await _deleteReplacedPitch(previousUrl, videoUrl);
+      final uid = _client.auth.currentUser?.id;
+      if (uid != null) await _limpiarPitchesHuerfanos(uid, videoUrl);
       return null;
     } catch (e) {
       debugPrint('🔴 updatePitchUrl error: $e');
@@ -281,6 +283,29 @@ class AuthService {
       await _client.storage.from('videos').remove([path]);
     } catch (e) {
       debugPrint('No se pudo borrar el pitch anterior ($path): $e');
+    }
+  }
+
+  /// 1/12/2026: además del anterior, borra cualquier otro pitch propio que no
+  /// sea el activo (regrabaciones viejas o subidas que nunca se guardaron).
+  /// Había 30 de estos ocupando 237 MB. Sólo corre después de que el perfil
+  /// ya quedó guardado con el video nuevo, así nunca se borra el que está en
+  /// uso.
+  Future<void> _limpiarPitchesHuerfanos(String uid, String newUrl) async {
+    try {
+      final archivos = await _client.storage.from('videos').list(
+            path: 'pitches',
+            searchOptions: SearchOptions(search: uid, limit: 100),
+          );
+      final huerfanos = archivos
+          .map((f) => 'pitches/${f.name}')
+          .where((p) => p.startsWith('pitches/${uid}_') && !newUrl.contains(p))
+          .toList();
+      if (huerfanos.isNotEmpty) {
+        await _client.storage.from('videos').remove(huerfanos);
+      }
+    } catch (e) {
+      debugPrint('No se pudieron limpiar pitches viejos: $e');
     }
   }
 

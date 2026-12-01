@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'video_shrink/video_shrink.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -162,12 +163,16 @@ class PortfolioService {
       // Leer bytes del XFile directamente — funciona para rutas de disco (móvil)
       // y para blobs en memoria del grabador web (XFile.fromData). Reconstruir un
       // XFile desde el path fallaba en web porque el blob es efímero.
-      final bytes = await file.readAsBytes();
+      // 1/12/2026: en el celular se achica antes de subir (sale MP4).
+      final chico = kIsWeb ? null : await achicarVideo(file.path);
+      final bytes = chico ?? await file.readAsBytes();
 
       // El grabador web produce webm; la cámara/galería móvil produce mp4. Derivamos
       // el tipo para que el contentType y la extensión coincidan con el contenido.
-      final mime = file.mimeType ??
-          ((file.name.toLowerCase().endsWith('.webm')) ? 'video/webm' : 'video/mp4');
+      final mime = chico != null
+          ? 'video/mp4'
+          : file.mimeType ??
+              ((file.name.toLowerCase().endsWith('.webm')) ? 'video/webm' : 'video/mp4');
       final ext = mime.contains('webm') ? 'webm' : 'mp4';
 
       // 3. Upload a Supabase Storage

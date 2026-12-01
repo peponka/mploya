@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../theme/app_theme.dart';
 import '../models/models.dart';
 import '../services/error_handler.dart';
+import '../services/video_shrink/video_shrink.dart';
 import '../services/social_service.dart';
 import 'package:video_player/video_player.dart';
 
@@ -188,7 +189,9 @@ class _VideoReplyScreenState extends State<VideoReplyScreen>
 
       // 1. Upload video to storage
       debugPrint('📤 Step 1: Uploading video...');
-      final bytes = await _recordedFile!.readAsBytes();
+      // 1/12/2026: en el celular se achica antes de subir.
+      final chico = kIsWeb ? null : await achicarVideo(_recordedFile!.path);
+      final bytes = chico ?? await _recordedFile!.readAsBytes();
       final fileName = 'video_replies/${myId}_${DateTime.now().millisecondsSinceEpoch}.mp4';
       await Supabase.instance.client.storage
           .from('videos')
