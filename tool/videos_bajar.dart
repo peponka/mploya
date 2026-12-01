@@ -25,6 +25,17 @@ Future<void> main() async {
       '$proyecto/rest/v1/users?select=video_url&video_url=not.is.null&limit=10000',
       clave: clave) as List;
   final enUso = usuarios.map((u) => '${u['video_url']}').toList();
+  // Videos ocultados por moderación: se guardan en la denuncia por si hay
+  // que restaurarlos, así que tampoco se borran.
+  try {
+    final ocultos = await pedirJson('GET',
+        '$proyecto/rest/v1/user_reports?select=hidden_video_url&hidden_video_url=not.is.null&limit=10000',
+        clave: clave) as List;
+    enUso.addAll(ocultos.map((r) => '${r['hidden_video_url']}'));
+  } catch (e) {
+    stderr.writeln('No pude leer las denuncias ($e). Por seguridad no se borra nada.');
+    enUso.add('pitches/'); // hace que ningún pitch cuente como sin usar
+  }
   bool usado(String ruta) => enUso.any((u) => u.contains(ruta));
   final huerfanos = videos.where((f) => f.$1.startsWith('pitches/') && !usado(f.$1)).toList();
 
