@@ -503,7 +503,7 @@ class _MainNavigationState extends State<MainNavigation> {
                 Navigator.pop(sheetContext);
                 _onTabTap(2);
               },
-              child: Text(tr('Ir a Talent Pool')),
+              child: Text(tr('Ir a Talento')),
             ),
             CupertinoActionSheetAction(
               onPressed: () {
@@ -737,8 +737,8 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
       ),
       _NavItemData(
         index: 2,
-        label: tr('Talent Pool'),
-        shortLabel: tr('Talent Pool'),
+        label: tr('Talento'),
+        shortLabel: tr('Talento'),
         icon: CupertinoIcons.person_3_fill,
         inactiveIcon: CupertinoIcons.person_3,
       ),

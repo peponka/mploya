@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../../widgets/ds/adaptive_sheet.dart';
 
 import '../../services/headhunter_clients_service.dart';
+import 'headhunter_publish_job_screen.dart' show HeadhunterPublishJobScreen;
 import '../../widgets/ds/mploya_ds.dart';
 import '../../l10n/tr.dart';
 import '../../widgets/headhunter/hh_desk_ui.dart';
@@ -291,7 +292,35 @@ class _HeadhunterClientFormScreenState
       if (widget._isEdit) {
         await updateHeadhunterClient(widget.existingClient!['id'].toString(), fields);
       } else {
-        await createHeadhunterClient(fields);
+        final creado = await createHeadhunterClient(fields);
+        if (!mounted) return;
+        // Cliente nuevo: el paso natural es abrirle una búsqueda
+        // (informe del 1/12/2026). Se ofrece, no se obliga.
+        final crearBusqueda = await showCupertinoDialog<bool>(
+          context: context,
+          builder: (ctx) => CupertinoAlertDialog(
+            title: Text(tr('Cliente guardado')),
+            content: Text(tr('¿Querés crear ahora una búsqueda para {1}?',
+                {'1': _companyName.text.trim()})),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(tr('Más tarde')),
+              ),
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(tr('Crear búsqueda')),
+              ),
+            ],
+          ),
+        );
+        if (crearBusqueda == true && mounted) {
+          await Navigator.of(context).push(CupertinoPageRoute<void>(
+            builder: (_) => HeadhunterPublishJobScreen(
+                initialValues: {'client_id': creado['id']}),
+          ));
+        }
       }
       if (!mounted) return;
       Navigator.pop(context, true);

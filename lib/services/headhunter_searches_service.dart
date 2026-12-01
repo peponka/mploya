@@ -37,6 +37,17 @@ Future<List<Map<String, dynamic>>> listHeadhunterSearches({
         .inFilter('job_id', jobIds) as List,
   );
 
+  // Los candidatos que el headhunter suma a cada búsqueda (con IA o a mano)
+  // viven en headhunter_pipeline_candidates. Antes la lista contaba solo
+  // postulaciones y mostraba "0" aunque la búsqueda tuviera candidatos
+  // (informe del 1/12/2026).
+  final pipeline = List<Map<String, dynamic>>.from(
+    await db
+        .from('headhunter_pipeline_candidates')
+        .select('job_id, candidate_id, stage')
+        .inFilter('job_id', jobIds) as List,
+  );
+
   final clientIds = jobs
       .map((j) => j['client_id']?.toString())
       .whereType<String>()
@@ -61,13 +72,23 @@ Future<List<Map<String, dynamic>>> listHeadhunterSearches({
     (appsByJob[jobId] ??= []).add(status);
   }
 
+  final pipeByJob = <String, List<String>>{};
+  for (final p in pipeline) {
+    (pipeByJob[p['job_id'].toString()] ??= [])
+        .add(p['stage']?.toString() ?? 'descubierto');
+  }
+
   return [
     for (final j in jobs)
       () {
         final jobId = j['id'].toString();
         final statuses = appsByJob[jobId] ?? const [];
-        final total = statuses.length;
-        final evaluated = statuses.where((s) => s != 'pending').length;
+        final etapas = pipeByJob[jobId] ?? const [];
+        // Total = postulaciones + candidatos sumados por el headhunter.
+        // Avance = los que ya pasaron de la primera etapa.
+        final total = statuses.length + etapas.length;
+        final evaluated = statuses.where((s) => s != 'pending').length +
+            etapas.where((e) => e != 'descubierto').length;
         final clientId = j['client_id']?.toString();
         return {
           ...j,

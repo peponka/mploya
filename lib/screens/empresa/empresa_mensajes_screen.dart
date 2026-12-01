@@ -1341,7 +1341,7 @@ class _HojaNuevoMensajeState extends State<_HojaNuevoMensaje> {
                                 if (_gente!.isEmpty) ...[
                                   const SizedBox(height: 6),
                                   Text(
-                                    tr('Guardá a alguien desde Inicio o Talent Pool, o tocá Mensaje en su video.'),
+                                    tr('Guardá a alguien desde Inicio o Talento, o tocá Mensaje en su video.'),
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                         fontSize: 13,

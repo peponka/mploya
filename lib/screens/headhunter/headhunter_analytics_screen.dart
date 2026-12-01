@@ -37,7 +37,7 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
 
   static Map<String, String> get _fuentes => {
     'busqueda_activa': tr('Búsqueda activa'),
-    'talent_pool': tr('Talent Pool'),
+    'talent_pool': tr('Talento'),
   };
 
   static const _colores = [
@@ -629,7 +629,7 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
     return MpBanner(
       icon: CupertinoIcons.info,
       title: tr('Qué no se mide todavía'),
-      message: tr('Las colocaciones se agrupan sólo por Búsqueda activa o Talent Pool. No hay exportación a PDF.'),
+      message: tr('Las colocaciones se agrupan sólo por Búsqueda activa o Talento. No hay exportación a PDF.'),
       color: s.textTertiary,
     );
   }

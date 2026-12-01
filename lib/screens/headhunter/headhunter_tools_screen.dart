@@ -101,7 +101,7 @@ class HeadhunterToolsScreen extends StatelessWidget {
                     rows: [
                       MpListRow(
                         leading: const MpIconTile(icon: CupertinoIcons.person_2_fill, color: MpTokens.primary),
-                        title: tr('Talent Pool'),
+                        title: tr('Talento'),
                         subtitle: tr('Talento público disponible'),
                         onTap: () => _push(context, const HeadhunterTalentPoolScreen()),
                       ),
@@ -241,7 +241,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
         ('➕', tr('Publicar búsqueda'), tr('Creá un puesto nuevo'),
             () => _ir(const HeadhunterPublishJobScreen())),
         ('💼', tr('Mis búsquedas'), tr('Lo que publicaste desde tu cuenta'), () => _tab(6)),
-        ('👥', tr('Talent Pool'), tr('Talento público disponible'), () => _tab(2)),
+        ('👥', tr('Talento'), tr('Talento público disponible'), () => _tab(2)),
         ('🔖', tr('Guardados'), tr('Perfiles que marcaste'),
             () => _ir(const SavedProfilesScreen())),
         // Mismo catálogo y mismo cobro que la empresa: la base ya permite al

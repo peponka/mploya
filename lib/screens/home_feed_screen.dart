@@ -116,6 +116,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
 
   static Map<String, String> get _categoryLabels => {
     'todos': tr('Para vos'),
+    'candidatos': tr('Candidatos'),
     'empresas': 'Empresas',
     'headhunter': 'Headhunters',
     'tecnologia': 'Tecnología',
@@ -294,6 +295,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           .where((row) => row['account_type']?.toString() == 'headhunter')
           .toList();
     }
+    if (_selectedCategory == 'candidatos') {
+      return items.where((row) {
+        final t = row['account_type']?.toString() ?? '';
+        return t == 'candidato' || t == 'confidencial' || t == 'stealth';
+      }).toList();
+    }
     final keywords = _categoryKeywords[_selectedCategory] ?? const [];
     return items.where((row) {
       final haystack = _haystackFor(row);
@@ -315,6 +322,15 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     if (!esCandidato &&
         items.any((row) => row['account_type']?.toString() == 'headhunter')) {
       present.add('headhunter');
+    }
+    // El headhunter ve candidatos y empresas mezclados: le damos un filtro
+    // para quedarse solo con candidatos (informe del 1/12/2026).
+    if (tipo == 'headhunter' &&
+        items.any((row) {
+          final t = row['account_type']?.toString() ?? '';
+          return t == 'candidato' || t == 'confidencial' || t == 'stealth';
+        })) {
+      present.add('candidatos');
     }
     for (final entry in _categoryKeywords.entries) {
       final hasMatch = items.any((row) {
@@ -1341,7 +1357,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   Navigator.of(context).push(CupertinoPageRoute<void>(
                       builder: (_) => const HeadhunterBusquedasScreen()));
                 }, borde: false),
-                acceso('👥', const Color(0xFFFFF4D6), tr('Talent Pool'), () {
+                acceso('👥', const Color(0xFFFFF4D6), tr('Talento'), () {
                   Navigator.of(context).push(CupertinoPageRoute<void>(
                       builder: (_) => const HeadhunterTalentPoolScreen()));
                 }),

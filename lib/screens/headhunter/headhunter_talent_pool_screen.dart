@@ -7,6 +7,7 @@ import '../../utils/headhunter_candidate_privacy.dart';
 import '../../utils/user_columns.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../profile_screen.dart';
+import '../empresa/empresa_confidenciales_screen.dart';
 import '../../l10n/tr.dart';
 import '../../widgets/ds/mp_desk.dart' show MpShellScope;
 import '../../widgets/headhunter/hh_desk_ui.dart';
@@ -169,7 +170,7 @@ class _HeadhunterTalentPoolScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        tr('Talent Pool'),
+                        tr('Talento'),
                         style: const TextStyle(
                           fontFamily: MpTokens.serif,
                           fontSize: 48,
@@ -207,9 +208,11 @@ class _HeadhunterTalentPoolScreenState
                   const Color(0xFF5B21B6)),
               const SizedBox(width: 10),
               Text(
-                tr('Los perfiles confidenciales no aparecen en este listado.'),
+                tr('Los confidenciales están en su propia lista.'),
                 style: const TextStyle(fontSize: 14, color: cpTexto2),
               ),
+              const SizedBox(width: 10),
+              _linkConfidenciales(14),
               const Spacer(),
               if (!_loading && !_error)
                 Text(
@@ -236,7 +239,7 @@ class _HeadhunterTalentPoolScreenState
                   const SizedBox(height: 14),
                   Text(
                     _error
-                        ? tr('No pudimos cargar el Talent Pool')
+                        ? tr('No pudimos cargar el talento')
                         : (_query.isEmpty
                             ? tr('No hay talento público en esta zona')
                             : tr('No encontramos coincidencias')),
@@ -354,6 +357,20 @@ class _HeadhunterTalentPoolScreenState
     );
   }
 
+  /// Lleva a la lista de confidenciales (identidad oculta hasta desbloquear).
+  /// Antes el aviso decía que no aparecían acá pero no decía dónde estaban.
+  Widget _linkConfidenciales(double tam) => GestureDetector(
+        onTap: () => Navigator.of(context).push(CupertinoPageRoute<void>(
+            builder: (_) => const EmpresaConfidencialesScreen())),
+        child: Text(
+          '${tr('Ver confidenciales')} →',
+          style: TextStyle(
+              fontSize: tam,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF5B21B6)),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     if (MpShellScope.isDesktop(context)) return _desk();
@@ -379,7 +396,7 @@ class _HeadhunterTalentPoolScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(tr('Talent Pool'),
+                Text(tr('Talento'),
                     style: const TextStyle(
                         fontFamily: MpTokens.serif,
                         fontSize: 32,
@@ -405,9 +422,10 @@ class _HeadhunterTalentPoolScreenState
                   const Color(0xFF5B21B6)),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(tr('Los perfiles confidenciales no aparecen.'),
+                child: Text(tr('Los confidenciales están en su propia lista.'),
                     style: const TextStyle(fontSize: 11.5, color: cpTexto2)),
               ),
+              _linkConfidenciales(12),
             ],
           ),
           const SizedBox(height: 12),
@@ -427,7 +445,7 @@ class _HeadhunterTalentPoolScreenState
                   const SizedBox(height: 10),
                   Text(
                     _error
-                        ? tr('No pudimos cargar el Talent Pool')
+                        ? tr('No pudimos cargar el talento')
                         : (_query.isEmpty
                             ? tr('No hay talento público en esta zona')
                             : tr('No encontramos coincidencias')),
@@ -497,7 +515,7 @@ class _HeadhunterTalentPoolScreenState
                   : _error
                   ? _empty(
                       CupertinoIcons.exclamationmark_triangle,
-                      tr('No pudimos cargar el Talent Pool'),
+                      tr('No pudimos cargar el talento'),
                       tr('Revisá tu conexión y probá de nuevo.'),
                     )
                   : rows.isEmpty
@@ -535,7 +553,7 @@ class _HeadhunterTalentPoolScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr('Talent Pool'), style: MpTokens.h2.copyWith(color: s.text, fontSize: 24)),
+        Text(tr('Talento'), style: MpTokens.h2.copyWith(color: s.text, fontSize: 24)),
         const SizedBox(height: MpTokens.space4),
         Text(
           tr('Talento público disponible en Mploya'),

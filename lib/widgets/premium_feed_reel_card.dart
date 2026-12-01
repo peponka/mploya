@@ -477,9 +477,15 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     // El CTA describe el destino, no el rol del espectador: un candidato
     // puede ver empresas y headhunters en el mismo feed.
     final detailActionLabel = isCompany ? 'Ver vacante' : tr('Ver perfil');
+    // Etiqueta del tipo de perfil, bien visible: en el feed del headhunter
+    // se mezclan candidatos, confidenciales y empresas (informe 1/12/2026).
     final roleLabel = isCompany
-        ? 'Empresa'
-        : (isHeadhunter ? 'Headhunter' : 'Profesional');
+        ? tr('Empresa')
+        : isHeadhunter
+            ? tr('Headhunter')
+            : author.isConfidential
+                ? tr('Confidencial')
+                : tr('Candidato');
     final playing = _controller?.value.isPlaying ?? false;
     // El reel llega a Supabase sin abrir el video en el render aislado
     // (tests, capturas): ahí queda siempre en el fondo violeta de espera.
@@ -768,14 +774,21 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                       size: 14,
                     ),
                   ],
-                  const SizedBox(width: 6),
-                  Text(
-                    roleLabel,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.75),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      shadows: _textShadow,
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      roleLabel,
+                      style: const TextStyle(
+                        color: MpTokens.ink,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ],

@@ -85,9 +85,61 @@ class _HeadhunterBusquedaDetalleScreenState
     }
   }
 
+  /// Busca candidatos parecidos a la búsqueda con IA y los suma a
+  /// "Descubiertos". Antes lo hacía en silencio y sorprendía (informe del
+  /// 1/12/2026): ahora avisa antes qué va a pasar y después cuántos sumó.
   Future<void> _descubrirMatches() async {
-    await discoverMatchesForJob(jobId: _jobId);
-    _load();
+    final seguir = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(tr('Buscar candidatos con IA')),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(tr('Buscamos perfiles parecidos a esta búsqueda y los sumamos a "Descubiertos". El % es una afinidad orientativa según el perfil: revisalos antes de contactarlos. Los que no te sirvan los podés quitar.')),
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(tr('Cancelar')),
+          ),
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(tr('Buscar y sumar')),
+          ),
+        ],
+      ),
+    );
+    if (seguir != true) return;
+    final antes = _candidates.length;
+    try {
+      await discoverMatchesForJob(jobId: _jobId);
+    } catch (e) {
+      debugPrint('descubrir matches: $e');
+    }
+    await _load();
+    if (!mounted) return;
+    final sumados = _candidates.length - antes;
+    showCupertinoDialog<void>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(sumados > 0
+            ? tr(sumados == 1
+                ? 'Sumamos 1 candidato'
+                : 'Sumamos {1} candidatos', {'1': sumados})
+            : tr('No encontramos candidatos nuevos')),
+        content: Text(sumados > 0
+            ? tr('Están en "Descubiertos". Revisalos y mové a los que te interesen.')
+            : tr('Probá más tarde o agregá candidatos a mano desde Talento.')),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tr('Entendido')),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _agregarCandidato() async {
@@ -253,7 +305,7 @@ class _HeadhunterBusquedaDetalleScreenState
                             const Color(0xFFFFF4D6), const Color(0xFF7A4B00)),
                       ],
                       const Spacer(),
-                      cpPildora('✦ ${tr('Descubrir matches')}', _descubrirMatches, alto: 46),
+                      cpPildora('✦ ${tr('Buscar con IA')}', _descubrirMatches, alto: 46),
                       const SizedBox(width: 10),
                       cpPildora('+ ${tr('Agregar candidato')}', _agregarCandidato, alto: 46),
                       const SizedBox(width: 10),
@@ -336,13 +388,13 @@ class _HeadhunterBusquedaDetalleScreenState
                       style: const TextStyle(
                           fontFamily: MpTokens.serif, fontSize: 28, color: cpInk)),
                   const SizedBox(height: 6),
-                  Text(tr('Descubrí matches con IA o agregá candidatos a mano.'),
+                  Text(tr('Buscá candidatos con IA o agregalos a mano.'),
                       style: const TextStyle(fontSize: 15, color: cpTexto2)),
                   const SizedBox(height: 18),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      cpPildora('✦ ${tr('Descubrir matches')}', _descubrirMatches,
+                      cpPildora('✦ ${tr('Buscar con IA')}', _descubrirMatches,
                           lleno: true),
                       const SizedBox(width: 10),
                       cpPildora('+ ${tr('Agregar candidato')}', _agregarCandidato),
@@ -985,8 +1037,8 @@ class _HeadhunterBusquedaDetalleScreenState
     return MpEmptyState(
       icon: CupertinoIcons.person_3,
       title: tr('Sin candidatos todavía'),
-      message: tr('Descubrí matches reales o agregá candidatos desde el Talent Pool para armar el pipeline de esta búsqueda.'),
-      actionLabel: tr('Descubrir matches'),
+      message: tr('Buscá candidatos con IA o agregalos desde Talento para armar esta búsqueda.'),
+      actionLabel: tr('Buscar con IA'),
       onAction: _descubrirMatches,
     );
   }
@@ -1194,7 +1246,7 @@ class _HeadhunterBusquedaDetalleScreenState
               const SizedBox(width: MpTokens.space8),
               Expanded(
                 child: MpButton(
-                  label: tr('Descubrir matches'),
+                  label: tr('Buscar con IA'),
                   icon: CupertinoIcons.sparkles,
                   variant: MpButtonVariant.neutral,
                   expand: true,
@@ -1324,7 +1376,7 @@ class _AgregarCandidatoScreenState extends State<_AgregarCandidatoScreen> {
                 ),
                 child: MpHeader(
                   title: tr('Agregar candidato'),
-                  subtitle: tr('Del Talent Pool público'),
+                  subtitle: tr('Del talento público'),
                   onBack: () => Navigator.of(context).pop(true),
                 ),
               ),

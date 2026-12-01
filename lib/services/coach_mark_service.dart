@@ -255,7 +255,7 @@ class CoachMarkService {
       'empresa' =>
         tr('Tocá acá para publicar una vacante nueva. Tu perfil, el panel y las herramientas están en el logo de arriba a la derecha.'),
       'headhunter' =>
-        tr('Publicá una búsqueda o entrá a Talent Pool, Mensajes y tu perfil — todo vive acá.'),
+        tr('Publicá una búsqueda o entrá a Talento, Mensajes y tu perfil: todo vive acá.'),
       _ =>
         tr('Creá contenido o abrí tu Red y tu Perfil — todo vive acá.'),
     };

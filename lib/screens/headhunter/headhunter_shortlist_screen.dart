@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -429,7 +430,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
             const Spacer(),
             cpPildora(tr('Cancelar'), () => Navigator.of(context).maybePop(), alto: 46),
             const SizedBox(width: 10),
-            cpPildora('${tr('Continuar')} →', _selected.isEmpty ? null : _continuar,
+            cpPildora('${tr('Crear borrador')} →', _selected.isEmpty ? null : _continuar,
                 alto: 46, fondo: cpAmarillo, cargando: _guardando),
           ]),
         ],
@@ -462,7 +463,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
             titulo: (_jobTitle ?? '').trim().isEmpty ? tr('Shortlist') : _jobTitle!,
             bajada: enviada
                 ? tr('Enviada al cliente. Registrá su feedback cuando te responda.')
-                : tr('Cuando se la mandes al cliente, marcala como enviada.'),
+                : tr('Copiala, mandásela a tu cliente por mail o WhatsApp y después marcala como enviada.'),
             derecha: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -484,7 +485,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
               child: Text(
                 enviada
                     ? tr('Registrá el feedback una vez que tengas la respuesta del cliente.')
-                    : tr('Cuando se la mandes al cliente, marcala como enviada y después registrá su feedback.'),
+                    : tr('1. Copiá la shortlist. 2. Mandásela a tu cliente por mail o WhatsApp. 3. Marcala como enviada y registrá su feedback.'),
                 style: const TextStyle(fontSize: 14, color: Color(0xBFFFFFFF)),
               ),
             ),
@@ -504,10 +505,54 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
                       ),
                   alto: 46,
                   fondo: cpAmarillo),
-            ] else
+            ] else ...[
+              cpPildora('⧉ ${tr('Copiar para el cliente')}', _copiarParaCliente,
+                  alto: 46),
+              const SizedBox(width: 10),
               cpPildora('${tr('Marcar como enviada')} →', _marcarEnviada,
                   alto: 46, fondo: cpAmarillo),
+            ],
           ]),
+        ],
+      ),
+    );
+  }
+
+  /// Arma un texto con la shortlist para pegar en un mail o WhatsApp al
+  /// cliente (1/12/2026). Mploya todavía no le manda la shortlist al cliente
+  /// por su cuenta: así el paso "mandársela" queda claro y concreto.
+  /// Usa los datos que ve el headhunter (un confidencial sigue sin nombre).
+  Future<void> _copiarParaCliente() async {
+    final b = StringBuffer();
+    final puesto = (_jobTitle ?? '').trim();
+    b.writeln(puesto.isEmpty
+        ? tr('Candidatos seleccionados')
+        : tr('Candidatos para {1}', {'1': puesto}));
+    b.writeln();
+    for (var i = 0; i < _shortlistCandidates.length; i++) {
+      final c = _shortlistCandidates[i];
+      final profile = (c['profile'] as Map<String, dynamic>?) ?? const {};
+      final nombre = (profile['name'] as String?)?.trim() ?? '';
+      final titular = (profile['headline'] as String?)?.trim() ?? '';
+      final nota = (c['note'] as String?)?.trim() ?? '';
+      b.write('${i + 1}. ${nombre.isEmpty ? tr('Candidato') : nombre}');
+      if (titular.isNotEmpty) b.write(' — $titular');
+      b.writeln();
+      if (nota.isNotEmpty) b.writeln('   $nota');
+    }
+    await Clipboard.setData(ClipboardData(text: b.toString().trim()));
+    if (!mounted) return;
+    showCupertinoDialog<void>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(tr('Shortlist copiada')),
+        content: Text(tr('Pegala en un mail o WhatsApp a tu cliente. Cuando se la mandes, marcala como enviada.')),
+        actions: [
+          CupertinoDialogAction(
+            isDefaultAction: true,
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tr('Entendido')),
+          ),
         ],
       ),
     );
@@ -638,7 +683,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
           Expanded(
             flex: 2,
             child: MpButton(
-              label: tr('Continuar'),
+              label: tr('Crear borrador'),
               trailingArrow: true,
               expand: true,
               loading: _guardando,
@@ -725,12 +770,25 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
               MediaQuery.of(context).padding.bottom + MpTokens.space12,
             ),
             decoration: BoxDecoration(color: s.card, border: Border(top: BorderSide(color: s.border))),
-            child: MpButton(
-              label: tr('Marcar como enviada'),
-              icon: CupertinoIcons.paperplane_fill,
-              expand: true,
-              size: MpButtonSize.large,
-              onPressed: _marcarEnviada,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                MpButton(
+                  label: tr('Copiar para el cliente'),
+                  icon: CupertinoIcons.doc_on_doc,
+                  variant: MpButtonVariant.neutral,
+                  expand: true,
+                  onPressed: _copiarParaCliente,
+                ),
+                const SizedBox(height: MpTokens.space8),
+                MpButton(
+                  label: tr('Marcar como enviada'),
+                  icon: CupertinoIcons.paperplane_fill,
+                  expand: true,
+                  size: MpButtonSize.large,
+                  onPressed: _marcarEnviada,
+                ),
+              ],
             ),
           ),
       ],
