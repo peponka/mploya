@@ -28,8 +28,11 @@ class VideoPreloadManager {
 
   /// Ajustar la agresividad de pre-carga según el tipo de conexión.
   /// Llamar desde el feed cuando se detecte WiFi/cellular.
+  ///
+  /// 1/12/2026: fijo en 1 en todos lados. Cada video de más es transferencia
+  /// de Supabase (el plan gratis trae 5 GB/mes y nos pasamos).
   void setPreloadAhead(int count) {
-    _preloadAhead = kIsWeb ? count.clamp(1, 3) : 1;
+    _preloadAhead = 1;
   }
 
   /// Pool de controllers indexados por URL
