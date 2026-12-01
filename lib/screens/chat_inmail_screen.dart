@@ -12,6 +12,9 @@ import '../models/models.dart';
 import 'videollamada_screen.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
+import '../services/headhunter_pipeline_candidates_service.dart'
+    show pipelineStageLabel, setPipelineCandidateStage;
+import 'headhunter/headhunter_busqueda_detalle_screen.dart';
 
 class ChatInmailScreen extends StatefulWidget {
   final NexUser? targetUser;
@@ -58,6 +61,108 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
     } else {
       _messagesStream = Stream.value([]);
     }
+    _cargarBusquedaOrigen();
+  }
+
+  // ── Búsqueda de origen (headhunter, 1/12/2026) ────────────────────────────
+  // Si el headhunter le escribe a alguien que tiene en una de sus búsquedas,
+  // arriba del chat se ve para qué búsqueda es, en qué etapa está y un atajo
+  // para volver al tablero. Al mandarle el primer mensaje, si estaba en
+  // "Descubiertos" pasa solo a "Contactados".
+
+  Map<String, dynamic>? _origen;
+
+  Future<void> _cargarBusquedaOrigen() async {
+    final myId = _supabase.auth.currentUser?.id;
+    final otherId = widget.targetUser?.id;
+    if (myId == null || otherId == null) return;
+    try {
+      final filas = List<Map<String, dynamic>>.from(await _supabase
+          .from('headhunter_pipeline_candidates')
+          .select('id, stage, job_id, jobs(id, title, client_id, search_status, location, created_at)')
+          .eq('headhunter_id', myId)
+          .eq('candidate_id', otherId)
+          .order('stage_changed_at', ascending: false)
+          .limit(1) as List);
+      if (!mounted || filas.isEmpty) return;
+      setState(() => _origen = filas.first);
+    } catch (e) {
+      // No es headhunter o no hay búsqueda: el chat sigue igual.
+      debugPrint('chat · búsqueda de origen: $e');
+    }
+  }
+
+  Future<void> _marcarContactadoSiHaceFalta() async {
+    final o = _origen;
+    if (o == null || o['stage'] != 'descubierto') return;
+    try {
+      await setPipelineCandidateStage(o['id'].toString(), 'contactado');
+      if (mounted) {
+        setState(() => _origen = {...o, 'stage': 'contactado'});
+      }
+    } catch (e) {
+      debugPrint('chat · pasar a contactado: $e');
+    }
+  }
+
+  Widget _franjaOrigen() {
+    final o = _origen;
+    if (o == null) return const SizedBox.shrink();
+    final job = (o['jobs'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final titulo = (job['title'] ?? '').toString().trim();
+    final etapa = pipelineStageLabel(o['stage']?.toString() ?? '');
+    final aviso = o['stage'] == 'descubierto'
+        ? tr('Al mandarle tu primer mensaje pasa a Contactados.')
+        : null;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+      decoration: const BoxDecoration(
+        color: Color(0xFFFFF4D6),
+        border: Border(bottom: BorderSide(color: Color(0x1A0B1220))),
+      ),
+      child: Row(
+        children: [
+          const Text('🔎', style: TextStyle(fontSize: 15)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  tr('Para tu búsqueda: {1} · {2}', {
+                    '1': titulo.isEmpty ? tr('Búsqueda') : titulo,
+                    '2': etapa,
+                  }),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF0B1220)),
+                ),
+                if (aviso != null)
+                  Text(aviso,
+                      style: const TextStyle(
+                          fontSize: 12, color: Color(0xFF5A6070))),
+              ],
+            ),
+          ),
+          if (job['id'] != null)
+            GestureDetector(
+              onTap: () => Navigator.of(context).push(CupertinoPageRoute<void>(
+                builder: (_) => HeadhunterBusquedaDetalleScreen(job: job),
+              )),
+              child: Text('${tr('Ver búsqueda')} →',
+                  style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF0B1220))),
+            ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -143,6 +248,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
         'type': 'text',
         'is_read': false,
       });
+      await _marcarContactadoSiHaceFalta();
     } catch (e) {
       debugPrint('Error sending message: $e');
     }
@@ -373,6 +479,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
             ],
           ),
         ),
+        _franjaOrigen(),
         Expanded(
           child: ColoredBox(
             color: const Color(0xFFFBFBF9),

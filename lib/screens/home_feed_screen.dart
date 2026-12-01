@@ -1276,72 +1276,47 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           _tarjetaPostulaciones(),
           const SizedBox(height: 16),
         ],
-        // Headhunter: tarjeta grande "Publicá una búsqueda" (su acción
-        // principal). Candidato: el Boost va compacto al final.
+        // Headhunter: "Publicá una búsqueda" compacto (1/12/2026). Antes era
+        // una tarjeta amarilla grande que competía con el video, y la acción
+        // ya está siempre arriba en "Publicar búsqueda".
         if (hh)
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFC93C),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: _ink, width: 1.5),
-            boxShadow: const [BoxShadow(color: _ink, offset: Offset(0, 5))],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFFFFF),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _ink, width: 2),
-                ),
-                child: Text(hh ? '🎯' : '🚀',
-                    style: const TextStyle(fontSize: 26)),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              CupertinoPageRoute<void>(
+                  builder: (_) => const HeadhunterPublishJobScreen()),
+            ),
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFFFFF),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: MpTokens.lightBorder),
               ),
-              const SizedBox(height: 14),
-              Text(
-                hh ? tr('Publicá una búsqueda') : tr('Boost tu perfil'),
-                style: const TextStyle(
-                  fontFamily: MpTokens.serif,
-                  fontSize: 30,
-                  height: 1,
-                  letterSpacing: -0.5,
-                  color: _ink,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                hh
-                    ? tr('Cargá el puesto y recibí candidatos con video.')
-                    : conf
-                        ? tr('Aparecé primero cuando las empresas buscan talento, sin mostrar quién sos.')
-                        : tr('Aparecé primero cuando las empresas buscan talento como vos.'),
-                style: const TextStyle(
-                  fontSize: 14,
-                  height: 1.45,
-                  color: Color(0xFF3A2A00),
-                ),
-              ),
-              const SizedBox(height: 16),
-              _botonNegro(
-                hh
-                    ? '${tr('Publicar búsqueda')} →'
-                    : '${tr('Destacar mi perfil')} →',
-                () => Navigator.of(context).push(
-                  CupertinoPageRoute<void>(
-                    builder: (_) => hh
-                        ? const HeadhunterPublishJobScreen()
-                        : const BoostProfileScreen(isCompany: false),
+              child: Row(
+                children: [
+                  const Text('🎯', style: TextStyle(fontSize: 20)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr('Publicá una búsqueda'),
+                            style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: _ink)),
+                        Text(tr('Cargá el puesto y recibí candidatos con video.'),
+                            style: const TextStyle(
+                                fontSize: 12.5, color: Color(0xFF5A6070))),
+                      ],
+                    ),
                   ),
-                ),
+                  const Icon(CupertinoIcons.chevron_right,
+                      size: 15, color: Color(0xFF9AA1AD)),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),

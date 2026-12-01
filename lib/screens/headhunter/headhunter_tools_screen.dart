@@ -296,7 +296,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            height: 226,
+            height: 190,
             decoration: BoxDecoration(
               color: MpTokens.primary,
               borderRadius: BorderRadius.circular(28),
@@ -315,14 +315,14 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
                     child: hhCarta(cpVerde, 0.11, w: 150, h: 200,
                         child: const Text('🤝', style: TextStyle(fontSize: 46)))),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(40, 34, 40, 34),
+                  padding: const EdgeInsets.fromLTRB(40, 26, 40, 26),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(tr('Herramientas'),
                           style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 48,
+                              fontSize: 40,
                               height: 1,
                               letterSpacing: -1,
                               color: Color(0xFFFFFFFF))),
@@ -346,7 +346,38 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
               ],
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 28),
+          Text(q.isEmpty ? tr('Por lo que necesitás') : tr('Lo que encontramos'),
+              style: const TextStyle(
+                  fontFamily: MpTokens.serif, fontSize: 32, color: cpInk)),
+          const SizedBox(height: 16),
+          if (visibles.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(28),
+              decoration: cpTarjeta(),
+              child: Text(
+                tr('No encontramos herramientas con "{1}". Probá con otra palabra.',
+                    {'1': _q.trim()}),
+                style: const TextStyle(fontSize: 15, color: cpTexto2),
+              ),
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < 4; i++) ...[
+                  if (i > 0) const SizedBox(width: 18),
+                  Expanded(
+                    child: i < visibles.length
+                        ? _grupo(visibles[i])
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
+          // Comisiones y plan, después de las herramientas de trabajo
+          // (1/12/2026): son secundarios frente a buscar, escribir y agendar.
+          const SizedBox(height: 28),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -354,7 +385,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
                 Expanded(
                   child: Container(
                     padding: const EdgeInsets.all(20),
-                    decoration: cpTarjeta(poster: true, radio: 22),
+                    decoration: cpTarjeta(radio: 22),
                     child: Row(
                       children: [
                         cpIcono('💰', fondo: const Color(0xFFE8F0FF), tam: 56),
@@ -392,7 +423,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
                   width: 460,
                   child: Container(
                     padding: const EdgeInsets.all(20),
-                    decoration: cpTarjeta(poster: true, color: cpAmarillo, radio: 22),
+                    decoration: cpTarjeta(radio: 22),
                     child: Row(
                       children: [
                         Expanded(
@@ -422,35 +453,6 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
               ],
             ),
           ),
-          const SizedBox(height: 36),
-          Text(q.isEmpty ? tr('Por lo que necesitás') : tr('Lo que encontramos'),
-              style: const TextStyle(
-                  fontFamily: MpTokens.serif, fontSize: 32, color: cpInk)),
-          const SizedBox(height: 16),
-          if (visibles.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(28),
-              decoration: cpTarjeta(),
-              child: Text(
-                tr('No encontramos herramientas con "{1}". Probá con otra palabra.',
-                    {'1': _q.trim()}),
-                style: const TextStyle(fontSize: 15, color: cpTexto2),
-              ),
-            )
-          else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var i = 0; i < 4; i++) ...[
-                  if (i > 0) const SizedBox(width: 18),
-                  Expanded(
-                    child: i < visibles.length
-                        ? _grupo(visibles[i])
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ],
-            ),
           const SizedBox(height: 28),
           Container(
             padding: const EdgeInsets.fromLTRB(22, 16, 16, 16),
@@ -544,8 +546,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
               onTap: () => _ir(const HeadhunterPlanScreen()),
               child: Container(
                 padding: const EdgeInsets.all(14),
-                decoration:
-                    cpTarjeta(poster: true, color: cpAmarillo, radio: 22),
+                decoration: cpTarjeta(radio: 22),
                 child: Row(
                   children: [
                     Expanded(

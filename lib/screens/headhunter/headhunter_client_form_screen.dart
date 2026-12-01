@@ -168,18 +168,15 @@ class _HeadhunterClientFormScreenState
     super.dispose();
   }
 
-  bool get _paso1Listo =>
-      _companyName.text.trim().isNotEmpty &&
-      _industry != null &&
-      _country != null &&
-      _city.text.trim().isNotEmpty;
+  // Datos mínimos para guardar (1/12/2026, migración 066): el nombre de la
+  // empresa, el nombre del contacto y un email o teléfono. Lo demás es
+  // opcional y se completa después editando el cliente.
+  bool get _paso1Listo => _companyName.text.trim().isNotEmpty;
 
   bool get _paso2Listo =>
       _contactFirstName.text.trim().isNotEmpty &&
-      _contactLastName.text.trim().isNotEmpty &&
-      _contactRole.text.trim().isNotEmpty &&
-      _contactEmail.text.trim().isNotEmpty &&
-      _contactPhone.text.trim().isNotEmpty;
+      (_contactEmail.text.trim().isNotEmpty ||
+          _contactPhone.text.trim().isNotEmpty);
 
   bool get _puedeAvanzar => switch (_paso) {
         0 => _paso1Listo,
@@ -194,16 +191,11 @@ class _HeadhunterClientFormScreenState
     return switch (_paso) {
       0 => [
           if (v(_companyName)) tr('Nombre de la empresa'),
-          if (_industry == null) tr('Industria'),
-          if (_country == null) tr('País'),
-          if (v(_city)) tr('Ciudad'),
         ],
       1 => [
-          if (v(_contactFirstName)) tr('Nombre completo'),
-          if (v(_contactLastName)) tr('Apellido'),
-          if (v(_contactRole)) tr('Cargo / Puesto'),
-          if (v(_contactEmail)) tr('Email laboral'),
-          if (v(_contactPhone)) tr('Teléfono / WhatsApp'),
+          if (v(_contactFirstName)) tr('Nombre'),
+          if (v(_contactEmail) && v(_contactPhone))
+            tr('un email o un teléfono'),
         ],
       _ => const <String>[],
     };
@@ -266,14 +258,14 @@ class _HeadhunterClientFormScreenState
       'company_size': _companySize,
       'website': _nn(_website.text),
       'country': _country,
-      'city': _city.text.trim(),
+      'city': _nn(_city.text),
       'description': _nn(_description.text),
       'relationship_type': _relationshipType,
       'contact_first_name': _contactFirstName.text.trim(),
-      'contact_last_name': _contactLastName.text.trim(),
-      'contact_role': _contactRole.text.trim(),
-      'contact_email': _contactEmail.text.trim(),
-      'contact_phone': _contactPhone.text.trim(),
+      'contact_last_name': _nn(_contactLastName.text),
+      'contact_role': _nn(_contactRole.text),
+      'contact_email': _nn(_contactEmail.text),
+      'contact_phone': _nn(_contactPhone.text),
       'contact_channel': _contactChannel,
       'decision_level': _decisionLevel,
       'how_we_met': _howWeMet,
@@ -491,6 +483,11 @@ class _HeadhunterClientFormScreenState
                           cpPildora(_paso == 0 ? tr('Cancelar') : '← ${tr('Anterior')}',
                               _retroceder),
                           const Spacer(),
+                          if (!ultimo && _paso >= 1 && _paso1Listo && _paso2Listo) ...[
+                            cpPildora(tr('Guardar ya'), _guardar,
+                                alto: 50, cargando: _guardando),
+                            const SizedBox(width: 10),
+                          ],
                           ultimo
                               ? cpPildora(
                                   widget._isEdit
@@ -645,8 +642,8 @@ class _HeadhunterClientFormScreenState
   String get _subtitulo => switch (_paso) {
         0 => widget._isEdit
             ? tr('Actualizá los datos de la empresa.')
-            : tr('Registrá una empresa para la que vas a reclutar talento.'),
-        1 => tr('Completá la información del contacto principal en la empresa.'),
+            : tr('Solo el nombre es obligatorio. Lo demás lo podés completar después.'),
+        1 => tr('Con el nombre del contacto y un email o teléfono ya podés guardar. Lo demás, cuando quieras.'),
         2 => tr('Definí las preferencias generales de trabajo y colaboración.'),
         _ => widget._isEdit
             ? tr('Revisá los cambios antes de guardar.')
@@ -688,7 +685,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel('${tr('Industria')} *'),
+                      MpFieldLabel(tr('Industria')),
                       MpSelectField(
                         value: _industry ?? tr('Seleccionar industria'),
                         isPlaceholder: _industry == null,
@@ -737,7 +734,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel('${tr('País')} *'),
+                      MpFieldLabel(tr('País')),
                       MpSelectField(
                         value: _country ?? tr('Seleccionar país'),
                         isPlaceholder: _country == null,
@@ -755,7 +752,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel('${tr('Ciudad')} *'),
+                      MpFieldLabel(tr('Ciudad')),
                       MpTextField(
                         controller: _city,
                         placeholder: tr('Ej: Asunción'),
@@ -850,7 +847,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel('${tr('Nombre completo')} *'),
+                      MpFieldLabel('${tr('Nombre')} *'),
                       MpTextField(
                         controller: _contactFirstName,
                         placeholder: tr('Ej: María Fernanda'),
@@ -865,7 +862,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel('${tr('Apellido')} *'),
+                      MpFieldLabel(tr('Apellido')),
                       MpTextField(
                         controller: _contactLastName,
                         placeholder: tr('Ej: Rodríguez'),
@@ -878,7 +875,7 @@ class _HeadhunterClientFormScreenState
               ],
             ),
             const SizedBox(height: MpTokens.space16),
-            MpFieldLabel('${tr('Cargo / Puesto')} *'),
+            MpFieldLabel(tr('Cargo / Puesto')),
             MpTextField(
               controller: _contactRole,
               placeholder: tr('Ej: Gerente de Talento Humano'),
@@ -893,7 +890,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel('${tr('Email laboral')} *'),
+                      MpFieldLabel('${tr('Email laboral')} **'),
                       MpTextField(
                         controller: _contactEmail,
                         placeholder: tr('nombre@empresa.com'),
@@ -909,7 +906,7 @@ class _HeadhunterClientFormScreenState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      MpFieldLabel('${tr('Teléfono / WhatsApp')} *'),
+                      MpFieldLabel('${tr('Teléfono / WhatsApp')} **'),
                       MpTextField(
                         controller: _contactPhone,
                         placeholder: '+595 981 123 456',
@@ -1442,7 +1439,22 @@ class _HeadhunterClientFormScreenState
         color: s.card,
         border: Border(top: BorderSide(color: s.border)),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!ultimo && _paso >= 1 && _paso1Listo && _paso2Listo)
+            Padding(
+              padding: const EdgeInsets.only(bottom: MpTokens.space8),
+              child: MpButton(
+                label: tr('Guardar ya y completar después'),
+                icon: CupertinoIcons.floppy_disk,
+                variant: MpButtonVariant.neutral,
+                expand: true,
+                loading: _guardando,
+                onPressed: _guardar,
+              ),
+            ),
+          Row(
         children: [
           Expanded(
             child: MpButton(
@@ -1469,6 +1481,8 @@ class _HeadhunterClientFormScreenState
                     expand: true,
                     onPressed: _avanzar,
                   ),
+          ),
+        ],
           ),
         ],
       ),

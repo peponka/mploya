@@ -148,35 +148,19 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
                   top: -50,
                   child: hhCarta(const Color(0x73FFFFFF), 0.24),
                 ),
-                Positioned(
-                  right: 190,
-                  top: 30,
-                  child: Transform.rotate(
-                    angle: -0.14,
-                    child: Container(
-                      width: 120,
-                      height: 160,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFFFFF),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: cpInk, width: 1.5),
-                      ),
-                      child: const Text('🔎', style: TextStyle(fontSize: 44)),
-                    ),
-                  ),
-                ),
+                // Encabezado más bajo (1/12/2026): antes ocupaba media
+                // pantalla antes de llegar a las búsquedas.
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(36, 32, 36, 32),
+                  padding: const EdgeInsets.fromLTRB(32, 22, 32, 22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       cpTitular(
                         tr('Tus búsquedas'),
                         bajada: tr('Seguí el avance de cada búsqueda y encontrá al mejor talento para tus clientes.'),
-                        tamano: 46,
+                        tamano: 34,
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 14),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 840),
                         child: Row(

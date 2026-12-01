@@ -139,31 +139,52 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
       return;
     }
 
+    // Cada consulta tiene tope de tiempo y la que falla no frena a las demás:
+    // antes, si una se colgaba, el Panel quedaba cargando para siempre
+    // (informe del 1/12/2026).
+    const tope = Duration(seconds: 12);
+    Future<List<Map<String, dynamic>>> filas(Future<dynamic> f, String que) async {
+      try {
+        return List<Map<String, dynamic>>.from(await f.timeout(tope) as List);
+      } catch (e) {
+        debugPrint('Headhunter dashboard · $que: $e');
+        return <Map<String, dynamic>>[];
+      }
+    }
+
     try {
-      final me = await loadMyProfile(client: db);
-      final jobs = List<Map<String, dynamic>>.from(
-        await db
+      Map<String, dynamic>? me;
+      try {
+        me = await loadMyProfile(client: db).timeout(tope);
+      } catch (e) {
+        debugPrint('Headhunter dashboard · perfil: $e');
+      }
+      final jobs = await filas(
+        db
             .from('jobs')
             .select('id, title, search_status, created_at')
             .eq('company_id', uid)
             .order('created_at', ascending: false),
+        'búsquedas',
       );
       final ids = jobs.map((row) => row['id'].toString()).toList();
       final applications = ids.isEmpty
           ? <Map<String, dynamic>>[]
-          : List<Map<String, dynamic>>.from(
-              await db
+          : await filas(
+              db
                   .from('job_applications')
                   .select('job_id, status')
                   .inFilter('job_id', ids),
+              'postulaciones',
             );
       final interviews = ids.isEmpty
           ? <Map<String, dynamic>>[]
-          : List<Map<String, dynamic>>.from(
-              await db
+          : await filas(
+              db
                   .from('interviews')
                   .select('id, job_id, status')
                   .inFilter('job_id', ids),
+              'entrevistas',
             );
       if (!mounted) return;
       setState(() {
@@ -209,13 +230,15 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
   Future<void> _cargarDesk() async {
     if (widget.previewData != null) return;
     try {
-      final b = await listHeadhunterSearches();
+      final b = await listHeadhunterSearches()
+          .timeout(const Duration(seconds: 12));
       if (mounted) setState(() => _busquedasDesk = b);
     } catch (e) {
       debugPrint('Panel headhunter · búsquedas: $e');
     }
     try {
-      final a = await loadHeadhunterAnalytics();
+      final a = await loadHeadhunterAnalytics()
+          .timeout(const Duration(seconds: 12));
       if (mounted) {
         setState(() {
           _cobrado = a.comisionesCobradas;
