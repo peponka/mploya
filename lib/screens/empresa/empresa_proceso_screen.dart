@@ -78,8 +78,11 @@ class _EmpresaProcesoScreenState extends State<EmpresaProcesoScreen> {
                       compu ? 32 : 16, compu ? 18 : 10, compu ? 32 : 16, 4),
                   // Fila con scroll (no Wrap): en un Wrap cada pastilla se
                   // estiraba a todo el ancho.
+                  child: Align(
+                  alignment: Alignment.centerLeft,
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
+                    // Alineadas a la izquierda, como el título de arriba.
                     child: Row(
                       children: [
                         for (var i = 0; i < pestanas.length; i++) ...[
@@ -93,6 +96,7 @@ class _EmpresaProcesoScreenState extends State<EmpresaProcesoScreen> {
                         ],
                       ],
                     ),
+                  ),
                   ),
                 ),
               ),
