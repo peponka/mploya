@@ -346,7 +346,9 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
   Widget _statTile(String label, int valor, IconData icono, Color color) {
     // Boceto 53: casilla de color con número serif.
     return Container(
-      width: 104,
+      // Ancho mínimo, pero crece con la etiqueta ("No seleccionada" se
+      // cortaba a 104 px).
+      constraints: const BoxConstraints(minWidth: 104),
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.16),
@@ -366,7 +368,6 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
           Text(
             label,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
                 fontSize: 11.5, fontWeight: FontWeight.w700, color: cpInk),
           ),

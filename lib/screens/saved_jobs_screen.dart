@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
 import '../widgets/candidato/cand_pagina.dart';
 import '../utils/user_columns.dart';
 import 'package:flutter/material.dart';
@@ -35,14 +36,15 @@ class SavedJobsScreen extends ConsumerStatefulWidget {
 }
 
 class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
-  int _selectedTab = 0;
+  // Arranca en Vacantes, que es lo que se busca desde la pestaña Guardadas.
+  int _selectedTab = 1;
 
   /// Role detection — loaded from DB on init
   bool _isCompany = false;
   bool _roleLoaded = false;
 
   /// Label for the first tab based on role
-  String get _profilesTabLabel => _isCompany ? tr('Candidatos') : 'Empresas';
+  String get _profilesTabLabel => _isCompany ? tr('Candidatos') : tr('Empresas');
 
   // ── Perfiles guardados ──
   bool _loadingProfiles = true;
@@ -283,7 +285,7 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
                             0,
                             _savedProfiles.length,
                           ),
-                          _buildTab('Vacantes', 1, _savedJobs.length),
+                          _buildTab(tr('Vacantes'), 1, _savedJobs.length),
                         ],
                       ),
                     ),
@@ -518,12 +520,21 @@ class _SavedJobsScreenState extends ConsumerState<SavedJobsScreen> {
             CupertinoButton(
               color: MployaTheme.brandAccent,
               borderRadius: BorderRadius.circular(14),
-              onPressed: () => Navigator.pop(context),
+              // Como pestaña de Vacantes no hay a dónde volver: va a Inicio.
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.pop(context);
+                } else {
+                  requestEmpresaTabNotifier.value = 0;
+                }
+              },
               child: Text(
                 actionLabel,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 15,
+                  // Sin color explícito quedaba azul sobre azul (invisible).
+                  color: Color(0xFFFFFFFF),
                 ),
               ),
             ),
