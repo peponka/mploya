@@ -900,7 +900,9 @@ class _MessagingScreenState extends State<MessagingScreen> {
               ),
               const SizedBox(height: 10),
               Text(
-                tr('En Mploya las empresas te escriben cuando les gusta tu video. También podés escribirle vos a tu red.'),
+                (_esConfidencialM
+                    ? tr('Las empresas que te desbloquean te escriben acá. Tu nombre sigue oculto para las demás.')
+                    : tr('En Mploya las empresas te escriben cuando les gusta tu video. También podés escribirle vos a tu red.')),
                 style: const TextStyle(
                     fontSize: 14, height: 1.45, color: Color(0xE6FFFFFF)),
               ),
@@ -915,13 +917,14 @@ class _MessagingScreenState extends State<MessagingScreen> {
           tr('La empresa ve tu video y te escribe acá.'),
           () => _irAPestana(1),
         ),
-        camino(
-          '🤝',
-          const Color(0xFFDDF6EA),
-          tr('Conectá con tu red'),
-          tr('Cuando aceptan tu solicitud, ya pueden charlar.'),
-          () => _irAPestana(2),
-        ),
+        if (!_esConfidencialM)
+          camino(
+            '🤝',
+            const Color(0xFFDDF6EA),
+            tr('Conectá con tu red'),
+            tr('Cuando aceptan tu solicitud, ya pueden charlar.'),
+            () => _irAPestana(2),
+          ),
         camino(
           '🎥',
           const Color(0xFFEDE7FF),
@@ -1013,6 +1016,13 @@ class _MessagingScreenState extends State<MessagingScreen> {
 
   void _irAPestana(int i) => requestEmpresaTabNotifier.value = i;
 
+  /// El confidencial no tiene red pública: no se le habla de "tu red"
+  /// (1/12/2026).
+  bool get _esConfidencialM {
+    final t = (_viewerAccountType ?? '').toLowerCase();
+    return t == 'confidencial' || t == 'stealth';
+  }
+
   Widget _deskCandidato() {
     final elegido = _cargando ? null : _elegido;
     final vacio = !_cargando && _contactos.isEmpty;
@@ -1038,7 +1048,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  tr('Tus conversaciones con empresas y con tu red.'),
+                  (_esConfidencialM ? tr('Tus conversaciones con empresas.') : tr('Tus conversaciones con empresas y con tu red.')),
                   style: const TextStyle(fontSize: 15, color: Color(0xFF3B4556)),
                 ),
                 const SizedBox(height: 22),
@@ -1358,7 +1368,9 @@ class _MessagingScreenState extends State<MessagingScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            tr('En Mploya las empresas te escriben cuando les gusta tu video. También podés escribirle vos a tu red.'),
+            (_esConfidencialM
+                    ? tr('Las empresas que te desbloquean te escriben acá. Tu nombre sigue oculto para las demás.')
+                    : tr('En Mploya las empresas te escriben cuando les gusta tu video. También podés escribirle vos a tu red.')),
             style: const TextStyle(
                 fontSize: 17, height: 1.5, color: Color(0xE6FFFFFF)),
           ),
@@ -1389,15 +1401,17 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 tr('Ver vacantes'),
                 () => _irAPestana(1),
               ),
-              const SizedBox(width: 16),
-              camino(
-                '🤝',
-                const Color(0xFFDDF6EA),
-                tr('Conectá con tu red'),
-                tr('Cuando aceptan tu solicitud, ya pueden charlar.'),
-                tr('Ir a Red'),
-                () => _irAPestana(2),
-              ),
+              if (!_esConfidencialM) ...[
+                const SizedBox(width: 16),
+                camino(
+                  '🤝',
+                  const Color(0xFFDDF6EA),
+                  tr('Conectá con tu red'),
+                  tr('Cuando aceptan tu solicitud, ya pueden charlar.'),
+                  tr('Ir a Red'),
+                  () => _irAPestana(2),
+                ),
+              ],
               const SizedBox(width: 16),
               camino(
                 '🎥',

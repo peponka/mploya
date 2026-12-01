@@ -559,6 +559,7 @@ class _MainNavigationState extends State<MainNavigation> {
       barrierColor: const Color(0x590B1220),
       pageBuilder: (ctx, _, __) => _CrearMenu(
         alineadoArriba: MediaQuery.of(ctx).size.width >= 980,
+        confidencial: _accountType == 'confidencial',
       ),
     );
     if (elegido == null || !mounted) return;
@@ -1603,7 +1604,12 @@ String _mobilePrimaryActionShortLabel(String accountType) {
 /// Menú "¿Qué querés crear?" del candidato (muestra aprobada 26/11/2026).
 class _CrearMenu extends StatelessWidget {
   final bool alineadoArriba;
-  const _CrearMenu({required this.alineadoArriba});
+
+  /// Confidencial (1/12/2026): sólo el video, que ven únicamente las empresas
+  /// que lo desbloquean. Publicaciones e historias son públicas y mostrarían
+  /// quién es.
+  final bool confidencial;
+  const _CrearMenu({required this.alineadoArriba, this.confidencial = false});
 
   @override
   Widget build(BuildContext context) {
@@ -1734,7 +1740,9 @@ class _CrearMenu extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            tr('Lo que publiques lo ven las empresas y tu red.'),
+            confidencial
+                ? tr('Tu video solo lo ven las empresas que te desbloquean.')
+                : tr('Lo que publiques lo ven las empresas y tu red.'),
             style: const TextStyle(fontSize: 14, color: Color(0xFF3B4556)),
           ),
           const SizedBox(height: 4),
@@ -1746,6 +1754,7 @@ class _CrearMenu extends StatelessWidget {
             detalle: tr('Grabalo o actualizalo. Es lo primero que miran las empresas.'),
             fondo: const Color(0xFFFFC93C),
           ),
+          if (!confidencial) ...[
           opcion(
             valor: 'post',
             emoji: '✍️',
@@ -1760,6 +1769,7 @@ class _CrearMenu extends StatelessWidget {
             detalle: tr('Un video corto que dura 24 horas en tu perfil.'),
             fondo: const Color(0xFFEDE7FF),
           ),
+          ],
         ],
       ),
     );
