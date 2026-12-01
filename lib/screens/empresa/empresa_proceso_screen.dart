@@ -76,19 +76,21 @@ class _EmpresaProcesoScreenState extends State<EmpresaProcesoScreen> {
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
                       compu ? 32 : 16, compu ? 18 : 10, compu ? 32 : 16, 4),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                  // Fila con scroll (no Wrap): en un Wrap cada pastilla se
+                  // estiraba a todo el ancho.
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
                       children: [
-                        for (var i = 0; i < pestanas.length; i++)
+                        for (var i = 0; i < pestanas.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 8),
                           HhPestana(
                             texto: pestanas[i],
                             elegida: actual == i,
                             onTap: () =>
                                 empresaProcesoPestanaNotifier.value = i,
                           ),
+                        ],
                       ],
                     ),
                   ),
