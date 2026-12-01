@@ -2479,6 +2479,7 @@ const Map<String, String> translationsEn = {
   'Puntos fuertes': 'Strengths',
   'Puntuaciones': 'Scores',
   'Público general': 'Everyone',
+  'Públicos': 'Public',
   'Que las empresas te vean primero': 'Let companies see you first',
   'Que más candidatos te vean': 'Get seen by more candidates',
   'Que te descubran': 'Get discovered',

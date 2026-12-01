@@ -113,7 +113,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
   }
 
   void _alVolver() {
-    if (currentMainTabNotifier.value == 7 && mounted) _load();
+    if (currentMainTabNotifier.value == 6 && mounted) _load();
   }
 
   @override

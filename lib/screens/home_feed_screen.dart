@@ -1,4 +1,5 @@
 import '../utils/headhunter_paywall.dart';
+import '../widgets/headhunter/hh_menu_cuenta.dart';
 import '../services/postulacion_flow.dart';
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
@@ -1929,6 +1930,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
         ),
         const SizedBox(width: 10),
         _campana(claro: claro),
+        // Headhunter: menú de la cuenta (perfil, herramientas, plan, salir).
+        if ((_viewerAccountType ?? '').toLowerCase() == 'headhunter' &&
+            widget.previewData == null) ...[
+          const SizedBox(width: 10),
+          BotonCuentaHeadhunter(tam: 40, claro: !claro),
+        ],
       ],
     );
   }

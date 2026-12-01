@@ -97,13 +97,17 @@ extension MpRolePattern on MpRole {
         badge: unreadMessages,
       ),
     ],
+    // Navegación nueva (1/12/2026): Inicio · Búsquedas · (+ Publicar) ·
+    // Talento · Mensajes, igual que en la compu. Lo demás, en el menú de la
+    // cuenta.
     MpRole.headhunter => [
       MpNavItem(icon: CupertinoIcons.play_rectangle, label: tr('Inicio')),
-      MpNavItem(icon: CupertinoIcons.house_fill, label: tr('Panel')),
-      MpNavItem(icon: CupertinoIcons.scope, label: tr('Búsquedas')),
+      MpNavItem(icon: CupertinoIcons.briefcase, label: tr('Búsquedas')),
+      MpNavItem(icon: CupertinoIcons.person_3, label: tr('Talento')),
       MpNavItem(
-        icon: CupertinoIcons.square_grid_2x2,
-        label: tr('Herramientas'),
+        icon: CupertinoIcons.chat_bubble_2,
+        label: tr('Mensajes'),
+        badge: unreadMessages,
       ),
     ],
   };
@@ -116,6 +120,6 @@ extension MpRolePattern on MpRole {
     MpRole.candidato || MpRole.confidencial => tr('Publicar'),
     // Empresa: el "+" crea (Publicar vacante), ya no abre un menú.
     MpRole.empresa => tr('Publicar'),
-    MpRole.headhunter => tr('Accesos'),
+    MpRole.headhunter => tr('Publicar'),
   };
 }

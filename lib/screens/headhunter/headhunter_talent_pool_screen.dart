@@ -8,6 +8,7 @@ import '../../utils/user_columns.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../profile_screen.dart';
 import '../empresa/empresa_confidenciales_screen.dart';
+import 'headhunter_trabajo_screen.dart' show hhTalentoPestanaNotifier;
 import '../../l10n/tr.dart';
 import '../../widgets/ds/mp_desk.dart' show MpShellScope;
 import '../../widgets/headhunter/hh_desk_ui.dart';
@@ -360,8 +361,16 @@ class _HeadhunterTalentPoolScreenState
   /// Lleva a la lista de confidenciales (identidad oculta hasta desbloquear).
   /// Antes el aviso decía que no aparecían acá pero no decía dónde estaban.
   Widget _linkConfidenciales(double tam) => GestureDetector(
-        onTap: () => Navigator.of(context).push(CupertinoPageRoute<void>(
-            builder: (_) => const EmpresaConfidencialesScreen())),
+        // Dentro de "Talento" cambia a la pestaña Confidenciales; si esta
+        // pantalla se abrió suelta, abre la lista aparte.
+        onTap: () {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).push(CupertinoPageRoute<void>(
+                builder: (_) => const EmpresaConfidencialesScreen()));
+          } else {
+            hhTalentoPestanaNotifier.value = 1;
+          }
+        },
         child: Text(
           '${tr('Ver confidenciales')} →',
           style: TextStyle(

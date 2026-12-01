@@ -44,6 +44,8 @@ import '../theme/mploya_tokens.dart';
 import '../services/connectivity_service.dart';
 import '../services/revenuecat_service.dart';
 import '../services/cerrar_sesion.dart';
+import '../screens/headhunter/headhunter_trabajo_screen.dart';
+import '../widgets/headhunter/hh_menu_cuenta.dart';
 import '../services/video_preload_manager.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ds/mp_roles.dart';
@@ -99,10 +101,6 @@ class _MainNavigationState extends State<MainNavigation> {
   // roles hasta que les toque su tanda.
   static const _companyTalentFeed = EmpresaTalentFeedScreen(embedded: true);
   static const _network = NetworkScreen();
-  static const _headhunterClients = HeadhunterClientsScreen();
-  static const _headhunterBusquedas = HeadhunterBusquedasScreen();
-  static const _headhunterDashboard = HeadhunterDashboardScreen();
-  static const _headhunterTalentPool = HeadhunterTalentPoolScreen();
   static const _notifications = NotificationsScreen();
   static const _profile = ProfileScreen();
   static const _messages = MessagingScreen();
@@ -130,12 +128,16 @@ class _MainNavigationState extends State<MainNavigation> {
     _accountType == 'empresa'
         ? const EmpresaPipelineScreen()
         : (_accountType == 'headhunter'
-              ? _headhunterClients
+              // Clientes vive ahora como pestaña dentro de Búsquedas
+              // (navegación nueva, 1/12/2026).
+              ? const SizedBox.shrink()
               : const JobsScreen()),
     // 2 · Empresa: Mapa · Headhunter: Explorar · Candidato: Red
     _accountType == 'empresa'
         ? const EmpresaMapaScreen()
-        : (_accountType == 'headhunter' ? _headhunterTalentPool : _network),
+        : (_accountType == 'headhunter'
+              ? const HeadhunterTalentoScreen()
+              : _network),
     // 3 · Actividad / Notificaciones. Candidato llega desde Inicio, no por barra.
     _accountType == 'empresa' ? const EmpresaActividadScreen() : _notifications,
     // FASE DE CIERRE DE LEGACY — la ranura 4 es "Perfil". Para Empresa abre su
@@ -161,14 +163,15 @@ class _MainNavigationState extends State<MainNavigation> {
     _accountType == 'empresa'
         ? _companyVacantes
         : (_accountType == 'headhunter'
-              ? _headhunterBusquedas
+              ? const HeadhunterTrabajoScreen()
               : const SizedBox.shrink()),
     // 7 · Empresa: Dashboard · Headhunter: hub · Candidato: vacía (era una
     //     pantalla de Empresa en la ranura de un candidato).
     _accountType == 'empresa'
         ? _companyDashboard
         : (_accountType == 'headhunter'
-              ? _headhunterDashboard
+              // El Panel es la pestaña "Resumen" de Búsquedas.
+              ? const SizedBox.shrink()
               : const SizedBox.shrink()),
     // 8 · Herramientas. El hub es compartido: ningún rol queda con destinos
     //     invisibles sólo porque su barra móvil tiene cuatro pestañas.
@@ -218,6 +221,17 @@ class _MainNavigationState extends State<MainNavigation> {
     // Si el pedido llega desde una pantalla empujada encima del shell (por
     // ejemplo el Mapa), se vuelve al shell antes de cambiar de pestaña.
     Navigator.of(context).popUntil((route) => route.isFirst);
+    // Headhunter (navegación nueva, 1/12/2026): Clientes y el Panel pasaron
+    // a ser pestañas de Búsquedas.
+    if (_accountType == 'headhunter' && (index == 1 || index == 6 || index == 7)) {
+      hhTrabajoPestanaNotifier.value = switch (index) {
+        1 => 1,
+        7 => 3,
+        _ => 0,
+      };
+      _onTabTap(6);
+      return;
+    }
     _onTabTap(index);
   }
 
@@ -451,8 +465,7 @@ class _MainNavigationState extends State<MainNavigation> {
       return;
     }
 
-    if (_accountType == 'headhunter' &&
-        MediaQuery.of(context).size.width >= 1024) {
+    if (_accountType == 'headhunter') {
       // Compu: el botón de arriba crea directo, como en Empresa.
       await navigator.push(
         CupertinoPageRoute(builder: (_) => const HeadhunterPublishJobScreen()),
@@ -578,9 +591,9 @@ class _MainNavigationState extends State<MainNavigation> {
         // Empresa (nov 2026): Talento · Vacantes · (+) · Pipeline · Mensajes,
         // igual que la barra de la web.
         'empresa' => const [0, 6, 1, 5],
-        // Headhunter: Inicio (videos) · Panel · (+) · Búsquedas · Herramientas.
-        // Clientes queda en el Panel y en Herramientas.
-        'headhunter' => const [0, 7, 6, 8],
+        // Headhunter (1/12/2026): Inicio · Búsquedas · (+ Publicar) · Talento
+        // · Mensajes. Lo secundario va en el menú de la cuenta.
+        'headhunter' => const [0, 6, 2, 5],
         _ => const [0, 1, 5, 8],
       };
       return EmpresaShell(
@@ -594,7 +607,9 @@ class _MainNavigationState extends State<MainNavigation> {
         centerLabel:
             _accountType == 'candidato' || _accountType == 'confidencial'
             ? tr('Crear / Más')
-            : null,
+            : _accountType == 'headhunter'
+                ? tr('Publicar')
+                : null,
         overlayNavigation:
             (_accountType == 'candidato' || _accountType == 'confidencial') &&
             _currentIndex == 0,
@@ -704,29 +719,17 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
   }
 
   if (isHeadhunter) {
+    // Navegación nueva (1/12/2026): los 4 lugares de todos los días, iguales
+    // que en el celular. Panel, Clientes y Entrevistas son pestañas de
+    // Búsquedas; perfil, alertas, herramientas, plan y cerrar sesión están en
+    // el menú de la cuenta (botón redondo arriba a la derecha).
     return [
-      // 26/11/2026: Inicio = los videos tipo TikTok (antes la ranura 0 no
-      // estaba en la lista y no había forma de volver a los videos).
       _NavItemData(
         index: 0,
         label: tr('Inicio'),
         shortLabel: tr('Inicio'),
         icon: CupertinoIcons.play_rectangle_fill,
         inactiveIcon: CupertinoIcons.play_rectangle,
-      ),
-      _NavItemData(
-        index: 7,
-        label: tr('Panel'),
-        shortLabel: tr('Panel'),
-        icon: CupertinoIcons.square_grid_2x2_fill,
-        inactiveIcon: CupertinoIcons.square_grid_2x2,
-      ),
-      _NavItemData(
-        index: 1,
-        label: tr('Clientes'),
-        shortLabel: tr('Clientes'),
-        icon: CupertinoIcons.building_2_fill,
-        inactiveIcon: CupertinoIcons.building_2_fill,
       ),
       _NavItemData(
         index: 6,
@@ -748,20 +751,6 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
         shortLabel: tr('Mensajes'),
         icon: CupertinoIcons.chat_bubble_2_fill,
         inactiveIcon: CupertinoIcons.chat_bubble_2,
-      ),
-      _NavItemData(
-        index: 8,
-        label: tr('Herramientas'),
-        shortLabel: tr('Herramientas'),
-        icon: CupertinoIcons.square_grid_2x2_fill,
-        inactiveIcon: CupertinoIcons.square_grid_2x2,
-      ),
-      _NavItemData(
-        index: 9,
-        label: tr('Mi perfil'),
-        shortLabel: tr('Perfil'),
-        icon: CupertinoIcons.person_crop_circle_fill,
-        inactiveIcon: CupertinoIcons.person_crop_circle,
       ),
     ];
   }
@@ -1138,7 +1127,9 @@ class _DesktopTopNav extends StatelessWidget {
                 const SizedBox(width: 12),
                 const LanguagePill(),
                 const SizedBox(width: 8),
-                const _TopNavSalir(),
+                accountType == 'headhunter'
+                    ? const BotonCuentaHeadhunter()
+                    : const _TopNavSalir(),
               ],
             ),
           ),
