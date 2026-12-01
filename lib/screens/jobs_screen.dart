@@ -1,4 +1,5 @@
 import '../services/vistas_vacante.dart';
+import 'candidato/cand_vacantes_hub_screen.dart' show abrirVacantesCandidato;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../widgets/ds/adaptive_sheet.dart';
@@ -1135,9 +1136,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     ),
   );
 
-  void _abrirGuardados() => Navigator.of(
-    context,
-  ).push(CupertinoPageRoute(builder: (_) => const SavedJobsScreen()));
+  // 1/12/2026: Guardadas es una pestaña de Vacantes.
+  void _abrirGuardados() => abrirVacantesCandidato(3);
 
   Widget _tarjeta(Map<String, dynamic> job, {bool ancha = false}) {
     final vista = _vista(job);
@@ -2667,9 +2667,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             CupertinoButton(
               padding: EdgeInsets.zero,
               minimumSize: Size.zero,
-              onPressed: () => Navigator.of(context).push(
-                CupertinoPageRoute(builder: (_) => const SavedJobsScreen()),
-              ),
+              onPressed: () => abrirVacantesCandidato(3),
               child: Icon(
                 CupertinoIcons.bookmark_fill,
                 size: 20,

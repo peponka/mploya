@@ -78,10 +78,7 @@ extension MpRolePattern on MpRole {
         label: tr('Mensajes'),
         badge: unreadMessages,
       ),
-      MpNavItem(
-        icon: CupertinoIcons.square_grid_2x2,
-        label: tr('Herramientas'),
-      ),
+      MpNavItem(icon: CupertinoIcons.person_fill, label: tr('Perfil')),
     ],
     // Navegación nueva (nov 2026), igual que mploya.ai:
     // Talento · Vacantes · (+ Publicar) · Candidatos · Mensajes. El perfil de

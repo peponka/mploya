@@ -45,6 +45,7 @@ import '../services/revenuecat_service.dart';
 import '../services/cerrar_sesion.dart';
 import '../screens/headhunter/headhunter_trabajo_screen.dart';
 import '../screens/empresa/empresa_proceso_screen.dart';
+import '../screens/candidato/cand_vacantes_hub_screen.dart';
 import '../widgets/headhunter/hh_menu_cuenta.dart';
 import '../services/video_preload_manager.dart';
 import '../theme/app_theme.dart';
@@ -129,7 +130,9 @@ class _MainNavigationState extends State<MainNavigation> {
               // Clientes vive ahora como pestaña dentro de Búsquedas
               // (navegación nueva, 1/12/2026).
               ? const SizedBox.shrink()
-              : const JobsScreen()),
+              // Candidato (1/12/2026): Vacantes junta Buscar · Postulaciones ·
+              // Ofertas · Guardadas.
+              : const CandVacantesHubScreen()),
     // 2 · Empresa: Mapa · Headhunter: Explorar · Candidato: Red
     _accountType == 'empresa'
         ? const EmpresaMapaScreen()
@@ -599,7 +602,9 @@ class _MainNavigationState extends State<MainNavigation> {
         // Headhunter (1/12/2026): Inicio · Búsquedas · (+ Publicar) · Talento
         // · Mensajes. Lo secundario va en el menú de la cuenta.
         'headhunter' => const [0, 6, 2, 5],
-        _ => const [0, 1, 5, 8],
+        // Candidato (1/12/2026): Inicio · Vacantes · (+ Crear) · Mensajes ·
+        // Perfil, igual que en la compu. Herramientas está en el Perfil.
+        _ => const [0, 1, 5, 9],
       };
       return EmpresaShell(
         currentIndex: _currentIndex,
@@ -744,13 +749,9 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
       icon: CupertinoIcons.briefcase_fill,
       inactiveIcon: CupertinoIcons.briefcase,
     ),
-    _NavItemData(
-      index: 2,
-      label: tr('Red'),
-      shortLabel: tr('Red'),
-      icon: CupertinoIcons.person_2_fill,
-      inactiveIcon: CupertinoIcons.person_2,
-    ),
+    // Red (1/12/2026) salió de la barra para que sea igual a la del celular:
+    // se entra desde Perfil ("Mi red") y desde "Gente que te puede
+    // interesar" en Inicio.
     _NavItemData(
       index: 5,
       label: tr('Mensajes'),
@@ -924,7 +925,7 @@ class _DesktopShell extends StatelessWidget {
 List<int> _topNavOrder(String accountType) => switch (accountType) {
       'empresa' => const [0, 6, 1, 5],
       'headhunter' => const [0, 6, 2, 5],
-      _ => const [0, 1, 2, 5, 9],
+      _ => const [0, 1, 5, 9],
     };
 
 String _topNavLabel(String accountType, _NavItemData item) {
@@ -1112,8 +1113,16 @@ class _DesktopTopNav extends StatelessWidget {
                   accountType == 'headhunter'
                       ? const BotonCuentaHeadhunter()
                       : const BotonCuentaEmpresa(),
-                ] else
+                ] else ...[
+                  // Candidato y confidencial (1/12/2026): las Alertas también
+                  // a la vista, como en los otros roles.
+                  _TopNavCampana(
+                    count: unreadNotifications,
+                    onTap: () => onTap(3),
+                  ),
+                  const SizedBox(width: 8),
                   const _TopNavSalir(),
+                ],
               ],
             ),
           ),

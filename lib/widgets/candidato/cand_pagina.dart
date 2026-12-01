@@ -316,8 +316,34 @@ Widget cpCabeceraMovil(
     );
 
 /// Barra de pantalla interna en celular: atrás + título chico.
+///
+/// 1/12/2026: cuando la pantalla va como pestaña (no hay a dónde volver), la
+/// flecha y el título sobran —la pestaña ya dice dónde estás—, así que sólo
+/// quedan las acciones, si hay.
 Widget cpBarraInterna(BuildContext context, String titulo,
-        {List<Widget?> acciones = const [], VoidCallback? onVolver}) =>
+    {List<Widget?> acciones = const [], VoidCallback? onVolver}) {
+  final comoPestana = onVolver == null && !Navigator.of(context).canPop();
+  if (comoPestana) {
+    final acc = acciones.whereType<Widget>().toList();
+    if (acc.isEmpty) return const SizedBox(height: 8);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Row(
+        children: [
+          const Spacer(),
+          for (var i = 0; i < acc.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            acc[i],
+          ],
+        ],
+      ),
+    );
+  }
+  return _cpBarraInternaConVolver(context, titulo, acciones, onVolver);
+}
+
+Widget _cpBarraInternaConVolver(BuildContext context, String titulo,
+        List<Widget?> acciones, VoidCallback? onVolver) =>
     Padding(
       padding: EdgeInsets.fromLTRB(
           16, MediaQuery.paddingOf(context).top + 8, 16, 8),

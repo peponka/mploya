@@ -1,4 +1,5 @@
 import '../utils/headhunter_paywall.dart';
+import 'candidato/cand_vacantes_hub_screen.dart' show abrirVacantesCandidato;
 import '../widgets/headhunter/hh_menu_cuenta.dart';
 import '../services/postulacion_flow.dart';
 import 'dart:async';
@@ -1341,10 +1342,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                       builder: (_) => const HeadhunterTalentPoolScreen()));
                 }),
               ] else ...[
-                acceso('🔖', const Color(0xFFFFF4D6), tr('Guardados'), () {
-                  Navigator.of(context).push(CupertinoPageRoute<void>(
-                      builder: (_) => const SavedJobsScreen()));
-                }, borde: false),
+                acceso('🔖', const Color(0xFFFFF4D6), tr('Guardados'),
+                    () => abrirVacantesCandidato(3), borde: false),
               ],
               acceso('🔔', const Color(0xFFDDF6EA), tr('Alertas'), () {
                 Navigator.of(context).push(CupertinoPageRoute<void>(
@@ -1457,10 +1456,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
-                  onTap: () => Navigator.of(context).push(
-                    CupertinoPageRoute<void>(
-                        builder: (_) => const MisPostulacionesScreen()),
-                  ),
+                  onTap: () => abrirVacantesCandidato(1),
                   child: Text(
                     '${tr('Ver todas')} →',
                     style: const TextStyle(
@@ -2792,11 +2788,11 @@ class _FichaInicioState extends State<_FichaInicio> {
               ),
           ],
           const SizedBox(height: 22),
-          Row(
-            children: [
-              Expanded(
-                // Más ancho con "Ver N búsquedas", que si no se cortaba.
-                flex: _busquedas.length > 1 ? 17 : 13,
+          // 1/12/2026: la acción principal va sola, a todo el ancho, y abajo
+          // las secundarias. En una sola fila "Mensaje" y "Ver perfil" se
+          // cortaban ("Mens…", "Ver p…").
+          SizedBox(
+                width: double.infinity,
                 child: _busquedas.isNotEmpty
                     // Buscar trabajo tipo TikTok: postularse sin salir del
                     // video (28/11/2026).
@@ -2821,9 +2817,10 @@ class _FichaInicioState extends State<_FichaInicio> {
                         lleno: true,
                       ),
               ),
-              const SizedBox(width: 10),
+          const SizedBox(height: 10),
+          Row(
+            children: [
               Expanded(
-                flex: 10,
                 child: _boton(
                   tr('Mensaje'),
                   CupertinoIcons.chat_bubble,
@@ -2832,7 +2829,6 @@ class _FichaInicioState extends State<_FichaInicio> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                flex: 10,
                 // El headhunter paga por ver quién es un confidencial: en vez
                 // de "Ver perfil" (que mostraría la ficha tapada) va directo
                 // al catálogo para desbloquearlo con un crédito.

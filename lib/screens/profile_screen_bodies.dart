@@ -858,28 +858,44 @@ class _PerfilDeskCandidato extends StatelessWidget {
             : tr('Todavía sin valoraciones'),
         b.onOpenReferences,
       ),
-      (
-        '🔖',
-        const Color(0xFFFFF4D6),
-        tr('Guardados'),
-        tr('Empresas y ofertas que marcaste'),
-        b.onOpenSaved,
-      ),
+      // 1/12/2026: Guardadas pasó a Vacantes; acá entra "Mi red", que salió
+      // de la barra.
+      b._esConfidencial
+          ? (
+              '🕶️',
+              const Color(0xFFFFF4D6),
+              tr('Modo de tu perfil'),
+              tr('Confidencial · podés cambiarlo'),
+              b.onOpenTools,
+            )
+          : (
+              '🤝',
+              const Color(0xFFFFF4D6),
+              tr('Mi red'),
+              tr('Conexiones y gente afín'),
+              abrirRedCandidato,
+            ),
       (
         '📨',
         const Color(0xFFFFEFD9),
         tr('Mis postulaciones'),
         tr('Dónde te postulaste'),
-        () => Navigator.of(context).push(CupertinoPageRoute(
-            builder: (_) => const MisPostulacionesScreen())),
+        () => abrirVacantesCandidato(1),
       ),
       (
         '📄',
         const Color(0xFFE6F4FF),
         tr('Ofertas recibidas'),
         tr('Ofertas y contratos'),
-        () => Navigator.of(context).push(CupertinoPageRoute(
-            builder: (_) => const OfertasRecibidasScreen())),
+        () => abrirVacantesCandidato(2),
+      ),
+      // Herramientas ya no está en la barra del celular: vive acá.
+      (
+        '🧰',
+        const Color(0xFFFFE4DA),
+        tr('Mis herramientas'),
+        tr('CV, referidos e impulsar perfil'),
+        b.onOpenTools,
       ),
       (
         '⚙️',
@@ -1568,7 +1584,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
             children: [
               Expanded(
                 child: _pPildora(
-                  '▶ ${tr('Reproducir mi video')}',
+                  '▶ ${tr('Ver mi video')}',
                   () => showCupertinoModalPopup<void>(
                     context: context,
                     builder: (_) =>
@@ -1792,27 +1808,25 @@ class _PerfilDeskCandidato extends StatelessWidget {
               b.onOpenTools,
             )
           : (
-              '🔖',
+              '🤝',
               const Color(0xFFFFF4D6),
-              tr('Guardados'),
-              tr('Vacantes que guardaste'),
-              b.onOpenSaved,
+              tr('Mi red'),
+              tr('Conexiones y gente afín'),
+              abrirRedCandidato,
             ),
       (
         '📨',
         const Color(0xFFFFEFD9),
         tr('Mis postulaciones'),
         tr('Dónde te postulaste'),
-        () => Navigator.of(context).push(CupertinoPageRoute(
-            builder: (_) => const MisPostulacionesScreen())),
+        () => abrirVacantesCandidato(1),
       ),
       (
         '📄',
         const Color(0xFFE6F4FF),
         tr('Ofertas recibidas'),
         tr('Ofertas y contratos'),
-        () => Navigator.of(context).push(CupertinoPageRoute(
-            builder: (_) => const OfertasRecibidasScreen())),
+        () => abrirVacantesCandidato(2),
       ),
       (
         '🧰',

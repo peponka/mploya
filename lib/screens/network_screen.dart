@@ -325,7 +325,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
     return [
       chip(tr('Conexiones · {1}', {'1': n}), _Seccion.conexiones),
       chip(tr('Solicitudes · {1}', {'1': pendientes}), _Seccion.solicitudes),
-      chip('Nexus', _Seccion.nexus),
+      chip(tr('Sugerencias'), _Seccion.nexus),
     ];
   }
 
@@ -418,7 +418,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
     if (u.headline.trim().isNotEmpty) {
       return tr('Trabaja como {1}.', {'1': u.headline.trim()});
     }
-    return tr('Nexus cree que les puede servir conocerse.');
+    return tr('Mploya cree que les puede servir conocerse.');
   }
 
   String _rubro(NexUser u) {
@@ -672,7 +672,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
             child: Column(
               children: [
                 paso('1', const Color(0xFFFFC93C), tr('Descubrí gente afín'),
-                    tr('Nexus te sugiere personas de tu rubro')),
+                    tr('Mploya te sugiere personas de tu rubro')),
                 paso('2', const Color(0xFF7FE0B6), tr('Mandá una solicitud'),
                     tr('Cuando la aceptan, quedan conectados')),
                 paso('3', const Color(0xFFB9A7FF), tr('Conversá y recomendate'),
@@ -986,7 +986,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
     if (personas.isEmpty) {
       return CandVacio(
         icono: CupertinoIcons.sparkles,
-        titulo: tr('Nexus todavía no tiene sugerencias'),
+        titulo: tr('Mploya todavía no tiene sugerencias'),
         detalle: tr('Completá tu perfil y tus habilidades para que te sugiera gente afín.'),
       );
     }
@@ -1015,8 +1015,8 @@ class _NetworkScreenState extends State<NetworkScreen> {
                 children: [
                   Text(
                     tr(personas.length == 1
-                        ? 'Nexus encontró 1 persona afín'
-                        : 'Nexus encontró {1} personas afines',
+                        ? 'Mploya encontró 1 persona afín'
+                        : 'Mploya encontró {1} personas afines',
                         {'1': personas.length}),
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
@@ -1515,8 +1515,10 @@ class _NetworkScreenState extends State<NetworkScreen> {
         }
         return CandBannerNexus(
           padding: padding,
-          titulo: 'Nexus encontró ${sugeridos.length} '
-              '${sugeridos.length == 1 ? 'persona afín' : tr('personas afines')}',
+          titulo: tr(sugeridos.length == 1
+                  ? 'Mploya encontró 1 persona afín'
+                  : 'Mploya encontró {1} personas afines',
+              {'1': sugeridos.length}),
           detalle:
               tr('Sugerencias calculadas sobre tu perfil, tus habilidades y tu red actual.'),
           avatares: avatares,
@@ -1595,7 +1597,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
           padding: EdgeInsets.symmetric(horizontal: padding),
           child: CandVacio(
             icono: CupertinoIcons.bolt_fill,
-            titulo: tr('Nexus todavía no tiene sugerencias'),
+            titulo: tr('Mploya todavía no tiene sugerencias'),
             detalle:
                 tr('Completá tus habilidades y tu experiencia para que pueda encontrar gente afín.'),
             accion: tr('Explorar'),
@@ -1652,7 +1654,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
     return [
       Padding(
         padding: EdgeInsets.symmetric(horizontal: padding),
-        child: CandTitulo(tr('Sugerencias de Nexus')),
+        child: CandTitulo(tr('Sugerencias para vos')),
       ),
       const SizedBox(height: 10),
       ..._enGrilla(

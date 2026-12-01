@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'candidato/cand_vacantes_hub_screen.dart' show abrirVacantesCandidato, abrirRedCandidato;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
