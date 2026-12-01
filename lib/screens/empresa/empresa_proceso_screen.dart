@@ -1,0 +1,115 @@
+import 'package:flutter/cupertino.dart';
+
+import '../../l10n/tr.dart';
+import '../../widgets/candidato/cand_pagina.dart' show cpFondo;
+import '../../widgets/ds/mp_desk.dart' show MpShellScope;
+import '../headhunter/headhunter_trabajo_screen.dart' show HhPestana;
+import 'empresa_dashboard_screen.dart';
+import 'empresa_entrevistas_screen.dart';
+import 'empresa_pipeline_screen.dart';
+
+/// Pestaña elegida dentro de "Candidatos" de la empresa: 0 resumen,
+/// 1 candidatos, 2 entrevistas.
+final empresaProcesoPestanaNotifier = ValueNotifier<int>(1);
+
+/// "Candidatos" de la empresa (navegación nueva, 1/12/2026).
+///
+/// Junta todo el proceso de contratación: el Resumen (lo que antes era
+/// "Inicio"/Panel), la lista de candidatos por etapa y la agenda de
+/// entrevistas, que antes no estaba en ningún menú. Cada pestaña es la misma
+/// pantalla de siempre, sin cambios de diseño.
+class EmpresaProcesoScreen extends StatefulWidget {
+  const EmpresaProcesoScreen({super.key, this.unreadNotifications = 0});
+
+  final int unreadNotifications;
+
+  @override
+  State<EmpresaProcesoScreen> createState() => _EmpresaProcesoScreenState();
+}
+
+class _EmpresaProcesoScreenState extends State<EmpresaProcesoScreen> {
+  final Set<int> _abiertas = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _abiertas.add(empresaProcesoPestanaNotifier.value);
+    empresaProcesoPestanaNotifier.addListener(_cambio);
+  }
+
+  @override
+  void dispose() {
+    empresaProcesoPestanaNotifier.removeListener(_cambio);
+    super.dispose();
+  }
+
+  void _cambio() {
+    if (!mounted) return;
+    setState(() => _abiertas.add(empresaProcesoPestanaNotifier.value));
+  }
+
+  Widget _pantalla(int i) {
+    if (!_abiertas.contains(i)) return const SizedBox.shrink();
+    return switch (i) {
+      0 => EmpresaDashboardScreen(
+          unreadNotifications: widget.unreadNotifications),
+      1 => const EmpresaPipelineScreen(),
+      _ => const EmpresaEntrevistasScreen(),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final compu = MpShellScope.isDesktop(context);
+    final actual = empresaProcesoPestanaNotifier.value;
+    final pestanas = [tr('Resumen'), tr('Candidatos'), tr('Entrevistas')];
+
+    return ColoredBox(
+      color: cpFondo,
+      child: Column(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1368),
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                      compu ? 32 : 16, compu ? 18 : 10, compu ? 32 : 16, 4),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (var i = 0; i < pestanas.length; i++)
+                          HhPestana(
+                            texto: pestanas[i],
+                            elegida: actual == i,
+                            onTap: () =>
+                                empresaProcesoPestanaNotifier.value = i,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            // La barra de pestañas ya respetó el borde de arriba: las
+            // pantallas de abajo no lo vuelven a sumar.
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: IndexedStack(
+                index: actual,
+                children: [for (var i = 0; i < 3; i++) _pantalla(i)],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

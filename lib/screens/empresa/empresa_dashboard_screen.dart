@@ -9,14 +9,15 @@ import 'empresa_actividad_screen.dart';
 import 'empresa_busqueda_screen.dart';
 import 'empresa_video_pitch_screen.dart';
 import 'empresa_dashboard_data.dart';
-import 'empresa_entrevistas_screen.dart';
-import 'empresa_mensajes_screen.dart';
+
+
 import 'empresa_perfil_screen.dart';
-import 'empresa_pipeline_screen.dart';
+import 'empresa_proceso_screen.dart' show empresaProcesoPestanaNotifier;
+
 import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_rendimiento_screen.dart';
-import 'empresa_talent_feed_screen.dart';
-import 'empresa_vacantes_screen.dart';
+
+
 import '../../l10n/tr.dart';
 import 'empresa_contrataciones_screen.dart';
 import '../../widgets/empresa/empresa_header_actions.dart';
@@ -94,13 +95,16 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
     MpTokens.catBlue,
     MpTokens.catOrange,
     MpTokens.catGreen,
+    MpTokens.premium,
   ];
 
+  // Mismos íconos que las columnas del tablero de Candidatos.
   static const _stageIcons = <IconData>[
+    CupertinoIcons.person_badge_plus,
+    CupertinoIcons.eye,
+    CupertinoIcons.calendar,
     CupertinoIcons.doc_text,
-    CupertinoIcons.search,
-    CupertinoIcons.person_2,
-    CupertinoIcons.check_mark_circled,
+    CupertinoIcons.checkmark_seal,
   ];
 
   @override
@@ -200,6 +204,10 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
     );
   }
 
+  /// Las pestañas hermanas de "Candidatos" se abren cambiando de pestaña, no
+  /// apilando otra copia de la misma pantalla (1/12/2026).
+  void _irPestana(int i) => empresaProcesoPestanaNotifier.value = i;
+
   Widget _content(bool wide) {
     if (MpShellScope.isDesktop(context)) return _escritorio();
     return Column(
@@ -229,7 +237,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         // no se dibuja.
         if (_data.hasFunnel) ...[
           _sectionTitle(tr('Mis candidatos'), tr('Ver todos'),
-              () => _push(const EmpresaPipelineScreen())),
+              () => _irPestana(1)),
           const SizedBox(height: MpTokens.space12),
           _pipelineCard(wide),
           SizedBox(height: wide ? MpTokens.space32 : MpTokens.space24),
@@ -249,8 +257,6 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         ),
         SizedBox(height: wide ? MpTokens.space16 : MpTokens.space12),
         _trendCard(wide),
-        SizedBox(height: wide ? MpTokens.space32 : MpTokens.space24),
-        _quickActions(wide),
       ],
     );
   }
@@ -339,10 +345,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                 Text(
                   enProceso == 0 && activas == 0
                       ? tr('Publicá tu primera vacante y empezá a recibir videos de candidatos.')
-                      : tr('Tenés {1} candidatos en proceso y {2} vacantes activas.', {
-                          '1': enProceso,
-                          '2': activas,
-                        }),
+                      : tr('Acá ves cómo va tu proceso de contratación.'),
                   style: const TextStyle(
                     color: Color(0xE6FFFFFF),
                     fontSize: 17,
@@ -359,9 +362,13 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                           ? tr('Ver candidatos')
                           : tr('Buscar candidatos'),
                       relleno: true,
-                      onTap: () => _push(enProceso > 0
-                          ? const EmpresaPipelineScreen()
-                          : const EmpresaTalentFeedScreen()),
+                      onTap: () {
+                        if (enProceso > 0) {
+                          _irPestana(1);
+                        } else {
+                          requestEmpresaTabNotifier.value = 0;
+                        }
+                      },
                     ),
                     _PildoraPortada(
                       label: tr('Publicar vacante'),
@@ -469,14 +476,9 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                           color: d.text,
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      // Cada cifra abre su lista (29/11/2026).
-                      _filaDato(d, tr('Vacantes activas'), _data.vacantesActivas,
-                          () => requestEmpresaTabNotifier.value = 6),
-                      _filaDato(d, tr('Candidatos en proceso'),
-                          _data.candidatosEnProceso,
-                          () => requestEmpresaTabNotifier.value = 1),
-                      const SizedBox(height: 12),
+                      // Las cifras van una sola vez, en la fila del centro
+                      // (1/12/2026).
+                      const SizedBox(height: 10),
                       _EnlaceEscritorio(
                         label: tr('Ver perfil de empresa'),
                         onTap: () => _push(const EmpresaPerfilScreen()),
@@ -495,15 +497,17 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                tr('Esta semana'),
+                tr('Este mes'),
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: d.text),
               ),
               const SizedBox(height: 14),
-              _numeroGrande(d, _data.entrevistasSemana, tr('Entrevistas esta semana'),
-                  () => _push(const EmpresaEntrevistasScreen())),
-              const SizedBox(height: 12),
               _numeroGrande(d, _data.contratacionesMes, tr('Ofertas aceptadas este mes'),
                   () => _push(const EmpresaRendimientoScreen())),
+              const SizedBox(height: 12),
+              _EnlaceEscritorio(
+                label: tr('Ver informes'),
+                onTap: () => _push(const EmpresaRendimientoScreen()),
+              ),
             ],
           ),
         ),
@@ -625,7 +629,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
             icon: CupertinoIcons.briefcase,
             accent: MpAccent.blue,
             link: tr('Ver todas'),
-            onTap: () => _push(const EmpresaVacantesScreen()),
+            onTap: () => (requestEmpresaTabNotifier.value = 6),
           ),
           MpStatCard(
             label: tr('Candidatos en proceso'),
@@ -633,7 +637,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
             icon: CupertinoIcons.person_2,
             accent: MpAccent.teal,
             link: tr('Ver candidatos'),
-            onTap: () => _push(const EmpresaPipelineScreen()),
+            onTap: () => _irPestana(1),
           ),
           MpStatCard(
             label: tr('Entrevistas esta semana'),
@@ -641,7 +645,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
             icon: CupertinoIcons.calendar,
             accent: MpAccent.amber,
             link: tr('Ver agenda'),
-            onTap: () => _push(const EmpresaEntrevistasScreen()),
+            onTap: () => _irPestana(2),
           ),
         ]),
         if (etapas.isNotEmpty) ...[
@@ -653,7 +657,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
               children: [
                 _tituloSerif(d, tr('Tu proceso'),
                     accion: tr('Abrir tablero'),
-                    onAccion: () => _push(const EmpresaPipelineScreen())),
+                    onAccion: () => _irPestana(1)),
                 const SizedBox(height: 16),
                 Row(
                   children: [
@@ -806,45 +810,11 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
   }
 
   Widget _columnaDerecha(MpDesk d) {
-    final accesos = <(IconData, String, Color, Color, VoidCallback)>[
-      (CupertinoIcons.play_rectangle, tr('Ver talento'), const Color(0xFFFFF4D6), const Color(0xFF7A5300),
-          () => _push(const EmpresaTalentFeedScreen())),
-      (CupertinoIcons.search, tr('Buscar con IA'), const Color(0xFFE8F0FF), MpTokens.primary,
-          () => _push(const EmpresaBusquedaScreen())),
-      (CupertinoIcons.calendar, tr('Entrevistas'), const Color(0xFFDDF6EA), const Color(0xFF0E7A4F),
-          () => _push(const EmpresaEntrevistasScreen())),
-      (CupertinoIcons.chart_bar_alt_fill, tr('Informes'), const Color(0xFFEDE7FF), const Color(0xFF5B3FD6),
-          () => _push(const EmpresaRendimientoScreen())),
-    ];
+    // "Accesos rápidos" se sacó el 1/12/2026: repetía la barra (Talento,
+    // Entrevistas) y la búsqueda que ya está al centro.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _tarjeta(
-          d,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                tr('Accesos rápidos'),
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: d.text),
-              ),
-              const SizedBox(height: 14),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 1.15,
-                children: [
-                  for (final a in accesos)
-                    _AccesoRapido(icon: a.$1, label: a.$2, fondo: a.$3, color: a.$4, onTap: a.$5),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
@@ -873,7 +843,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
               MpButton(
                 label: tr('Ver mensajes'),
                 size: MpButtonSize.small,
-                onPressed: () => _push(const EmpresaMensajesScreen()),
+                onPressed: () => (requestEmpresaTabNotifier.value = 5),
               ),
             ],
           ),
@@ -903,7 +873,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
       primaryIcon: CupertinoIcons.add,
       onPrimary: () => _push(const EmpresaPublicarVacanteScreen()),
       secondaryLabel: tr('Ver candidatos'),
-      onSecondary: () => _push(const EmpresaPipelineScreen()),
+      onSecondary: () => _irPestana(1),
     );
   }
 
@@ -995,7 +965,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                 Expanded(
                     child: numero(_data.entrevistasSemana,
                         tr('entrevistas esta semana'), const Color(0xFFB9A7FF),
-                        () => _push(const EmpresaEntrevistasScreen()))),
+                        () => _irPestana(2))),
                 const SizedBox(width: 8),
                 Expanded(
                     child: numero(_data.contratacionesMes, tr('ofertas aceptadas'),
@@ -1109,7 +1079,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         value: _data.vacantesActivas,
         label: tr('Vacantes\nactivas'),
         link: tr('Ver todas'),
-        onTap: () => _push(const EmpresaVacantesScreen()),
+        onTap: () => (requestEmpresaTabNotifier.value = 6),
       ),
       _Kpi(
         icon: CupertinoIcons.person_2,
@@ -1117,7 +1087,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         value: _data.candidatosEnProceso,
         label: tr('Candidatos\nen proceso'),
         link: tr('Ver candidatos'),
-        onTap: () => _push(const EmpresaPipelineScreen()),
+        onTap: () => _irPestana(1),
       ),
       _Kpi(
         icon: CupertinoIcons.calendar,
@@ -1125,7 +1095,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         value: _data.entrevistasSemana,
         label: tr('Entrevistas\nesta semana'),
         link: tr('Ver agenda'),
-        onTap: () => _push(const EmpresaEntrevistasScreen()),
+        onTap: () => _irPestana(2),
       ),
       _Kpi(
         icon: CupertinoIcons.check_mark_circled,
@@ -1303,9 +1273,9 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                     children: [
                       // Ícono de contorno SIN fondo: así está en el mockup.
                       Icon(
-                        _stageIcons[i],
+                        _stageIcons[i % _stageIcons.length],
                         size: wide ? 26 : 22,
-                        color: _stageColors[i],
+                        color: _stageColors[i % _stageColors.length],
                       ),
                       SizedBox(height: wide ? MpTokens.space12 : MpTokens.space8),
                       FittedBox(
@@ -1349,7 +1319,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                 if (stages[i].value > 0)
                   MpFunnelSegment(
                     fraction: 1 / stages.length,
-                    color: _stageColors[i],
+                    color: _stageColors[i % _stageColors.length],
                   ),
             ],
           ),
@@ -1624,13 +1594,13 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         label: tr('Buscar\ncandidatos'),
         color: MpTokens.catBlue,
         coachKey: cmEmpresaBuscarKey,
-        onTap: () => _push(const EmpresaTalentFeedScreen()),
+        onTap: () => (requestEmpresaTabNotifier.value = 0),
       ),
       _QuickAction(
         icon: CupertinoIcons.calendar,
         label: tr('Agenda de\nentrevistas'),
         color: MpTokens.catOrange,
-        onTap: () => _push(const EmpresaEntrevistasScreen()),
+        onTap: () => _irPestana(2),
       ),
       _QuickAction(
         icon: CupertinoIcons.chart_bar_alt_fill,
@@ -1642,7 +1612,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         icon: CupertinoIcons.chat_bubble_2,
         label: tr('Mensajes\nrecientes'),
         color: MpTokens.primary,
-        onTap: () => _push(const EmpresaMensajesScreen()),
+        onTap: () => (requestEmpresaTabNotifier.value = 5),
       ),
     ];
 

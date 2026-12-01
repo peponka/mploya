@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/my_profile_service.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../../l10n/tr.dart';
+import '../../services/application_stage_service.dart' show applicationStageLabel;
 
 /// Una etapa del embudo de `dashboard empresa.png`.
 @immutable
@@ -256,11 +257,12 @@ Future<EmpresaDashboardData> loadEmpresaDashboard() async {
     // ("Contratados") queda afuera: lee `ats_status = hired`, un valor que
     // nadie escribe todavía. Mostrar 4 de 5 etapas reales es más honesto que
     // ocultar el bloque entero por una que no se puede calcular.
+    // 1/12/2026: mismas etapas, mismos nombres y misma cuenta que el tablero
+    // de Candidatos (antes decía Postulados/Screening/Entrevistas/Oferta y no
+    // coincidía con ninguna columna).
     funnel: [
-      EmpresaStage(label: tr('Postulados'), value: applications.length),
-      EmpresaStage(label: tr('Screening'), value: countStatus('viewed')),
-      EmpresaStage(label: tr('Entrevistas'), value: interviews.length),
-      EmpresaStage(label: tr('Oferta'), value: ofertasAceptadas),
+      for (final st in const ['pending', 'viewed', 'interviewing', 'accepted', 'hired'])
+        EmpresaStage(label: applicationStageLabel(st), value: countStatus(st)),
     ],
     hiringTrend: const [],
     // El backend todavía no registra origen ni tiempos por etapa.

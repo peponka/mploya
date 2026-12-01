@@ -2180,8 +2180,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     final hora = dt == null ? '' : _cuando(dt);
     final isConnection = type.startsWith('connection');
 
-    // Texto con el nombre en negrita cuando el cuerpo empieza por él.
-    final text = body.isEmpty ? title : body;
+    // 1/12/2026: el titular es lo que pasó (el título del aviso, grande) y
+    // el cuerpo va abajo como detalle. Antes el título iba chiquito y
+    // cortado en la etiqueta de la izquierda y el cuerpo hacía de titular.
+    final text = title;
+    final detalle = body == title ? '' : body;
     final spans = <TextSpan>[];
     if (sender.isNotEmpty && text.startsWith(sender)) {
       spans.add(TextSpan(
@@ -2292,8 +2295,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            title,
-                            maxLines: 2,
+                            _deskCatLabel(cat),
+                            maxLines: 1,
                             textAlign: TextAlign.center,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -2317,16 +2320,27 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                             TextSpan(children: spans),
                             style: const TextStyle(
                               fontSize: 19,
-                              height: 1.35,
+                              height: 1.3,
+                              fontWeight: FontWeight.w700,
                               color: _deskInk,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          if (detalle.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              detalle,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                height: 1.4,
+                                color: Color(0xFF3A4352),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 8),
                           Text(
-                            [
-                              if (hora.isNotEmpty) hora,
-                              _deskCatLabel(cat),
-                            ].join(' · '),
+                            hora,
                             style: const TextStyle(
                               fontSize: 13,
                               color: Color(0xFF6B7585),

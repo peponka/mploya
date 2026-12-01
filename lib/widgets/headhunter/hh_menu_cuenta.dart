@@ -6,6 +6,7 @@ import '../../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
 import '../../screens/headhunter/headhunter_plan_screen.dart'
     show HeadhunterPlanScreen;
 import '../../screens/headhunter/headhunter_settings_screen.dart';
+import '../../screens/settings_screen.dart' show SettingsScreen;
 import '../../services/cerrar_sesion.dart';
 import '../candidato/cand_pagina.dart' show cpInk;
 import '../ds/adaptive_sheet.dart' show showMpMenu, MpMenuItem;
@@ -87,6 +88,73 @@ class BotonCuentaHeadhunter extends StatelessWidget {
             child: Icon(CupertinoIcons.person_fill,
                 size: tam * 0.45,
                 color: claro ? const Color(0xFFFFFFFF) : cpInk),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Menú de la cuenta de la empresa (navegación nueva, 1/12/2026): lo que antes
+/// estaba en "Más" y en Herramientas, junto en un solo lugar.
+Future<void> mostrarMenuCuentaEmpresa(BuildContext context) async {
+  final elegido = await showMpMenu<String>(
+    context,
+    title: tr('Tu empresa'),
+    cancelLabel: tr('Cancelar'),
+    items: [
+      MpMenuItem(label: tr('Perfil y cultura'), value: 'perfil',
+          icon: CupertinoIcons.building_2_fill),
+      MpMenuItem(label: tr('Alertas'), value: 'alertas',
+          icon: CupertinoIcons.bell),
+      MpMenuItem(label: tr('Herramientas'), value: 'herramientas',
+          icon: CupertinoIcons.square_grid_2x2),
+      MpMenuItem(label: tr('Cuenta y seguridad'), value: 'cuenta',
+          icon: CupertinoIcons.gear),
+      MpMenuItem(label: tr('Cerrar sesión'), value: 'salir',
+          icon: CupertinoIcons.square_arrow_right, destructive: true),
+    ],
+  );
+  if (elegido == null || !context.mounted) return;
+  switch (elegido) {
+    case 'perfil':
+      requestEmpresaTabNotifier.value = 4;
+    case 'alertas':
+      requestEmpresaTabNotifier.value = 3;
+    case 'herramientas':
+      requestEmpresaTabNotifier.value = 8;
+    case 'cuenta':
+      Navigator.of(context).push(
+          CupertinoPageRoute<void>(builder: (_) => const SettingsScreen()));
+    case 'salir':
+      await confirmarCerrarSesion(context);
+  }
+}
+
+/// Botón redondo de la cuenta de la empresa (barra de compu).
+class BotonCuentaEmpresa extends StatelessWidget {
+  const BotonCuentaEmpresa({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: tr('Tu empresa'),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => mostrarMenuCuentaEmpresa(context),
+          child: Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFFFFF),
+              shape: BoxShape.circle,
+              border: Border.all(color: cpInk, width: 1.5),
+            ),
+            child: const Icon(CupertinoIcons.building_2_fill,
+                size: 18, color: cpInk),
           ),
         ),
       ),

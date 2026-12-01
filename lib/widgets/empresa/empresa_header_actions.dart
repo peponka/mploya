@@ -193,8 +193,9 @@ class _EmpresaHubSheet extends StatelessWidget {
                 ),
                 _HubRow(
                   icon: CupertinoIcons.chart_bar_alt_fill,
-                  title: tr('Panel'),
-                  subtitle: tr('Vistas, postulaciones y contrataciones'),
+                  // Es la pestaña Resumen de Candidatos (1/12/2026).
+                  title: tr('Resumen'),
+                  subtitle: tr('Tu proceso de contratación, en números'),
                   onTap: () => _goTab(context, _kPanel),
                 ),
                 _HubRow(
@@ -214,7 +215,7 @@ class _EmpresaHubSheet extends StatelessWidget {
               _grupo([
                 _HubRow(
                   icon: CupertinoIcons.gear_alt_fill,
-                  title: tr('Ajustes'),
+                  title: tr('Cuenta y seguridad'),
                   subtitle: tr('Cuenta, notificaciones y privacidad'),
                   onTap: () => _push(context, const SettingsScreen()),
                 ),

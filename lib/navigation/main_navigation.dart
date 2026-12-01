@@ -16,7 +16,6 @@ import '../screens/empresa/empresa_herramientas_screen.dart';
 import '../screens/empresa/empresa_mapa_screen.dart';
 import '../screens/empresa/empresa_mensajes_screen.dart';
 import '../screens/empresa/empresa_perfil_screen.dart';
-import '../screens/empresa/empresa_pipeline_screen.dart';
 import '../screens/empresa/empresa_publicar_vacante_screen.dart';
 import '../screens/empresa/empresa_shell.dart';
 import '../screens/empresa/empresa_talent_feed_screen.dart';
@@ -45,6 +44,7 @@ import '../services/connectivity_service.dart';
 import '../services/revenuecat_service.dart';
 import '../services/cerrar_sesion.dart';
 import '../screens/headhunter/headhunter_trabajo_screen.dart';
+import '../screens/empresa/empresa_proceso_screen.dart';
 import '../widgets/headhunter/hh_menu_cuenta.dart';
 import '../services/video_preload_manager.dart';
 import '../theme/app_theme.dart';
@@ -109,10 +109,6 @@ class _MainNavigationState extends State<MainNavigation> {
   // en el repo para los otros roles hasta que les toque su tanda.
   static const _companyVacantes = EmpresaVacantesScreen();
 
-  /// No es `const`: le pasa el contador real de notificaciones a la campana.
-  Widget get _companyDashboard =>
-      EmpresaDashboardScreen(unreadNotifications: _unreadNotifications);
-
   /// Las ranuras son COMPARTIDAS por los tres roles y su numeración es un
   /// contrato: Empresa usa 0-8 y Headhunter {0,1,2,3,5,6,7,8,9}. Por eso el array
   /// no se reordena ni cambia de longitud — sólo cambia qué monta cada rol.
@@ -125,8 +121,10 @@ class _MainNavigationState extends State<MainNavigation> {
     // 0 · Inicio
     _accountType == 'empresa' ? _companyTalentFeed : _homeFeed,
     // 1 · Empresa: Pipeline · Headhunter: ATS · Candidato: Vacantes
+    // Empresa (1/12/2026): "Candidatos" junta Resumen · Candidatos ·
+    // Entrevistas.
     _accountType == 'empresa'
-        ? const EmpresaPipelineScreen()
+        ? EmpresaProcesoScreen(unreadNotifications: _unreadNotifications)
         : (_accountType == 'headhunter'
               // Clientes vive ahora como pestaña dentro de Búsquedas
               // (navegación nueva, 1/12/2026).
@@ -167,8 +165,9 @@ class _MainNavigationState extends State<MainNavigation> {
               : const SizedBox.shrink()),
     // 7 · Empresa: Dashboard · Headhunter: hub · Candidato: vacía (era una
     //     pantalla de Empresa en la ranura de un candidato).
+    // El Panel de la empresa es la pestaña "Resumen" de Candidatos.
     _accountType == 'empresa'
-        ? _companyDashboard
+        ? const SizedBox.shrink()
         : (_accountType == 'headhunter'
               // El Panel es la pestaña "Resumen" de Búsquedas.
               ? const SizedBox.shrink()
@@ -223,6 +222,12 @@ class _MainNavigationState extends State<MainNavigation> {
     Navigator.of(context).popUntil((route) => route.isFirst);
     // Headhunter (navegación nueva, 1/12/2026): Clientes y el Panel pasaron
     // a ser pestañas de Búsquedas.
+    // Empresa: el Panel es la pestaña Resumen de Candidatos.
+    if (_accountType == 'empresa' && (index == 1 || index == 7)) {
+      empresaProcesoPestanaNotifier.value = index == 7 ? 0 : 1;
+      _onTabTap(1);
+      return;
+    }
     if (_accountType == 'headhunter' && (index == 1 || index == 6 || index == 7)) {
       hhTrabajoPestanaNotifier.value = switch (index) {
         1 => 2, // Clientes
@@ -649,8 +654,10 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
   final isHeadhunter = accountType == 'headhunter';
 
   if (isCompany) {
-    // Mismo orden que la barra del celular: Talento, Vacantes, Candidatos,
-    // Mensajes; después lo secundario.
+    // Navegación nueva (1/12/2026): los 4 lugares de todos los días, iguales
+    // que en el celular. Alertas va en la campanita; Perfil y cultura,
+    // Herramientas y la cuenta, en el botón de la empresa. Mapa vive como
+    // pestaña de Talento.
     return [
       _NavItemData(
         index: 0,
@@ -668,7 +675,7 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
       ),
       _NavItemData(
         index: 1,
-        label: tr('Mis candidatos'),
+        label: tr('Candidatos'),
         shortLabel: tr('Candidatos'),
         icon: CupertinoIcons.person_3_fill,
         inactiveIcon: CupertinoIcons.person_3,
@@ -679,41 +686,6 @@ List<_NavItemData> _navItemsForAccount(String accountType) {
         shortLabel: tr('Mensajes'),
         icon: CupertinoIcons.chat_bubble_2_fill,
         inactiveIcon: CupertinoIcons.chat_bubble_2,
-      ),
-      _NavItemData(
-        index: 7,
-        label: tr('Panel'),
-        shortLabel: tr('Panel'),
-        icon: CupertinoIcons.chart_bar_alt_fill,
-        inactiveIcon: CupertinoIcons.chart_bar,
-      ),
-      _NavItemData(
-        index: 2,
-        label: tr('Mapa'),
-        shortLabel: tr('Mapa'),
-        icon: CupertinoIcons.map_fill,
-        inactiveIcon: CupertinoIcons.map,
-      ),
-      _NavItemData(
-        index: 8,
-        label: tr('Herramientas'),
-        shortLabel: tr('Herramientas'),
-        icon: CupertinoIcons.square_grid_2x2_fill,
-        inactiveIcon: CupertinoIcons.square_grid_2x2,
-      ),
-      _NavItemData(
-        index: 3,
-        label: tr('Alertas'),
-        shortLabel: tr('Alertas'),
-        icon: CupertinoIcons.bell_fill,
-        inactiveIcon: CupertinoIcons.bell,
-      ),
-      _NavItemData(
-        index: 4,
-        label: tr('Perfil y cultura'),
-        shortLabel: tr('Perfil'),
-        icon: CupertinoIcons.building_2_fill,
-        inactiveIcon: CupertinoIcons.building_2_fill,
       ),
     ];
   }
@@ -950,7 +922,7 @@ class _DesktopShell extends StatelessWidget {
 
 /// Orden de la barra superior de escritorio: lo que no entra va a "Más".
 List<int> _topNavOrder(String accountType) => switch (accountType) {
-      'empresa' => const [7, 0, 6, 1, 5, 3],
+      'empresa' => const [0, 6, 1, 5],
       'headhunter' => const [0, 6, 2, 5],
       _ => const [0, 1, 2, 5, 9],
     };
@@ -1129,15 +1101,17 @@ class _DesktopTopNav extends StatelessWidget {
                 const SizedBox(width: 12),
                 const LanguagePill(),
                 const SizedBox(width: 8),
-                if (accountType == 'headhunter') ...[
-                  // Alertas a la vista, con contador (1/12/2026): antes
-                  // quedaban escondidas en el menú de la cuenta.
+                if (accountType == 'headhunter' ||
+                    accountType == 'empresa') ...[
+                  // Alertas a la vista, con contador (1/12/2026).
                   _TopNavCampana(
                     count: unreadNotifications,
                     onTap: () => onTap(3),
                   ),
                   const SizedBox(width: 8),
-                  const BotonCuentaHeadhunter(),
+                  accountType == 'headhunter'
+                      ? const BotonCuentaHeadhunter()
+                      : const BotonCuentaEmpresa(),
                 ] else
                   const _TopNavSalir(),
               ],
