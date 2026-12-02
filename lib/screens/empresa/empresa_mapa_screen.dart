@@ -426,12 +426,24 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                         top: 0,
                         child: _controlesFlotantes(),
                       ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: alturaHoja,
-                        child: _hoja(),
+                      // 2/12/2026: la lista es una hoja que se arrastra
+                      // (chica, media o casi pantalla completa) y se
+                      // scrollea entera. Antes era un recuadro fijo chico
+                      // con su propio scroll, incómodo de usar.
+                      Positioned.fill(
+                        child: DraggableScrollableSheet(
+                          initialChildSize:
+                              (alturaHoja / alto).clamp(0.2, 0.45).toDouble(),
+                          minChildSize: 0.16,
+                          maxChildSize: 0.88,
+                          snap: true,
+                          snapSizes: [
+                            (alturaHoja / alto).clamp(0.2, 0.45).toDouble(),
+                            0.55,
+                          ],
+                          builder: (context, controller) =>
+                              _hojaArrastrable(controller),
+                        ),
                       ),
                     ],
                   );
@@ -890,7 +902,8 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
         options: [
           MpFilterOption(tr('Todos'), count: _data.candidatos.length),
           MpFilterOption(
-            tr('Con video'),
+            // "Con video" no entraba en el celular ("Con vi…").
+            tr('Video'),
             count: _data.candidatos.where((c) => c.tieneVideo).length,
           ),
           MpFilterOption(
@@ -1003,6 +1016,82 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
   }
 
   // ── Hoja inferior ─────────────────────────────────────────────────────────
+
+  /// Hoja de "Candidatos cerca" para el celular: se arrastra desde cualquier
+  /// parte (manija, título o lista) y la lista usa el scroll de la hoja.
+  Widget _hojaArrastrable(ScrollController controller) {
+    final s = context.mp;
+    final visibles = _visibles;
+    return Container(
+      decoration: BoxDecoration(
+        color: s.card,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(MpTokens.radiusXXL),
+        ),
+        boxShadow: MpTokens.raisedShadow,
+      ),
+      child: CustomScrollView(
+        controller: controller,
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              children: [
+                Container(
+                  width: 44,
+                  height: 5,
+                  margin: const EdgeInsets.only(top: 10, bottom: 12),
+                  decoration: BoxDecoration(
+                    color: s.borderStrong,
+                    borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: MpTokens.screenPadding,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          tr('Candidatos cerca'),
+                          style:
+                              MpTokens.h2.copyWith(color: s.text, fontSize: 17),
+                        ),
+                      ),
+                      if (visibles.isNotEmpty)
+                        Text(
+                          tr('{1} en total', {'1': visibles.length}),
+                          style: MpTokens.label
+                              .copyWith(color: s.textSecondary),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: MpTokens.space12),
+              ],
+            ),
+          ),
+          if (visibles.isEmpty)
+            SliverToBoxAdapter(child: _vacio())
+          else
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                MpTokens.screenPadding,
+                0,
+                MpTokens.screenPadding,
+                MpTokens.space20 + MediaQuery.paddingOf(context).bottom,
+              ),
+              sliver: SliverList.separated(
+                itemCount: visibles.length,
+                separatorBuilder: (_, __) =>
+                    const SizedBox(height: MpTokens.space8),
+                itemBuilder: (context, i) => _fila(visibles[i]),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 
   Widget _hoja() {
     final s = context.mp;

@@ -1,5 +1,5 @@
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
+import 'package:flutter/foundation.dart' show kIsWeb, debugPrint, ValueNotifier;
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -31,6 +31,11 @@ class StorageService {
   String? _lastError;
   String? get lastError => _lastError;
 
+  /// Progreso de la preparación (compresión) del video en curso, de 0 a 1,
+  /// para mostrar "Preparando tu video… 40%" (2/12/2026). null = ya se está
+  /// subiendo (o no hay nada en curso).
+  final progresoPreparacion = ValueNotifier<double?>(null);
+
   /// Tope propio, por debajo de los 50 MB por archivo de Supabase: así el
   /// usuario recibe un mensaje claro en vez del error del servidor.
   static const int _maxVideoBytes = 45 * 1024 * 1024;
@@ -41,7 +46,12 @@ class StorageService {
   Future<(Uint8List, ({String ext, String contentType}))?> _prepararVideo(
       XFile file) async {
     Uint8List? chico;
-    if (!kIsWeb) chico = await achicarVideo(file.path);
+    if (!kIsWeb) {
+      progresoPreparacion.value = 0;
+      chico = await achicarVideo(file.path,
+          onProgreso: (p) => progresoPreparacion.value = p);
+    }
+    progresoPreparacion.value = null;
     final bytes = chico ?? await file.readAsBytes();
     final fmt = chico != null
         ? (ext: 'mp4', contentType: 'video/mp4')

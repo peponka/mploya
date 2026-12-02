@@ -5,10 +5,14 @@ class _CandidateTimelineScreen extends StatelessWidget {
   final _ProfileFacts facts;
   final bool isOwnProfile;
 
+  /// Abre la edición del perfil (sólo en el perfil propio).
+  final VoidCallback? onEditar;
+
   const _CandidateTimelineScreen({
     required this.profile,
     required this.facts,
     required this.isOwnProfile,
+    this.onEditar,
   });
 
   @override
@@ -83,13 +87,13 @@ class _CandidateTimelineScreen extends StatelessWidget {
                 Expanded(
                   child: _LargeMetric(
                     label: tr('Proyectos'),
-                    value: '${math.max(3, facts.portfolio.length)}',
+                    value: '${facts.portfolio.length}',
                   ),
                 ),
                 Expanded(
                   child: _LargeMetric(
                     label: tr('Empresas'),
-                    value: '${math.max(1, profile.experience.length)}',
+                    value: '${profile.experience.length}',
                   ),
                 ),
                 Expanded(
@@ -122,47 +126,22 @@ class _CandidateTimelineScreen extends StatelessWidget {
               },
             ),
             const SizedBox(height: 18),
-            MployaShellCard(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isOwnProfile
-                              ? tr('Tu recorrido ya está listo para impresionar')
-                              : tr('¿Querés conocer más sobre {1}?', {'1': profile.name.split(' ').first}),
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: context.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          isOwnProfile
-                              ? tr('Usamos tu experiencia, educación y datos actuales sin convertir el perfil en un CV clásico.')
-                              : tr('Esta trayectoria está conectada con tu video y tu portfolio.'),
-                          style: TextStyle(
-                            fontSize: 15,
-                            height: 1.55,
-                            color: context.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  MployaPrimaryButton(
-                    label: isOwnProfile ? tr('Editar experiencia') : tr('Abrir perfil'),
-                    icon: isOwnProfile
-                        ? CupertinoIcons.pencil
-                        : CupertinoIcons.person,
-                    onPressed: null,
-                  ),
-                ],
-              ),
+            // 2/12/2026: rediseñada. Antes título, texto y botón iban en una
+            // fila: en el celular el texto quedaba en una columna de pocas
+            // letras ("Tu recor / rido ya / está…") y el botón no hacía nada.
+            _CierreTrayectoria(
+              titulo: isOwnProfile
+                  ? tr('Tu recorrido ya está listo para impresionar')
+                  : tr('¿Querés conocer más sobre {1}?',
+                      {'1': profile.name.split(' ').first}),
+              texto: isOwnProfile
+                  ? tr('Sumá experiencia, estudios y logros: es lo que las empresas leen después de tu video.')
+                  : tr('Esta trayectoria está conectada con su video y su portfolio.'),
+              boton: isOwnProfile ? tr('Editar experiencia') : tr('Volver al perfil'),
+              icono: isOwnProfile ? CupertinoIcons.pencil : CupertinoIcons.person,
+              onTap: isOwnProfile
+                  ? onEditar
+                  : () => Navigator.of(context).maybePop(),
             ),
           ],
         ),
@@ -1002,5 +981,73 @@ class _ActionDeckItem extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+
+/// Tarjeta final de la trayectoria: título y texto a todo el ancho y el
+/// botón abajo, también a todo el ancho en el celular.
+class _CierreTrayectoria extends StatelessWidget {
+  final String titulo;
+  final String texto;
+  final String boton;
+  final IconData icono;
+  final VoidCallback? onTap;
+
+  const _CierreTrayectoria({
+    required this.titulo,
+    required this.texto,
+    required this.boton,
+    required this.icono,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final angosto = c.maxWidth < 620;
+      final textos = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            titulo,
+            style: TextStyle(
+              fontSize: angosto ? 20 : 22,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              color: context.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            texto,
+            style: TextStyle(
+              fontSize: 15,
+              height: 1.5,
+              color: context.textSecondary,
+            ),
+          ),
+        ],
+      );
+      final accion = MployaPrimaryButton(
+        label: boton,
+        icon: icono,
+        onPressed: onTap,
+      );
+      return MployaShellCard(
+        child: angosto
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [textos, const SizedBox(height: 16), accion],
+              )
+            : Row(
+                children: [
+                  Expanded(child: textos),
+                  const SizedBox(width: 20),
+                  accion,
+                ],
+              ),
+      );
+    });
   }
 }

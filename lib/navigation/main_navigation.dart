@@ -615,12 +615,9 @@ class _MainNavigationState extends State<MainNavigation> {
         role: role,
         bottomSlots: slots,
         centerButtonKey: cmPlusButtonKey,
-        centerLabel:
-            _accountType == 'candidato' || _accountType == 'confidencial'
-            ? tr('Crear / Más')
-            : _accountType == 'headhunter'
-                ? tr('Publicar')
-                : null,
+        // Una sola palabra en todos los roles (2/12/2026): "Crear / Más" no
+        // entraba y quedaba desalineado.
+        centerLabel: null,
         overlayNavigation:
             (_accountType == 'candidato' || _accountType == 'confidencial') &&
             _currentIndex == 0,

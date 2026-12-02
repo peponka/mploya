@@ -1,4 +1,5 @@
 import '../utils/headhunter_paywall.dart';
+import 'ds/mp_nav.dart' show MpBottomNav;
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
@@ -453,6 +454,10 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
 
   @override
   Widget build(BuildContext context) {
+    // 2/12/2026: en el celular el texto y los botones del video quedan
+    // siempre por encima de la barra flotante de abajo (antes, con la barra
+    // de gestos de Android, "Compartir" y los botones quedaban tapados).
+    final abajoCel = MpBottomNav.totalHeight(context) + 14;
     final author = widget.post.author;
     // `valueOrNull` y no `value`: con la sesión en error, `value` relanza la
     // excepción y tira abajo el render de la tarjeta entera.
@@ -608,7 +613,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         // tiene; el % de match vive sólo en la barra inferior.
         if (!widget.sinAcciones)
         Positioned(
-          bottom: widget.webMode ? 28 : 112,
+          bottom: widget.webMode ? 28 : abajoCel,
           right: widget.webMode ? 20 : 10,
           child: chrome(Column(
             mainAxisSize: MainAxisSize.min,
@@ -717,8 +722,8 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         // Match que tapaban buena parte del video.
         Positioned(
           left: widget.webMode ? 28 : 16,
-          right: widget.sinAcciones ? 20 : (widget.webMode ? 120 : 76),
-          bottom: widget.webMode ? 28 : 112,
+          right: widget.sinAcciones ? 20 : (widget.webMode ? 120 : 92),
+          bottom: widget.webMode ? 28 : abajoCel,
           child: chrome(Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,

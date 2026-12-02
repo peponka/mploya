@@ -75,6 +75,9 @@ class _ExperienceSideColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      // Las tarjetas a todo el ancho (antes las cortas quedaban centradas
+      // y angostas).
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _SkillsSection(
           title: tr('Habilidades principales'),
@@ -82,6 +85,9 @@ class _ExperienceSideColumn extends StatelessWidget {
           extra: facts.secondarySkills,
           metricMode: true,
         ),
+        // Sin intereses cargados la tarjeta quedaba sola con el título
+        // (2/12/2026): no se muestra.
+        if (facts.preferences.isNotEmpty) ...[
         const SizedBox(height: 16),
         MployaShellCard(
           child: Column(
@@ -111,6 +117,7 @@ class _ExperienceSideColumn extends StatelessWidget {
             ],
           ),
         ),
+        ],
         const SizedBox(height: 16),
         MployaShellCard(
           child: Column(
@@ -596,6 +603,9 @@ class _TimelineSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      // Las tarjetas a todo el ancho (antes las cortas quedaban centradas
+      // y angostas).
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         MployaShellCard(
           child: Column(
@@ -626,7 +636,7 @@ class _TimelineSidebar extends StatelessWidget {
               const SizedBox(height: 10),
               _SignalRow(
                 label: tr('Industrias'),
-                value: '${math.max(1, facts.preferences.length)}',
+                value: '${facts.preferences.length}',
                 foreground: context.textPrimary,
                 subtitle: context.textSecondary,
               ),
@@ -640,34 +650,35 @@ class _TimelineSidebar extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        MployaShellCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                tr('Industrias'),
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: context.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 14),
-              for (final item in facts.preferences.take(4)) ...[
-                _IndustryBar(
-                  label: item,
-                  value: math.max(
-                    0.14,
-                    0.72 - (facts.preferences.indexOf(item) * 0.14),
+        // Industrias: sólo si hay datos, y como etiquetas. Antes eran barras
+        // con porcentajes inventados y, sin datos, una tarjeta vacía.
+        if (facts.preferences.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          MployaShellCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr('Industrias'),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: context.textPrimary,
                   ),
                 ),
-                if (facts.preferences.take(4).last != item)
-                  const SizedBox(height: 12),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final item in facts.preferences.take(6))
+                      MployaPill(label: item, color: NexTheme.brandAccentDark),
+                  ],
+                ),
               ],
-            ],
+            ),
           ),
-        ),
+        ],
         const SizedBox(height: 16),
         MployaShellCard(
           child: Column(

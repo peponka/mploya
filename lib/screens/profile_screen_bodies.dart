@@ -433,6 +433,23 @@ class _PerfilDeskCandidato extends StatelessWidget {
   Widget _movil(BuildContext context) {
     final abajo = MpBottomNav.totalHeight(context) + 16;
     final top = MediaQuery.paddingOf(context).top;
+    // 2/12/2026: una franja del color del fondo detrás de la hora y la
+    // batería, para que al bajar el contenido no pase por debajo de ellas.
+    return Stack(
+      children: [
+        _listaMovil(context, abajo, top),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: top,
+          child: const ColoredBox(color: cpFondo),
+        ),
+      ],
+    );
+  }
+
+  Widget _listaMovil(BuildContext context, double abajo, double top) {
     return ListView(
       padding: EdgeInsets.only(bottom: abajo),
       children: [

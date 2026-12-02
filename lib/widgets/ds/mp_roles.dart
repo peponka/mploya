@@ -69,52 +69,74 @@ extension MpRolePattern on MpRole {
   MpSurfaceKind get surface => MpSurfaceKind.light;
 
   /// Las 4 pestañas de la barra inferior. La acción central va aparte.
-  List<MpNavItem> navItems({int unreadMessages = 0}) => switch (this) {
-    MpRole.candidato || MpRole.confidencial => [
-      MpNavItem(icon: CupertinoIcons.house_fill, label: tr('Inicio')),
-      MpNavItem(icon: CupertinoIcons.briefcase_fill, label: tr('Vacantes')),
-      MpNavItem(
-        icon: CupertinoIcons.chat_bubble_2_fill,
-        label: tr('Mensajes'),
-        badge: unreadMessages,
-      ),
-      MpNavItem(icon: CupertinoIcons.person_fill, label: tr('Perfil')),
-    ],
-    // Navegación nueva (nov 2026), igual que mploya.ai:
-    // Talento · Vacantes · (+ Publicar) · Candidatos · Mensajes. El perfil de
-    // empresa, el panel, Herramientas, Alertas y el Mapa viven en el logo
-    // "Tu empresa" de los encabezados.
-    MpRole.empresa => [
-      MpNavItem(icon: CupertinoIcons.play_rectangle, label: tr('Talento')),
-      MpNavItem(icon: CupertinoIcons.briefcase, label: tr('Vacantes')),
-      MpNavItem(icon: CupertinoIcons.person_2, label: tr('Candidatos')),
-      MpNavItem(
-        icon: CupertinoIcons.chat_bubble_2,
-        label: tr('Mensajes'),
-        badge: unreadMessages,
-      ),
-    ],
-    // Navegación nueva (1/12/2026): Inicio · Búsquedas · (+ Publicar) ·
-    // Talento · Mensajes, igual que en la compu. Lo demás, en el menú de la
-    // cuenta.
-    MpRole.headhunter => [
-      MpNavItem(icon: CupertinoIcons.play_rectangle, label: tr('Inicio')),
-      MpNavItem(icon: CupertinoIcons.briefcase, label: tr('Búsquedas')),
-      MpNavItem(icon: CupertinoIcons.person_3, label: tr('Talento')),
-      MpNavItem(
-        icon: CupertinoIcons.chat_bubble_2,
-        label: tr('Mensajes'),
-        badge: unreadMessages,
-      ),
-    ],
-  };
+  ///
+  /// 2/12/2026: el mismo criterio de íconos en los cuatro roles — de línea
+  /// sin elegir y rellenos en la pestaña elegida (antes candidato iba todo
+  /// relleno y empresa/headhunter todo de línea).
+  List<MpNavItem> navItems({int unreadMessages = 0}) {
+    MpNavItem mensajes() => MpNavItem(
+          icon: CupertinoIcons.chat_bubble_2,
+          activeIcon: CupertinoIcons.chat_bubble_2_fill,
+          label: tr('Mensajes'),
+          badge: unreadMessages,
+        );
+    return switch (this) {
+      MpRole.candidato || MpRole.confidencial => [
+        MpNavItem(
+            icon: CupertinoIcons.house,
+            activeIcon: CupertinoIcons.house_fill,
+            label: tr('Inicio')),
+        MpNavItem(
+            icon: CupertinoIcons.briefcase,
+            activeIcon: CupertinoIcons.briefcase_fill,
+            label: tr('Vacantes')),
+        mensajes(),
+        MpNavItem(
+            icon: CupertinoIcons.person,
+            activeIcon: CupertinoIcons.person_fill,
+            label: tr('Perfil')),
+      ],
+      // Talento · Vacantes · (+ Publicar) · Candidatos · Mensajes.
+      MpRole.empresa => [
+        MpNavItem(
+            icon: CupertinoIcons.play_rectangle,
+            activeIcon: CupertinoIcons.play_rectangle_fill,
+            label: tr('Talento')),
+        MpNavItem(
+            icon: CupertinoIcons.briefcase,
+            activeIcon: CupertinoIcons.briefcase_fill,
+            label: tr('Vacantes')),
+        MpNavItem(
+            icon: CupertinoIcons.person_2,
+            activeIcon: CupertinoIcons.person_2_fill,
+            label: tr('Candidatos')),
+        mensajes(),
+      ],
+      // Inicio · Búsquedas · (+ Publicar) · Talento · Mensajes.
+      MpRole.headhunter => [
+        MpNavItem(
+            icon: CupertinoIcons.play_rectangle,
+            activeIcon: CupertinoIcons.play_rectangle_fill,
+            label: tr('Inicio')),
+        MpNavItem(
+            icon: CupertinoIcons.briefcase,
+            activeIcon: CupertinoIcons.briefcase_fill,
+            label: tr('Búsquedas')),
+        MpNavItem(
+            icon: CupertinoIcons.person_3,
+            activeIcon: CupertinoIcons.person_3_fill,
+            label: tr('Talento')),
+        mensajes(),
+      ],
+    };
+  }
 
   /// Etiqueta bajo el botón central. Antes iba sin texto en Empresa y
   /// Headhunter (medido en `dashboard empresa.png`), pero ese botón en la
   /// práctica abre el menú principal de esos roles, no solo "crear" — así
   /// que lleva etiqueta para no leerse como un simple botón de publicar.
   String? get centerLabel => switch (this) {
-    MpRole.candidato || MpRole.confidencial => tr('Publicar'),
+    MpRole.candidato || MpRole.confidencial => tr('Crear'),
     // Empresa: el "+" crea (Publicar vacante), ya no abre un menú.
     MpRole.empresa => tr('Publicar'),
     MpRole.headhunter => tr('Publicar'),

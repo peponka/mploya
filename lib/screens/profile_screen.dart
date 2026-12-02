@@ -745,6 +745,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 profile: profile,
                 facts: facts,
                 isOwnProfile: isOwnProfile,
+                onEditar: isOwnProfile
+                    ? () => _openEditProfile(context, profile)
+                    : null,
               ),
             ),
           ),
@@ -1066,7 +1069,11 @@ class _ProfileShell extends StatelessWidget {
                   Align(
                     alignment: Alignment.bottomCenter,
                     child: Container(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                      // 2/12/2026: suma el borde de abajo del sistema (barra de
+                      // gestos de Android); antes los botones quedaban medio
+                      // tapados.
+                      padding: EdgeInsets.fromLTRB(
+                          16, 12, 16, 14 + MediaQuery.paddingOf(context).bottom),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.96),
                         border: Border(
@@ -1118,9 +1125,14 @@ class _ProfileShell extends StatelessWidget {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: MployaPrimaryButton(
+                                    // Corto en el celular: "Invitar a
+                                    // entrevista" no entraba.
                                     label: isCompanyProfile
-                                        ? 'Contactar'
-                                        : _connectionLabel(connectionStatus),
+                                        ? tr('Contactar')
+                                        : (connectionStatus == 'accepted' ||
+                                                connectionStatus == 'pending')
+                                            ? _connectionLabel(connectionStatus)
+                                            : tr('Entrevistar'),
                                     icon: isCompanyProfile
                                         ? CupertinoIcons.chat_bubble_2_fill
                                         : CupertinoIcons.paperplane_fill,

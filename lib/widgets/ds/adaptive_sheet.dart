@@ -46,6 +46,25 @@ Future<T?> showCupertinoModalPopup<T>({
   RouteSettings? routeSettings,
   Offset? anchorPoint,
 }) {
+  // Celular (2/12/2026): las hojas de opciones de iOS se dibujan con la hoja
+  // propia de Mploya (blanca, redondeada, filas grandes y con scroll si son
+  // muchas), igual en toda la app.
+  if (!_isWide(context)) {
+    final probe = builder(context);
+    if (probe is CupertinoActionSheet) {
+      return _showMobileSheet<T>(
+        context: context,
+        useRootNavigator: useRootNavigator,
+        barrierDismissible: barrierDismissible,
+        builder: (ctx) {
+          final sheet = builder(ctx);
+          return sheet is CupertinoActionSheet
+              ? _MobileSheet.fromSheet(sheet)
+              : sheet;
+        },
+      );
+    }
+  }
   if (_isWide(context)) {
     final probe = builder(context);
     if (probe is CupertinoActionSheet) {
@@ -121,39 +140,21 @@ Future<T?> showMpMenu<T>(
     );
   }
 
-  return c.showCupertinoModalPopup<T>(
+  return _showMobileSheet<T>(
     context: context,
-    builder: (ctx) => CupertinoActionSheet(
+    builder: (ctx) => _MobileSheet(
       title: title == null ? null : Text(title),
       message: message == null ? null : Text(message),
-      actions: [
+      cancelLabel: cancelLabel,
+      rows: [
         for (final item in items)
-          CupertinoActionSheetAction(
-            isDestructiveAction: item.destructive,
-            onPressed: () => Navigator.of(ctx).pop(item.value),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    item.detail == null
-                        ? item.label
-                        : '${item.label} · ${item.detail}',
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (item.selected) ...[
-                  const SizedBox(width: 8),
-                  const Icon(CupertinoIcons.checkmark_alt, size: 18),
-                ],
-              ],
-            ),
+          _MenuRowData(
+            onTap: () => Navigator.of(ctx).pop(item.value),
+            destructive: item.destructive,
+            bold: item.selected,
+            child: _ItemContent(item: item, grande: true),
           ),
       ],
-      cancelButton: CupertinoActionSheetAction(
-        onPressed: () => Navigator.of(ctx).pop(),
-        child: Text(cancelLabel),
-      ),
     ),
   );
 }
@@ -484,8 +485,12 @@ class _LeftAligned extends StatelessWidget {
 }
 
 class _ItemContent extends StatelessWidget {
-  const _ItemContent({required this.item});
+  const _ItemContent({required this.item, this.grande = false});
   final MpMenuItem<dynamic> item;
+
+  /// Versión de celular: ícono en un círculo suave y tilde a la derecha en
+  /// la opción elegida.
+  final bool grande;
 
   @override
   Widget build(BuildContext context) {
@@ -495,8 +500,22 @@ class _ItemContent extends StatelessWidget {
     return Row(
       children: [
         if (item.icon != null) ...[
-          Icon(item.icon),
-          const SizedBox(width: 10),
+          if (grande)
+            Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: item.destructive
+                    ? const Color(0x14DF202E)
+                    : (dark ? const Color(0x14FFFFFF) : MpTokens.lightFill),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(item.icon, size: 18),
+            )
+          else
+            Icon(item.icon),
+          SizedBox(width: grande ? 14 : 10),
         ],
         Expanded(
           child: Column(
@@ -504,7 +523,10 @@ class _ItemContent extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(item.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
+                      fontSize: grande ? 15.5 : null,
                       fontWeight:
                           item.selected ? FontWeight.w700 : FontWeight.w500)),
               if (item.detail != null)
@@ -526,6 +548,272 @@ class _ItemContent extends StatelessWidget {
           const Icon(CupertinoIcons.checkmark_alt,
               size: 17, color: MpTokens.primary),
       ],
+    );
+  }
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Hoja de opciones del celular (2/12/2026)
+//
+// Reemplaza a la CupertinoActionSheet gris: hoja blanca desde abajo, con
+// manija, título a la izquierda, filas grandes (52 px), separador antes de las
+// acciones peligrosas (en rojo) y "Cancelar" como botón abajo. Si hay muchas
+// opciones, la lista tiene scroll y la hoja no pasa del 75 % de la pantalla.
+// ─────────────────────────────────────────────────────────────────────────────
+
+Future<T?> _showMobileSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool useRootNavigator = true,
+  bool barrierDismissible = true,
+}) {
+  return c.showGeneralDialog<T>(
+    context: context,
+    useRootNavigator: useRootNavigator,
+    barrierDismissible: barrierDismissible,
+    barrierLabel: 'Cerrar',
+    barrierColor: const Color(0x66040D1C),
+    transitionDuration: const Duration(milliseconds: 220),
+    pageBuilder: (ctx, _, __) => Align(
+      alignment: Alignment.bottomCenter,
+      child: builder(ctx),
+    ),
+    transitionBuilder: (ctx, animation, _, child) {
+      final curved =
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      return SlideTransition(
+        position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero)
+            .animate(curved),
+        child: child,
+      );
+    },
+  );
+}
+
+class _MobileSheet extends StatelessWidget {
+  const _MobileSheet({
+    this.title,
+    this.message,
+    required this.rows,
+    this.cancelLabel,
+    this.onCancel,
+  });
+
+  factory _MobileSheet.fromSheet(CupertinoActionSheet sheet) {
+    final rows = <_MenuRowData>[];
+    for (final a in sheet.actions ?? const <Widget>[]) {
+      if (a is CupertinoActionSheetAction) {
+        rows.add(_MenuRowData(
+          child: a.child,
+          onTap: a.onPressed,
+          destructive: a.isDestructiveAction,
+          bold: a.isDefaultAction,
+        ));
+      } else {
+        rows.add(_MenuRowData(child: a, onTap: null));
+      }
+    }
+    String? cancel;
+    VoidCallback? onCancel;
+    final cb = sheet.cancelButton;
+    if (cb is CupertinoActionSheetAction) {
+      final ch = cb.child;
+      cancel = ch is Text ? (ch.data ?? 'Cancelar') : 'Cancelar';
+      onCancel = cb.onPressed;
+    }
+    return _MobileSheet(
+      title: sheet.title,
+      message: sheet.message,
+      rows: rows,
+      cancelLabel: cancel ?? 'Cancelar',
+      onCancel: onCancel,
+    );
+  }
+
+  final Widget? title;
+  final Widget? message;
+  final List<_MenuRowData> rows;
+  final String? cancelLabel;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final bg = dark ? MpTokens.darkElevated : MpTokens.lightCard;
+    final border = dark ? MpTokens.darkBorder : MpTokens.lightBorder;
+    final text = dark ? MpTokens.darkText : MpTokens.lightText;
+    final secondary =
+        dark ? MpTokens.darkTextSecondary : MpTokens.lightTextSecondary;
+    final media = MediaQuery.of(context);
+    final abajo = media.padding.bottom;
+
+    final filas = <Widget>[];
+    var huboNormal = false;
+    var separado = false;
+    for (final r in rows) {
+      if (r.destructive && huboNormal && !separado) {
+        filas.add(Container(
+          height: 1,
+          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          color: border,
+        ));
+        separado = true;
+      }
+      if (!r.destructive) huboNormal = true;
+      filas.add(_FilaMovil(data: r, dark: dark));
+    }
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: media.size.height * 0.75,
+        maxWidth: 560,
+      ),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x330D1A32),
+              blurRadius: 30,
+              offset: Offset(0, -6),
+            ),
+          ],
+        ),
+        child: DefaultTextStyle(
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 15.5,
+            fontWeight: FontWeight.w500,
+            color: text,
+            decoration: TextDecoration.none,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Manija.
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(top: 10, bottom: 6),
+                  decoration: BoxDecoration(
+                    color: border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              if (title != null || message != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 8, 22, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (title != null)
+                        DefaultTextStyle.merge(
+                          style: TextStyle(
+                            fontFamily: MpTokens.serif,
+                            fontSize: 22,
+                            height: 1.15,
+                            fontWeight: FontWeight.w500,
+                            color: text,
+                          ),
+                          textAlign: TextAlign.left,
+                          child: title!,
+                        ),
+                      if (message != null) ...[
+                        const SizedBox(height: 4),
+                        DefaultTextStyle.merge(
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            height: 1.4,
+                            fontWeight: FontWeight.w400,
+                            color: secondary,
+                          ),
+                          textAlign: TextAlign.left,
+                          child: message!,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: filas,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, 12 + abajo),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onCancel ?? () => Navigator.of(context).maybePop(),
+                  child: Container(
+                    height: 50,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: dark ? const Color(0x14FFFFFF) : MpTokens.lightFill,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Text(
+                      cancelLabel ?? 'Cancelar',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: text,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilaMovil extends StatelessWidget {
+  const _FilaMovil({required this.data, required this.dark});
+  final _MenuRowData data;
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = data;
+    final color = d.destructive
+        ? MpTokens.danger
+        : (dark ? MpTokens.darkText : MpTokens.lightText);
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      pressedOpacity: 0.55,
+      minimumSize: Size.zero,
+      onPressed: d.onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        alignment: Alignment.centerLeft,
+        child: IconTheme.merge(
+          data: IconThemeData(color: color, size: 18),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(
+              color: color,
+              fontSize: 15.5,
+              fontWeight: d.bold ? FontWeight.w700 : FontWeight.w500,
+            ),
+            textAlign: TextAlign.left,
+            child: _LeftAligned(child: d.child),
+          ),
+        ),
+      ),
     );
   }
 }

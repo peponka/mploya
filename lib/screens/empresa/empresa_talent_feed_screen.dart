@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import 'empresa_proceso_screen.dart' show empresaProcesoPestanaNotifier;
 import '../../widgets/ds/adaptive_sheet.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
@@ -208,36 +209,35 @@ class _EmpresaTalentFeedScreenState
       return;
     }
 
-    await showCupertinoModalPopup<void>(
-      context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(tr('Seleccionar vacante')),
-        message: Text(
-          tr('El Match IA se calcula siempre contra una vacante concreta.'),
+    // 2/12/2026: hoja propia con la vacante elegida tildada, el lugar de
+    // cada una y scroll si son muchas (antes era una lista gris larguísima).
+    const sinVacante = '__ninguna__';
+    final elegido = await showMpMenu<String>(
+      context,
+      title: tr('¿Contra qué vacante comparamos?'),
+      message: tr('El Match IA se calcula siempre contra una vacante concreta.'),
+      cancelLabel: tr('Cancelar'),
+      items: [
+        MpMenuItem(
+          label: tr('Ver talento sin comparar vacante'),
+          value: sinVacante,
+          icon: CupertinoIcons.person_3,
+          selected: _selectedJobId == null,
         ),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              _selectJob(null);
-            },
-            child: Text(tr('Ver talento sin comparar vacante')),
+        for (final job in _jobs)
+          MpMenuItem(
+            label: job['title']?.toString() ?? tr('Vacante'),
+            detail: (job['location']?.toString().trim().isNotEmpty ?? false)
+                ? job['location'].toString()
+                : null,
+            value: job['id']?.toString() ?? '',
+            icon: CupertinoIcons.briefcase,
+            selected: job['id']?.toString() == _selectedJobId,
           ),
-          for (final job in _jobs.take(8))
-            CupertinoActionSheetAction(
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                _selectJob(job['id']?.toString());
-              },
-              child: Text(job['title']?.toString() ?? tr('Vacante')),
-            ),
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: Text(tr('Cancelar')),
-        ),
-      ),
+      ],
     );
+    if (elegido == null || !mounted) return;
+    _selectJob(elegido == sinVacante ? null : elegido);
   }
 
   Map<String, dynamic>? _selectedJob() {
@@ -335,72 +335,67 @@ class _EmpresaTalentFeedScreenState
         ? rows[_currentPage]
         : null;
     final currentId = current?['id']?.toString() ?? '';
-    await showCupertinoModalPopup<void>(
-      context: context,
-      builder: (sheetContext) => CupertinoActionSheet(
-        title: Text(tr('Feed de talento')),
-        actions: [
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              _openJobSelector();
-            },
-            child: Text(
-              _selectedJobId == null
-                  ? tr('Elegir vacante para el Match')
-                  : tr('Cambiar vacante del Match'),
-            ),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              // Pipeline de Empresa, no el Kanban legacy: desde aquel se
-              // llegaba al ATS viejo, que tiene datos demo.
-              Navigator.of(context).push(
-                CupertinoPageRoute(
-                  builder: (_) => const EmpresaPipelineScreen(),
-                ),
-              );
-            },
-            child: Text(tr('Ver mis candidatos')),
-          ),
-          CupertinoActionSheetAction(
-            onPressed: () {
-              Navigator.pop(sheetContext);
-              ref.read(feedProvider.notifier).refreshFeed('empresa');
-            },
-            child: Text(tr('Actualizar feed')),
-          ),
-          if (current != null) ...[
-            CupertinoActionSheetAction(
-              isDestructiveAction: true,
-              onPressed: () {
-                Navigator.pop(sheetContext);
-                showReportSheet(context, userId: currentId, contentType: 'video');
-              },
-              child: Text(tr('Denunciar este video')),
-            ),
-            CupertinoActionSheetAction(
-              isDestructiveAction: true,
-              onPressed: () async {
-                Navigator.pop(sheetContext);
-                final ok = await confirmAndBlock(
-                  context,
-                  userId: currentId,
-                  displayName: _moderationName(current),
-                );
-                if (ok && mounted) _afterBlock();
-              },
-              child: Text(tr('Bloquear a este candidato')),
-            ),
-          ],
-        ],
-        cancelButton: CupertinoActionSheetAction(
-          onPressed: () => Navigator.pop(sheetContext),
-          child: Text(tr('Cancelar')),
+    // 2/12/2026: hoja propia con íconos; las acciones de moderación van
+    // separadas y en rojo.
+    final accion = await showMpMenu<String>(
+      context,
+      title: tr('Opciones'),
+      cancelLabel: tr('Cancelar'),
+      items: [
+        MpMenuItem(
+          label: _selectedJobId == null
+              ? tr('Elegir vacante para el Match')
+              : tr('Cambiar vacante del Match'),
+          detail: _selectedJobTitle(),
+          value: 'vacante',
+          icon: CupertinoIcons.scope,
         ),
-      ),
+        MpMenuItem(
+          label: tr('Ver mis candidatos'),
+          value: 'candidatos',
+          icon: CupertinoIcons.person_2,
+        ),
+        MpMenuItem(
+          label: tr('Actualizar feed'),
+          value: 'actualizar',
+          icon: CupertinoIcons.arrow_clockwise,
+        ),
+        if (current != null) ...[
+          MpMenuItem(
+            label: tr('Denunciar este video'),
+            value: 'denunciar',
+            icon: CupertinoIcons.flag,
+            destructive: true,
+          ),
+          MpMenuItem(
+            label: tr('Bloquear a este candidato'),
+            value: 'bloquear',
+            icon: CupertinoIcons.nosign,
+            destructive: true,
+          ),
+        ],
+      ],
     );
+    if (accion == null || !mounted) return;
+    switch (accion) {
+      case 'vacante':
+        await _openJobSelector();
+      case 'candidatos':
+        // A la pestaña Candidatos de la barra, no a una copia suelta.
+        empresaProcesoPestanaNotifier.value = 1;
+        requestEmpresaTabNotifier.value = 1;
+      case 'actualizar':
+        ref.read(feedProvider.notifier).refreshFeed('empresa');
+      case 'denunciar':
+        showReportSheet(context, userId: currentId, contentType: 'video');
+      case 'bloquear':
+        final ok = await confirmAndBlock(
+          context,
+          userId: currentId,
+          displayName: _moderationName(current!),
+        );
+        if (ok && mounted) _afterBlock();
+    }
   }
 
   @override

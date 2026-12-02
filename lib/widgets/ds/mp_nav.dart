@@ -6,13 +6,22 @@ import '../../l10n/tr.dart';
 
 /// Un destino de la barra inferior.
 class MpNavItem {
+  /// Ícono de la pestaña sin elegir (de línea).
   final IconData icon;
+
+  /// Ícono de la pestaña elegida (relleno). Si falta, se usa [icon].
+  final IconData? activeIcon;
   final String label;
 
   /// Contador rojo sobre el ícono (mensajes sin leer).
   final int badge;
 
-  const MpNavItem({required this.icon, required this.label, this.badge = 0});
+  const MpNavItem({
+    required this.icon,
+    required this.label,
+    this.activeIcon,
+    this.badge = 0,
+  });
 }
 
 /// Barra inferior de 5 posiciones con acción central elevada.
@@ -112,11 +121,30 @@ class MpBottomNav extends StatelessWidget {
     );
   }
 
+  /// Alto de la zona del ícono, igual en las pestañas y en el botón central,
+  /// para que todas las etiquetas queden en la misma línea (2/12/2026: la del
+  /// botón central quedaba más abajo).
+  static const double _iconZone = 32;
+
+  Widget _label(String text, Color color, bool active) => Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 10.5,
+          height: 1.1,
+          color: color,
+          fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+        ),
+      );
+
   Widget _tab(BuildContext context, int index) {
     final s = context.mp;
     final item = items[index];
     final active = index == currentIndex;
     final color = active ? (s.isDark ? s.text : _ink) : _muted;
+    final icono = active ? (item.activeIcon ?? item.icon) : item.icon;
 
     return GestureDetector(
       onTap: () => onTap(index),
@@ -128,48 +156,62 @@ class MpBottomNav extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Icon(item.icon, size: 23, color: color),
-                if (item.badge > 0)
-                  Positioned(
-                    top: -4,
-                    right: -9,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      constraints:
-                          const BoxConstraints(minWidth: 16, minHeight: 16),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF26B3A),
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        item.badge > 99 ? '99+' : '${item.badge}',
-                        style: const TextStyle(
-                          color: Color(0xFFFFFFFF),
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                    ),
+            SizedBox(
+              height: _iconZone,
+              child: Center(
+                // La pestaña elegida lleva una pastilla suave detrás del
+                // ícono: se ve dónde estás sin depender sólo del color.
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOut,
+                  width: 48,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: active
+                        ? (s.isDark
+                            ? const Color(0x22FFFFFF)
+                            : _ink.withValues(alpha: 0.08))
+                        : const Color(0x00000000),
+                    borderRadius: BorderRadius.circular(15),
                   ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              tr(item.label),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 10.5,
-                color: color,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      Icon(icono, size: 22, color: color),
+                      if (item.badge > 0)
+                        Positioned(
+                          top: 0,
+                          right: 6,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            constraints: const BoxConstraints(
+                                minWidth: 16, minHeight: 16),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF26B3A),
+                              borderRadius: BorderRadius.circular(9),
+                              border: Border.all(
+                                  color: const Color(0xFFFFFFFF), width: 1.5),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              item.badge > 99 ? '99+' : '${item.badge}',
+                              style: const TextStyle(
+                                color: Color(0xFFFFFFFF),
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ),
+            const SizedBox(height: 3),
+            _label(tr(item.label), color, active),
           ],
         ),
       ),
@@ -178,43 +220,44 @@ class MpBottomNav extends StatelessWidget {
 
   Widget _centerButton(BuildContext context) {
     final s = context.mp;
+    final texto = centerLabel ?? tr('Crear');
     return GestureDetector(
       key: centerButtonKey,
       onTap: onCenterTap,
       behavior: HitTestBehavior.opaque,
       child: Semantics(
         button: true,
-        label: centerLabel ?? tr('Crear'),
+        label: texto,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 52,
-              height: 38,
-              decoration: BoxDecoration(
-                color: s.isDark ? const Color(0xFFFFFFFF) : _ink,
-                borderRadius: BorderRadius.circular(13),
-              ),
-              child: Icon(
-                centerIcon,
-                size: 24,
-                color: s.isDark ? _ink : const Color(0xFFFFFFFF),
-              ),
-            ),
-            if (centerLabel != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                centerLabel!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w600,
-                  color: _muted,
+            SizedBox(
+              height: _iconZone,
+              child: Center(
+                child: Container(
+                  width: 50,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: s.isDark ? const Color(0xFFFFFFFF) : _ink,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _ink.withValues(alpha: 0.25),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    centerIcon,
+                    size: 22,
+                    color: s.isDark ? _ink : const Color(0xFFFFFFFF),
+                  ),
                 ),
               ),
-            ],
+            ),
+            const SizedBox(height: 3),
+            _label(texto, s.isDark ? s.text : _ink, true),
           ],
         ),
       ),

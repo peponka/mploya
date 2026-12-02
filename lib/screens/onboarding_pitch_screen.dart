@@ -424,8 +424,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                 const CupertinoActivityIndicator(
                                     radius: 16, color: Color(0xFFFFFFFF)),
                                 const SizedBox(height: 14),
-                                Text(
-                                  tr('Subiendo tu video…'),
+                                _TextoSubida(
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
@@ -859,8 +858,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                                   const CupertinoActivityIndicator(
                                       color: Color(0xFFFFFFFF)),
                                   const SizedBox(width: 10),
-                                  Text(
-                                    tr('Subiendo tu video…'),
+                                  _TextoSubida(
                                     style: const TextStyle(
                                       fontSize: 15.5,
                                       fontWeight: FontWeight.w700,
@@ -1463,6 +1461,28 @@ class _GuideBullet extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+
+/// "Preparando tu video… 40%" mientras se achica en el celular y "Subiendo tu
+/// video…" mientras se manda (2/12/2026): antes sólo decía "Subiendo" y la
+/// espera parecía más larga de lo que era.
+class _TextoSubida extends StatelessWidget {
+  const _TextoSubida({required this.style});
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<double?>(
+      valueListenable: StorageService.instance.progresoPreparacion,
+      builder: (_, p, __) => Text(
+        p == null
+            ? tr('Subiendo tu video…')
+            : tr('Preparando tu video… {1}%', {'1': (p * 100).round()}),
+        style: style,
+      ),
     );
   }
 }
