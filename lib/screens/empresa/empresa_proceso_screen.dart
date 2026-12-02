@@ -7,9 +7,10 @@ import '../headhunter/headhunter_trabajo_screen.dart' show HhPestana;
 import 'empresa_dashboard_screen.dart';
 import 'empresa_entrevistas_screen.dart';
 import 'empresa_pipeline_screen.dart';
+import 'empresa_vacantes_screen.dart';
 
 /// Pestaña elegida dentro de "Candidatos" de la empresa: 0 resumen,
-/// 1 candidatos, 2 entrevistas.
+/// 1 candidatos, 2 entrevistas, 3 vacantes (sólo en el celular).
 final empresaProcesoPestanaNotifier = ValueNotifier<int>(1);
 
 /// "Candidatos" de la empresa (navegación nueva, 1/12/2026).
@@ -54,15 +55,26 @@ class _EmpresaProcesoScreenState extends State<EmpresaProcesoScreen> {
       0 => EmpresaDashboardScreen(
           unreadNotifications: widget.unreadNotifications),
       1 => const EmpresaPipelineScreen(),
-      _ => const EmpresaEntrevistasScreen(),
+      2 => const EmpresaEntrevistasScreen(),
+      // Celular (2/12/2026): Vacantes vive acá porque en la barra su lugar
+      // lo ocupa Perfil.
+      _ => const EmpresaVacantesScreen(),
     };
   }
 
   @override
   Widget build(BuildContext context) {
     final compu = MpShellScope.isDesktop(context);
-    final actual = empresaProcesoPestanaNotifier.value;
-    final pestanas = [tr('Resumen'), tr('Candidatos'), tr('Entrevistas')];
+    var actual = empresaProcesoPestanaNotifier.value;
+    if (compu && actual == 3) actual = 0;
+    // (índice, nombre) en el orden en que se muestran. Vacantes (3) sólo en
+    // el celular: en la compu sigue en la barra de arriba.
+    final pestanas = <(int, String)>[
+      (0, tr('Resumen')),
+      if (!compu) (3, tr('Vacantes')),
+      (1, tr('Candidatos')),
+      (2, tr('Entrevistas')),
+    ];
 
     return ColoredBox(
       color: cpFondo,
@@ -88,10 +100,10 @@ class _EmpresaProcesoScreenState extends State<EmpresaProcesoScreen> {
                         for (var i = 0; i < pestanas.length; i++) ...[
                           if (i > 0) const SizedBox(width: 8),
                           HhPestana(
-                            texto: pestanas[i],
-                            elegida: actual == i,
-                            onTap: () =>
-                                empresaProcesoPestanaNotifier.value = i,
+                            texto: pestanas[i].$2,
+                            elegida: actual == pestanas[i].$1,
+                            onTap: () => empresaProcesoPestanaNotifier.value =
+                                pestanas[i].$1,
                           ),
                         ],
                       ],
@@ -110,7 +122,7 @@ class _EmpresaProcesoScreenState extends State<EmpresaProcesoScreen> {
               removeTop: true,
               child: IndexedStack(
                 index: actual,
-                children: [for (var i = 0; i < 3; i++) _pantalla(i)],
+                children: [for (var i = 0; i < 4; i++) _pantalla(i)],
               ),
             ),
           ),

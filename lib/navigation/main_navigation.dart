@@ -225,6 +225,14 @@ class _MainNavigationState extends State<MainNavigation> {
     Navigator.of(context).popUntil((route) => route.isFirst);
     // Headhunter (navegación nueva, 1/12/2026): Clientes y el Panel pasaron
     // a ser pestañas de Búsquedas.
+    // Empresa en el celular: Vacantes es una pestaña de Candidatos.
+    if (_accountType == 'empresa' &&
+        index == 6 &&
+        !(kIsWeb && MediaQuery.sizeOf(context).width >= 980)) {
+      empresaProcesoPestanaNotifier.value = 3;
+      _onTabTap(1);
+      return;
+    }
     // Empresa: el Panel es la pestaña Resumen de Candidatos.
     if (_accountType == 'empresa' && (index == 1 || index == 7)) {
       empresaProcesoPestanaNotifier.value = index == 7 ? 0 : 1;
@@ -607,7 +615,9 @@ class _MainNavigationState extends State<MainNavigation> {
       final slots = switch (_accountType) {
         // Empresa (nov 2026): Talento · Vacantes · (+) · Pipeline · Mensajes,
         // igual que la barra de la web.
-        'empresa' => const [0, 6, 1, 5],
+        // Empresa (2/12/2026): Talento · Candidatos · (+ Publicar) ·
+        // Mensajes · Perfil. Vacantes es una pestaña de Candidatos.
+        'empresa' => const [0, 1, 5, 4],
         // Headhunter (2/12/2026): Inicio · Búsquedas · (+ Publicar) · Mensajes
         // · Perfil, como pidió Pedro. Talento pasó a ser una pestaña de
         // Búsquedas.

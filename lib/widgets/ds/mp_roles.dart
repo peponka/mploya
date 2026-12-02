@@ -96,21 +96,22 @@ extension MpRolePattern on MpRole {
             activeIcon: CupertinoIcons.person_fill,
             label: tr('Perfil')),
       ],
-      // Talento · Vacantes · (+ Publicar) · Candidatos · Mensajes.
+      // Talento · Candidatos · (+ Publicar) · Mensajes · Perfil (2/12/2026).
+      // Vacantes es una pestaña de Candidatos.
       MpRole.empresa => [
         MpNavItem(
             icon: CupertinoIcons.play_rectangle,
             activeIcon: CupertinoIcons.play_rectangle_fill,
             label: tr('Talento')),
         MpNavItem(
-            icon: CupertinoIcons.briefcase,
-            activeIcon: CupertinoIcons.briefcase_fill,
-            label: tr('Vacantes')),
-        MpNavItem(
             icon: CupertinoIcons.person_2,
             activeIcon: CupertinoIcons.person_2_fill,
             label: tr('Candidatos')),
         mensajes(),
+        MpNavItem(
+            icon: CupertinoIcons.building_2_fill,
+            activeIcon: CupertinoIcons.building_2_fill,
+            label: tr('Perfil')),
       ],
       // Inicio · Búsquedas · (+ Publicar) · Mensajes · Perfil (2/12/2026).
       // Talento es una pestaña de Búsquedas.

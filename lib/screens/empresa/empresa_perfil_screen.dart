@@ -14,6 +14,9 @@ import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_vacante_detalle_screen.dart';
 import 'empresa_vacantes_data.dart';
 import '../../l10n/tr.dart';
+import '../../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
+import '../../services/cerrar_sesion.dart' show BotonCerrarSesion;
+import '../settings_screen.dart' show SettingsScreen;
 
 /// Perfil público de la propia Empresa.
 ///
@@ -189,7 +192,14 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                             MpTokens.space24,
                           ),
                           sliver: SliverList(
-                            delegate: SliverChildListDelegate(_cuerpo()),
+                            delegate: SliverChildListDelegate([
+                              ..._cuerpo(),
+                              // 2/12/2026: Perfil está en la barra de abajo de
+                              // la empresa; acá va lo de la cuenta y Cerrar
+                              // sesión, a la vista.
+                              if (!Navigator.of(context).canPop())
+                                _cuentaMovil(),
+                            ]),
                           ),
                         ),
                       ],
@@ -198,6 +208,90 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                   if (!MpShellScope.isDesktop(context)) _barraAcciones(),
                 ],
               ),
+      ),
+    );
+  }
+
+  Widget _cuentaMovil() {
+    final s = context.mp;
+    final items = <(IconData, String, String, VoidCallback)>[
+      (CupertinoIcons.bell, tr('Alertas'), tr('Lo que pasó con tus vacantes'),
+          () => requestEmpresaTabNotifier.value = 3),
+      (CupertinoIcons.square_grid_2x2, tr('Herramientas'),
+          tr('Informes, mapa y más'),
+          () => requestEmpresaTabNotifier.value = 8),
+      (CupertinoIcons.gear, tr('Cuenta y seguridad'),
+          tr('Contraseña, avisos e idioma'),
+          () => Navigator.of(context).push(
+              CupertinoPageRoute<void>(builder: (_) => const SettingsScreen()))),
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: MpTokens.space24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(tr('Tu cuenta'),
+              style: MpTokens.h2.copyWith(color: s.text, fontSize: 20)),
+          const SizedBox(height: MpTokens.space8),
+          Container(
+            decoration: BoxDecoration(
+              color: s.card,
+              borderRadius: BorderRadius.circular(MpTokens.radiusLG),
+              border: Border.all(color: s.border),
+            ),
+            child: Column(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: items[i].$4,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        border: i == 0
+                            ? null
+                            : Border(top: BorderSide(color: s.border)),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 36,
+                            height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: s.fill,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(items[i].$1, size: 18, color: s.text),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(items[i].$2,
+                                    style: MpTokens.body.copyWith(
+                                        color: s.text,
+                                        fontWeight: FontWeight.w700)),
+                                Text(items[i].$3,
+                                    style: MpTokens.caption
+                                        .copyWith(color: s.textSecondary)),
+                              ],
+                            ),
+                          ),
+                          Icon(CupertinoIcons.chevron_right,
+                              size: 16, color: s.textSecondary),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: MpTokens.space16),
+          const BotonCerrarSesion(),
+        ],
       ),
     );
   }
