@@ -10,7 +10,8 @@ import 'revenuecat_service.dart';
 
 /// Pagos con dLocal Go (2/12/2026, Pedro).
 ///
-/// • Créditos (empresa/headhunter), Plan Confidencial, Plan Headhunter y Boost.
+/// • Créditos (empresa/headhunter), Plan Headhunter y Boost. El confidencial
+///   es gratis: pagan la empresa o el headhunter que lo desbloquean.
 /// • Planes por 30 días, sin renovación automática: se paga el mes con
 ///   cualquier medio local y la app avisa antes de que venza.
 /// • 15 días de prueba gratis sin tarjeta, una vez por cuenta.
@@ -37,7 +38,6 @@ const kPaquetesCreditos = [
 /// Créditos que cuesta desbloquear un confidencial (candidate_unlock_pricing).
 const kCreditosPorDesbloqueo = 5;
 
-const kPrecioPlanConfidencial = 'US\$3,99';
 
 class EstadoPlan {
   final String? rol;
@@ -190,6 +190,8 @@ class PagosService {
 
     final e = await miPlan();
     if (e == null || _avisoMostrado || !context.mounted) return;
+    // Solo el headhunter tiene plan mensual (el confidencial es gratis).
+    if (e.rol != 'headhunter') return;
     if (e.activo && e.diasRestantes <= 3) {
       _avisoMostrado = true;
       final dias = e.diasRestantes;

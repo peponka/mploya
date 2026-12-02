@@ -389,8 +389,12 @@ class _PerfilDeskCandidato extends StatelessWidget {
                           _numero('${f.viewCount}', tr('vistas de tu perfil'),
                               const Color(0xFFFFC93C)),
                           const SizedBox(height: 14),
+                          // 2/12/2026: el confidencial no paga; pagan la
+                          // empresa o el headhunter que lo desbloquean.
                           b._esConfidencial
-                              ? _planConfidencial()
+                              ? _numero(tr('Gratis'),
+                                  tr('para vos: paga quien te desbloquea'),
+                                  const Color(0xFFEDE7FF))
                               : _numero('${p.connections}', tr('conexiones'),
                                   const Color(0xFF7FE0B6)),
                           const SizedBox(height: 14),
@@ -494,7 +498,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                           const SizedBox(height: 10),
                           Expanded(
                             child: b._esConfidencial
-                                ? _numeroChico('US\$3,99', tr('plan confidencial'),
+                                ? _numeroChico(tr('Gratis'), tr('para vos'),
                                     const Color(0xFFEDE7FF))
                                 : _numeroChico('${p.connections}', tr('conexiones'),
                                     const Color(0xFF7FE0B6)),
@@ -546,9 +550,8 @@ class _PerfilDeskCandidato extends StatelessWidget {
               if (b._esConfidencial) ...[
                 _asiTeVen(),
                 const SizedBox(height: 14),
-                _planConfidencial(),
-              ] else
-                _boost(context),
+              ],
+              _boost(context),
               const SizedBox(height: 14),
               _sobreMi(),
               const SizedBox(height: 22),
@@ -1480,9 +1483,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
           _privacidadFila(
             '💳',
             tr('Quién paga qué'),
-            kPagosActivos
-                ? tr('La empresa paga por desbloquearte. Vos solo pagás el Plan Confidencial.')
-                : tr('La empresa paga por desbloquearte. Vos solo pagás el Plan Confidencial, y hoy es sin cargo.'),
+            tr('La empresa o el headhunter paga por desbloquearte. Para vos es gratis.'),
           ),
         ],
       ),
@@ -1511,66 +1512,6 @@ class _PerfilDeskCandidato extends StatelessWidget {
             ),
           ),
         ],
-      );
-
-  Widget _planConfidencial() => Container(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-        decoration: BoxDecoration(
-          color: cpVioleta,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: _pInk, width: 1.5),
-          boxShadow: const [BoxShadow(color: _pInk, offset: Offset(0, 5))],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text('🔒 ${tr('Plan Confidencial')}',
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w700, color: _pInk)),
-                const Spacer(),
-                hhChip(
-                    kPagosActivos
-                        ? tr('15 días gratis')
-                        : tr('Cobro próximamente'),
-                    const Color(0xFFFFFFFF),
-                    const Color(0xFF5B21B6)),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                const Text('US\$3,99',
-                    style: TextStyle(
-                        fontFamily: MpTokens.serif,
-                        fontSize: 42,
-                        height: 1,
-                        color: _pInk)),
-                const SizedBox(width: 6),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(tr('por mes'),
-                      style: const TextStyle(fontSize: 14, color: _pInk)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            if (!kPagosActivos)
-              Text(tr('Hoy lo seguís usando sin cargo.'),
-                  style: const TextStyle(fontSize: 13, color: _pInk))
-            else ...[
-              Text(tr('30 días, sin renovación automática.'),
-                  style: const TextStyle(fontSize: 13, color: _pInk)),
-              const SizedBox(height: 14),
-              const PlanAccion(
-                productKey: 'plan_confidencial',
-                precio: kPrecioPlanConfidencial,
-              ),
-            ],
-          ],
-        ),
       );
 
   // ── Video ──

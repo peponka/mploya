@@ -11,7 +11,8 @@
 ///   4. Poner esto en `true`, compilar y desplegar.
 ///
 /// Precios (catálogo `payment_products`): créditos 10/US$9, 30/US$25,
-/// 100/US$75 (desbloquear = 5 créditos); Plan Confidencial US$3,99 y Plan
-/// Headhunter US$99 por 30 días, con 15 días gratis sin tarjeta; Boost
+/// 100/US$75 (desbloquear = 5 créditos, lo pagan empresa y headhunter);
+/// Plan Headhunter US$99 por 30 días, con 15 días gratis sin tarjeta; el
+/// confidencial y el candidato común son gratis (solo Boost opcional); Boost
 /// candidato 2,99/4,99/8,99 y empresa 3,99/6,99/11,99. Solo se paga en la web.
 const bool kPagosActivos = false;
