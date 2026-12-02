@@ -231,6 +231,14 @@ class _MainNavigationState extends State<MainNavigation> {
       _onTabTap(1);
       return;
     }
+    // Headhunter en el celular: Talento es una pestaña de Búsquedas.
+    if (_accountType == 'headhunter' &&
+        index == 2 &&
+        !(kIsWeb && MediaQuery.sizeOf(context).width >= 980)) {
+      hhTrabajoPestanaNotifier.value = 4;
+      _onTabTap(6);
+      return;
+    }
     if (_accountType == 'headhunter' && (index == 1 || index == 6 || index == 7)) {
       hhTrabajoPestanaNotifier.value = switch (index) {
         1 => 2, // Clientes
@@ -600,14 +608,23 @@ class _MainNavigationState extends State<MainNavigation> {
         // Empresa (nov 2026): Talento · Vacantes · (+) · Pipeline · Mensajes,
         // igual que la barra de la web.
         'empresa' => const [0, 6, 1, 5],
-        // Headhunter (1/12/2026): Inicio · Búsquedas · (+ Publicar) · Talento
-        // · Mensajes. Lo secundario va en el menú de la cuenta.
-        'headhunter' => const [0, 6, 2, 5],
+        // Headhunter (2/12/2026): Inicio · Búsquedas · (+ Publicar) · Mensajes
+        // · Perfil, como pidió Pedro. Talento pasó a ser una pestaña de
+        // Búsquedas.
+        'headhunter' => const [0, 6, 5, 9],
         // Candidato (1/12/2026): Inicio · Vacantes · (+ Crear) · Mensajes ·
         // Perfil, igual que en la compu. Herramientas está en el Perfil.
         _ => const [0, 1, 5, 9],
       };
-      return EmpresaShell(
+      // 2/12/2026: el botón atrás de Android, desde cualquier pestaña que no
+      // sea la primera, vuelve a la primera en vez de cerrar la app.
+      final enInicio = _currentIndex == slots.first;
+      return PopScope(
+        canPop: enInicio,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _onTabTap(slots.first);
+        },
+        child: EmpresaShell(
         currentIndex: _currentIndex,
         onTap: _onTabTap,
         onPrimaryAction: _openPrimaryAction,
@@ -628,6 +645,7 @@ class _MainNavigationState extends State<MainNavigation> {
               child: IndexedStack(index: _currentIndex, children: _screens),
             ),
           ],
+        ),
         ),
       );
     }

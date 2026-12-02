@@ -41,15 +41,23 @@ class CandPaginaCompu extends StatelessWidget {
     // Montada como pestaña (sin pantalla a la que volver), la barra con la X
     // no tiene sentido y se veía como un encabezado repetido (1/12/2026).
     final conBarra = onCerrar != null || Navigator.of(context).canPop();
+    // 2/12/2026: en el celular la barra respeta la hora y la batería (antes la
+    // X quedaba encima de la hora), lleva flecha de volver y el contenido
+    // usa márgenes de celular.
+    final media = MediaQuery.of(context);
+    final angosto = media.size.width < 700;
+    final arriba = media.padding.top;
     return CupertinoPageScaffold(
       backgroundColor: fondo,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (!conBarra && angosto) SizedBox(height: arriba),
           if (conBarra)
           Container(
-            height: 68,
-            padding: const EdgeInsets.symmetric(horizontal: 40),
+            height: 68 + arriba,
+            padding: EdgeInsets.fromLTRB(
+                angosto ? 16 : 40, arriba, angosto ? 16 : 40, 0),
             decoration: const BoxDecoration(
               color: Color(0xFFFFFFFF),
               border: Border(bottom: BorderSide(color: Color(0xFFE6E7EB))),
@@ -69,8 +77,10 @@ class CandPaginaCompu extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(color: cpInk, width: 1.5),
                       ),
-                      child: const Icon(CupertinoIcons.xmark,
-                          size: 17, color: cpInk),
+                      child: Icon(
+                          angosto ? CupertinoIcons.back : CupertinoIcons.xmark,
+                          size: angosto ? 19 : 17,
+                          color: cpInk),
                     ),
                   ),
                 ),
@@ -84,7 +94,7 @@ class CandPaginaCompu extends StatelessWidget {
                   ),
                 ),
                 const Spacer(),
-                const CandMarcaMploya(),
+                if (!angosto) const CandMarcaMploya(),
               ],
             ),
           ),
@@ -95,7 +105,9 @@ class CandPaginaCompu extends StatelessWidget {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: anchoMax),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(32, 34, 32, 56),
+                    padding: angosto
+                        ? EdgeInsets.fromLTRB(16, 18, 16, 32 + media.padding.bottom)
+                        : const EdgeInsets.fromLTRB(32, 34, 32, 56),
                     child: child,
                   ),
                 ),

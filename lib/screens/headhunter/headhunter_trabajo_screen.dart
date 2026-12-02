@@ -62,20 +62,27 @@ class _HeadhunterTrabajoScreenState extends State<HeadhunterTrabajoScreen> {
       0 => const HeadhunterDashboardScreen(),
       1 => const HeadhunterBusquedasScreen(),
       2 => const HeadhunterClientsScreen(),
-      _ => const HeadhunterInterviewsScreen(),
+      3 => const HeadhunterInterviewsScreen(),
+      // Celular (2/12/2026): Talento vive acá porque en la barra de abajo su
+      // lugar lo ocupa Perfil.
+      _ => const HeadhunterTalentoScreen(),
     };
   }
 
   @override
   Widget build(BuildContext context) {
     final compu = MpShellScope.isDesktop(context);
-    final pestanas = [
-      tr('Resumen'),
-      tr('Búsquedas'),
-      tr('Clientes'),
-      tr('Entrevistas'),
+    // (índice, nombre) en el orden en que se muestran. Talento (4) sólo en el
+    // celular: en la compu sigue en la barra de arriba.
+    final pestanas = <(int, String)>[
+      (0, tr('Resumen')),
+      (1, tr('Búsquedas')),
+      if (!compu) (4, tr('Talento')),
+      (2, tr('Clientes')),
+      (3, tr('Entrevistas')),
     ];
-    final actual = hhTrabajoPestanaNotifier.value;
+    var actual = hhTrabajoPestanaNotifier.value;
+    if (compu && actual == 4) actual = 0;
 
     final barra = Row(
       children: [
@@ -87,9 +94,10 @@ class _HeadhunterTrabajoScreenState extends State<HeadhunterTrabajoScreen> {
                 for (var i = 0; i < pestanas.length; i++) ...[
                   if (i > 0) const SizedBox(width: 8),
                   HhPestana(
-                    texto: pestanas[i],
-                    elegida: actual == i,
-                    onTap: () => hhTrabajoPestanaNotifier.value = i,
+                    texto: pestanas[i].$2,
+                    elegida: actual == pestanas[i].$1,
+                    onTap: () =>
+                        hhTrabajoPestanaNotifier.value = pestanas[i].$1,
                   ),
                 ],
               ],
@@ -123,9 +131,13 @@ class _HeadhunterTrabajoScreenState extends State<HeadhunterTrabajoScreen> {
             ),
           ),
           Expanded(
-            child: IndexedStack(
-              index: actual,
-              children: [for (var i = 0; i < 4; i++) _pantalla(i)],
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: IndexedStack(
+                index: actual,
+                children: [for (var i = 0; i < 5; i++) _pantalla(i)],
+              ),
             ),
           ),
         ],

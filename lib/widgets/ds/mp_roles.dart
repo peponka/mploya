@@ -112,7 +112,8 @@ extension MpRolePattern on MpRole {
             label: tr('Candidatos')),
         mensajes(),
       ],
-      // Inicio · Búsquedas · (+ Publicar) · Talento · Mensajes.
+      // Inicio · Búsquedas · (+ Publicar) · Mensajes · Perfil (2/12/2026).
+      // Talento es una pestaña de Búsquedas.
       MpRole.headhunter => [
         MpNavItem(
             icon: CupertinoIcons.play_rectangle,
@@ -122,11 +123,11 @@ extension MpRolePattern on MpRole {
             icon: CupertinoIcons.briefcase,
             activeIcon: CupertinoIcons.briefcase_fill,
             label: tr('Búsquedas')),
-        MpNavItem(
-            icon: CupertinoIcons.person_3,
-            activeIcon: CupertinoIcons.person_3_fill,
-            label: tr('Talento')),
         mensajes(),
+        MpNavItem(
+            icon: CupertinoIcons.person,
+            activeIcon: CupertinoIcons.person_fill,
+            label: tr('Perfil')),
       ],
     };
   }

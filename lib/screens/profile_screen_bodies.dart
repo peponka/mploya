@@ -3846,6 +3846,83 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                   ),
                 ),
               ),
+              // 2/12/2026: Perfil ahora está en la barra de abajo del
+              // headhunter, así que acá va todo lo de la cuenta, a la vista,
+              // y "Cerrar sesión" al final.
+              const SizedBox(height: 18),
+              Text(tr('Tu cuenta'),
+                  style: const TextStyle(
+                      fontFamily: MpTokens.serif, fontSize: 22, color: cpInk)),
+              const SizedBox(height: 8),
+              Container(
+                decoration: cpTarjeta(radio: 20),
+                child: Column(
+                  children: [
+                    for (final (i, it) in <(IconData, String, String, VoidCallback?)>[
+                      (CupertinoIcons.bell, tr('Alertas'),
+                          tr('Lo que pasó con tus búsquedas'),
+                          () => requestEmpresaTabNotifier.value = 3),
+                      (CupertinoIcons.square_grid_2x2, tr('Herramientas'),
+                          tr('Métricas, comisiones y más'),
+                          () => requestEmpresaTabNotifier.value = 8),
+                      (CupertinoIcons.star, tr('Mi plan'),
+                          tr('Plan Headhunter'),
+                          () => _ir(const HeadhunterPlanScreen())),
+                      (CupertinoIcons.gear, tr('Cuenta y seguridad'),
+                          tr('Contraseña, avisos e idioma'),
+                          widget.onOpenSettings),
+                    ].indexed)
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: it.$4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 12),
+                          decoration: BoxDecoration(
+                            border: i == 0
+                                ? null
+                                : const Border(
+                                    top: BorderSide(color: Color(0xFFEEF0F3))),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                alignment: Alignment.center,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFF1F4F8),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(it.$1, size: 18, color: cpInk),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(it.$2,
+                                        style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
+                                            color: cpInk)),
+                                    Text(it.$3,
+                                        style: const TextStyle(
+                                            fontSize: 12.5, color: cpTexto2)),
+                                  ],
+                                ),
+                              ),
+                              const Icon(CupertinoIcons.chevron_right,
+                                  size: 16, color: cpTexto2),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              const BotonCerrarSesion(),
             ],
           ),
         ),
