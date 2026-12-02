@@ -2124,8 +2124,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                if (_viewerAccountType != 'empresa' &&
-                    _viewerAccountType != 'headhunter') ...[
+                // Boost es para quien busca trabajo. 2/12/2026: la
+                // comparación ahora ignora mayúsculas (al headhunter le
+                // aparecía Boost y le faltaba el botón de su cuenta).
+                if (!const ['empresa', 'headhunter']
+                    .contains((_viewerAccountType ?? '').toLowerCase())) ...[
                   GestureDetector(
                     onTap: () => Navigator.of(context).push(
                       CupertinoPageRoute(
@@ -2156,6 +2159,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   const SizedBox(width: 8),
                 ],
                 _campana(claro: false),
+                if ((_viewerAccountType ?? '').toLowerCase() == 'headhunter' &&
+                    widget.previewData == null) ...[
+                  const SizedBox(width: 8),
+                  const BotonCuentaHeadhunter(tam: 40, claro: true),
+                ],
               ],
             ),
           ),
