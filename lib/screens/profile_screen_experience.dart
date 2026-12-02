@@ -296,69 +296,57 @@ class _ScreenHeader extends StatelessWidget {
     this.primaryAction,
   });
 
+  Widget _boton(BuildContext context, IconData icono, VoidCallback? onTap) =>
+      CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: Size.zero,
+        onPressed: onTap,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0xFF111827), width: 1.5),
+          ),
+          child: Icon(icono, size: 19, color: const Color(0xFF111827)),
+        ),
+      );
+
+  /// 2/12/2026: arriba los botones (volver y compartir) y abajo el título a
+  /// todo el ancho. Antes iba todo en una fila y en el celular el título
+  /// quedaba en una columna de pocas letras ("Re / fer / en / cia…").
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: () => Navigator.of(context).maybePop(),
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: context.shellBorder),
-            ),
-            child: const Icon(CupertinoIcons.back, color: Color(0xFF111827)),
+        Row(
+          children: [
+            _boton(context, CupertinoIcons.back,
+                () => Navigator.of(context).maybePop()),
+            const Spacer(),
+            if (onShare != null) _boton(context, CupertinoIcons.share, onShare),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(
+          title,
+          style: TextStyle(
+            fontFamily: 'Tinos',
+            fontSize: 32,
+            height: 1.1,
+            fontWeight: FontWeight.w400,
+            color: context.textPrimary,
           ),
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: TextStyle(
-      fontFamily: 'Tinos',
-                  fontSize: 30,
-                  fontWeight: FontWeight.w400,
-                  color: context.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: TextStyle(fontSize: 15, color: context.textSecondary),
-              ),
-            ],
-          ),
-        ),
-        if (primaryAction != null) ...[
-          MployaSecondaryButton(
-            label: primaryAction!,
-            icon: CupertinoIcons.plus,
-            onPressed: null,
-          ),
-          const SizedBox(width: 10),
-        ],
-        CupertinoButton(
-          padding: EdgeInsets.zero,
-          onPressed: onShare,
-          child: Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: context.shellBorder),
-            ),
-            child: Icon(
-              onShare == null ? CupertinoIcons.ellipsis : CupertinoIcons.share,
-              color: const Color(0xFF111827),
-            ),
+        const SizedBox(height: 6),
+        Text(
+          subtitle,
+          style: TextStyle(
+            fontSize: 15,
+            height: 1.45,
+            color: context.textSecondary,
           ),
         ),
       ],

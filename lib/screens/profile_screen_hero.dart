@@ -150,6 +150,13 @@ class _CandidateTimelineScreen extends StatelessWidget {
   }
 }
 
+/// Referencias (rediseñada el 2/12/2026).
+///
+/// Antes copiaba un diseño de escritorio: en el celular el encabezado y el
+/// nombre quedaban en una columna de pocas letras, y había pestañas, métricas
+/// en 0 % y un texto "de la IA" que no hacían nada ni eran datos reales.
+/// Ahora muestra sólo lo que existe: las valoraciones que tiene la persona y
+/// cómo van a funcionar las referencias.
 class _CandidateReferencesScreen extends StatelessWidget {
   final NexUser profile;
   final _ProfileFacts facts;
@@ -163,158 +170,244 @@ class _CandidateReferencesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final referenceSignals = <_ReferenceMetric>[
-      _ReferenceMetric(
-        label: tr('Calificación promedio'),
-        value: profile.ratingStars > 0
-            ? profile.ratingStars.toStringAsFixed(1)
-            : '0.0',
-        helper: profile.ratingCount > 0
-            ? '${profile.ratingCount} evaluaciones'
-            : tr('Sin referencias verificadas'),
-      ),
-      _ReferenceMetric(
-        label: tr('Referencias verificadas'),
-        value: '0',
-        helper: tr('Próximamente'),
-      ),
-      _ReferenceMetric(
-        label: tr('Tasa de respuesta'),
-        value: '0%',
-        helper: tr('Sin solicitudes activas'),
-      ),
-      _ReferenceMetric(
-        label: tr('Tiempo promedio'),
-        value: '--',
-        helper: tr('Sin datos todavía'),
-      ),
-    ];
+    final tiene = profile.ratingCount > 0;
+    final confidencial = profile.isConfidential;
+    final primerNombre = profile.name.split(' ').first;
 
     return CupertinoPageScaffold(
       backgroundColor: NexTheme.shellBg,
       child: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 26),
-          children: [
-            _ScreenHeader(
-              title: tr('Referencias laborales'),
-              subtitle:
-                  tr('Verificá experiencia, señales y preparación del candidato'),
-              primaryAction: isOwnProfile ? tr('Solicitar referencia') : null,
-            ),
-            const SizedBox(height: 18),
-            _ReferencesHero(profile: profile, facts: facts),
-            const SizedBox(height: 18),
-            _TabStrip(
-              items: [
-                'Resumen',
-                tr('Referencias'),
-                tr('Historial'),
-                'Solicitudes',
-              ],
-              selectedIndex: 0,
-              onChanged: (_) {},
-            ),
-            const SizedBox(height: 18),
-            Wrap(
-              spacing: 14,
-              runSpacing: 14,
-              children: referenceSignals
-                  .map(
-                    (metric) => SizedBox(
-                      width: (MediaQuery.of(context).size.width - 60) / 2,
-                      child: MployaShellCard(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                  18, 10, 18, 28 + MediaQuery.paddingOf(context).bottom),
+              children: [
+                _ScreenHeader(
+                  title: tr('Referencias'),
+                  subtitle: isOwnProfile
+                      ? tr('Lo que dicen de tu trabajo quienes trabajaron con vos.')
+                      : tr('Lo que dicen de {1} quienes trabajaron con esta persona.',
+                          {'1': primerNombre}),
+                ),
+                const SizedBox(height: 20),
+                // ── Resumen ──
+                MployaShellCard(
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: tiene
+                              ? const Color(0xFFFFF4D6)
+                              : const Color(0xFFF1F4F8),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          tiene ? profile.ratingStars.toStringAsFixed(1) : '–',
+                          style: TextStyle(
+                            fontFamily: 'Tinos',
+                            fontSize: 24,
+                            color: context.textPrimary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              metric.value,
-                              style: TextStyle(
-      fontFamily: 'Tinos',
-                                fontSize: 28,
-                                fontWeight: FontWeight.w400,
-                                color: context.textPrimary,
-                              ),
+                            Row(
+                              children: [
+                                for (var k = 1; k <= 5; k++)
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 2),
+                                    child: Icon(
+                                      k <= profile.ratingStars.round()
+                                          ? CupertinoIcons.star_fill
+                                          : CupertinoIcons.star,
+                                      size: 16,
+                                      color: tiene
+                                          ? const Color(0xFFF2A900)
+                                          : context.textSecondary
+                                              .withValues(alpha: 0.4),
+                                    ),
+                                  ),
+                              ],
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              metric.label,
+                              tiene
+                                  ? tr(profile.ratingCount == 1
+                                          ? '{1} valoración'
+                                          : '{1} valoraciones',
+                                      {'1': profile.ratingCount})
+                                  : tr('Todavía sin valoraciones'),
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w700,
                                 color: context.textPrimary,
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 2),
                             Text(
-                              metric.helper,
+                              tiene
+                                  ? (isOwnProfile ? tr('Promedio de quienes trabajaron con vos.') : tr('Promedio de quienes trabajaron con {1}.', {'1': primerNombre}))
+                                  : (isOwnProfile
+                                      ? tr('Cuando alguien te valore, lo vas a ver acá.')
+                                      : tr('Esta persona todavía no tiene valoraciones.')),
                               style: TextStyle(
-                                fontSize: 13.5,
+                                fontSize: 14,
+                                height: 1.4,
                                 color: context.textSecondary,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 18),
-            _ReferenceSidebar(
-              profile: profile,
-              facts: facts,
-              isOwnProfile: isOwnProfile,
-            ),
-            const SizedBox(height: 18),
-            MployaShellCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tr('Historial de referencias'),
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: context.textPrimary,
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF7F8FD),
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          tr('Todavía no hay referencias verificadas.'),
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: context.textPrimary,
+                ),
+                const SizedBox(height: 16),
+                // ── Cómo funciona ──
+                MployaShellCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              tr('Cómo funcionan'),
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: context.textPrimary,
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          tr('Cuando estén disponibles, acá vas a ver solicitudes, validaciones y comentarios.'),
-                          style: TextStyle(
-                            fontSize: 14.5,
-                            height: 1.55,
-                            color: context.textSecondary,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEDE7FF),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              tr('Próximamente'),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF5B3FD6),
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      _PasoReferencia(
+                        numero: '1',
+                        color: const Color(0xFFFFC93C),
+                        titulo: tr('Pedís una referencia'),
+                        texto: tr('A un ex jefe, cliente o compañero, desde tu perfil.'),
+                      ),
+                      _PasoReferencia(
+                        numero: '2',
+                        color: const Color(0xFF7FE0B6),
+                        titulo: tr('Te valora en un minuto'),
+                        texto: tr('Recibe un link, pone estrellas y unas líneas sobre tu trabajo.'),
+                      ),
+                      _PasoReferencia(
+                        numero: '3',
+                        color: const Color(0xFFB9A7FF),
+                        titulo: tr('Las empresas la ven en tu perfil'),
+                        texto: confidencial
+                            ? tr('En modo confidencial, sólo la ven las empresas que te desbloquean.')
+                            : tr('Suma confianza junto a tu video y tu trayectoria.'),
+                        ultimo: true,
+                      ),
+                    ],
                   ),
-                ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PasoReferencia extends StatelessWidget {
+  final String numero;
+  final Color color;
+  final String titulo;
+  final String texto;
+  final bool ultimo;
+
+  const _PasoReferencia({
+    required this.numero,
+    required this.color,
+    required this.titulo,
+    required this.texto,
+    this.ultimo = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: ultimo ? 0 : 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(color: const Color(0xFF0B1220), width: 1.5),
+            ),
+            child: Text(
+              numero,
+              style: const TextStyle(
+                fontFamily: 'Tinos',
+                fontSize: 17,
+                color: Color(0xFF0B1220),
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  titulo,
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    color: context.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  texto,
+                  style: TextStyle(
+                    fontSize: 14,
+                    height: 1.45,
+                    color: context.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
