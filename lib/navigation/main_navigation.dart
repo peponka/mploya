@@ -1,4 +1,5 @@
 import '../services/pagos_service.dart';
+import '../services/pais_service.dart';
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
@@ -203,8 +204,14 @@ class _MainNavigationState extends State<MainNavigation> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) CoachMarkService.showNavTour(context);
-      // Vuelta del checkout de dLocal Go y aviso de plan por vencer.
-      if (mounted) PagosService.instance.alAbrir(context);
+      // Primero el país (una vez), después la vuelta del checkout de
+      // dLocal Go y el aviso de plan por vencer. Con una pausa para no
+      // chocar con el tour de la barra.
+      Future<void>.delayed(const Duration(seconds: 2), () async {
+        if (!mounted) return;
+        await PaisService.instance.alAbrir(context);
+        if (mounted) await PagosService.instance.alAbrir(context);
+      });
     });
   }
 

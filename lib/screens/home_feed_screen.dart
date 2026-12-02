@@ -2,6 +2,7 @@ import '../utils/headhunter_paywall.dart';
 import 'candidato/cand_vacantes_hub_screen.dart' show abrirVacantesCandidato;
 import '../widgets/headhunter/hh_menu_cuenta.dart';
 import '../services/postulacion_flow.dart';
+import '../services/pais_service.dart' show paisCambiado;
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
@@ -192,6 +193,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   void initState() {
     super.initState();
     postulacionesCambiaron.addListener(_cargarPostulaciones);
+    paisCambiado.addListener(_alCambiarPais);
     final preview = widget.previewData;
     if (preview != null) {
       // Render aislado: datos ya resueltos, sin tour, sin streams y sin video.
@@ -246,9 +248,16 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     }
   }
 
+  /// Eligió o cambió su país: el feed se rearma con su país primero.
+  void _alCambiarPais() {
+    if (!mounted || widget.previewData != null) return;
+    ref.read(feedProvider.notifier).refreshFeed();
+  }
+
   @override
   void dispose() {
     postulacionesCambiaron.removeListener(_cargarPostulaciones);
+    paisCambiado.removeListener(_alCambiarPais);
     currentMainTabNotifier.removeListener(_onTabChanged);
     _pageController.dispose();
     _likesSub?.cancel();

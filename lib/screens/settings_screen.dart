@@ -1,3 +1,4 @@
+import '../services/pais_service.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../widgets/candidato/cand_pagina.dart';
 import '../widgets/ds/adaptive_sheet.dart';
@@ -48,12 +49,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _prefsLoaded = false;
   String _accountType = 'candidato';
   bool _isAdmin = false;
+  String? _pais;
 
   @override
   void initState() {
     super.initState();
     _loadPreferences();
     _checkAdmin();
+    PaisService.instance.miPais().then((p) {
+      if (mounted) setState(() => _pais = p);
+    });
   }
 
   /// Chequeo aislado de admin mediante la autoridad server-side.
@@ -212,6 +217,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           {'lang': kLanguageNames[deviceLanguage()]})
                       : kLanguageNames[languagePreference.value] ?? 'Español',
                   onTap: () => showLanguageSheet(context),
+                ),
+                // País (069): ordena el feed y define dónde vale el Boost.
+                _SettingsTile(
+                  icon: CupertinoIcons.map_pin_ellipse,
+                  iconBg: const Color(0xFF12A46B),
+                  title: tr('País'),
+                  subtitle: nombrePais(_pais),
+                  onTap: () async {
+                    final p = await PaisService.instance
+                        .elegir(context, actual: _pais);
+                    if (p != null && mounted) setState(() => _pais = p);
+                  },
                 ),
               ],
             ),

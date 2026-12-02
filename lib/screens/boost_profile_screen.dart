@@ -70,7 +70,8 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
     }
   }
 
-  /// Producto del catálogo según el plan elegido (0 Local, 1 Remoto, 2 Passport).
+  /// Producto del catálogo según el plan elegido (0 = 1 semana, 1 = 2 semanas,
+  /// 2 = 1 mes). Las claves viejas (local/remoto/passport) se mantienen.
   String _productoBoost(int i) {
     const base = ['boost_local', 'boost_remoto', 'boost_passport'];
     final k = base[i.clamp(0, 2)];
@@ -212,23 +213,26 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
 
   List<(String, Color, Color, String, String, String, List<String>, String, bool)> get _planesBoost {
     final planes = <(String, Color, Color, String, String, String, List<String>, String, bool)>[
+      // 2/12/2026 (Pedro): el Boost es por tiempo y vale en todo tu país.
+      // Antes se llamaban Local / Remoto / Passport y prometían ciudad o
+      // mundo, pero el feed no los distinguía.
       (
-        '📍', const Color(0xFF3E8EE8), const Color(0x4DFFFFFF), tr('Boost Local'), tr('1 semana'),
-        tr('Destacate en tu ciudad. Ideal para trabajos presenciales.'),
-        [tr('Arriba en el feed de tu ciudad'), tr('Insignia de destacado')],
-        tr('Elegir Local'), false,
+        '⚡', const Color(0xFF3E8EE8), const Color(0x4DFFFFFF), tr('Boost 1 semana'), tr('En todo tu país'),
+        tr('Salí primero en el feed durante 7 días.'),
+        [tr('Primero ante empresas de tu país'), tr('Insignia de destacado')],
+        tr('Elegir 1 semana'), false,
       ),
       (
-        '🏠', const Color(0xFF7FE0B6), const Color(0x59FFFFFF), tr('Boost Remoto'), tr('2 semanas'),
-        tr('Alcance nacional para trabajos remotos u oficinas de IT.'),
-        [tr('Arriba en el feed de todo el país'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
-        tr('Elegir Remoto'), true,
+        '🚀', const Color(0xFF7FE0B6), const Color(0x59FFFFFF), tr('Boost 2 semanas'), tr('En todo tu país'),
+        tr('Salí primero en el feed durante 14 días.'),
+        [tr('Primero ante empresas de tu país'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
+        tr('Elegir 2 semanas'), true,
       ),
       (
-        '🌎', const Color(0xFFB9A7FF), const Color(0x59FFFFFF), tr('Boost Passport'), tr('1 mes'),
-        tr('Alcance global. Te ven empresas de cualquier país.'),
-        [tr('Arriba en el feed de todos los países'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
-        tr('Elegir Passport'), false,
+        '🏆', const Color(0xFFB9A7FF), const Color(0x59FFFFFF), tr('Boost 1 mes'), tr('En todo tu país'),
+        tr('Salí primero en el feed durante 30 días. El que más rinde.'),
+        [tr('Primero ante empresas de tu país'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
+        tr('Elegir 1 mes'), false,
       ),
     ];
     return planes;
@@ -818,37 +822,31 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
     }
     // userAsync available via ref.watch(currentUserProvider) for future use
     
-    // Tiers Fase 10: Local / Remote / Passport.
+    // Boost por tiempo, en todo tu país (2/12/2026).
     // Las empresas pagan un poco más (~+33%) por mayor valor de contratación.
     final bool isCompany = widget.isCompany;
     final List<Map<String, dynamic>> options = [
       {
-        'title': tr('Boost Local'),
+        'title': tr('Boost 1 semana'),
         'price': isCompany ? r'$3.99' : r'$2.99',
         'duration': tr('1 semana'),
-        'desc': isCompany
-            ? tr('Destacá tu empresa ante candidatos de tu ciudad. Ideal para búsquedas presenciales.')
-            : tr('Destacate en tu ciudad. Ideal para trabajos presenciales.'),
+        'desc': tr('Tu empresa sale primero ante candidatos de tu país durante 7 días.'),
         'gradient': const [Color(0xFF007AFF), Color(0xFF0055B3)],
         'icon': CupertinoIcons.location_solid,
       },
       {
-        'title': tr('Boost Remoto'),
+        'title': tr('Boost 2 semanas'),
         'price': isCompany ? r'$6.99' : r'$4.99',
         'duration': tr('2 semanas'),
-        'desc': isCompany
-            ? tr('Alcance nacional para atraer talento remoto o de IT.')
-            : tr('Alcance nacional para oportunidades de trabajo remoto u oficinas de IT.'),
+        'desc': tr('Tu empresa sale primero ante candidatos de tu país durante 14 días.'),
         'gradient': const [Color(0xFFFF9500), Color(0xFFCC7700)],
         'icon': CupertinoIcons.house_fill,
       },
       {
-        'title': 'Passport',
+        'title': tr('Boost 1 mes'),
         'price': isCompany ? r'$11.99' : r'$8.99',
         'duration': tr('1 mes'),
-        'desc': isCompany
-            ? tr('Visibilidad global VIP. Atraé candidatos de primer nivel de todo el mundo.')
-            : tr('Alcance global VIP. 10 veces más visibilidad ante candidatos de primer nivel.'),
+        'desc': tr('Tu empresa sale primero ante candidatos de tu país durante 30 días.'),
         'gradient': const [Color(0xFFDAA520), Color(0xFFB8860B)],
         'icon': CupertinoIcons.globe,
       }

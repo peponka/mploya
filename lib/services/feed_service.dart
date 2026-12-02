@@ -84,11 +84,29 @@ class FeedService {
           query = query.inFilter('account_type', ['empresa', 'headhunter']);
         }
 
-        rows = await query
-            .order('base_score', ascending: false)
-            .order('created_at', ascending: false)
-            .range(offset, offset + 19)
-            .timeout(const Duration(seconds: 10));
+        // Primero gente del mismo país (069, 2/12/2026). Si la base todavía
+        // no tiene la columna, se ordena como antes.
+        try {
+          rows = await query
+              .order('mismo_pais', ascending: false)
+              .order('base_score', ascending: false)
+              .order('created_at', ascending: false)
+              .range(offset, offset + 19)
+              .timeout(const Duration(seconds: 10));
+        } on PostgrestException {
+          var q2 = _db.from('feed_ranked').select();
+          if (_uid != null) q2 = q2.neq('id', _uid!);
+          if (myAccountType == 'empresa') {
+            q2 = q2.inFilter('account_type', ['candidato', 'confidencial']);
+          } else if (myAccountType != 'headhunter') {
+            q2 = q2.inFilter('account_type', ['empresa', 'headhunter']);
+          }
+          rows = await q2
+              .order('base_score', ascending: false)
+              .order('created_at', ascending: false)
+              .range(offset, offset + 19)
+              .timeout(const Duration(seconds: 10));
+        }
       } catch (viewError) {
         // feed_ranked no existe → fallback a tabla users directamente
         debugPrint(
@@ -130,6 +148,15 @@ class FeedService {
         );
       } else {
         result = sortByAffinity(result, myTags);
+      }
+
+      // El orden por afinidad no puede sacar a nadie de su país: los del
+      // mismo país siempre van primero (mismo orden relativo dentro de cada grupo).
+      if (result.any((r) => r['mismo_pais'] == true)) {
+        result = [
+          ...result.where((r) => r['mismo_pais'] == true),
+          ...result.where((r) => r['mismo_pais'] != true),
+        ];
       }
 
       if (offset == 0) {
