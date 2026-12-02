@@ -1,3 +1,4 @@
+import '../services/pagos_service.dart';
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
@@ -202,6 +203,8 @@ class _MainNavigationState extends State<MainNavigation> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) CoachMarkService.showNavTour(context);
+      // Vuelta del checkout de dLocal Go y aviso de plan por vencer.
+      if (mounted) PagosService.instance.alAbrir(context);
     });
   }
 

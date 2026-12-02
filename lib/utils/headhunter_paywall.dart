@@ -21,6 +21,11 @@ bool _esHeadhunter = false;
 bool _tienePlan = false;
 bool _yaAvisado = false;
 
+/// Después de activar la prueba o pagar, vuelve a leer el plan.
+void olvidarPlanHeadhunter() {
+  _uidCargado = null;
+}
+
 Future<void> _cargar() async {
   final uid = Supabase.instance.client.auth.currentUser?.id;
   if (uid == null) {

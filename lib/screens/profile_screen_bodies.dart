@@ -1480,7 +1480,9 @@ class _PerfilDeskCandidato extends StatelessWidget {
           _privacidadFila(
             '💳',
             tr('Quién paga qué'),
-            tr('La empresa paga por desbloquearte. Vos solo pagás el Plan Confidencial, y hoy es sin cargo.'),
+            kPagosActivos
+                ? tr('La empresa paga por desbloquearte. Vos solo pagás el Plan Confidencial.')
+                : tr('La empresa paga por desbloquearte. Vos solo pagás el Plan Confidencial, y hoy es sin cargo.'),
           ),
         ],
       ),
@@ -1528,7 +1530,11 @@ class _PerfilDeskCandidato extends StatelessWidget {
                     style: const TextStyle(
                         fontSize: 14, fontWeight: FontWeight.w700, color: _pInk)),
                 const Spacer(),
-                hhChip(tr('Cobro próximamente'), const Color(0xFFFFFFFF),
+                hhChip(
+                    kPagosActivos
+                        ? tr('15 días gratis')
+                        : tr('Cobro próximamente'),
+                    const Color(0xFFFFFFFF),
                     const Color(0xFF5B21B6)),
               ],
             ),
@@ -1551,8 +1557,18 @@ class _PerfilDeskCandidato extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text(tr('Hoy lo seguís usando sin cargo.'),
-                style: const TextStyle(fontSize: 13, color: _pInk)),
+            if (!kPagosActivos)
+              Text(tr('Hoy lo seguís usando sin cargo.'),
+                  style: const TextStyle(fontSize: 13, color: _pInk))
+            else ...[
+              Text(tr('30 días, sin renovación automática.'),
+                  style: const TextStyle(fontSize: 13, color: _pInk)),
+              const SizedBox(height: 14),
+              const PlanAccion(
+                productKey: 'plan_confidencial',
+                precio: kPrecioPlanConfidencial,
+              ),
+            ],
           ],
         ),
       );

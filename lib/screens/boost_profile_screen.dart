@@ -7,6 +7,8 @@ import '../theme/app_theme.dart';
 import '../services/profile_view_service.dart';
 import '../services/my_profile_service.dart';
 import '../l10n/tr.dart';
+import '../config/features.dart';
+import '../services/pagos_service.dart';
 import '../theme/mploya_tokens.dart';
 import '../widgets/candidato/cand_pagina.dart';
 import '../widgets/candidato/cand_ui.dart' show candFormatoDe, CandFormato;
@@ -66,6 +68,46 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
     } catch (e) {
       debugPrint('Boost results load: $e');
     }
+  }
+
+  /// Producto del catálogo según el plan elegido (0 Local, 1 Remoto, 2 Passport).
+  String _productoBoost(int i) {
+    const base = ['boost_local', 'boost_remoto', 'boost_passport'];
+    final k = base[i.clamp(0, 2)];
+    return widget.isCompany ? '${k}_empresa' : k;
+  }
+
+  /// Precio para mostrar (el que se cobra sale del catálogo en el servidor).
+  String _precioBoost(int i) {
+    const cand = ['US\$2,99', 'US\$4,99', 'US\$8,99'];
+    const emp = ['US\$3,99', 'US\$6,99', 'US\$11,99'];
+    return (widget.isCompany ? emp : cand)[i.clamp(0, 2)];
+  }
+
+  bool _pagando = false;
+
+  Future<void> _comprar(int i) async {
+    if (!kPagosActivos) return _processPayment();
+    if (_pagando) return;
+    setState(() => _pagando = true);
+    final error = await PagosService.instance.comprar(_productoBoost(i));
+    if (!mounted) return;
+    setState(() => _pagando = false);
+    if (error == null) return;
+    await showCupertinoDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(tr('No se abrió el pago')),
+        content: Text(error),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(tr('Entendido')),
+          ),
+        ],
+      ),
+    );
   }
 
   void _processPayment() {
@@ -738,7 +780,9 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          tr('Próximamente'),
+                          kPagosActivos
+                              ? _precioBoost(_planesBoost.indexWhere((x) => x.$4 == p.$4))
+                              : tr('Próximamente'),
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
@@ -749,8 +793,13 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
-                  cpPildora('${p.$8} →', _processPayment,
-                      lleno: destacado, alto: 50),
+                  cpPildora(
+                      '${p.$8} →',
+                      () => _comprar(
+                          _planesBoost.indexWhere((x) => x.$4 == p.$4)),
+                      lleno: destacado,
+                      alto: 50,
+                      cargando: _pagando),
                 ],
               ),
             ),
@@ -959,7 +1008,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
               
               CupertinoButton(
                 padding: EdgeInsets.zero,
-                onPressed: _processPayment,
+                onPressed: () => _comprar(_selectedOption),
                 child: Container(
                   height: 56,
                   decoration: BoxDecoration(
@@ -971,7 +1020,9 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                   ),
                   child: Center(
                     child: Text(
-                      tr('Próximamente'),
+                      kPagosActivos
+                          ? '${tr('Activar')} · ${_precioBoost(_selectedOption)}'
+                          : tr('Próximamente'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
@@ -983,7 +1034,9 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                tr('El cargo se hace a tu cuenta de Apple ID / Google Play. Podés cancelar cuando quieras desde los ajustes de tu teléfono.'),
+                kPagosActivos
+                    ? tr('Pago único, sin renovación automática. Tarjeta, transferencia o efectivo, según tu país.')
+                    : tr('El cargo se hace a tu cuenta de Apple ID / Google Play. Podés cancelar cuando quieras desde los ajustes de tu teléfono.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,

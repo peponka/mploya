@@ -1,12 +1,14 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../config/features.dart';
 import '../../l10n/tr.dart';
+import '../../widgets/pagos/plan_accion.dart';
 import '../../theme/mploya_tokens.dart';
 import '../../widgets/headhunter/hh_desk_ui.dart';
 
-/// Precio acordado del Plan Headhunter (config/features.dart). El cobro
-/// todavía no está conectado (`kPagosActivos = false`): la pantalla lo dice
-/// y el botón de suscribirse queda desactivado.
+/// Precio del Plan Headhunter (catálogo `payment_products`, 30 días).
+/// Con `kPagosActivos = false` la pantalla dice que el cobro no está activo;
+/// con el cobro activo ofrece 15 días gratis sin tarjeta y pagar el mes.
 const kPrecioPlanHeadhunter = 'US\$99';
 
 /// Tarjeta chica del plan para el Panel (muestra aprobada 26/11/2026).
@@ -27,7 +29,11 @@ class HhTarjetaPlan extends StatelessWidget {
             children: [
               hhChip('⭐ ${tr('Plan Headhunter')}', cpInk, const Color(0xFFFFFFFF)),
               const Spacer(),
-              hhChip(tr('Cobro próximamente'), const Color(0xFFEDE7FF),
+              hhChip(
+                  kPagosActivos
+                      ? tr('15 días gratis')
+                      : tr('Cobro próximamente'),
+                  const Color(0xFFEDE7FF),
                   const Color(0xFF5B21B6)),
             ],
           ),
@@ -54,7 +60,9 @@ class HhTarjetaPlan extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            tr('Incluye tus clientes, búsquedas, talento, entrevistas y métricas. Hoy lo seguís usando sin cargo.'),
+            kPagosActivos
+                ? tr('Incluye tus clientes, búsquedas, talento, entrevistas y métricas. Probalo 15 días gratis, sin tarjeta.')
+                : tr('Incluye tus clientes, búsquedas, talento, entrevistas y métricas. Hoy lo seguís usando sin cargo.'),
             style: const TextStyle(fontSize: 13.5, height: 1.45, color: cpTexto2),
           ),
           const SizedBox(height: 14),
@@ -86,16 +94,22 @@ class HeadhunterPlanScreen extends StatelessWidget {
           tr('Presentate ante empresas y candidatos.')),
     ];
     final preguntas = [
-      (tr('¿Tengo que pagar ahora?'),
-          tr('No. El cobro todavía no está activo. Te vamos a avisar antes de que empiece.')),
+      kPagosActivos
+          ? (tr('¿Tengo que pagar ahora?'),
+              tr('No. Tenés 15 días gratis, sin tarjeta. Después pagás el mes con tarjeta, transferencia o efectivo, según tu país.'))
+          : (tr('¿Tengo que pagar ahora?'),
+              tr('No. El cobro todavía no está activo. Te vamos a avisar antes de que empiece.')),
       (tr('¿Qué pasa con mis datos cuando se active?'),
           tr('Tus clientes, búsquedas y colocaciones siguen como están.')),
       (tr('¿Las comisiones que cobro pasan por Mploya?'),
           tr('No. Mploya solo te ayuda a registrar tus fees; los cobrás vos directo a tu cliente.')),
       (tr('¿Desbloquear un confidencial está incluido en el plan?'),
           tr('No. Se paga aparte, con créditos, cada vez que querés ver quién es una persona confidencial.')),
-      (tr('¿Puedo cancelar?'),
-          tr('Sí. Cuando el cobro esté activo vas a poder darte de baja desde esta pantalla.')),
+      kPagosActivos
+          ? (tr('¿Puedo cancelar?'),
+              tr('No hace falta: el plan no se renueva solo. Si no pagás el mes siguiente, volvés al plan gratis y tus datos quedan guardados.'))
+          : (tr('¿Puedo cancelar?'),
+              tr('Sí. Cuando el cobro esté activo vas a poder darte de baja desde esta pantalla.')),
     ];
 
     return CandPaginaCompu(
@@ -154,8 +168,12 @@ class HeadhunterPlanScreen extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       const Spacer(),
-                      hhChip(tr('Cobro próximamente'),
-                          const Color(0xFFEDE7FF), const Color(0xFF5B21B6)),
+                      hhChip(
+                          kPagosActivos
+                              ? tr('Mes a mes')
+                              : tr('Cobro próximamente'),
+                          const Color(0xFFEDE7FF),
+                          const Color(0xFF5B21B6)),
                     ],
                   ),
                   const SizedBox(height: 14),
@@ -182,13 +200,17 @@ class HeadhunterPlanScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    tr('El cobro todavía no está activo: hoy seguís usando todo sin cargo. Te avisamos antes de activarlo.'),
+                    kPagosActivos
+                        ? tr('Se paga por 30 días, sin renovación automática. Te avisamos antes de que venza.')
+                        : tr('El cobro todavía no está activo: hoy seguís usando todo sin cargo. Te avisamos antes de activarlo.'),
                     style: const TextStyle(
                         fontSize: 14, height: 1.45, color: cpTexto2),
                   ),
                   const SizedBox(height: 18),
-                  cpPildora('${tr('Suscribirme')} · ${tr('Próximamente')}', null,
-                      lleno: true),
+                  const PlanAccion(
+                    productKey: 'plan_headhunter',
+                    precio: kPrecioPlanHeadhunter,
+                  ),
                 ],
               ),
             );

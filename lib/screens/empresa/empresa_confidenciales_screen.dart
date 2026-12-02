@@ -4,6 +4,9 @@ import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_confidenciales_data.dart';
 import '../../l10n/tr.dart';
+import '../../widgets/pagos/comprar_creditos.dart';
+import '../../services/pagos_service.dart' show kCreditosPorDesbloqueo;
+import '../../config/features.dart';
 
 /// Candidatos confidenciales y desbloqueo por créditos.
 ///
@@ -96,8 +99,10 @@ class _EmpresaConfidencialesScreenState
       case ResultadoDesbloqueo.sinCreditos:
         await _alerta(
           tr('No te alcanzan los créditos'),
-          tr('Tenés {1} créditos y hace falta 1 para desbloquear este perfil.', {'1': res.saldo ?? 0}),
+          tr('Tenés {1} créditos y hacen falta {2} para desbloquear este perfil.',
+              {'1': res.saldo ?? 0, '2': kCreditosPorDesbloqueo}),
         );
+        if (kPagosActivos && mounted) await mostrarComprarCreditos(context);
       case ResultadoDesbloqueo.noPermitido:
         await _alerta(
           tr('No se puede desbloquear'),
@@ -313,7 +318,8 @@ class _EmpresaConfidencialesScreenState
                 Text(
                   b.creditos == 0
                       ? tr('Sin créditos disponibles')
-                      : tr('Cada desbloqueo usa 1 crédito'),
+                      : tr('Cada desbloqueo usa {n} créditos',
+                          {'n': '$kCreditosPorDesbloqueo'}),
                   style: MpTokens.micro.copyWith(color: s.textTertiary),
                 ),
               ],
@@ -471,7 +477,7 @@ class _EmpresaConfidencialesScreenState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        tr('1 crédito'),
+                        tr('{n} créditos', {'n': '$kCreditosPorDesbloqueo'}),
                         style: MpTokens.label.copyWith(color: s.text),
                       ),
                       const SizedBox(height: 1),
@@ -530,7 +536,7 @@ class _EmpresaConfidencialesScreenState
 
     final pasos = [
       (CupertinoIcons.search, tr('Descubrí'), tr('Explorá perfiles reservados.')),
-      (CupertinoIcons.lock_open, tr('Desbloqueá'), tr('Usás 1 crédito por perfil.')),
+      (CupertinoIcons.lock_open, tr('Desbloqueá'), tr('Usás {n} créditos por perfil.', {'n': '$kCreditosPorDesbloqueo'})),
       (CupertinoIcons.eye, tr('Accedé'), tr('Ves su información completa.')),
       (CupertinoIcons.chat_bubble, tr('Conectá'), tr('Le escribís directamente.')),
     ];

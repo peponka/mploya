@@ -62,7 +62,8 @@ class CreditosData {
     }).length;
   }
 
-  /// Cada desbloqueo cuesta 1 crédito (lo fija `unlock_stealth_profile`), así
+  /// Antes de la 067 cada desbloqueo costaba 1 crédito; ahora 5. Ya no se usa
+  /// en pantalla (los desbloqueos viejos y nuevos cuestan distinto). Así
   /// que los créditos gastados son exactamente la cantidad de desbloqueos.
   int get creditosGastados => totalDesbloqueos;
 }

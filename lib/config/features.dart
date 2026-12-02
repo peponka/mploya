@@ -1,10 +1,17 @@
 /// Interruptores de funciones que todavía no están listas para el público.
 ///
-/// Pagos: las pantallas de planes y Boost muestran precios viejos ("Mploya
-/// Black", US$14,99) que no coinciden con el plan de negocio, y no hay cobro
-/// conectado. Mientras esto sea `false`, ningún botón lleva a esas pantallas.
-/// Precios acordados para cuando se conecte el cobro: primera vacante gratis,
-/// Plan Empresa US$49/mes, créditos confidenciales US$5 c/u o US$19 por 5,
-/// Plan Headhunter
-/// US$99/mes y candidato confidencial US$3,99/mes.
+/// Pagos (dLocal Go, 2/12/2026). Mientras esto sea `false`, la app muestra
+/// "Cobro próximamente" y no ofrece prueba gratis ni botones de pago.
+/// Para activarlo:
+///   1. Correr `supabase/migrations/067_pagos_dlocal.sql`.
+///   2. Desplegar las edge functions `crear-pago` y `pago-aviso`
+///      (esta última sin verificación de JWT).
+///   3. Cargar los secrets DLOCALGO_API_KEY, DLOCALGO_SECRET_KEY,
+///      DLOCALGO_ENV (sandbox | production) y APP_URL.
+///   4. Poner esto en `true`, compilar y desplegar.
+///
+/// Precios (catálogo `payment_products`): créditos 10/US$9, 30/US$25,
+/// 100/US$75 (desbloquear = 5 créditos); Plan Confidencial US$3,99 y Plan
+/// Headhunter US$99 por 30 días, con 15 días gratis sin tarjeta; Boost
+/// candidato 2,99/4,99/8,99 y empresa 3,99/6,99/11,99. Solo se paga en la web.
 const bool kPagosActivos = false;
