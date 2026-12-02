@@ -56,9 +56,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _loadPreferences();
     _checkAdmin();
+    PaisService.instance.lugar.addListener(_alCambiarLugar);
     PaisService.instance.miPais().then((p) {
       if (mounted) setState(() => _pais = p);
     });
+  }
+
+  void _alCambiarLugar() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    PaisService.instance.lugar.removeListener(_alCambiarLugar);
+    super.dispose();
   }
 
   /// Chequeo aislado de admin mediante la autoridad server-side.
@@ -218,17 +229,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       : kLanguageNames[languagePreference.value] ?? 'Español',
                   onTap: () => showLanguageSheet(context),
                 ),
-                // País (069): ordena el feed y define dónde vale el Boost.
+                // Ubicación del feed (como Tinder): tu GPS o una ciudad
+                // elegida. El feed muestra primero lo que hay cerca.
                 _SettingsTile(
                   icon: CupertinoIcons.map_pin_ellipse,
                   iconBg: const Color(0xFF12A46B),
-                  title: tr('País'),
-                  subtitle: nombrePais(_pais),
-                  onTap: () async {
-                    final p = await PaisService.instance
-                        .elegir(context, actual: _pais);
-                    if (p != null && mounted) setState(() => _pais = p);
-                  },
+                  title: tr('Ubicación del feed'),
+                  subtitle: PaisService.instance.lugar.value?.nombre ??
+                      nombrePais(_pais),
+                  onTap: () => PaisService.instance.elegirLugar(context),
                 ),
               ],
             ),

@@ -1,14 +1,53 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/cupertino.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/tr.dart';
-import '../widgets/ds/adaptive_sheet.dart';
+import '../widgets/candidato/cand_pagina.dart';
 
-/// País de cada usuario (069, 2/12/2026, Pedro): cada uno navega primero su
-/// país y el Boost vale en todo su país. Brasil y USA se analizan después;
-/// por ahora están en la lista igual.
+/// Ubicación del feed, como Tinder (2/12/2026, Pedro).
 ///
-/// 'ZZ' = otro país (no se ordena por país).
+/// • Por defecto el feed muestra primero lo que tenés cerca, según tu GPS.
+///   Sin permiso de ubicación se usa la de la conexión (IP).
+/// • Podés "mudarte" a otra ciudad para mirar ahí (Passport). Se guarda en
+///   este dispositivo hasta que vuelvas a "Mi ubicación".
+/// • Al entrar se guarda tu ubicación real (redondeada, unos 1 km) para que
+///   los demás te encuentren cerca. Nunca se muestra a nadie.
+/// • El Boost no depende de esto: vale en todos lados.
+///
+/// Servicios gratuitos sin clave:
+///   - BigDataCloud reverse-geocode-client: del punto (o la IP) a ciudad/país.
+///   - Photon (komoot, datos de OpenStreetMap): buscar ciudades por nombre.
+class LugarFeed {
+  final String nombre;
+  final double lat;
+  final double lon;
+  final String? pais;
+  final bool esMiUbicacion;
+  const LugarFeed(this.nombre, this.lat, this.lon,
+      {this.pais, this.esMiUbicacion = false});
+
+  Map<String, dynamic> toJson() =>
+      {'n': nombre, 'la': lat, 'lo': lon, 'p': pais};
+
+  static LugarFeed? fromJson(String? s) {
+    if (s == null) return null;
+    try {
+      final m = jsonDecode(s) as Map<String, dynamic>;
+      return LugarFeed(m['n'] as String, (m['la'] as num).toDouble(),
+          (m['lo'] as num).toDouble(),
+          pais: m['p'] as String?);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
 const kPaises = <(String, String)>[
   ('PY', 'Paraguay'),
   ('AR', 'Argentina'),
@@ -24,25 +63,48 @@ const kPaises = <(String, String)>[
   ('GT', 'Guatemala'),
   ('BR', 'Brasil'),
   ('US', 'Estados Unidos'),
-  ('ZZ', 'Otro país'),
 ];
 
-/// Avisa cuando el usuario elige o cambia su país (el feed se recarga).
+/// Avisa cuando cambia el lugar del feed (el feed se recarga).
 final paisCambiado = ValueNotifier<int>(0);
 
 String nombrePais(String? code) {
+  if (code == null || code.isEmpty) return tr('Sin detectar');
   for (final p in kPaises) {
     if (p.$1 == code) return tr(p.$2);
   }
-  return tr('Sin elegir');
+  return code;
 }
 
 class PaisService {
   PaisService._();
   static final PaisService instance = PaisService._();
 
+  static const _prefsPassport = 'mploya_feed_lugar';
+
   SupabaseClient get _db => Supabase.instance.client;
-  bool _preguntado = false;
+  bool _iniciado = false;
+
+  /// Dónde estás de verdad (GPS o IP).
+  LugarFeed? miUbicacion;
+
+  /// Ciudad elegida a mano (Passport); null = mi ubicación.
+  LugarFeed? passport;
+
+  /// Lugar desde donde se arma el feed ahora.
+  final lugar = ValueNotifier<LugarFeed?>(null);
+
+  void _publicar() {
+    final nuevo = passport ?? miUbicacion;
+    final viejo = lugar.value;
+    lugar.value = nuevo;
+    if (nuevo != null &&
+        (viejo == null ||
+            (viejo.lat - nuevo.lat).abs() > 0.05 ||
+            (viejo.lon - nuevo.lon).abs() > 0.05)) {
+      paisCambiado.value++;
+    }
+  }
 
   Future<String?> miPais() async {
     if (_db.auth.currentUser == null) return null;
@@ -50,62 +112,329 @@ class PaisService {
       final r = await _db.rpc('my_country');
       return r is String && r.isNotEmpty ? r : null;
     } catch (e) {
-      debugPrint('pais · my_country: $e');
+      debugPrint('ubicacion · my_country: $e');
       return null;
     }
   }
 
-  Future<bool> guardar(String code) async {
+  Future<Position?> _gps() async {
     try {
-      await _db.rpc('set_my_country', params: {'p_code': code});
-      return true;
+      if (!await Geolocator.isLocationServiceEnabled()) return null;
+      var permiso = await Geolocator.checkPermission();
+      if (permiso == LocationPermission.denied) {
+        permiso = await Geolocator.requestPermission();
+      }
+      if (permiso == LocationPermission.denied ||
+          permiso == LocationPermission.deniedForever) {
+        return null;
+      }
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.low,
+          timeLimit: Duration(seconds: 12),
+        ),
+      );
     } catch (e) {
-      debugPrint('pais · set_my_country: $e');
-      return false;
+      debugPrint('ubicacion · gps: $e');
+      return null;
     }
   }
 
-  /// Muestra la lista de países y guarda el elegido. Devuelve el código.
-  Future<String?> elegir(BuildContext context, {String? actual}) async {
-    // El país del teléfono o navegador va primero, si está en la lista.
-    final delEquipo =
-        WidgetsBinding.instance.platformDispatcher.locale.countryCode;
-    final lista = [...kPaises];
-    final i = lista.indexWhere((p) => p.$1 == delEquipo);
-    if (i > 0) lista.insert(0, lista.removeAt(i));
-
-    final code = await showMpMenu<String>(
-      context,
-      title: tr('¿En qué país estás?'),
-      message: tr('Te mostramos primero personas y empresas de tu país.'),
-      cancelLabel: tr('Ahora no'),
-      items: [
-        for (final p in lista)
-          MpMenuItem(
-            label: tr(p.$2),
-            value: p.$1,
-            selected: p.$1 == actual,
-          ),
-      ],
-    );
-    if (code == null) return null;
-    final ok = await guardar(code);
-    if (ok) paisCambiado.value++;
-    return ok ? code : null;
-  }
-
-  /// Al abrir la app: si todavía no eligió país, se lo pregunta una vez por
-  /// sesión. Si la base todavía no tiene la función, no hace nada.
-  Future<void> alAbrir(BuildContext context) async {
-    if (_preguntado || _db.auth.currentUser == null) return;
-    _preguntado = true;
+  /// Del GPS (o de la IP si no hay GPS) a ciudad, país y punto.
+  Future<LugarFeed?> _detectar() async {
+    final pos = await _gps();
+    final uri =
+        Uri.https('api.bigdatacloud.net', '/data/reverse-geocode-client', {
+      if (pos != null) 'latitude': '${pos.latitude}',
+      if (pos != null) 'longitude': '${pos.longitude}',
+      'localityLanguage': 'es',
+    });
     try {
-      final r = await _db.rpc('my_country');
-      if (r is String && r.isNotEmpty) return;
-    } catch (_) {
-      return; // 069 sin aplicar
+      final r = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (r.statusCode != 200) return null;
+      final m = jsonDecode(r.body) as Map<String, dynamic>;
+      final lat = pos?.latitude ?? (m['latitude'] as num?)?.toDouble();
+      final lon = pos?.longitude ?? (m['longitude'] as num?)?.toDouble();
+      if (lat == null || lon == null) return null;
+      final ciudad = [m['city'], m['locality'], m['principalSubdivision']]
+          .map((e) => (e ?? '').toString().trim())
+          .firstWhere((e) => e.isNotEmpty, orElse: () => '');
+      final pais = (m['countryCode'] ?? '').toString().toUpperCase();
+      return LugarFeed(
+        ciudad.isEmpty ? nombrePais(pais) : ciudad,
+        lat,
+        lon,
+        pais: RegExp(r'^[A-Z]{2}$').hasMatch(pais) ? pais : null,
+        esMiUbicacion: true,
+      );
+    } catch (e) {
+      debugPrint('ubicacion · geocode: $e');
+      return null;
     }
-    if (!context.mounted) return;
-    await elegir(context);
+  }
+
+  /// Guarda mi ubicación real (redondeada) y mi país, para que me encuentren.
+  Future<void> _guardar(LugarFeed l) async {
+    double r2(double v) => (v * 100).roundToDouble() / 100;
+    try {
+      await _db.rpc('set_my_location',
+          params: {'p_latitude': r2(l.lat), 'p_longitude': r2(l.lon)});
+    } catch (e) {
+      debugPrint('ubicacion · set_my_location: $e');
+    }
+    if (l.pais != null) {
+      try {
+        await _db.rpc('set_my_country', params: {'p_code': l.pais});
+      } catch (e) {
+        debugPrint('ubicacion · set_my_country: $e');
+      }
+    }
+  }
+
+  /// Vuelve a detectar dónde estoy (también desde Ajustes).
+  Future<LugarFeed?> actualizarMiUbicacion() async {
+    final l = await _detectar();
+    if (l == null) return miUbicacion;
+    miUbicacion = l;
+    await _guardar(l);
+    _publicar();
+    return l;
+  }
+
+  /// Al abrir la app, una vez por sesión: pide la ubicación (como Tinder),
+  /// la guarda y arma el feed desde ahí, o desde la ciudad del Passport.
+  Future<void> alAbrir(BuildContext context) async {
+    if (_iniciado || _db.auth.currentUser == null) return;
+    _iniciado = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      passport = LugarFeed.fromJson(prefs.getString(_prefsPassport));
+    } catch (_) {}
+    if (passport != null) _publicar();
+    await actualizarMiUbicacion();
+  }
+
+  Future<void> _ponerPassport(LugarFeed? l) async {
+    passport = l;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (l == null) {
+        await prefs.remove(_prefsPassport);
+      } else {
+        await prefs.setString(_prefsPassport, jsonEncode(l.toJson()));
+      }
+    } catch (_) {}
+    if (l == null && miUbicacion == null) {
+      await actualizarMiUbicacion();
+    } else {
+      _publicar();
+    }
+  }
+
+  /// Buscar ciudades por nombre (Photon, OpenStreetMap).
+  Future<List<LugarFeed>> buscarCiudades(String texto) async {
+    final q = texto.trim();
+    if (q.length < 2) return const [];
+    final uri = Uri.https('photon.komoot.io', '/api/', {
+      'q': q,
+      'limit': '8',
+      'osm_tag': 'place',
+    });
+    try {
+      final r = await http.get(uri).timeout(const Duration(seconds: 8));
+      if (r.statusCode != 200) return const [];
+      final feats = (jsonDecode(r.body)['features'] as List?) ?? const [];
+      final out = <LugarFeed>[];
+      final vistos = <String>{};
+      for (final f in feats) {
+        final p = (f['properties'] ?? {}) as Map;
+        final c = ((f['geometry'] ?? {})['coordinates'] as List?) ?? const [];
+        if (c.length < 2) continue;
+        final nombre = (p['name'] ?? '').toString();
+        if (nombre.isEmpty) continue;
+        final extra = [p['state'], p['country']]
+            .map((e) => (e ?? '').toString())
+            .where((e) => e.isNotEmpty && e != nombre)
+            .join(', ');
+        final etiqueta = extra.isEmpty ? nombre : '$nombre, $extra';
+        if (!vistos.add(etiqueta)) continue;
+        out.add(LugarFeed(
+          etiqueta,
+          (c[1] as num).toDouble(),
+          (c[0] as num).toDouble(),
+          pais: (p['countrycode'] ?? '').toString().toUpperCase(),
+        ));
+      }
+      return out;
+    } catch (e) {
+      debugPrint('ubicacion · buscar: $e');
+      return const [];
+    }
+  }
+
+  /// Hoja para elegir desde dónde ver el feed.
+  Future<void> elegirLugar(BuildContext context) async {
+    final elegido = await showCupertinoDialog<_Eleccion>(
+      context: context,
+      barrierDismissible: true,
+      builder: (_) => _BuscarCiudad(servicio: this),
+    );
+    if (elegido == null) return;
+    await _ponerPassport(elegido.lugar);
+  }
+}
+
+class _Eleccion {
+  final LugarFeed? lugar; // null = mi ubicación
+  const _Eleccion(this.lugar);
+}
+
+class _BuscarCiudad extends StatefulWidget {
+  const _BuscarCiudad({required this.servicio});
+  final PaisService servicio;
+
+  @override
+  State<_BuscarCiudad> createState() => _BuscarCiudadState();
+}
+
+class _BuscarCiudadState extends State<_BuscarCiudad> {
+  Timer? _espera;
+  List<LugarFeed> _res = const [];
+  bool _buscando = false;
+  String _ultimo = '';
+
+  @override
+  void dispose() {
+    _espera?.cancel();
+    super.dispose();
+  }
+
+  void _escribio(String t) {
+    _espera?.cancel();
+    _espera = Timer(const Duration(milliseconds: 400), () async {
+      _ultimo = t;
+      setState(() => _buscando = true);
+      final r = await widget.servicio.buscarCiudades(t);
+      if (!mounted || _ultimo != t) return;
+      setState(() {
+        _res = r;
+        _buscando = false;
+      });
+    });
+  }
+
+  Widget _fila(String emoji, String titulo, String? sub, VoidCallback onTap,
+          {bool activa = false}) =>
+      cpClic(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: Color(0xFFEEF0F3))),
+          ),
+          child: Row(
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 18)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(titulo,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: cpInk)),
+                    if (sub != null)
+                      Text(sub,
+                          style:
+                              const TextStyle(fontSize: 12.5, color: cpTexto2)),
+                  ],
+                ),
+              ),
+              if (activa)
+                const Icon(CupertinoIcons.checkmark_alt,
+                    size: 18, color: cpInk),
+            ],
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.servicio;
+    final mia = s.miUbicacion;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440, maxHeight: 560),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            decoration: cpTarjeta(poster: true, radio: 24),
+            child: DefaultTextStyle(
+              style: const TextStyle(
+                  color: cpInk, fontSize: 15, decoration: TextDecoration.none),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(tr('¿Desde dónde querés mirar?'),
+                            style: const TextStyle(
+                                fontFamily: 'Georgia',
+                                fontSize: 22,
+                                color: cpInk)),
+                      ),
+                      cpCirculo(CupertinoIcons.xmark,
+                          () => Navigator.pop(context),
+                          etiqueta: tr('Cerrar'), tam: 34),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    tr('Te mostramos primero lo que hay cerca de ese lugar. Igual podés ver el resto.'),
+                    style: const TextStyle(fontSize: 13, color: cpTexto2),
+                  ),
+                  const SizedBox(height: 14),
+                  CupertinoSearchTextField(
+                    autofocus: true,
+                    placeholder: tr('Buscar una ciudad'),
+                    onChanged: _escribio,
+                  ),
+                  const SizedBox(height: 8),
+                  Flexible(
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        _fila(
+                          '📍',
+                          tr('Mi ubicación'),
+                          mia?.nombre ?? tr('Según tu GPS'),
+                          () => Navigator.pop(context, const _Eleccion(null)),
+                          activa: s.passport == null,
+                        ),
+                        if (_buscando)
+                          const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: CupertinoActivityIndicator(),
+                          ),
+                        for (final l in _res)
+                          _fila('🌎', l.nombre, null,
+                              () => Navigator.pop(context, _Eleccion(l))),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

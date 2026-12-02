@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/models.dart';
 import 'social_algorithm_service.dart';
+import 'pais_service.dart';
 import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -39,6 +40,11 @@ class FeedService {
       _cacheTimestamp != null &&
       DateTime.now().difference(_cacheTimestamp!) < _cacheDuration;
 
+  String _lugarKey() {
+    final l = PaisService.instance.lugar.value;
+    return l == null ? '-' : '${l.lat.toStringAsFixed(1)},${l.lon.toStringAsFixed(1)}';
+  }
+
   /// Invalida el caché forzando un re-fetch en la próxima llamada.
   void invalidateCache() {
     _cachedUsers = null;
@@ -60,7 +66,7 @@ class FeedService {
         !forceRefresh &&
         _isCacheValid &&
         _cachedUsers != null &&
-        _cacheKey == '$_uid|$myAccountType') {
+        _cacheKey == '$_uid|$myAccountType|${_lugarKey()}') {
       debugPrint(
         '⚡ FeedService: Usando caché (${_cachedUsers!.length} usuarios)',
       );
@@ -71,6 +77,27 @@ class FeedService {
       List<dynamic> rows;
 
       try {
+        // Feed por cercanía, como Tinder (070, 2/12/2026): primero lo que hay
+        // cerca del lugar elegido (GPS o Passport), después el resto. Si la
+        // base todavía no tiene feed_cerca, sigue con feed_ranked.
+        final lugar = PaisService.instance.lugar.value;
+        final tipos = myAccountType == 'headhunter'
+            ? null
+            : myAccountType == 'empresa'
+                ? ['candidato', 'confidencial']
+                : ['empresa', 'headhunter'];
+        try {
+          final r = await _db.rpc('feed_cerca', params: {
+            'p_lat': lugar?.lat,
+            'p_lon': lugar?.lon,
+            'p_tipos': tipos,
+            'p_offset': offset,
+            'p_limit': 20,
+          }).timeout(const Duration(seconds: 10));
+          rows = (r as List)
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
+        } on PostgrestException {
         // Intentar con la vista optimizada feed_ranked
         var query = _db.from('feed_ranked').select();
         if (_uid != null) query = query.neq('id', _uid!);
@@ -106,6 +133,7 @@ class FeedService {
               .order('created_at', ascending: false)
               .range(offset, offset + 19)
               .timeout(const Duration(seconds: 10));
+        }
         }
       } catch (viewError) {
         // feed_ranked no existe → fallback a tabla users directamente
@@ -150,9 +178,16 @@ class FeedService {
         result = sortByAffinity(result, myTags);
       }
 
-      // El orden por afinidad no puede sacar a nadie de su país: los del
-      // mismo país siempre van primero (mismo orden relativo dentro de cada grupo).
-      if (result.any((r) => r['mismo_pais'] == true)) {
+      // El orden por afinidad no puede alejar a nadie: primero lo cercano
+      // (cercania 0 = cerca o con Boost … 4 = sin ubicación), y dentro de
+      // cada grupo el orden de la afinidad.
+      if (result.any((r) => r['cercania'] != null)) {
+        int nivel(Map<String, dynamic> r) =>
+            (r['cercania'] as num?)?.toInt() ?? 4;
+        result = [
+          for (var n = 0; n <= 4; n++) ...result.where((r) => nivel(r) == n),
+        ];
+      } else if (result.any((r) => r['mismo_pais'] == true)) {
         result = [
           ...result.where((r) => r['mismo_pais'] == true),
           ...result.where((r) => r['mismo_pais'] != true),
@@ -162,7 +197,7 @@ class FeedService {
       if (offset == 0) {
         _cachedUsers = result;
         _cacheTimestamp = DateTime.now();
-        _cacheKey = '$_uid|$myAccountType';
+        _cacheKey = '$_uid|$myAccountType|${_lugarKey()}';
         debugPrint(
           '📡 FeedService: Fetch fresco (${result.length} usuarios, algo social v2)',
         );

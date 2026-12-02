@@ -2,7 +2,7 @@ import '../utils/headhunter_paywall.dart';
 import 'candidato/cand_vacantes_hub_screen.dart' show abrirVacantesCandidato;
 import '../widgets/headhunter/hh_menu_cuenta.dart';
 import '../services/postulacion_flow.dart';
-import '../services/pais_service.dart' show paisCambiado;
+import '../services/pais_service.dart' show paisCambiado, PaisService, LugarFeed;
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
@@ -744,7 +744,10 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Column(
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                      Expanded(child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
@@ -770,6 +773,13 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                               color: MpTokens.lightTextSecondary,
                             ),
                           ),
+                        ],
+                      )),
+                      // Desde dónde se arma el feed (GPS o Passport).
+                      if (widget.previewData == null) ...[
+                        const SizedBox(width: 16),
+                        _chipLugar(claro: true),
+                      ],
                         ],
                       ),
                       if (visibleEntries.length > 1) ...[
@@ -1899,12 +1909,71 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   ///
   /// `claro` la pinta para la superficie clara de tablet y desktop; en mobile
   /// va sobre el video, que es oscuro por diseño.
+  /// "📍 Asunción ▾": desde dónde se arma el feed. Como Tinder: por
+  /// defecto tu GPS; tocando podés mirar otra ciudad (Passport).
+  Widget _chipLugar({required bool claro, bool chico = false}) {
+    return ValueListenableBuilder<LugarFeed?>(
+      valueListenable: PaisService.instance.lugar,
+      builder: (context, lugar, _) {
+        final texto = lugar == null
+            ? tr('Mi ubicación')
+            : lugar.nombre.split(',').first;
+        final viajando = PaisService.instance.passport != null;
+        return MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: () => PaisService.instance.elegirLugar(context),
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                  horizontal: chico ? 11 : 14, vertical: chico ? 7 : 9),
+              decoration: BoxDecoration(
+                color: claro
+                    ? (viajando ? const Color(0xFFEDE7FF) : const Color(0xFFFFFFFF))
+                    : Colors.white.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(999),
+                border: claro
+                    ? Border.all(color: MpTokens.lightBorderStrong)
+                    : null,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(viajando ? '✈️' : '📍',
+                      style: TextStyle(fontSize: chico ? 12 : 14)),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      texto,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: chico ? 12.5 : 14,
+                        fontWeight: FontWeight.w700,
+                        color: claro ? _ink : Colors.white,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(CupertinoIcons.chevron_down,
+                      size: chico ? 11 : 13,
+                      color: claro ? _ink : Colors.white),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _barraSuperior({required bool claro, required int cantidad}) {
     return Row(
       children: [
         CandLogotipo(claro: !claro),
-        const SizedBox(width: 14),
-        if (cantidad > 0)
+        const SizedBox(width: 12),
+        if (widget.previewData == null)
+          Flexible(child: _chipLugar(claro: claro, chico: true))
+        else if (cantidad > 0)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(

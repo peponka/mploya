@@ -213,25 +213,25 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
 
   List<(String, Color, Color, String, String, String, List<String>, String, bool)> get _planesBoost {
     final planes = <(String, Color, Color, String, String, String, List<String>, String, bool)>[
-      // 2/12/2026 (Pedro): el Boost es por tiempo y vale en todo tu país.
+      // 2/12/2026 (Pedro): el Boost es por tiempo y vale en todos lados.
       // Antes se llamaban Local / Remoto / Passport y prometían ciudad o
       // mundo, pero el feed no los distinguía.
       (
-        '⚡', const Color(0xFF3E8EE8), const Color(0x4DFFFFFF), tr('Boost 1 semana'), tr('En todo tu país'),
+        '⚡', const Color(0xFF3E8EE8), const Color(0x4DFFFFFF), tr('Boost 1 semana'), tr('En todos lados'),
         tr('Salí primero en el feed durante 7 días.'),
-        [tr('Primero ante empresas de tu país'), tr('Insignia de destacado')],
+        [tr('Primero en el feed de las empresas'), tr('Insignia de destacado')],
         tr('Elegir 1 semana'), false,
       ),
       (
-        '🚀', const Color(0xFF7FE0B6), const Color(0x59FFFFFF), tr('Boost 2 semanas'), tr('En todo tu país'),
+        '🚀', const Color(0xFF7FE0B6), const Color(0x59FFFFFF), tr('Boost 2 semanas'), tr('En todos lados'),
         tr('Salí primero en el feed durante 14 días.'),
-        [tr('Primero ante empresas de tu país'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
+        [tr('Primero en el feed de las empresas'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
         tr('Elegir 2 semanas'), true,
       ),
       (
-        '🏆', const Color(0xFFB9A7FF), const Color(0x59FFFFFF), tr('Boost 1 mes'), tr('En todo tu país'),
+        '🏆', const Color(0xFFB9A7FF), const Color(0x59FFFFFF), tr('Boost 1 mes'), tr('En todos lados'),
         tr('Salí primero en el feed durante 30 días. El que más rinde.'),
-        [tr('Primero ante empresas de tu país'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
+        [tr('Primero en el feed de las empresas'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
         tr('Elegir 1 mes'), false,
       ),
     ];
@@ -830,7 +830,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
         'title': tr('Boost 1 semana'),
         'price': isCompany ? r'$3.99' : r'$2.99',
         'duration': tr('1 semana'),
-        'desc': tr('Tu empresa sale primero ante candidatos de tu país durante 7 días.'),
+        'desc': tr('Tu empresa sale primero ante los candidatos durante 7 días.'),
         'gradient': const [Color(0xFF007AFF), Color(0xFF0055B3)],
         'icon': CupertinoIcons.location_solid,
       },
@@ -838,7 +838,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
         'title': tr('Boost 2 semanas'),
         'price': isCompany ? r'$6.99' : r'$4.99',
         'duration': tr('2 semanas'),
-        'desc': tr('Tu empresa sale primero ante candidatos de tu país durante 14 días.'),
+        'desc': tr('Tu empresa sale primero ante los candidatos durante 14 días.'),
         'gradient': const [Color(0xFFFF9500), Color(0xFFCC7700)],
         'icon': CupertinoIcons.house_fill,
       },
@@ -846,7 +846,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
         'title': tr('Boost 1 mes'),
         'price': isCompany ? r'$11.99' : r'$8.99',
         'duration': tr('1 mes'),
-        'desc': tr('Tu empresa sale primero ante candidatos de tu país durante 30 días.'),
+        'desc': tr('Tu empresa sale primero ante los candidatos durante 30 días.'),
         'gradient': const [Color(0xFFDAA520), Color(0xFFB8860B)],
         'icon': CupertinoIcons.globe,
       }
