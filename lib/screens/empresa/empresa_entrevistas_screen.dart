@@ -11,6 +11,8 @@ import 'empresa_crear_entrevista_screen.dart';
 import 'empresa_entrevistas_data.dart';
 import 'empresa_informe_entrevista_screen.dart';
 import 'empresa_sala_entrevista_screen.dart';
+import 'empresa_proceso_screen.dart' show empresaProcesoPestanaNotifier;
+import '../../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
 import '../../l10n/tr.dart';
 
 /// Entrevistas y agenda de la Empresa.
@@ -470,6 +472,17 @@ class _EmpresaEntrevistasScreenState extends State<EmpresaEntrevistasScreen> {
             message: _data.agenda.isEmpty
                 ? tr('Cuando agendes una entrevista con un candidato, aparece acá con su fecha, su hora y el acceso a la videollamada.')
                 : tr('Elegí otro día de la semana para ver su agenda.'),
+            // Se agenda desde la ficha de cada candidato.
+            actionLabel: _data.agenda.isEmpty ? tr('Ver mis candidatos') : null,
+            onAction: _data.agenda.isEmpty
+                ? () {
+                    // Puede estar abierta suelta (desde Herramientas o una
+                    // notificación): vuelve a la barra y abre Candidatos.
+                    Navigator.of(context).popUntil((r) => r.isFirst);
+                    empresaProcesoPestanaNotifier.value = 1;
+                    requestEmpresaTabNotifier.value = 1;
+                  }
+                : null,
           ),
         ),
       ];

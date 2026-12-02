@@ -6,6 +6,7 @@ import '../../services/headhunter_placements_service.dart';
 import '../../services/headhunter_pipeline_candidates_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'headhunter_analytics_data.dart';
+import 'headhunter_busquedas_screen.dart' show HeadhunterBusquedasScreen;
 import '../../l10n/tr.dart';
 
 /// Colocaciones y Analytics (Headhunter).
@@ -184,6 +185,9 @@ class _HeadhunterAnalyticsScreenState extends State<HeadhunterAnalyticsScreen> {
       icon: CupertinoIcons.chart_bar,
       title: tr('Todavía no hay colocaciones'),
       message: tr('Cuando muevas un candidato a "Colocado" en el pipeline de una búsqueda vas a ver acá su evolución, sus fees y tu rendimiento por cliente.'),
+      actionLabel: tr('Ver mis búsquedas'),
+      onAction: () => Navigator.of(context).push(CupertinoPageRoute<void>(
+          builder: (_) => const HeadhunterBusquedasScreen())),
     );
   }
 

@@ -860,7 +860,10 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                   // Buscar trabajo tipo TikTok (28/11/2026): si quien publica
                   // tiene búsquedas abiertas, el candidato se postula sin
                   // salir del video; "Ver perfil" queda al lado.
-                  if (_busquedas.isNotEmpty) ...[
+                  // 2/12/2026: en el Inicio de la compu (sinAcciones) estos
+                  // botones ya están en la tarjeta de la derecha; el video
+                  // queda limpio, solo con quién habla y el match.
+                  if (_busquedas.isNotEmpty && !widget.sinAcciones) ...[
                     GestureDetector(
                       onTap: () => postularseDesdeFeed(
                         context,
@@ -891,6 +894,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                     ),
                     const SizedBox(width: 8),
                   ],
+                  if (!widget.sinAcciones)
                   GestureDetector(
                     onTap: _openProfile,
                     child: Container(

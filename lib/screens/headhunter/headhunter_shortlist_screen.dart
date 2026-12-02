@@ -8,6 +8,7 @@ import '../../services/headhunter_shortlist_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import '../../widgets/headhunter/headhunter_candidate_thumb.dart';
 import 'headhunter_shortlist_feedback_screen.dart';
+import 'headhunter_talent_pool_screen.dart' show HeadhunterTalentPoolScreen;
 import '../../l10n/tr.dart';
 import '../../widgets/headhunter/hh_desk_ui.dart';
 
@@ -596,6 +597,10 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
                   icon: CupertinoIcons.person_3,
                   title: tr('Sin candidatos en el pipeline'),
                   message: tr('Agregá candidatos a esta búsqueda antes de armar una shortlist.'),
+                  actionLabel: tr('Buscar talento'),
+                  onAction: () => Navigator.of(context).push(
+                      CupertinoPageRoute<void>(
+                          builder: (_) => const HeadhunterTalentPoolScreen())),
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(

@@ -409,6 +409,12 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
             icon: CupertinoIcons.lock_open,
             title: tr('Todavía no desbloqueaste a nadie'),
             message: tr('Cuando desbloquees un perfil confidencial vas a ver acá a quién y cuándo.'),
+            actionLabel: tr('Ver talento confidencial'),
+            onAction: () => Navigator.of(context)
+                .push(CupertinoPageRoute(
+                  builder: (_) => const EmpresaConfidencialesScreen(),
+                ))
+                .then((_) => _load()),
           ),
         ),
       ];

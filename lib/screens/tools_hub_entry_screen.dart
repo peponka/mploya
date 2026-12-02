@@ -52,15 +52,24 @@ class _ToolsHubEntryScreenState extends State<ToolsHubEntryScreen> {
     return FutureBuilder<_ToolsHubUserData?>(
       future: _future,
       builder: (context, snapshot) {
+        // Mientras carga o si falla, igual se puede volver (2/12/2026).
+        final barra = Navigator.of(context).canPop()
+            ? CupertinoNavigationBar(
+                middle: Text(tr('Mis herramientas')),
+                previousPageTitle: tr('Volver'),
+              )
+            : null;
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CupertinoPageScaffold(
-            child: Center(child: CupertinoActivityIndicator()),
+          return CupertinoPageScaffold(
+            navigationBar: barra,
+            child: const Center(child: CupertinoActivityIndicator()),
           );
         }
 
         final data = snapshot.data;
         if (data == null) {
           return CupertinoPageScaffold(
+            navigationBar: barra,
             child: Center(child: Text(tr('No se pudo cargar Mis herramientas.'))),
           );
         }

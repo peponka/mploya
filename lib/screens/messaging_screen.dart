@@ -1663,6 +1663,12 @@ class _MessagingScreenState extends State<MessagingScreen> {
       titulo: tr('Todavía no tenés mensajes'),
       detalle:
           tr('Cuando conectes con alguien vas a poder escribirle desde acá.'),
+      // Siguiente paso: los videos de Inicio, donde se escribe a alguien.
+      accion: tr('Ver videos'),
+      onAccion: () {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+        requestEmpresaTabNotifier.value = 0;
+      },
     );
   }
 }

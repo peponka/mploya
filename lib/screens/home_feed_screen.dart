@@ -5,6 +5,8 @@ import '../services/postulacion_flow.dart';
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/gestures.dart' show GestureBinding, PointerScrollEvent, PointerSignalEvent;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/services.dart';
@@ -661,6 +663,22 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     if (mounted) ref.invalidate(currentUserProvider);
   }
 
+  /// Rueda del mouse o trackpad sobre el video (2/12/2026): un video por
+  /// gesto, con una pausa corta para que un trackpad no saltee diez.
+  DateTime _ultimaRueda = DateTime.fromMillisecondsSinceEpoch(0);
+
+  void _ruedaVideo(PointerSignalEvent e, int total) {
+    if (e is! PointerScrollEvent) return;
+    GestureBinding.instance.pointerSignalResolver.register(e, (ev) {
+      final dy = (ev as PointerScrollEvent).scrollDelta.dy;
+      if (dy.abs() < 4) return;
+      final ahora = DateTime.now();
+      if (ahora.difference(_ultimaRueda).inMilliseconds < 450) return;
+      _ultimaRueda = ahora;
+      _irA(dy > 0 ? 1 : -1, total);
+    });
+  }
+
   void _irA(int delta, int total) {
     if (!_pageController.hasClients) return;
     final destino = _currentPage + delta;
@@ -693,12 +711,22 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       },
       child: Focus(
         autofocus: true,
+        // Una sola barra de scroll para toda la página (2/12/2026). Antes
+        // cada columna tenía la suya y "Empresas que te pueden interesar"
+        // quedaba cortado abajo. La rueda sobre el video cambia de video;
+        // en el resto de la pantalla mueve la página.
+        child: LayoutBuilder(builder: (context, vista) {
+        final altoVideo =
+            (vista.maxHeight - 200).clamp(520.0, 720.0).toDouble();
+        final anchoVideo = (altoVideo * 9 / 16).clamp(300.0, 400.0).toDouble();
+        final conLateral = vista.maxWidth >= 1150;
+        return SingleChildScrollView(
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1304),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(32, 26, 32, 20),
+              padding: const EdgeInsets.fromLTRB(32, 26, 32, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -777,30 +805,23 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, c) {
-                        final anchoVideo =
-                            (c.maxHeight * 9 / 16).clamp(300.0, 380.0).toDouble();
-                        final conLateral = c.maxWidth >= 1150;
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                  Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (conLateral) ...[
                               SizedBox(
-                                width: 294,
-                                child: SingleChildScrollView(
-                                  // Lugar para la barra de scroll, así no
-                                  // queda encima de las tarjetas.
-                                  padding: const EdgeInsets.only(right: 14),
-                                  child: _columnaYo(perfil),
-                                ),
+                                width: 256,
+                                child: _columnaYo(perfil),
                               ),
                               const SizedBox(width: 20),
                             ],
                             SizedBox(
                               width: anchoVideo,
-                              child: ClipRRect(
+                              height: altoVideo,
+                              child: Listener(
+                                onPointerSignal: (e) =>
+                                    _ruedaVideo(e, rows.length),
+                                child: ClipRRect(
                                 borderRadius: BorderRadius.circular(24),
                                 child: ColoredBox(
                                   color: const Color(0xFF13203A),
@@ -814,6 +835,10 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                     child: PageView.builder(
                                       controller: _pageController,
                                       scrollDirection: Axis.vertical,
+                                      // La rueda la maneja el Listener de
+                                      // arriba (un video por gesto).
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
                                       onPageChanged: (index) {
                                         setState(() => _currentPage = index);
                                         VideoPreloadManager.instance
@@ -849,10 +874,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                   ),
                                 ),
                               ),
+                              ),
                             ),
                             const SizedBox(width: 20),
                             SizedBox(
                               width: 64,
+                              height: altoVideo,
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -900,8 +927,6 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                             ),
                             const SizedBox(width: 20),
                             Expanded(
-                              child: SingleChildScrollView(
-                                padding: const EdgeInsets.only(right: 14),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
@@ -917,18 +942,16 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                     ],
                                   ],
                                 ),
-                              ),
                             ),
                           ],
-                        );
-                      },
-                    ),
                   ),
                 ],
               ),
             ),
           ),
         ),
+        );
+        }),
       ),
     );
   }
@@ -1063,18 +1086,14 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Tu perfil
+        // Tu perfil — columna secundaria (2/12/2026): sin borde negro ni
+        // sombra, más chica, para no competir con el video.
         Container(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: const Color(0xFFFFFFFF),
-            borderRadius: BorderRadius.circular(20),
-            border: conf
-                ? Border.all(color: _ink, width: 1.5)
-                : Border.all(color: MpTokens.lightBorder),
-            boxShadow: conf
-                ? const [BoxShadow(color: Color(0xFFB9A7FF), offset: Offset(0, 5))]
-                : null,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: MpTokens.lightBorder),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1082,13 +1101,13 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               Row(
                 children: [
                   Container(
-                    width: 52,
-                    height: 52,
+                    width: 40,
+                    height: 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: conf ? const Color(0xFFA9B0BC) : const Color(0xFFE8F0FF),
                       shape: BoxShape.circle,
-                      border: Border.all(color: _ink, width: 2),
+                      border: Border.all(color: _ink, width: 1.5),
                       image: !conf && (perfil?.avatarUrl ?? '').isNotEmpty
                           ? DecorationImage(
                               image: NetworkImage(perfil!.avatarUrl!),
@@ -1097,7 +1116,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           : null,
                     ),
                     child: conf
-                        ? const Text('🔒', style: TextStyle(fontSize: 20))
+                        ? const Text('🔒', style: TextStyle(fontSize: 16))
                         : (perfil?.avatarUrl ?? '').isNotEmpty
                         ? null
                         : Text(
@@ -1120,7 +1139,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           tr('Tu perfil'),
                           style: const TextStyle(
                             fontFamily: MpTokens.serif,
-                            fontSize: 24,
+                            fontSize: 20,
                             height: 1,
                             color: _ink,
                           ),
@@ -1133,7 +1152,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                   ? tr('Las empresas te ven como «Talento confidencial»')
                                   : tr('Así te ven las empresas'),
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 12.5,
+                            height: 1.3,
                             color: MpTokens.lightTextSecondary,
                           ),
                         ),
@@ -1142,28 +1162,10 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   ),
                 ],
               ),
-              if (conf) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(12, 9, 12, 9),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEDE7FF),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    tr('Tu nombre, tu foto y tu empresa actual quedan ocultos hasta que una empresa te desbloquea.'),
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      height: 1.4,
-                      color: Color(0xFF4C1D95),
-                    ),
-                  ),
-                ),
-              ],
               // El porcentaje mide un perfil de candidato (habilidades,
               // estudios): para el headhunter no significa nada.
               if (!hh) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               ClipRRect(
                 borderRadius: BorderRadius.circular(9),
                 child: SizedBox(
@@ -1210,24 +1212,17 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               ],
               // Qué falta y para qué sirve (29/11/2026), en vez de solo el %.
               if (!hh && _queFalta(perfil) != null) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF4D6),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    _queFalta(perfil)!,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      height: 1.4,
-                      color: Color(0xFF5C4300),
-                    ),
+                const SizedBox(height: 8),
+                Text(
+                  _queFalta(perfil)!,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    height: 1.4,
+                    color: MpTokens.lightTextSecondary,
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               MouseRegion(
                 cursor: SystemMouseCursors.click,
                 child: GestureDetector(
@@ -1275,12 +1270,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         // Candidato: sus postulaciones van primero (lo que más consulta).
-        if (!hh) ...[
-          _tarjetaPostulaciones(),
-          const SizedBox(height: 16),
-        ],
+        if (!hh) _tarjetaPostulaciones(),
         // Headhunter: "Publicá una búsqueda" compacto (1/12/2026). Antes era
         // una tarjeta amarilla grande que competía con el video, y la acción
         // ya está siempre arriba en "Publicar búsqueda".
@@ -1322,6 +1314,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               ),
             ),
           ),
+        // Candidato (2/12/2026): sin "Guardados" ni "Alertas" acá; ya están
+        // en Vacantes › Guardadas y en la campana de arriba.
+        if (hh) ...[
         const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
@@ -1341,9 +1336,6 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   Navigator.of(context).push(CupertinoPageRoute<void>(
                       builder: (_) => const HeadhunterTalentPoolScreen()));
                 }),
-              ] else ...[
-                acceso('🔖', const Color(0xFFFFF4D6), tr('Guardados'),
-                    () => abrirVacantesCandidato(3), borde: false),
               ],
               acceso('🔔', const Color(0xFFDDF6EA), tr('Alertas'), () {
                 Navigator.of(context).push(CupertinoPageRoute<void>(
@@ -1352,10 +1344,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
             ],
           ),
         ),
+        ],
         // Boost compacto (29/11/2026): antes era una tarjeta amarilla grande
         // que competía con las vacantes.
         if (!hh) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           MouseRegion(
             cursor: SystemMouseCursors.click,
             child: GestureDetector(
@@ -1431,10 +1424,10 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: MpTokens.lightBorder),
       ),
       child: Column(
@@ -1447,7 +1440,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   tr('Mis postulaciones'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 21,
+                    fontSize: 18,
                     height: 1.1,
                     color: _ink,
                   ),
@@ -2308,8 +2301,9 @@ class _FeedLoadingState extends StatelessWidget {
             SizedBox(height: 18),
             Text(
               tr('Preparando el feed…'),
+              // En la compu el fondo es claro: antes el texto blanco no se veía.
               style: TextStyle(
-                color: Colors.white,
+                color: webMode ? MpTokens.ink : Colors.white,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
               ),
@@ -2319,7 +2313,7 @@ class _FeedLoadingState extends StatelessWidget {
               tr('Cargando videos para el próximo deslizamiento.'),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Color(0xFFB7C2D4),
+                color: webMode ? MpTokens.lightTextSecondary : const Color(0xFFB7C2D4),
                 fontSize: 13.5,
                 height: 1.45,
               ),

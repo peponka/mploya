@@ -1,3 +1,4 @@
+import 'candidato/cand_vacantes_hub_screen.dart' show abrirVacantesCandidato;
 import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -243,6 +244,11 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
         icono: CupertinoIcons.tray,
         titulo: tr('Todavía no te postulaste a ninguna vacante.'),
         detalle: tr('Cuando te postules a una oferta, la vas a ver acá con su estado.'),
+        accion: tr('Buscar vacantes'),
+        onAccion: () {
+          Navigator.of(context).popUntil((r) => r.isFirst);
+          abrirVacantesCandidato(0);
+        },
       );
     }
 
