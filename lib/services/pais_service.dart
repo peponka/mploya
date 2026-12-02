@@ -98,12 +98,13 @@ class PaisService {
     final nuevo = passport ?? miUbicacion;
     final viejo = lugar.value;
     lugar.value = nuevo;
-    if (nuevo != null &&
-        (viejo == null ||
+    final cambio = nuevo == null
+        ? viejo != null
+        : viejo == null ||
+            viejo.nombre != nuevo.nombre ||
             (viejo.lat - nuevo.lat).abs() > 0.05 ||
-            (viejo.lon - nuevo.lon).abs() > 0.05)) {
-      paisCambiado.value++;
-    }
+            (viejo.lon - nuevo.lon).abs() > 0.05;
+    if (cambio) paisCambiado.value++;
   }
 
   Future<String?> miPais() async {
@@ -122,7 +123,11 @@ class PaisService {
       if (!await Geolocator.isLocationServiceEnabled()) return null;
       var permiso = await Geolocator.checkPermission();
       if (permiso == LocationPermission.denied) {
-        permiso = await Geolocator.requestPermission();
+        // En el navegador esto espera a que la persona conteste el aviso:
+        // si no contesta, seguimos con la ubicación aproximada.
+        permiso = await Geolocator.requestPermission()
+            .timeout(const Duration(seconds: 25),
+                onTimeout: () => LocationPermission.denied);
       }
       if (permiso == LocationPermission.denied ||
           permiso == LocationPermission.deniedForever) {
@@ -141,8 +146,10 @@ class PaisService {
   }
 
   /// Del GPS (o de la IP si no hay GPS) a ciudad, país y punto.
-  Future<LugarFeed?> _detectar() async {
-    final pos = await _gps();
+  /// [conGps] = false: solo la ubicación aproximada (rápida, sin permisos).
+  Future<LugarFeed?> _detectar({bool conGps = true}) async {
+    final pos = conGps ? await _gps() : null;
+    if (conGps && pos == null) return null;
     final uri =
         Uri.https('api.bigdatacloud.net', '/data/reverse-geocode-client', {
       if (pos != null) 'latitude': '${pos.latitude}',
@@ -191,14 +198,24 @@ class PaisService {
     }
   }
 
-  /// Vuelve a detectar dónde estoy (también desde Ajustes).
+  /// Vuelve a detectar dónde estoy: primero la ubicación aproximada (al
+  /// instante) y después, si hay permiso, el GPS para afinarla.
   Future<LugarFeed?> actualizarMiUbicacion() async {
-    final l = await _detectar();
-    if (l == null) return miUbicacion;
-    miUbicacion = l;
-    await _guardar(l);
+    final aprox = await _detectar(conGps: false);
+    if (aprox != null) {
+      miUbicacion = aprox;
+      _publicar();
+    }
+    final gps = await _detectar();
+    final mejor = gps ?? aprox;
+    if (mejor == null) {
+      _publicar();
+      return miUbicacion;
+    }
+    miUbicacion = mejor;
+    await _guardar(mejor);
     _publicar();
-    return l;
+    return mejor;
   }
 
   /// Al abrir la app, una vez por sesión: pide la ubicación (como Tinder),
@@ -211,7 +228,8 @@ class PaisService {
       passport = LugarFeed.fromJson(prefs.getString(_prefsPassport));
     } catch (_) {}
     if (passport != null) _publicar();
-    await actualizarMiUbicacion();
+    // Sin esperar al GPS: el permiso puede tardar en contestarse.
+    unawaited(actualizarMiUbicacion());
   }
 
   Future<void> _ponerPassport(LugarFeed? l) async {
@@ -224,11 +242,8 @@ class PaisService {
         await prefs.setString(_prefsPassport, jsonEncode(l.toJson()));
       }
     } catch (_) {}
-    if (l == null && miUbicacion == null) {
-      await actualizarMiUbicacion();
-    } else {
-      _publicar();
-    }
+    _publicar();
+    if (l == null && miUbicacion == null) await actualizarMiUbicacion();
   }
 
   /// Buscar ciudades por nombre (Photon, OpenStreetMap).
