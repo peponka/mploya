@@ -23,6 +23,7 @@ import 'empresa_mapa_screen.dart';
 import 'empresa_guardados_screen.dart';
 import 'empresa_busqueda_screen.dart';
 import '../../l10n/tr.dart';
+import '../../services/pais_service.dart';
 
 /// Feed de Talento de Empresa — descubrimiento de CANDIDATOS por video pitch.
 ///
@@ -118,15 +119,24 @@ class _EmpresaTalentFeedScreenState
     // pantalla escucha el notifier y se reconstruye cuando cambia la
     // pestaña, para que `screenVisible` (ver _pager) refleje la realidad.
     currentMainTabNotifier.addListener(_onMainTabChanged);
+    paisCambiado.addListener(_alCambiarLugar);
   }
 
   void _onMainTabChanged() {
     if (widget.embedded && mounted) setState(() {});
   }
 
+  /// Cambió la ubicación del feed (GPS o ciudad elegida): el talento se
+  /// vuelve a ordenar desde ahí, primero lo cercano.
+  void _alCambiarLugar() {
+    if (!mounted) return;
+    ref.read(feedProvider.notifier).refreshFeed('empresa');
+  }
+
   @override
   void dispose() {
     currentMainTabNotifier.removeListener(_onMainTabChanged);
+    paisCambiado.removeListener(_alCambiarLugar);
     _pageController.dispose();
     // Bug real (Pedro, 29/8/2026): "se filtra el sonido del feed" — al salir
     // de esta pantalla el video que estaba activo seguía sonando de fondo.
@@ -887,6 +897,8 @@ class _EmpresaTalentFeedScreenState
             },
           ),
         ),
+        const SizedBox(width: MpTokens.space12),
+        _lugarPill(claro: true),
         const Spacer(),
         MpButton(
           label: _muted ? tr('Activar sonido') : tr('Silenciar'),
@@ -1076,6 +1088,8 @@ class _EmpresaTalentFeedScreenState
               ),
               const Spacer(),
               if (!angosto) ...[
+                _lugarPill(),
+                const SizedBox(width: MpTokens.space8),
                 _jobPill(),
                 const SizedBox(width: MpTokens.space4),
               ],
@@ -1086,12 +1100,69 @@ class _EmpresaTalentFeedScreenState
               // quedaba apretada contra las pestañas; va en su propia fila.
               if (angosto) ...[
                 const SizedBox(height: MpTokens.space8),
-                _jobPill(),
+                Row(
+                  children: [
+                    Flexible(child: _jobPill()),
+                    const SizedBox(width: MpTokens.space8),
+                    Flexible(child: _lugarPill()),
+                  ],
+                ),
               ],
             ],
           ),
         ),
       ),
+    );
+  }
+
+  /// "📍 Asunción ▾": desde dónde se ordena el talento, como Tinder. Por
+  /// defecto el GPS; tocando se elige otra ciudad (Passport).
+  Widget _lugarPill({bool claro = false}) {
+    return ValueListenableBuilder<LugarFeed?>(
+      valueListenable: PaisService.instance.lugar,
+      builder: (context, lugar, _) {
+        final viajando = PaisService.instance.passport != null;
+        final texto =
+            lugar == null ? tr('Mi ubicación') : lugar.nombre.split(',').first;
+        return GestureDetector(
+          onTap: () => PaisService.instance.elegirLugar(context),
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 190),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: viajando
+                  ? const Color(0xFFEDE7FF)
+                  : const Color(0xFFFFFFFF),
+              borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+              border: claro ? Border.all(color: MpTokens.lightBorder) : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(viajando ? '✈️' : '📍',
+                    style: const TextStyle(fontSize: 12)),
+                const SizedBox(width: 5),
+                Flexible(
+                  child: Text(
+                    texto,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: MpTokens.micro.copyWith(
+                      color: const Color(0xFF0B1220),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 3),
+                const Icon(CupertinoIcons.chevron_down,
+                    size: 11, color: Color(0xFF0B1220)),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

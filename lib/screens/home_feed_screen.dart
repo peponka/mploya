@@ -1925,11 +1925,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
             onTap: () => PaisService.instance.elegirLugar(context),
             child: Container(
               padding: EdgeInsets.symmetric(
-                  horizontal: chico ? 11 : 14, vertical: chico ? 7 : 9),
+                  horizontal: chico ? 11 : 14,
+                  vertical: chico ? (claro ? 7 : 9) : 9),
               decoration: BoxDecoration(
                 color: claro
                     ? (viajando ? const Color(0xFFEDE7FF) : const Color(0xFFFFFFFF))
-                    : Colors.white.withValues(alpha: 0.12),
+                    : Colors.white.withValues(alpha: 0.22),
                 borderRadius: BorderRadius.circular(999),
                 border: claro
                     ? Border.all(color: MpTokens.lightBorderStrong)
@@ -2154,11 +2155,21 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
             ),
             child: Row(
               children: [
+                // 3/12/2026: "📍 Ciudad ▾" también en el celular (antes solo
+                // estaba en la compu): primero lo cercano, como Tinder.
+                if (widget.previewData == null) ...[
+                  const SizedBox(width: 16),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
+                    child: _chipLugar(claro: false, chico: true),
+                  ),
+                ],
                 Expanded(
                   child: SizedBox(
                     height: 36,
                     child: ListView.separated(
-                      padding: const EdgeInsets.only(left: 16),
+                      padding: EdgeInsets.only(
+                          left: widget.previewData == null ? 8 : 16),
                       scrollDirection: Axis.horizontal,
                       itemCount: visibleEntries.length,
                       separatorBuilder: (_, _) => const SizedBox(width: 8),
