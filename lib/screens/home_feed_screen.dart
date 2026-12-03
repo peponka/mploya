@@ -2160,12 +2160,16 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                 if (widget.previewData == null) ...[
                   const SizedBox(width: 16),
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 140),
+                    constraints: const BoxConstraints(maxWidth: 128),
                     child: _chipLugar(claro: false, chico: true),
                   ),
                 ],
+                // Con un solo filtro ("Para vos") no hace falta la fila: así
+                // no queda una píldora cortada al lado del botón de ciudad.
                 Expanded(
-                  child: SizedBox(
+                  child: visibleEntries.length <= 1
+                      ? const SizedBox(height: 36)
+                      : SizedBox(
                     height: 36,
                     child: ListView.separated(
                       padding: EdgeInsets.only(
