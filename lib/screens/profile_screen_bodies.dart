@@ -2775,31 +2775,35 @@ class _CompanyPublicMetrics extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final location = (profile.location ?? '').trim();
+    // 3/12/2026: las tarjetas reparten el ancho (antes medían 180 fijo y
+    // en el celular quedaba media pantalla vacía). "Buscando talento" ya
+    // está arriba, en la tarjeta de la empresa.
+    final tarjetas = <Widget>[
+      _MiniMetric(
+        icon: CupertinoIcons.building_2_fill,
+        title: tr('Empresa'),
+        subtitle: profile.isVerified
+            ? tr('Perfil verificado')
+            : tr('Perfil de empresa'),
+        expand: true,
+      ),
+      if (location.isNotEmpty)
+        _MiniMetric(
+          icon: CupertinoIcons.location_solid,
+          title: location,
+          subtitle: tr('Ubicación'),
+          expand: true,
+        ),
+    ];
     return MployaShellCard(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      child: Wrap(
-        spacing: 14,
-        runSpacing: 14,
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _MiniMetric(
-            icon: CupertinoIcons.building_2_fill,
-            title: tr('Empresa'),
-            subtitle: profile.isVerified
-                ? 'Perfil verificado'
-                : tr('Perfil de empresa'),
-          ),
-          if (location.isNotEmpty)
-            _MiniMetric(
-              icon: CupertinoIcons.location_solid,
-              title: location,
-              subtitle: tr('Ubicación'),
-            ),
-          if (profile.isHiring)
-            _MiniMetric(
-              icon: CupertinoIcons.briefcase_fill,
-              title: tr('Buscando talento'),
-              subtitle: tr('Vacantes activas'),
-            ),
+          for (var i = 0; i < tarjetas.length; i++) ...[
+            if (i > 0) const SizedBox(width: 12),
+            Expanded(child: tarjetas[i]),
+          ],
         ],
       ),
     );

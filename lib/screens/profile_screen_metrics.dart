@@ -379,17 +379,19 @@ class _MiniMetric extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final bool expand;
 
   const _MiniMetric({
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.expand = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 180,
+      width: expand ? null : 180,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: const Color(0xFFF8F9FD),
@@ -402,6 +404,8 @@ class _MiniMetric extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,

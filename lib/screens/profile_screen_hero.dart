@@ -736,11 +736,13 @@ class _PublicHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: isMobile ? 94 : 120,
-                  height: isMobile ? 94 : 120,
+                  width: isMobile ? 72 : 120,
+                  height: isMobile ? 72 : 120,
                   decoration: BoxDecoration(
                     shape: isCompany ? BoxShape.rectangle : BoxShape.circle,
-                    borderRadius: isCompany ? BorderRadius.circular(24) : null,
+                    borderRadius: isCompany
+                        ? BorderRadius.circular(isMobile ? 18 : 24)
+                        : null,
                     border: Border.all(color: Colors.white, width: 3),
                     image:
                         profile.avatarUrl != null &&
@@ -756,49 +758,58 @@ class _PublicHero extends StatelessWidget {
                       ? Center(
                           child: Text(
                             profile.initials,
-                            style: const TextStyle(
+                            style: TextStyle(
       fontFamily: 'Tinos',
                               color: Colors.white,
-                              fontSize: 34,
+                              fontSize: isMobile ? 28 : 34,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
                         )
                       : null,
                 ),
-                const SizedBox(width: 18),
+                SizedBox(width: isMobile ? 14 : 18),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         profile.name,
-                        style: const TextStyle(
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
       fontFamily: 'Tinos',
-                          fontSize: 34,
-                          height: 1.0,
+                          fontSize: isMobile ? 28 : 34,
+                          height: 1.05,
                           fontWeight: FontWeight.w400,
                           color: Colors.white,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      Row(
+                      const SizedBox(height: 8),
+                      // 3/12/2026: el titular ocupa todo el ancho; antes
+                      // compartía la fila con la píldora y en el celular se
+                      // partía letra por letra.
+                      Text(
+                        profile.headline.isNotEmpty
+                            ? profile.headline
+                            : (isCompany
+                                  ? tr('Empresa empleadora')
+                                  : tr('Perfil profesional')),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: isMobile ? 16 : 20,
+                          height: 1.3,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white.withValues(alpha: 0.90),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 10,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Flexible(
-                            child: Text(
-                              profile.headline.isNotEmpty
-                                  ? profile.headline
-                                  : (isCompany
-                                        ? tr('Empresa empleadora')
-                                        : tr('Perfil profesional')),
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white.withValues(alpha: 0.90),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
                           MployaPill(
                             label: isCompany
                                 ? (profile.isHiring
@@ -814,13 +825,6 @@ class _PublicHero extends StatelessWidget {
                                       : NexTheme.brandMint),
                             active: true,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 14,
-                        runSpacing: 10,
-                        children: [
                           if ((profile.location ?? '').trim().isNotEmpty)
                             _HeroMeta(
                               icon: CupertinoIcons.location_solid,
@@ -831,12 +835,9 @@ class _PublicHero extends StatelessWidget {
                               icon: CupertinoIcons.airplane,
                               label: facts.availabilityLine,
                             ),
-                          if (isCompany && profile.isHiring)
-                            _HeroMeta(
-                              icon: CupertinoIcons.briefcase_fill,
-                              label: tr('Buscando talento'),
-                            )
-                          else if (!isCompany &&
+                          // La empresa que busca talento ya lo dice la
+                          // píldora: no se repite.
+                          if (!isCompany &&
                               facts.modalityLabel != 'Modalidad no informada')
                             _HeroMeta(
                               icon: CupertinoIcons.briefcase_fill,
