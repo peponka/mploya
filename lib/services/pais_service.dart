@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,6 +65,60 @@ const kPaises = <(String, String)>[
   ('BR', 'Brasil'),
   ('US', 'Estados Unidos'),
 ];
+
+/// Ciudades incluidas en la app (3/12/2026): aparecen al abrir el buscador y
+/// se filtran mientras escribís, sin depender de internet. Lo que no está
+/// acá se busca en línea (Photon).
+const kCiudades = <LugarFeed>[
+  LugarFeed('Asunción, Paraguay', -25.2637, -57.5759, pais: 'PY'),
+  LugarFeed('Ciudad del Este, Paraguay', -25.5097, -54.6111, pais: 'PY'),
+  LugarFeed('Encarnación, Paraguay', -27.3306, -55.8667, pais: 'PY'),
+  LugarFeed('San Lorenzo, Paraguay', -25.3400, -57.5089, pais: 'PY'),
+  LugarFeed('Luque, Paraguay', -25.2700, -57.4872, pais: 'PY'),
+  LugarFeed('Buenos Aires, Argentina', -34.6037, -58.3816, pais: 'AR'),
+  LugarFeed('Córdoba, Argentina', -31.4201, -64.1888, pais: 'AR'),
+  LugarFeed('Rosario, Argentina', -32.9442, -60.6505, pais: 'AR'),
+  LugarFeed('Mendoza, Argentina', -32.8895, -68.8458, pais: 'AR'),
+  LugarFeed('San Juan, Argentina', -31.5375, -68.5364, pais: 'AR'),
+  LugarFeed('Posadas, Argentina', -27.3671, -55.8961, pais: 'AR'),
+  LugarFeed('Corrientes, Argentina', -27.4692, -58.8306, pais: 'AR'),
+  LugarFeed('Montevideo, Uruguay', -34.9011, -56.1645, pais: 'UY'),
+  LugarFeed('Santiago, Chile', -33.4489, -70.6693, pais: 'CL'),
+  LugarFeed('Lima, Perú', -12.0464, -77.0428, pais: 'PE'),
+  LugarFeed('Bogotá, Colombia', 4.7110, -74.0721, pais: 'CO'),
+  LugarFeed('Medellín, Colombia', 6.2442, -75.5812, pais: 'CO'),
+  LugarFeed('Quito, Ecuador', -0.1807, -78.4678, pais: 'EC'),
+  LugarFeed('Guayaquil, Ecuador', -2.1710, -79.9224, pais: 'EC'),
+  LugarFeed('La Paz, Bolivia', -16.4897, -68.1193, pais: 'BO'),
+  LugarFeed('Santa Cruz de la Sierra, Bolivia', -17.7833, -63.1821, pais: 'BO'),
+  LugarFeed('São Paulo, Brasil', -23.5505, -46.6333, pais: 'BR'),
+  LugarFeed('Río de Janeiro, Brasil', -22.9068, -43.1729, pais: 'BR'),
+  LugarFeed('Brasilia, Brasil', -15.7939, -47.8828, pais: 'BR'),
+  LugarFeed('Foz do Iguaçu, Brasil', -25.5163, -54.5854, pais: 'BR'),
+  LugarFeed('Ciudad de México, México', 19.4326, -99.1332, pais: 'MX'),
+  LugarFeed('Guadalajara, México', 20.6597, -103.3496, pais: 'MX'),
+  LugarFeed('Monterrey, México', 25.6866, -100.3161, pais: 'MX'),
+  LugarFeed('San José, Costa Rica', 9.9281, -84.0907, pais: 'CR'),
+  LugarFeed('Ciudad de Panamá, Panamá', 8.9824, -79.5199, pais: 'PA'),
+  LugarFeed('Ciudad de Guatemala, Guatemala', 14.6349, -90.5069, pais: 'GT'),
+  LugarFeed('Miami, Estados Unidos', 25.7617, -80.1918, pais: 'US'),
+  LugarFeed('Nueva York, Estados Unidos', 40.7128, -74.0060, pais: 'US'),
+  LugarFeed('Los Ángeles, Estados Unidos', 34.0522, -118.2437, pais: 'US'),
+  LugarFeed('Houston, Estados Unidos', 29.7604, -95.3698, pais: 'US'),
+  LugarFeed('Madrid, España', 40.4168, -3.7038, pais: 'ES'),
+  LugarFeed('Barcelona, España', 41.3874, 2.1686, pais: 'ES'),
+];
+
+String _sinTildes(String t) {
+  const de = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+  const a = 'aaaaaeeeeiiiiooooouuuunc';
+  final b = StringBuffer();
+  for (final ch in t.toLowerCase().split('')) {
+    final i = de.indexOf(ch);
+    b.write(i >= 0 ? a[i] : ch);
+  }
+  return b.toString();
+}
 
 /// Avisa cuando cambia el lugar del feed (el feed se recarga).
 final paisCambiado = ValueNotifier<int>(0);
@@ -246,6 +301,15 @@ class PaisService {
     if (l == null && miUbicacion == null) await actualizarMiUbicacion();
   }
 
+  /// Ciudades de la lista incluida que coinciden con lo escrito.
+  List<LugarFeed> ciudadesLocales(String texto) {
+    final q = _sinTildes(texto.trim());
+    if (q.isEmpty) return kCiudades.take(12).toList();
+    return kCiudades
+        .where((c) => _sinTildes(c.nombre).contains(q))
+        .toList();
+  }
+
   /// Buscar ciudades por nombre (Photon, OpenStreetMap).
   Future<List<LugarFeed>> buscarCiudades(String texto) async {
     final q = texto.trim();
@@ -256,9 +320,18 @@ class PaisService {
       'osm_tag': 'place',
     });
     try {
-      final r = await http.get(uri).timeout(const Duration(seconds: 8));
-      if (r.statusCode != 200) return const [];
-      final feats = (jsonDecode(r.body)['features'] as List?) ?? const [];
+      // Fuera del navegador la app se identifica (Photon rechaza pedidos
+      // sin nombre de aplicación).
+      final r = await http.get(uri, headers: {
+        if (!kIsWeb) 'User-Agent': 'Mploya/1.0 (+https://mploya.ai)',
+        'Accept': 'application/json',
+      }).timeout(const Duration(seconds: 8));
+      if (r.statusCode != 200) {
+        debugPrint('ubicacion · buscar ${r.statusCode}');
+        return const [];
+      }
+      final feats = (jsonDecode(utf8.decode(r.bodyBytes))['features'] as List?) ??
+          const [];
       final out = <LugarFeed>[];
       final vistos = <String>{};
       for (final f in feats) {
@@ -314,6 +387,7 @@ class _BuscarCiudad extends StatefulWidget {
 
 class _BuscarCiudadState extends State<_BuscarCiudad> {
   Timer? _espera;
+  late List<LugarFeed> _locales = widget.servicio.ciudadesLocales('');
   List<LugarFeed> _res = const [];
   bool _buscando = false;
   String _ultimo = '';
@@ -326,13 +400,22 @@ class _BuscarCiudadState extends State<_BuscarCiudad> {
 
   void _escribio(String t) {
     _espera?.cancel();
+    setState(() {
+      _locales = widget.servicio.ciudadesLocales(t);
+      _res = const [];
+    });
+    if (t.trim().length < 2) return;
     _espera = Timer(const Duration(milliseconds: 400), () async {
       _ultimo = t;
       setState(() => _buscando = true);
       final r = await widget.servicio.buscarCiudades(t);
       if (!mounted || _ultimo != t) return;
+      // Sin repetir las que ya están en la lista incluida.
+      final ya = _locales.map((c) => _sinTildes(c.nombre.split(',').first)).toSet();
       setState(() {
-        _res = r;
+        _res = r
+            .where((c) => !ya.contains(_sinTildes(c.nombre.split(',').first)))
+            .toList();
         _buscando = false;
       });
     });
@@ -433,6 +516,9 @@ class _BuscarCiudadState extends State<_BuscarCiudad> {
                           () => Navigator.pop(context, const _Eleccion(null)),
                           activa: s.passport == null,
                         ),
+                        for (final l in _locales)
+                          _fila('🏙️', l.nombre, null,
+                              () => Navigator.pop(context, _Eleccion(l))),
                         if (_buscando)
                           const Padding(
                             padding: EdgeInsets.all(16),
