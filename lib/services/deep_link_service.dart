@@ -100,12 +100,15 @@ class DeepLinkService {
       debugPrint('ℹ️ Host local detectado: ${uri.host} — se ignora como deep link');
       return false;
     }
-    if (host != 'mploya.ai' && host != 'www.mploya.ai') {
+    if (host != 'mploya.ai' && host != 'www.mploya.ai' && host != 'app.mploya.ai') {
       debugPrint('⚠️ Dominio no reconocido: ${uri.host}');
       return false;
     }
 
-    final segments = uri.pathSegments;
+    // Link compartido de la web app (3/12/2026): app.mploya.ai/?p=<id>
+    // (la página /p/<id> manda acá después de mostrar la vista previa).
+    final pQuery = uri.queryParameters['p']?.trim() ?? '';
+    final segments = pQuery.isNotEmpty ? ['p', pQuery] : uri.pathSegments;
     if (segments.isEmpty) return false;
 
     // ── Verificar si el usuario está autenticado ──
@@ -131,6 +134,15 @@ class DeepLinkService {
       default:
         debugPrint('⚠️ Ruta deep link no reconocida: ${uri.path}');
         return false;
+    }
+  }
+
+  /// Web: si la app se abrió con `?p=<id>`, lo deja pendiente para abrir el
+  /// perfil cuando ya esté el inicio montado (ver main_navigation).
+  void capturarDeUrlWeb(Uri uri) {
+    final p = uri.queryParameters['p']?.trim() ?? '';
+    if (RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(p)) {
+      _pendingDeepLink = Uri.parse('https://app.mploya.ai/?p=$p');
     }
   }
 

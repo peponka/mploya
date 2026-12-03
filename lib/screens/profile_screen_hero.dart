@@ -33,6 +33,7 @@ class _CandidateTimelineScreen extends StatelessWidget {
                 headline: profile.headline,
                 userId: profile.id,
                 accountType: profile.accountType,
+                avatarUrl: profile.avatarUrl,
               ),
             ),
             const SizedBox(height: 18),
@@ -825,6 +826,7 @@ class _PublicHero extends StatelessWidget {
                                       : NexTheme.brandMint),
                             active: true,
                           ),
+                          FundadorPill(userId: profile.id, oscuro: true),
                           if ((profile.location ?? '').trim().isNotEmpty)
                             _HeroMeta(
                               icon: CupertinoIcons.location_solid,

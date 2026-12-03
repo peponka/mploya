@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../l10n/tr.dart';
+import '../widgets/invita/invita.dart' show abrirCompartirPerfil;
+import 'deep_link_service.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // ShareService — Sharing de perfiles Mploya
@@ -17,7 +19,7 @@ class ShareService {
   static final ShareService instance = ShareService._();
 
   /// Base URL para deep links. Cambiar cuando el dominio esté configurado.
-  static const _baseUrl = 'https://mploya.ai';
+  static const _baseUrl = 'https://app.mploya.ai';
 
   /// Genera URL para compartir un perfil de usuario.
   String profileUrl(String userId) => '$_baseUrl/p/$userId';
@@ -56,13 +58,26 @@ class ShareService {
   // Métodos de sharing nativo (abre WhatsApp, Instagram, etc.)
   // ─────────────────────────────────────────────────────────────────────────
 
-  /// Comparte un perfil usando la hoja nativa del sistema.
+  /// Comparte un perfil: abre la tarjeta para compartir (3/12/2026), que
+  /// deja mandar la imagen, WhatsApp o el link. El link lleva el código de
+  /// invitación de quien comparte. Si no hay pantalla montada, comparte texto.
   Future<void> shareProfile({
     required String name,
     required String headline,
     required String userId,
     required String accountType,
+    String? avatarUrl,
   }) async {
+    final ctx = DeepLinkService.navigatorKey.currentContext;
+    if (ctx != null) {
+      await abrirCompartirPerfil(ctx,
+          userId: userId,
+          nombre: name,
+          headline: headline,
+          accountType: accountType,
+          avatarUrl: avatarUrl);
+      return;
+    }
     final text = (accountType == 'empresa' || accountType == 'headhunter')
         ? companyShareText(name: name, headline: headline, userId: userId)
         : candidateShareText(name: name, headline: headline, userId: userId);

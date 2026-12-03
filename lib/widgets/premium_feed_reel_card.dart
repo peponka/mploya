@@ -1,3 +1,4 @@
+import 'invita/invita.dart' show abrirCompartirPerfil;
 import '../utils/headhunter_paywall.dart';
 import 'ds/mp_nav.dart' show MpBottomNav;
 import 'dart:async';
@@ -423,22 +424,13 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
   }
 
   Future<void> _shareProfile() async {
-    final profileUrl = 'https://mploya.ai/u/${widget.post.author.id}';
-    await Clipboard.setData(ClipboardData(text: profileUrl));
-    if (!mounted) return;
-    showCupertinoDialog<void>(
-      context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        title: Text(tr('Enlace copiado')),
-        content: Text(tr('Ya podés compartir este perfil o vacante.')),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
+    final a = widget.post.author;
+    await abrirCompartirPerfil(context,
+        userId: a.id,
+        nombre: a.name,
+        headline: a.headline,
+        accountType: a.accountType,
+        avatarUrl: a.avatarUrl);
   }
 
   void _openProfile() {

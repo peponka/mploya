@@ -63,6 +63,7 @@ import '../services/portfolio_service.dart';
 import '../utils/headhunter_candidate_privacy.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
+import '../widgets/invita/invita.dart' show FundadorPill;
 part 'profile_screen_bodies.dart';
 part 'profile_screen_hero.dart';
 part 'profile_screen_sections.dart';
@@ -402,6 +403,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 headline: profile.headline,
                 userId: profile.id,
                 accountType: profile.accountType,
+                avatarUrl: profile.avatarUrl,
               );
             },
             child: Text(tr('Compartir perfil')),
@@ -711,6 +713,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             headline: profile.headline,
             userId: profile.id,
             accountType: profile.accountType,
+                avatarUrl: profile.avatarUrl,
           ),
           onContact: () => Navigator.of(context).push(
             CupertinoPageRoute(

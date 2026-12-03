@@ -1,3 +1,4 @@
+import 'referral_screen.dart';
 import '../services/pais_service.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../widgets/candidato/cand_pagina.dart';
@@ -238,6 +239,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   subtitle: PaisService.instance.lugar.value?.nombre ??
                       nombrePais(_pais),
                   onTap: () => PaisService.instance.elegirLugar(context),
+                ),
+                // Invitá y ganá (3/12/2026).
+                _SettingsTile(
+                  icon: CupertinoIcons.gift_fill,
+                  iconBg: const Color(0xFFE0A100),
+                  title: tr('Invitá y ganá'),
+                  subtitle: tr('Ganan los dos cuando se suma alguien'),
+                  onTap: () => Navigator.of(context).push(CupertinoPageRoute(
+                      builder: (_) => const ReferralScreen())),
                 ),
               ],
             ),

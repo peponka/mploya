@@ -371,7 +371,7 @@ class _TikTokReelCardState extends ConsumerState<TikTokReelCard>
 
   void _shareProfile(NexUser author) {
     HapticFeedback.selectionClick();
-    final profileUrl = 'https://mploya.ai/u/${author.id}';
+    final profileUrl = 'https://app.mploya.ai/p/${author.id}';
     final displayName = author.isConfidential
         ? 'Perfil Confidencial'
         : author.name;

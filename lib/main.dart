@@ -184,6 +184,7 @@ Future<void> _initDeferredServices() async {
   // y se canjea cuando haya sesión (ver _redeemPendingReferral).
   ReferralService.instance.captureCodeFromUrl();
   _redeemPendingReferral();
+  if (kIsWeb) DeepLinkService.instance.capturarDeUrlWeb(Uri.base);
 
   // Load blocked users cache for feed filtering
   BlockUserService.instance.loadBlockedUsers();

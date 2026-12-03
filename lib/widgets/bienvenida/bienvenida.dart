@@ -16,6 +16,7 @@ import '../../screens/onboarding_pitch_screen.dart';
 import '../../screens/stealth_profile_form_screen.dart';
 import '../../services/primeros_pasos_service.dart';
 import '../candidato/cand_pagina.dart';
+import '../invita/invita.dart' show InvitaBanner;
 
 /// Bienvenida, primeros pasos y festejos (3/12/2026, Pedro).
 
@@ -355,7 +356,8 @@ class _PrimerosPasosCardState extends State<PrimerosPasosCard> {
   Future<void> _cargar() async {
     final s = PrimerosPasosService.instance;
     final oculta = await s.tarjetaOculta();
-    final p = oculta ? null : await s.cargar();
+    // Se carga igual aunque esté oculta: completa, pasa al banner de invitar.
+    final p = await s.cargar();
     if (!mounted) return;
     setState(() {
       _oculta = oculta;
@@ -373,7 +375,11 @@ class _PrimerosPasosCardState extends State<PrimerosPasosCard> {
   @override
   Widget build(BuildContext context) {
     final p = _p;
-    if (_oculta || p == null || p.completo) return const SizedBox.shrink();
+    if (p != null && p.completo) {
+      // Primeros pasos hechos: pasa a invitar (Etapa 2, 3/12/2026).
+      return InvitaBanner(padding: widget.padding);
+    }
+    if (_oculta || p == null) return const SizedBox.shrink();
     final pct = p.hechos / p.pasos.length;
     return Padding(
       padding: widget.padding,

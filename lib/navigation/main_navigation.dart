@@ -1,4 +1,5 @@
 import '../services/pagos_service.dart';
+import '../services/deep_link_service.dart';
 import '../services/pais_service.dart';
 import '../services/primeros_pasos_service.dart';
 import '../widgets/bienvenida/bienvenida.dart';
@@ -218,6 +219,8 @@ class _MainNavigationState extends State<MainNavigation> {
         if (!mounted) return;
         await PaisService.instance.alAbrir(context);
         if (mounted) await PagosService.instance.alAbrir(context);
+        // Perfil que llegó por un link compartido (?p=<id>), si hay.
+        if (mounted) DeepLinkService.instance.resolvePendingDeepLink();
       });
     });
   }

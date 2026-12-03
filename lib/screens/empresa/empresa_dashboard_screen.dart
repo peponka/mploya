@@ -1,4 +1,5 @@
 import '../../widgets/bienvenida/bienvenida.dart' show PrimerosPasosCard;
+import '../../widgets/invita/invita.dart' show InvitaBanner;
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../../widgets/ds/adaptive_sheet.dart';
 
@@ -286,6 +287,8 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _portadaEscritorio(),
+          // Invitá y ganá (3/12/2026): se puede ocultar.
+          const InvitaBanner(padding: EdgeInsets.only(top: 24)),
           const SizedBox(height: 24),
           LayoutBuilder(
             builder: (context, c) {

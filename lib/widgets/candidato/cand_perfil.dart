@@ -1,3 +1,4 @@
+import '../invita/invita.dart' show FundadorPill;
 import 'package:flutter/cupertino.dart';
 
 import '../../theme/mploya_tokens.dart';
@@ -141,10 +142,13 @@ class CandPerfilIdentidad extends StatelessWidget {
     this.abiertaOfertas = false,
     this.ancho = false,
     this.onAvatarTap,
+    this.userId = '',
   });
 
   final String nombre;
   final String headline;
+  /// Para la insignia "Fundador #N" (vacío = no se muestra).
+  final String userId;
   final String ubicacion;
   final String? avatarUrl;
   final bool verificado;
@@ -247,6 +251,11 @@ class CandPerfilIdentidad extends StatelessWidget {
                 ],
               ),
             ],
+            if (userId.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: FundadorPill(userId: userId),
+              ),
           ],
         ),
       ),

@@ -222,6 +222,7 @@ class _EmpresaCandidatoPerfilScreenState
       headline: data.usuario.headline,
       userId: data.usuario.id,
       accountType: data.usuario.accountType,
+      avatarUrl: data.usuario.avatarUrl,
     );
   }
 

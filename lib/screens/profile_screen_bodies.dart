@@ -134,6 +134,7 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
     abiertaOfertas: profile.isOpenToWork,
     ancho: ancho,
     onAvatarTap: onPickAvatar,
+    userId: profile.id,
   );
 
   Widget get _videoPitch => CandPerfilVideoPitch(
@@ -3208,6 +3209,7 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                           headline: widget.profile.headline,
                           userId: widget.profile.id,
                           accountType: widget.profile.accountType,
+                          avatarUrl: widget.profile.avatarUrl,
                         ),
                       ),
                       const SizedBox(height: 18),

@@ -51,7 +51,7 @@ class ReferralService {
   }
 
   /// Get share link
-  String getShareLink(String code) => 'https://mploya.ai/invite/$code';
+  String getShareLink(String code) => 'https://app.mploya.ai/invite/$code';
 
   // ── Código pendiente (viene del link de invitación) ───────────────────────
   // La landing mploya.ai/invite/<code> manda a /app/?ref=<code>. Se guarda el

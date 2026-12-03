@@ -135,6 +135,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
       headline: data.empresa.headline,
       userId: data.empresa.id,
       accountType: 'empresa',
+      avatarUrl: data.empresa.avatarUrl,
     );
   }
 
