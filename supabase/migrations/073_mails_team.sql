@@ -1,6 +1,6 @@
 -- 073 — Mails desde team@mploya.ai (3/12/2026, Pedro).
 --
--- Cada 15 minutos la base llama a la edge function `enviar-mails`, que manda:
+-- Cada 15 minutos la base llama a la edge function `send-emails`, que manda:
 --   • bienvenida   → cuentas nuevas (entre 10 minutos y 2 días)
 --   • recordatorio → entre 2 y 7 días sin el primer paso (video / vacante)
 --   • premio       → cuando "Invitá y ganá" entregó un premio (072)
@@ -132,7 +132,7 @@ BEGIN
    WHERE name = 'service_role_key' LIMIT 1;
   IF v_key IS NULL OR v_key = '' THEN RETURN; END IF;
   PERFORM net.http_post(
-    url := 'https://qclipzefqndcefwwixdy.supabase.co/functions/v1/enviar-mails',
+    url := 'https://qclipzefqndcefwwixdy.supabase.co/functions/v1/send-emails',
     headers := jsonb_build_object('Content-Type', 'application/json',
                                   'Authorization', 'Bearer ' || v_key),
     body := '{}'::JSONB,
