@@ -127,8 +127,16 @@ class _AnalisisVideoCardState extends State<AnalisisVideoCard> {
 
   @override
   Widget build(BuildContext context) {
-    return CandTarjeta(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+    // Mismo lenguaje que el perfil del candidato: tarjeta póster con borde
+    // y sombra tinta.
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _tinta, width: 2),
+        boxShadow: const [BoxShadow(color: _tinta, offset: Offset(0, 5))],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -154,6 +162,8 @@ class _AnalisisVideoCardState extends State<AnalisisVideoCard> {
       ),
     );
   }
+
+  static const _tinta = Color(0xFF0B1220);
 
   Widget _estadoAnalizando() => Row(
         children: [
