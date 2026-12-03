@@ -18,13 +18,22 @@ export interface Pendiente {
   premio?: string | null;
 }
 
+/** Acceso a la base con la llave que mandó quien llama. */
+export interface Base {
+  pendientes: (limite: number) => Promise<Pendiente[]>;
+  marcar: (userId: string, tipo: string) => Promise<void>;
+}
+
 export interface Deps {
-  serviceKey: string;
   /** false si falta la contraseña de aplicación de Gmail. */
   smtpConfigurado: boolean;
-  pendientes: (limite: number) => Promise<Pendiente[]>;
+  /**
+   * Abre la base con la llave del pedido. mails_pendientes solo la puede
+   * ejecutar service_role: con cualquier otra llave falla y se responde 401.
+   * Así sirve tanto la llave vieja (JWT) como la nueva (sb_secret_…).
+   */
+  base: (llave: string) => Base;
   enviar: (m: { para: string; asunto: string; html: string; texto: string }) => Promise<void>;
-  marcar: (userId: string, tipo: string) => Promise<void>;
 }
 
 const json = (status: number, body: unknown) =>
@@ -39,19 +48,6 @@ function tipoBase(t: string): Tipo | null {
   return null;
 }
 
-/** Rol de un JWT (la firma ya la valida Supabase: se despliega con verify_jwt). */
-export function rolDelJwt(token: string): string | null {
-  try {
-    const parte = token.split('.')[1];
-    if (!parte) return null;
-    const b64 = parte.replace(/-/g, '+').replace(/_/g, '/');
-    const json = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)));
-    return typeof json.role === 'string' ? json.role : null;
-  } catch {
-    return null;
-  }
-}
-
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function handleEnviarMails(req: Request, deps: Deps): Promise<Response> {
@@ -60,16 +56,21 @@ export async function handleEnviarMails(req: Request, deps: Deps): Promise<Respo
   // Solo la base (con la service key) puede dispararla.
   const auth = req.headers.get('Authorization') ?? '';
   const token = auth.replace(/^Bearer\s+/i, '').trim();
-  if (!token || (token !== deps.serviceKey && rolDelJwt(token) !== 'service_role')) {
+  if (!token) return json(401, { error: 'unauthorized' });
+  const db = deps.base(token);
+
+  let lista: Pendiente[];
+  try {
+    // Gmail admite ~2000 por día por cuenta: 40 por corrida cada 15 min sobra.
+    lista = await db.pendientes(40);
+  } catch {
     return json(401, { error: 'unauthorized' });
   }
 
   if (!deps.smtpConfigurado) {
-    return json(200, { enviados: 0, motivo: 'smtp_no_configurado' });
+    return json(200, { enviados: 0, pendientes: lista.length, motivo: 'smtp_no_configurado' });
   }
 
-  // Gmail admite ~2000 por día por cuenta: 40 por corrida cada 15 min sobra.
-  const lista = await deps.pendientes(40);
   let enviados = 0;
   const errores: string[] = [];
 
@@ -77,7 +78,7 @@ export async function handleEnviarMails(req: Request, deps: Deps): Promise<Respo
     const tipo = tipoBase(p.tipo);
     if (!tipo || !EMAIL_OK.test(p.email ?? '')) {
       // Datos inválidos: se marca para no reintentarlo para siempre.
-      await deps.marcar(p.user_id, p.tipo);
+      await db.marcar(p.user_id, p.tipo);
       continue;
     }
     const mail = armarMail({
@@ -89,7 +90,7 @@ export async function handleEnviarMails(req: Request, deps: Deps): Promise<Respo
     });
     try {
       await deps.enviar({ para: p.email, ...mail });
-      await deps.marcar(p.user_id, p.tipo);
+      await db.marcar(p.user_id, p.tipo);
       enviados++;
     } catch (e) {
       // No se marca: se reintenta en la próxima corrida.

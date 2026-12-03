@@ -7,20 +7,27 @@ import { handleEnviarMails, type Pendiente } from './handler.ts';
 //   GMAIL_USER          team@mploya.ai
 //   GMAIL_APP_PASSWORD  contraseña de aplicación de Google (16 letras)
 const url = Deno.env.get('SUPABASE_URL') ?? '';
-const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const gmailUser = (Deno.env.get('GMAIL_USER') ?? 'team@mploya.ai').trim();
 const gmailPass = (Deno.env.get('GMAIL_APP_PASSWORD') ?? '').replace(/\s+/g, '');
 
-const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
-
+// Se despliega con "Verify JWT" APAGADO: la autorización la hace la propia
+// base (mails_pendientes solo responde a service_role).
 Deno.serve((req) =>
   handleEnviarMails(req, {
-    serviceKey,
     smtpConfigurado: gmailPass.length >= 16,
-    pendientes: async (limite) => {
-      const { data, error } = await admin.rpc('mails_pendientes', { p_limit: limite });
-      if (error) throw new Error(error.message);
-      return (Array.isArray(data) ? data : []) as Pendiente[];
+    base: (llave) => {
+      const db = createClient(url, llave, { auth: { persistSession: false } });
+      return {
+        pendientes: async (limite) => {
+          const { data, error } = await db.rpc('mails_pendientes', { p_limit: limite });
+          if (error) throw new Error(error.message);
+          return (Array.isArray(data) ? data : []) as Pendiente[];
+        },
+        marcar: async (userId, tipo) => {
+          const { error } = await db.rpc('marcar_mail_enviado', { p_user: userId, p_tipo: tipo });
+          if (error) throw new Error(error.message);
+        },
+      };
     },
     enviar: async ({ para, asunto, html, texto }) => {
       // Puerto 465 (SSL): el 25 y el 587 suelen estar cerrados en la nube.
@@ -43,9 +50,6 @@ Deno.serve((req) =>
       } finally {
         await smtp.close();
       }
-    },
-    marcar: async (userId, tipo) => {
-      await admin.rpc('marcar_mail_enviado', { p_user: userId, p_tipo: tipo });
     },
   })
 );

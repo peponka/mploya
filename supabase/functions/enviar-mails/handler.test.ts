@@ -7,15 +7,19 @@ import { armarMail, idiomaDePais } from './plantillas.ts';
 const req = (key = 'svc', method = 'POST') =>
   new Request('http://x/enviar-mails', { method, headers: { Authorization: `Bearer ${key}` } });
 
-function deps(lista: Pendiente[], over: Partial<Deps> = {}) {
+function deps(lista: Pendiente[], over: Partial<Deps> & { enviar?: Deps['enviar'] } = {}) {
   const enviados: { para: string; asunto: string }[] = [];
   const marcados: string[] = [];
   const d: Deps = {
-    serviceKey: 'svc',
     smtpConfigurado: true,
-    pendientes: async () => lista,
+    base: (llave) => ({
+      pendientes: async () => {
+        if (llave !== 'svc') throw new Error('permission denied');
+        return lista;
+      },
+      marcar: async (u, t) => { marcados.push(`${u}:${t}`); },
+    }),
     enviar: async (m) => { enviados.push({ para: m.para, asunto: m.asunto }); },
-    marcar: async (u, t) => { marcados.push(`${u}:${t}`); },
     ...over,
   };
   return { d, enviados, marcados };
@@ -30,14 +34,6 @@ test('rechaza sin la service key', async () => {
   const { d } = deps([p()]);
   assert.equal((await handleEnviarMails(req('otra'), d)).status, 401);
   assert.equal((await handleEnviarMails(req('svc', 'GET'), d)).status, 405);
-});
-
-test('acepta un JWT con rol service_role y rechaza uno de usuario', async () => {
-  const jwt = (role: string) =>
-    `x.${btoa(JSON.stringify({ role })).replace(/=+$/, '')}.y`;
-  const { d } = deps([]);
-  assert.equal((await handleEnviarMails(req(jwt('service_role')), d)).status, 200);
-  assert.equal((await handleEnviarMails(req(jwt('authenticated')), d)).status, 401);
 });
 
 test('sin contraseña de Gmail no manda ni marca', async () => {
