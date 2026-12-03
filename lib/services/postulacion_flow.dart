@@ -1,3 +1,4 @@
+import 'primeros_pasos_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -93,6 +94,11 @@ Future<bool> postularseAVacante(
       'candidate_id': uid,
     });
     postulacionesCambiaron.value++;
+    // Primera postulación de la cuenta: confeti en vez del aviso (3/12/2026).
+    if (await PrimerosPasosService.instance.esPrimeraPostulacion()) {
+      festejar(Hito.primeraPostulacion);
+      return true;
+    }
     if (context.mounted) {
       _aviso(
         context,

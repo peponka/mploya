@@ -1,3 +1,4 @@
+import '../../widgets/bienvenida/bienvenida.dart' show PrimerosPasosCard;
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../../widgets/ds/adaptive_sheet.dart';
 
@@ -219,10 +220,12 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
           _greeting(wide)
         else
           _heroEscritorio(),
-        if (_data.perfilIncompleto) ...[
-          SizedBox(height: wide ? MpTokens.space20 : MpTokens.space16),
-          _bannerPerfilIncompleto(),
-        ],
+        // Primeros pasos (3/12/2026) en lugar del aviso de perfil
+        // incompleto: logo, descripción, video y primera vacante.
+        PrimerosPasosCard(
+          padding: EdgeInsets.only(
+              top: wide ? MpTokens.space20 : MpTokens.space16),
+        ),
         if (wide) ...[
           SizedBox(height: wide ? MpTokens.space24 : MpTokens.space20),
           _kpiRow(wide),
@@ -1055,21 +1058,6 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
       ],
     );
   }
-
-  /// Mismo texto y acción que `EmpresaPerfilScreen._bannerIncompleto()`, pero
-  /// visible desde el primer momento: acá es donde la empresa realmente
-  /// aterriza, no dentro de "Mi perfil".
-  Widget _bannerPerfilIncompleto() {
-    return MpBanner(
-      icon: CupertinoIcons.pencil_outline,
-      title: tr('Tu perfil está incompleto'),
-      message: tr('Los candidatos ven esta ficha antes de postularse. Sumá una descripción y un titular para que sepan quién sos.'),
-      actionLabel: tr('Completar perfil'),
-      onAction: () => _push(const EmpresaPerfilScreen()),
-    );
-  }
-
-  // ── 2. KPIs ───────────────────────────────────────────────────────────────
 
   Widget _kpiRow(bool wide) {
     final kpis = <_Kpi>[

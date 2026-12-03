@@ -1,3 +1,4 @@
+import 'primeros_pasos_service.dart' show festejar, Hito;
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -250,6 +251,11 @@ class AuthService {
         completeOnboarding: true,
         client: _client,
       );
+
+      // Primer video de la cuenta: confeti (3/12/2026).
+      if ((previousUrl ?? '').trim().isEmpty && videoUrl.trim().isNotEmpty) {
+        festejar(Hito.primerVideo);
+      }
 
       await _deleteReplacedPitch(previousUrl, videoUrl);
       final uid = _client.auth.currentUser?.id;

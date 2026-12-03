@@ -7,6 +7,7 @@ import '../../services/coach_mark_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../../l10n/tr.dart';
+import '../../services/primeros_pasos_service.dart';
 
 /// Modalidad de trabajo. Se guarda como tag porque `jobs` no tiene columna
 /// propia y es de ahí de donde la lista de vacantes la deduce hoy.
@@ -530,6 +531,11 @@ class _EmpresaPublicarVacanteScreenState
       // Vectorizar para el matching (best-effort, igual que en el alta previa).
       if (jobId is String) {
         AIMatchService.instance.generateJobEmbedding(jobId);
+      }
+
+      // Primera vacante de la cuenta: confeti (3/12/2026).
+      if (await PrimerosPasosService.instance.esPrimeraVacante()) {
+        festejar(Hito.primeraVacante);
       }
 
       if (!mounted) return;

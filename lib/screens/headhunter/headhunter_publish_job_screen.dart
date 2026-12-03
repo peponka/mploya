@@ -1,3 +1,4 @@
+import '../../services/primeros_pasos_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -236,6 +237,11 @@ class _HeadhunterPublishJobScreenState
         }
       }
       busquedasHeadhunterCambiaron.value++;
+      // Primera búsqueda de la cuenta: confeti (3/12/2026).
+      if (widget.publishOverride == null &&
+          await PrimerosPasosService.instance.esPrimeraVacante()) {
+        festejar(Hito.primeraBusqueda);
+      }
       if (!mounted) return;
       if (Navigator.of(context).canPop()) {
         Navigator.pop(context, true);

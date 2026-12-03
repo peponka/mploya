@@ -1,5 +1,7 @@
 import '../services/pagos_service.dart';
 import '../services/pais_service.dart';
+import '../services/primeros_pasos_service.dart';
+import '../widgets/bienvenida/bienvenida.dart';
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
@@ -196,6 +198,7 @@ class _MainNavigationState extends State<MainNavigation> {
     });
     requestRoleSwitchNotifier.addListener(_onRoleSwitchRequested);
     requestEmpresaTabNotifier.addListener(_onEmpresaTabRequested);
+    hitoLogrado.addListener(_alLograrHito);
 
     final uid = Supabase.instance.client.auth.currentUser?.id;
     if (uid != null) {
@@ -208,6 +211,10 @@ class _MainNavigationState extends State<MainNavigation> {
       // dLocal Go y el aviso de plan por vencer. Con una pausa para no
       // chocar con el tour de la barra.
       Future<void>.delayed(const Duration(seconds: 2), () async {
+        if (!mounted) return;
+        // Bienvenida a cuentas nuevas (una sola vez), antes de pedir la
+        // ubicación.
+        await bienvenidaAlAbrir(context);
         if (!mounted) return;
         await PaisService.instance.alAbrir(context);
         if (mounted) await PagosService.instance.alAbrir(context);
@@ -458,7 +465,19 @@ class _MainNavigationState extends State<MainNavigation> {
     _msgSub?.cancel();
     requestRoleSwitchNotifier.removeListener(_onRoleSwitchRequested);
     requestEmpresaTabNotifier.removeListener(_onEmpresaTabRequested);
+    hitoLogrado.removeListener(_alLograrHito);
     super.dispose();
+  }
+
+  /// Primer video, primera vacante, primera búsqueda o primera postulación:
+  /// confeti y un mensaje (3/12/2026). Se espera un instante para que se
+  /// cierre la pantalla desde donde se logró.
+  void _alLograrHito() {
+    final h = hitoLogrado.value;
+    if (h == null) return;
+    Future<void>.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) mostrarFestejo(context, h);
+    });
   }
 
   void _onTabTap(int index) {

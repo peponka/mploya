@@ -1,3 +1,4 @@
+import '../../widgets/bienvenida/bienvenida.dart' show PrimerosPasosCard;
 import 'package:flutter/cupertino.dart';
 import '../../widgets/ds/mp_nav.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -342,6 +343,8 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
               ],
             ),
           ),
+          // Primeros pasos de una cuenta nueva (3/12/2026).
+          const PrimerosPasosCard(padding: EdgeInsets.only(top: 28)),
           const SizedBox(height: 28),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -651,6 +654,8 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                     ],
                   ),
                 ),
+                // Primeros pasos de una cuenta nueva (3/12/2026).
+                const PrimerosPasosCard(padding: EdgeInsets.only(top: 20)),
                 const SizedBox(height: 20),
                 Row(
                   children: [
