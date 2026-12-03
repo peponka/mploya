@@ -1,5 +1,10 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/invite/:code", "destination": "/api/invite?code=:code" },
+    { "source": "/p/:id", "destination": "/api/u?id=:id" },
+    { "source": "/u/:id", "destination": "/api/u?id=:id" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ],
   "headers": [
     { "source": "/(index.html|flutter_bootstrap.js|flutter_service_worker.js|version.json)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ]
