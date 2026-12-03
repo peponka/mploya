@@ -89,6 +89,7 @@ function contenido(d: DatosMail, idioma: Idioma): Contenido {
           'No Mploya, as empresas te conhecem por vídeo, não por um PDF. Seu primeiro passo: gravar um vídeo de um minuto contando quem você é.'),
         puntos: [
           ['🎥', T('Un video de un minuto dice más que un CV.', 'A one-minute video says more than a CV.', 'Um vídeo de um minuto diz mais que um currículo.')],
+          ['✨', T('La IA analiza tu video y te dice qué mejorar.', 'AI reviews your video and tells you what to improve.', 'A IA analisa seu vídeo e diz o que melhorar.')],
           ['📍', T('Te mostramos primero las vacantes que tenés cerca.', 'We show you nearby jobs first.', 'Mostramos primeiro as vagas perto de você.')],
           ['💬', T('Las empresas te escriben directo.', 'Companies message you directly.', 'As empresas escrevem direto para você.')],
         ],
@@ -101,7 +102,7 @@ function contenido(d: DatosMail, idioma: Idioma): Contenido {
         puntos: [
           ['🔒', T('Solo te ve quien te desbloquea.', 'Only whoever unlocks you can see you.', 'Só quem te desbloqueia pode te ver.')],
           ['🆓', T('Para vos es gratis: paga la empresa.', "It's free for you: the company pays.", 'Para você é grátis: a empresa paga.')],
-          ['🎥', T('Tu video, con tu identidad protegida.', 'Your video, with your identity protected.', 'Seu vídeo, com sua identidade protegida.')],
+          ['✨', T('La IA analiza tu video y te dice qué mejorar.', 'AI reviews your video and tells you what to improve.', 'A IA analisa seu vídeo e diz o que melhorar.')],
         ],
       },
       empresa: {
@@ -111,7 +112,7 @@ function contenido(d: DatosMail, idioma: Idioma): Contenido {
           'Conheça seus candidatos antes da primeira entrevista. Seu primeiro passo: publicar sua primeira vaga, é grátis.'),
         puntos: [
           ['🎥', T('Candidatos con video, no solo un CV.', 'Candidates with video, not just a CV.', 'Candidatos com vídeo, não só um currículo.')],
-          ['🤖', T('Match con IA para cada vacante.', 'AI matching for every job.', 'Match com IA para cada vaga.')],
+          ['✨', T('La IA redacta tus vacantes y te dice qué candidato encaja mejor.', 'AI writes your job posts and tells you which candidate fits best.', 'A IA escreve suas vagas e diz qual candidato combina melhor.')],
           ['📍', T('Primero el talento que tenés cerca.', 'Nearby talent comes first.', 'Primeiro os talentos perto de você.')],
         ],
       },
@@ -122,7 +123,7 @@ function contenido(d: DatosMail, idioma: Idioma): Contenido {
           'Sua carteira de talentos, em vídeo. Seu primeiro passo: cadastrar um cliente e abrir sua primeira busca.'),
         puntos: [
           ['🗂️', T('Clientes, búsquedas y pipeline en un solo lugar.', 'Clients, searches and pipeline in one place.', 'Clientes, buscas e pipeline em um só lugar.')],
-          ['🎥', T('Presentá a tus candidatos con video.', 'Present your candidates with video.', 'Apresente seus candidatos com vídeo.')],
+          ['✨', T('Match con IA y entrevistas que la IA arma y resume.', 'AI matching and interviews that AI builds and summarizes.', 'Match com IA e entrevistas que a IA monta e resume.')],
           ['🔓', T('Accedé al talento confidencial.', 'Access confidential talent.', 'Acesse talentos confidenciais.')],
         ],
       },

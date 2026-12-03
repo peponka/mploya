@@ -137,11 +137,24 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
     userId: profile.id,
   );
 
-  Widget get _videoPitch => CandPerfilVideoPitch(
-    tieneVideo: (profile.videoUrl ?? '').isNotEmpty,
-    onVer: onOpenVideoPitch,
-    onGrabar: onOpenPitchCamera,
-  );
+  Widget get _videoPitch {
+    final url = (profile.videoUrl ?? '').trim();
+    final video = CandPerfilVideoPitch(
+      tieneVideo: url.isNotEmpty,
+      onVer: onOpenVideoPitch,
+      onGrabar: onOpenPitchCamera,
+    );
+    if (url.isEmpty) return video;
+    // Análisis de la IA debajo del video (3/12/2026): antes nunca se pedía.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        video,
+        const SizedBox(height: 14),
+        AnalisisVideoCard(videoUrl: url, onGrabar: onOpenPitchCamera),
+      ],
+    );
+  }
 
   Widget get _progreso => CandPerfilProgreso(
     porcentaje: facts.profileStrengthScore,

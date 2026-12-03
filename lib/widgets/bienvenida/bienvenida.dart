@@ -34,26 +34,26 @@ _Rol _rol(String rol) => switch (rol) {
       'confidencial' => _Rol('🕶️', cpVioleta,
           tr('Buscá trabajo sin que nadie sepa quién sos.'), [
         ('🔒', tr('Tu nombre, tu foto y tu empresa quedan ocultos.')),
-        ('🏢', tr('Solo te ve quien te desbloquea.')),
+        ('✨', tr('La IA analiza tu video y te dice qué mejorar.')),
         ('🆓', tr('Para vos es gratis: paga la empresa que te desbloquea.')),
       ]),
       'empresa' => _Rol('🏢', cpVerde,
           tr('Conocé a tus candidatos antes de la primera entrevista.'), [
         ('🎥', tr('Candidatos con video, no solo un CV.')),
-        ('🤖', tr('Match con IA para cada vacante.')),
+        ('✨', tr('La IA redacta tus vacantes y te dice qué candidato encaja mejor.')),
         ('📍', tr('Primero el talento que tenés cerca.')),
       ]),
       'headhunter' => _Rol('🎯', cpCeleste,
           tr('Tu cartera de talento, en video.'), [
         ('🗂️', tr('Clientes, búsquedas y pipeline en un solo lugar.')),
-        ('🎥', tr('Presentá a tus candidatos con video.')),
+        ('✨', tr('Match con IA y entrevistas que la IA arma y resume.')),
         ('🔓', tr('Accedé al talento confidencial.')),
       ]),
       _ => _Rol('🎬', cpAmarillo,
           tr('Acá las empresas te conocen por video, no por un PDF.'), [
         ('🎥', tr('Un video de un minuto dice más que un CV.')),
+        ('✨', tr('La IA analiza tu video y te dice qué mejorar.')),
         ('📍', tr('Primero las vacantes que tenés cerca.')),
-        ('💬', tr('Las empresas te escriben directo.')),
       ]),
     };
 

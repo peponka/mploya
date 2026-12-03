@@ -39,6 +39,7 @@ import '../services/video_cache.dart';
 import '../theme/app_theme.dart';
 import '../theme/mploya_tokens.dart';
 import '../widgets/candidato/cand_perfil.dart';
+import '../widgets/candidato/analisis_video_card.dart';
 import '../widgets/candidato/cand_ui.dart';
 import '../widgets/mploya_shell.dart';
 import '../widgets/profile_video_widgets.dart';

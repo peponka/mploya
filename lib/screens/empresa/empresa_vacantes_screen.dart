@@ -1339,6 +1339,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                 const SizedBox(height: 20),
                 MpButton(
                   label: tr('Publicar con IA'),
+                  icon: CupertinoIcons.sparkles,
                   size: MpButtonSize.small,
                   trailingArrow: true,
                   onPressed: _nuevaVacante,
