@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import '../../services/video_cache.dart';
 import 'package:flutter/services.dart' show SystemMouseCursors;
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:video_player/video_player.dart';
@@ -2458,20 +2459,20 @@ class _CompanyVideoPlayerPageState extends State<_CompanyVideoPlayerPage> {
   @override
   void initState() {
     super.initState();
-    final controller = VideoPlayerController.networkUrl(
-      Uri.parse(widget.videoUrl),
-    );
-    _controller = controller;
-    controller
-        .initialize()
-        .then((_) {
-          if (!mounted) return;
-          setState(() {});
-          controller.play();
-        })
-        .catchError((_) {
-          if (mounted) setState(() => _hasError = true);
-        });
+    // En el celular sale de la caché si ya se vio (3/12/2026).
+    VideoCache.controlador(widget.videoUrl).then((controller) async {
+      if (!mounted) {
+        controller.dispose();
+        return;
+      }
+      setState(() => _controller = controller);
+      await controller.initialize();
+      if (!mounted) return;
+      setState(() {});
+      controller.play();
+    }).catchError((Object _) {
+      if (mounted) setState(() => _hasError = true);
+    });
   }
 
   @override
@@ -2558,16 +2559,20 @@ class _PrimerCuadroState extends State<_PrimerCuadro> {
   @override
   void initState() {
     super.initState();
-    final c = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
-    _c = c;
-    c.setVolume(0);
-    c.initialize().then((_) async {
+    VideoCache.controlador(widget.videoUrl).then((c) async {
+      if (!mounted) {
+        c.dispose();
+        return;
+      }
+      _c = c;
+      c.setVolume(0);
+      await c.initialize();
       if (!mounted) return;
       try {
         await c.seekTo(const Duration(milliseconds: 300));
       } catch (_) {}
       if (mounted) setState(() => _listo = true);
-    }).catchError((_) {});
+    }).catchError((Object _) {});
   }
 
   @override

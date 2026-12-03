@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
+import '../../services/video_cache.dart';
 import '../../widgets/ds/adaptive_sheet.dart';
 import 'package:video_player/video_player.dart';
 
@@ -1139,20 +1140,20 @@ class _CandidatoVideoPlayerPageState extends State<_CandidatoVideoPlayerPage> {
   @override
   void initState() {
     super.initState();
-    final controller = VideoPlayerController.networkUrl(
-      Uri.parse(widget.videoUrl),
-    );
-    _controller = controller;
-    controller
-        .initialize()
-        .then((_) {
-          if (!mounted) return;
-          setState(() {});
-          controller.play();
-        })
-        .catchError((_) {
-          if (mounted) setState(() => _hasError = true);
-        });
+    // En el celular sale de la caché si ya se vio (3/12/2026).
+    VideoCache.controlador(widget.videoUrl).then((controller) async {
+      if (!mounted) {
+        controller.dispose();
+        return;
+      }
+      setState(() => _controller = controller);
+      await controller.initialize();
+      if (!mounted) return;
+      setState(() {});
+      controller.play();
+    }).catchError((Object _) {
+      if (mounted) setState(() => _hasError = true);
+    });
   }
 
   @override

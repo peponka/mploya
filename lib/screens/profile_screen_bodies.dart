@@ -1959,22 +1959,29 @@ class _VideoVerticalPerfil extends StatefulWidget {
 }
 
 class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
-  late final VideoPlayerController _c;
+  // Null hasta que el video sale de la caché del celular (3/12/2026).
+  VideoPlayerController? _cc;
+  VideoPlayerController get _c => _cc!;
   bool _listo = false;
   bool _error = false;
 
   @override
   void initState() {
     super.initState();
-    _c = VideoPlayerController.networkUrl(Uri.parse(widget.url));
-    _c.initialize().then((_) {
+    VideoCache.controlador(widget.url).then((c) async {
+      if (!mounted) {
+        c.dispose();
+        return;
+      }
+      _cc = c;
+      c.addListener(_cambio);
+      await c.initialize();
       if (!mounted) return;
-      _c.setLooping(true);
+      c.setLooping(true);
       setState(() => _listo = true);
-    }).catchError((_) {
+    }).catchError((Object _) {
       if (mounted) setState(() => _error = true);
     });
-    _c.addListener(_cambio);
     // La pantalla de perfil vive en un IndexedStack: al cambiar de pestaña
     // no se destruye, así que el video seguía sonando (p. ej. en Mensajes).
     currentMainTabNotifier.addListener(_pausarAlSalir);
@@ -1991,8 +1998,8 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
   @override
   void dispose() {
     currentMainTabNotifier.removeListener(_pausarAlSalir);
-    _c.removeListener(_cambio);
-    _c.dispose();
+    _cc?.removeListener(_cambio);
+    _cc?.dispose();
     super.dispose();
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:video_player/video_player.dart';
 import '../models/models.dart' show resolveVideoUrl;
+import 'video_cache.dart';
 
 /// Manager singleton que pre-inicializa VideoPlayerControllers
 /// para los próximos videos del feed, eliminando el spinner al hacer swipe.
@@ -19,7 +20,8 @@ class VideoPreloadManager {
   /// cerraba por falta de memoria (OutOfMemoryError en ExoPlayer) a los pocos
   /// minutos de pasar videos. En el celular quedan 3 (anterior, actual y
   /// siguiente); en web se mantienen 6.
-  static final int _maxCache = kIsWeb ? 6 : 3;
+  // 3/12/2026: en web también 3 (antes 6): menos videos descargados de más.
+  static final int _maxCache = 3;
 
   /// Cuántos videos pre-cargar adelante (1 en el celular, 2 en web).
   // 1 adelante también en la web (antes 2): cada video precargado es tráfico
@@ -65,7 +67,7 @@ class VideoPreloadManager {
   /// mientras se inicializa, pero esto solo pasa en el primer card).
   VideoPlayerController? getController(String url) {
     final cached = _cache[url];
-    if (cached != null && cached.isReady) {
+    if (cached != null && cached.isReady && cached.controller != null) {
       _touchUrl(url);
       return cached.controller;
     }
@@ -104,8 +106,9 @@ class VideoPreloadManager {
   /// Detiene todos los videos (ej: cuando se cambia de tab).
   void pauseAll() {
     for (final c in _cache.values) {
-      if (c.isReady && c.controller.value.isPlaying) {
-        c.controller.pause();
+      final ctrl = c.controller;
+      if (c.isReady && ctrl != null && ctrl.value.isPlaying) {
+        ctrl.pause();
       }
     }
   }
@@ -115,8 +118,9 @@ class VideoPreloadManager {
     if (_currentIndex < _feedUrls.length) {
       final url = _feedUrls[_currentIndex];
       final cached = _cache[url];
-      if (cached != null && cached.isReady && !cached.controller.value.isPlaying) {
-        cached.controller.play();
+      final ctrl = cached?.controller;
+      if (cached != null && cached.isReady && ctrl != null && !ctrl.value.isPlaying) {
+        ctrl.play();
       }
     }
   }
@@ -124,8 +128,7 @@ class VideoPreloadManager {
   /// Libera todos los controllers. Llamar en dispose del feed.
   void disposeAll() {
     for (final c in _cache.values) {
-      if (c.isReady) c.controller.pause();
-      c.controller.dispose();
+      c.liberar();
     }
     _cache.clear();
     _accessOrder.clear();
@@ -163,14 +166,7 @@ class VideoPreloadManager {
     // usaba antes tiktok_reel_card.dart en su fallback (ahora unificado acá,
     // fuente única de verdad para evitar dos controllers sobre la misma URL).
     final resolved = resolveVideoUrl(url);
-    final VideoPlayerController controller;
-    if (resolved.startsWith('asset:')) {
-      controller = VideoPlayerController.asset(resolved.replaceAll('asset:', ''));
-    } else {
-      controller = VideoPlayerController.networkUrl(Uri.parse(resolved));
-    }
-
-    final cached = _CachedController(controller);
+    final cached = _CachedController();
     if (onReady != null) cached.onReadyCallbacks.add(onReady);
     _cache[url] = cached;
     _touchUrl(url);
@@ -178,24 +174,41 @@ class VideoPreloadManager {
     // y la caché solo se limpiaba al cambiar de página.
     _evictOldEntries(_ventanaActual()..add(url));
 
-    controller.initialize().then((_) {
-      if (!_cache.containsKey(url)) return; // evicteado mientras inicializaba
-      controller.setLooping(true);
-      cached.isReady = true;
+    void avisar() {
       for (final cb in cached.onReadyCallbacks) {
         cb();
       }
       cached.onReadyCallbacks.clear();
-    }).catchError((e) {
+    }
+
+    // En el celular el video sale del archivo guardado (VideoCache) si ya se
+    // bajó antes: así no se vuelve a descargar de Supabase (3/12/2026).
+    final Future<VideoPlayerController> crear = resolved.startsWith('asset:')
+        ? Future.value(
+            VideoPlayerController.asset(resolved.replaceAll('asset:', '')))
+        : VideoCache.controlador(resolved,
+            sigueQueriendo: () =>
+                !cached.liberado && identical(_cache[url], cached));
+
+    crear.then((controller) async {
+      if (cached.liberado || !identical(_cache[url], cached)) {
+        controller.dispose(); // evicteado mientras se bajaba
+        return;
+      }
+      cached.controller = controller;
+      await controller.initialize();
+      if (cached.liberado || !identical(_cache[url], cached)) return;
+      controller.setLooping(true);
+      cached.isReady = true;
+      avisar();
+    }).catchError((Object e) {
+      if (e is VideoDescartado) return; // se pasó de largo: no es un error
       debugPrint('⚠️ Preload error for $url: $e');
       cached.hasError = true;
       // Avisar a quien esté esperando este controller — si no, onReady()
       // se queda colgado para siempre (spinner infinito) cuando la carga
       // falla en vez de solo tardar.
-      for (final cb in cached.onReadyCallbacks) {
-        cb();
-      }
-      cached.onReadyCallbacks.clear();
+      avisar();
     });
   }
 
@@ -229,19 +242,24 @@ class VideoPreloadManager {
 
       final removed = _cache.remove(toRemove);
       _accessOrder.remove(toRemove);
-      if (removed != null && removed.isReady) {
-        removed.controller.pause();
-      }
-      removed?.controller.dispose();
+      removed?.liberar();
     }
   }
 }
 
 class _CachedController {
-  final VideoPlayerController controller;
+  /// Null mientras el video se baja o se busca en la caché del celular.
+  VideoPlayerController? controller;
   bool isReady = false;
   bool hasError = false;
+  bool liberado = false;
   final List<VoidCallback> onReadyCallbacks = [];
 
-  _CachedController(this.controller);
+  void liberar() {
+    liberado = true;
+    final c = controller;
+    if (c == null) return;
+    if (isReady) c.pause();
+    c.dispose();
+  }
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../services/video_cache.dart';
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -327,7 +328,7 @@ class _VideoBlockState extends State<_VideoBlock> {
 
     try {
       debugPrint('Inicializando controlador network...');
-      _controller = VideoPlayerController.networkUrl(Uri.parse(url));
+      _controller = await VideoCache.controlador(url);
       await _controller!.initialize();
       debugPrint('Controlador inicializado con exito.');
       

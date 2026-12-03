@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../services/video_cache.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -115,7 +116,12 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> {
     if (videoUrl.startsWith('asset:')) {
       _videoController = VideoPlayerController.asset(videoUrl.replaceAll('asset:', ''));
     } else {
-      _videoController = VideoPlayerController.networkUrl(Uri.parse(videoUrl));
+      _videoController = await VideoCache.controlador(videoUrl);
+      if (!mounted) {
+        _videoController?.dispose();
+        _videoController = null;
+        return;
+      }
     }
 
     // ❌ NO usar addListener+setState aquí — reconstruye todo el árbol 60fps y congela el video

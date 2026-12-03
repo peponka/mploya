@@ -35,6 +35,7 @@ import '../services/storage_service.dart';
 import '../services/my_profile_service.dart';
 import '../services/job_application_flow.dart';
 import '../services/video_preload_manager.dart';
+import '../services/video_cache.dart';
 import '../theme/app_theme.dart';
 import '../theme/mploya_tokens.dart';
 import '../widgets/candidato/cand_perfil.dart';
