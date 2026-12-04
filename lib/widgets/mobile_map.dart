@@ -247,10 +247,30 @@ const String _html = r'''
       return L.divIcon({ html: html, className: '', iconSize: [ancho, 38], iconAnchor: [ancho / 2, 19] });
     }
 
+    // Personas en el MISMO punto (la ubicación se guarda redondeada): se
+    // acomodan en espiral, ~100 m entre sí, para que de cerca se vean
+    // separadas y no apiladas (4/12/2026). No es su ubicación exacta.
+    function mpSeparar(pins) {
+      var vistos = {};
+      return (pins || []).map(function (p) {
+        var k = Number(p.lat).toFixed(4) + ',' + Number(p.lng).toFixed(4);
+        var n = vistos[k] = (vistos[k] || 0) + 1;
+        if (n === 1) return p;
+        var ang = n * 2.39996; // ángulo de oro: espiral pareja
+        var r = 0.0009 * Math.sqrt(n - 1); // ~100 m por vuelta
+        var q = {};
+        for (var key in p) q[key] = p[key];
+        q.lat = p.lat + r * Math.cos(ang);
+        q.lng = p.lng + r * Math.sin(ang) / Math.max(0.2, Math.cos(p.lat * Math.PI / 180));
+        return q;
+      });
+    }
+
     var clusterGroup = L.markerClusterGroup({
       maxClusterRadius: 50,
       showCoverageOnHover: false,
       spiderfyOnMaxZoom: true,
+      spiderfyDistanceMultiplier: 1.8,
       // Tocar un grupo acerca el mapa; los que están en el mismo lugar se
       // abren en abanico.
       iconCreateFunction: mpGrupoIcon,
@@ -259,7 +279,7 @@ const String _html = r'''
 
     window.mployaSetPins = function (pins, selectedId) {
       clusterGroup.clearLayers();
-      (pins || []).forEach(function (p) {
+      mpSeparar(pins).forEach(function (p) {
         var sel = (p.id === selectedId);
         var mk = L.marker([p.lat, p.lng], { icon: mpPinIcon(p, sel), mp: p, zIndexOffset: sel ? 1000 : 0 });
         mk.on('click', function () { MployaMap.postMessage(JSON.stringify({ pinTap: p.id })); });
