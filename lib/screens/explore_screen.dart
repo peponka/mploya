@@ -15,6 +15,7 @@ import '../models/models.dart';
 import 'profile_screen.dart';
 import 'explore_demo_data.dart';
 import '../l10n/tr.dart';
+import '../services/pais_service.dart';
 // Mapa Leaflet: flutter_map no pinta los tiles ni en web (CanvasKit) ni en móvil
 // (Android) → se usa Leaflet en iframe (web) o en WebView (móvil).
 import '../widgets/web_map_stub.dart'
@@ -112,18 +113,44 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
     super.initState();
     _selectedTypeFilter = widget.filtroInicial;
     _mapController = MapController();
+    // Una sola ubicación para toda la app (4/12/2026): el mapa arranca donde
+    // está el feed (tu GPS o la ciudad elegida con ✈️), no en Buenos Aires.
+    final lugar = PaisService.instance.lugar.value;
+    if (lugar != null) {
+      _mapCenter = LatLng(lugar.lat, lugar.lon);
+      _currentCityLabel =
+          lugar.esMiUbicacion ? tr('Mi ubicación') : lugar.nombre;
+    }
+    PaisService.instance.lugar.addListener(_alCambiarLugar);
     _applyFilters();
     _loadRealPins();
 
-    // Select the first company or candidate on load
-    if (_filteredItems.isNotEmpty) {
+    // Sin ubicación conocida todavía: se centra en el primer pin.
+    if (lugar == null && _filteredItems.isNotEmpty) {
       _selectedItem = _filteredItems.first;
       _mapCenter = _getLatLng(_selectedItem!);
     }
   }
 
+  /// La ubicación cambió en otro lado (✈️ del feed, Configuración): el mapa
+  /// se mueve solo.
+  void _alCambiarLugar() {
+    final l = PaisService.instance.lugar.value;
+    if (l == null || !mounted) return;
+    // "Mi ubicación" ya elegida acá con el GPS del teléfono, que es más preciso
+    // que la aproximada del feed: no se mueve.
+    if (l.esMiUbicacion && _currentCityLabel == tr('Mi ubicación')) return;
+    final destino = LatLng(l.lat, l.lon);
+    final km = haversineKm(_mapCenter.latitude, _mapCenter.longitude,
+        destino.latitude, destino.longitude);
+    if (km < 1) return; // ya está ahí (o el cambio salió de este mapa)
+    _selectCity(l.esMiUbicacion ? tr('Mi ubicación') : l.nombre, destino,
+        desdeFeed: true);
+  }
+
   @override
   void dispose() {
+    PaisService.instance.lugar.removeListener(_alCambiarLugar);
     _cityDebounce?.cancel();
     _searchController.dispose();
     _mapController.dispose();
@@ -373,7 +400,17 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
     );
   }
 
-  void _selectCity(String name, LatLng coords) {
+  void _selectCity(String name, LatLng coords, {bool desdeFeed = false}) {
+    // Elegida en el mapa: el feed también se ordena por esta ciudad.
+    if (!desdeFeed) {
+      if (name == tr('Mi ubicación')) {
+        PaisService.instance
+            .fijarMiUbicacion(coords.latitude, coords.longitude);
+      } else {
+        PaisService.instance.usarCiudad(
+            LugarFeed(name, coords.latitude, coords.longitude));
+      }
+    }
     setState(() {
       _currentCityLabel = name;
       _showCityDropdown = false;

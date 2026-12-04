@@ -301,6 +301,21 @@ class PaisService {
     if (l == null && miUbicacion == null) await actualizarMiUbicacion();
   }
 
+  /// El mapa eligió una ciudad: el feed también se ordena por ella
+  /// (una sola ubicación para toda la app, 4/12/2026).
+  Future<void> usarCiudad(LugarFeed l) => _ponerPassport(l);
+
+  /// "Mi ubicación" desde el mapa: vuelve al GPS en toda la app.
+  Future<void> usarMiUbicacion() => _ponerPassport(null);
+
+  /// El mapa ya tomó el GPS del teléfono (más preciso que la detección
+  /// aproximada): pasa a ser "mi ubicación" en toda la app.
+  Future<void> fijarMiUbicacion(double lat, double lon) async {
+    miUbicacion = LugarFeed(miUbicacion?.nombre ?? tr('Mi ubicación'), lat, lon,
+        pais: miUbicacion?.pais, esMiUbicacion: true);
+    await _ponerPassport(null);
+  }
+
   /// Ciudades de la lista incluida que coinciden con lo escrito.
   List<LugarFeed> ciudadesLocales(String texto) {
     final q = _sinTildes(texto.trim());

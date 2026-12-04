@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart' show SystemMouseCursors;
+import '../../services/pais_service.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:geolocator/geolocator.dart';
@@ -246,7 +247,29 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
       _loading = false;
       return;
     }
+    PaisService.instance.lugar.addListener(_alCambiarLugar);
     _load();
+  }
+
+  /// Cambió la ciudad en el feed o en Configuración: el mapa la sigue.
+  LugarFeed? _ultimoLugar;
+  void _alCambiarLugar() {
+    final l = PaisService.instance.lugar.value;
+    if (l == null || !mounted) return;
+    final antes = _ultimoLugar;
+    if (antes != null &&
+        (antes.lat - l.lat).abs() < 0.01 &&
+        (antes.lon - l.lon).abs() < 0.01) {
+      return;
+    }
+    _ultimoLugar = l;
+    _load();
+  }
+
+  @override
+  void dispose() {
+    PaisService.instance.lugar.removeListener(_alCambiarLugar);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -254,12 +277,21 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
     if (!mounted) return;
     setState(() => _loading = true);
     double? lat, lng;
-    try {
-      final p = await loadMyProfile();
-      lat = (p?['latitude'] as num?)?.toDouble();
-      lng = (p?['longitude'] as num?)?.toDouble();
-    } catch (e) {
-      debugPrint('mapa · perfil: $e');
+    // Una sola ubicación para toda la app (4/12/2026): si eligió una ciudad
+    // con ✈️ (o ya se detectó dónde está), el mapa arranca ahí.
+    final lugar = PaisService.instance.lugar.value;
+    _ultimoLugar = lugar;
+    if (lugar != null) {
+      lat = lugar.lat;
+      lng = lugar.lon;
+    } else {
+      try {
+        final p = await loadMyProfile();
+        lat = (p?['latitude'] as num?)?.toDouble();
+        lng = (p?['longitude'] as num?)?.toDouble();
+      } catch (e) {
+        debugPrint('mapa · perfil: $e');
+      }
     }
     final propia = lat != null && lng != null && !(lat == 0 && lng == 0);
     final data = propia
@@ -302,7 +334,10 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
       });
       if (!mounted) return;
       setState(() => _ubicando = false);
-      await _load();
+      // Toda la app pasa a usar este GPS (también el feed); el aviso de
+      // cambio de ubicación recarga el mapa.
+      _ultimoLugar = null;
+      await PaisService.instance.fijarMiUbicacion(pos.latitude, pos.longitude);
     } catch (e) {
       debugPrint('mapa · ubicación: $e');
       if (!mounted) return;
