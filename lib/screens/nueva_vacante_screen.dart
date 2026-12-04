@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import '../theme/app_theme.dart';
 import '../services/ai_match_service.dart';
+import '../widgets/ds/mp_brand.dart';
 
 /// Página web-friendly para crear una vacante.
 ///
@@ -172,12 +173,7 @@ class _NuevaVacanteScreenState extends State<NuevaVacanteScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Row(
         children: [
-          Container(
-            width: 26, height: 26,
-            decoration: BoxDecoration(color: MployaTheme.brandAccent, borderRadius: BorderRadius.circular(7)),
-            alignment: Alignment.center,
-            child: const Text('m', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
-          ),
+          const MployaIsotipo(size: 26),
           const SizedBox(width: 12),
           Text('Vacantes', style: TextStyle(color: context.textTertiary, fontSize: 13)),
           Text('  /  ', style: TextStyle(color: context.textTertiary, fontSize: 13)),

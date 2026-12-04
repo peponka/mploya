@@ -13,6 +13,7 @@ import '../widgets/web_ui.dart';
 import '../services/ai_match_service.dart';
 import 'profile_screen.dart';
 import 'nueva_vacante_screen.dart';
+import '../widgets/ds/mp_brand.dart';
 
 class VacantesScreen extends StatefulWidget {
   const VacantesScreen({super.key});
@@ -187,12 +188,7 @@ class _VacantesScreenState extends State<VacantesScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 18, 16, 16),
                     child: Row(
                       children: [
-                        Container(
-                          width: 34, height: 34,
-                          decoration: BoxDecoration(color: MployaTheme.brandAccent, borderRadius: BorderRadius.circular(9)),
-                          alignment: Alignment.center,
-                          child: const Text('m', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
-                        ),
+                        const MployaIsotipo(size: 34),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(

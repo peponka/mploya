@@ -10,6 +10,7 @@ import '../../l10n/tr.dart';
 import '../../screens/referral_screen.dart';
 import '../../services/invita_service.dart';
 import '../candidato/cand_pagina.dart';
+import '../ds/mp_brand.dart';
 
 /// Etapa 2 de marketing (3/12/2026, Pedro): insignia Fundador, banner
 /// "Invitá y ganá" y tarjeta para compartir el perfil.
@@ -441,21 +442,7 @@ class _TarjetaPerfil extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 26,
-                height: 26,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: cpInk,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Text('m',
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFFFFFFFF),
-                        decoration: sinSubrayado)),
-              ),
+              const MployaIsotipo(size: 26),
               const SizedBox(width: 8),
               const Text('Mploya',
                   style: TextStyle(

@@ -24,6 +24,7 @@ import '../screens/headhunter_profile_form_screen.dart';
 import '../screens/forgot_password_screen.dart';
 import '../services/video_preload_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../widgets/ds/mp_brand.dart';
 
 /// El formulario de perfil que le corresponde a cada rol.
 ///
@@ -1237,25 +1238,7 @@ class _BrandMark extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: onDark ? Colors.white : const Color(0xFF1F5ED9),
-            borderRadius: BorderRadius.circular(size * 0.29),
-          ),
-          child: Text(
-            'm',
-            style: TextStyle(
-              color: onDark ? const Color(0xFF1F5ED9) : Colors.white,
-              fontWeight: FontWeight.w800,
-              fontSize: size * 0.58,
-              height: 1.05,
-              decoration: TextDecoration.none,
-            ),
-          ),
-        ),
+        MployaIsotipo(size: size, invertido: onDark),
         SizedBox(width: size * 0.3),
         Text(
           'mploya',

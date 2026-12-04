@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/tr.dart';
 import '../widgets/ds/mploya_ds.dart';
 import 'videollamada_screen.dart';
+import '../widgets/ds/mp_brand.dart';
 
 /// Entrada de un invitado a la videollamada de una entrevista (30/11/2026).
 ///
@@ -126,18 +127,7 @@ class _InvitadoSalaScreenState extends State<InvitadoSalaScreen> {
   Widget _marca(MpSurfaceStyle s) {
     return Row(
       children: [
-        Container(
-          width: 30,
-          height: 30,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: s.accent,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: const Text('m',
-              style: TextStyle(
-                  color: Color(0xFFFFFFFF), fontWeight: FontWeight.w800, fontSize: 17)),
-        ),
+        const MployaIsotipo(size: 30),
         const SizedBox(width: 8),
         Text('mploya',
             style: MpTokens.title.copyWith(color: s.text, fontSize: 18)),

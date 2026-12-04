@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../theme/mploya_tokens.dart';
+import '../../widgets/ds/mp_brand.dart';
 
 /// KIT VISUAL COMPARTIDO DE LA TANDA 1 DE CANDIDATO.
 ///
@@ -235,26 +236,7 @@ class CandLogotipo extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [MpTokens.primary, MpTokens.primaryLight],
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          alignment: Alignment.center,
-          child: const Text(
-            'm',
-            style: TextStyle(
-              fontSize: 17,
-              height: 1.1,
-              fontWeight: FontWeight.w900,
-              color: CupertinoColors.white,
-            ),
-          ),
-        ),
+        const MployaIsotipo(size: 26),
         const SizedBox(width: 8),
         Text(
           'mploya',

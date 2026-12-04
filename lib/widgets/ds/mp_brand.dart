@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../theme/mploya_tokens.dart';
 import 'mp_surface.dart';
@@ -71,53 +72,39 @@ class MpWordmark extends StatelessWidget {
   }
 }
 
-/// Isotipo: cuadrado naranja redondeado con la "m" y el triángulo de play.
-/// El play es lo que carga el concepto del producto ("Dale Play a tu carrera"),
-/// así que se dibuja, no se sustituye por un ícono cualquiera.
+
+/// Logo oficial de Mploya: la "m" con el triángulo de play, blanca sobre el
+/// cuadrado celeste oscuro de marca (#1F5ED9). Es el mismo dibujo que el ícono
+/// de la app, el favicon y assets/icons/mploya_logo.svg (4/12/2026).
+/// [invertido]: cuadrado blanco con la "m" celeste, para fondos de color.
+class MployaIsotipo extends StatelessWidget {
+  final double size;
+  final bool invertido;
+
+  const MployaIsotipo({super.key, this.size = 32, this.invertido = false});
+
+  static const String _m1 = 'M20.68,7.2c-1.82,0-3.48,0.74-4.68,1.95c-1.2-1.2-2.86-1.95-4.68-1.95c-3.65,0-6.62,2.97-6.62,6.62v10.56 c0,0.24,0.19,0.43,0.43,0.43h3c0.24,0,0.43-0.19,0.43-0.43V13.81c0-1.63,1.44-2.94,3.11-2.72c1.38,0.18,2.38,1.42,2.38,2.82v6.33 c0,0.24,0.19,0.43,0.43,0.43h3c0.24,0,0.43-0.19,0.43-0.43v-6.42c0-1.63,1.43-2.94,3.11-2.72c1.39,0.18,2.39,1.42,2.39,2.82v2.55 c0,0.16,0.08,0.3,0.22,0.38l3,1.74c0.29,0.17,0.65-0.04,0.65-0.38v-4.38C27.3,10.16,24.34,7.2,20.68,7.2z';
+  static const String _m2 = 'M27.07,21.04l-4.6-2.65c-0.32-0.18-0.71,0.05-0.71,0.41v5.31c0,0.37,0.4,0.59,0.71,0.41l4.6-2.65 C27.38,21.68,27.38,21.22,27.07,21.04z';
+
+  @override
+  Widget build(BuildContext context) {
+    final fondo = invertido ? '#FFFFFF' : '#1F5ED9';
+    final letra = invertido ? '#1F5ED9' : '#FFFFFF';
+    final svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+        '<rect width="32" height="32" rx="7" fill="$fondo"/>'
+        '<path fill="$letra" d="$_m1"/><path fill="$letra" d="$_m2"/></svg>';
+    return SvgPicture.string(svg, width: size, height: size);
+  }
+}
+
+/// Isotipo anterior; ahora dibuja el logo oficial.
 class MpLogoMark extends StatelessWidget {
   final double size;
 
   const MpLogoMark({super.key, this.size = 72});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        gradient: MpTokens.brandGradient,
-        borderRadius: BorderRadius.circular(size * 0.235),
-        boxShadow: MpTokens.glow(MpTokens.brandOrange),
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Padding(
-            padding: EdgeInsets.only(right: size * 0.08),
-            child: Text(
-              'm',
-              style: TextStyle(
-                fontSize: size * 0.62,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFFFFFFFF),
-                height: 1,
-                letterSpacing: -2,
-              ),
-            ),
-          ),
-          Positioned(
-            right: size * 0.19,
-            bottom: size * 0.27,
-            child: Icon(
-              CupertinoIcons.play_fill,
-              size: size * 0.2,
-              color: const Color(0xFFFFFFFF),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MployaIsotipo(size: size);
 }
 
 /// Cuadrado de logo de empresa con monograma.

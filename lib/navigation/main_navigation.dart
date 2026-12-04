@@ -59,6 +59,7 @@ import '../widgets/mploya_shell.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
 import '../widgets/language_picker.dart';
+import '../widgets/ds/mp_brand.dart';
 
 final ValueNotifier<int> currentMainTabNotifier = ValueNotifier<int>(0);
 
@@ -1087,24 +1088,7 @@ class _DesktopTopNav extends StatelessWidget {
             child: Row(
               children: [
                 // ── Marca ──
-                Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: MpTokens.primary,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: const Text(
-                    'm',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 18,
-                      height: 1.05,
-                    ),
-                  ),
-                ),
+                const MployaIsotipo(size: 32),
                 if (!compact) ...[
                   const SizedBox(width: 9),
                   Text(

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show SystemMouseCursors, MouseCursor;
 
 import '../../l10n/tr.dart';
 import '../../theme/mploya_tokens.dart';
+import '../ds/mp_brand.dart';
 
 /// Piezas compartidas por las pantallas de compu del candidato que se abren
 /// encima del menú (Publicación, Historia, Video, Boost, Detalle de vacante).
@@ -129,24 +130,7 @@ class CandMarcaMploya extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 32,
-          height: 32,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: MpTokens.primary,
-            borderRadius: BorderRadius.circular(9),
-          ),
-          child: const Text(
-            'm',
-            style: TextStyle(
-              fontSize: 20,
-              height: 1,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFFFFFFFF),
-            ),
-          ),
-        ),
+        const MployaIsotipo(size: 32),
         const SizedBox(width: 8),
         const Text(
           'mploya',
