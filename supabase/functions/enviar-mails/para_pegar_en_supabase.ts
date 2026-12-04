@@ -234,7 +234,7 @@ export function armarMail(d: DatosMail): MailArmado {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
       <tr><td style="padding:0 4px 16px;font-family:Arial,Helvetica,sans-serif">
         <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-          <td style="width:28px;height:28px;background:#14161A;border-radius:8px;color:#FFFFFF;font-size:17px;font-weight:bold;text-align:center;line-height:28px">m</td>
+          <td style="width:28px;height:28px;background:#1F5ED9;border-radius:8px;color:#FFFFFF;font-size:17px;font-weight:bold;text-align:center;line-height:28px"><img src="https://app.mploya.ai/icons/Icon-192.png" width="28" height="28" alt="m" style="display:block;border:0;border-radius:8px;width:28px;height:28px;color:#FFFFFF"></td>
           <td style="padding-left:8px;font-size:17px;font-weight:bold;color:#14161A">Mploya</td>
         </tr></table>
       </td></tr>
