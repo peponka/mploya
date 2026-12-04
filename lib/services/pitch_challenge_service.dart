@@ -119,10 +119,10 @@ class PitchChallengeService {
   // ── Predefined challenges pool ──
   static List<Map<String, Object>> get _challengeTemplates => [
     {
-      'title': tr('Presentate en 30 segundos'),
-      'description': tr('¿Quién sos y qué te hace único? Contalo en 30 seg.'),
+      'title': tr('Presentate en 60 segundos'),
+      'description': tr('¿Quién sos y qué te hace único? Contalo en 60 seg.'),
       'emoji': '👋',
-      'max_duration_seconds': 30,
+      'max_duration_seconds': 60,
     },
     {
       'title': tr('¿Cuál fue tu mayor logro?'),
