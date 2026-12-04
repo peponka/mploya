@@ -596,6 +596,10 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
               'lng': (item['lng'] as num).toDouble(),
               'color': _pinColorHex(item),
               'avatar': _getItemPhoto(item),
+              // Para dibujar cara (persona) o logo (empresa) con iniciales.
+              'name': item['name'],
+              'type': item['type'],
+              'video': item['video'] == true,
             })
         .toList();
     void handlePinTap(String id) {

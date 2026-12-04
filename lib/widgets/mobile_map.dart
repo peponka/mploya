@@ -189,17 +189,69 @@ const String _html = r'''
     }
     mpUseTiles(0);
 
+    // ── Pines con caras y logos (4/12/2026, Pedro) ─────────────────────────
+    // Persona = círculo con su foto; empresa = cuadrado redondeado con su logo.
+    // Sin foto: iniciales sobre un color suave fijo por nombre. Cuando hay
+    // varios juntos, el grupo muestra hasta 3 caras superpuestas y el total.
+    var MP_FONDOS = ['#DDF6EA', '#E8F0FF', '#FFF4D6', '#EDE7FF', '#FFE3DA'];
+    function mpEscH(t) { return String(t || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function mpIni(n) {
+      var w = String(n || '').trim().split(/\s+/).filter(Boolean);
+      if (!w.length) return '?';
+      return (w.length === 1 ? w[0][0] : w[0][0] + w[1][0]).toUpperCase();
+    }
+    function mpFondo(n) {
+      var h = 0, s = String(n || '');
+      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+      return MP_FONDOS[Math.abs(h) % MP_FONDOS.length];
+    }
+    function mpCara(p, size, borde, color) {
+      var emp = p.type === 'empresa';
+      var radio = emp ? Math.round(size * 0.3) + 'px' : '50%';
+      var img = p.avatar
+        ? '<img src="' + mpEscH(p.avatar) + '" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>'
+        : '';
+      return '<div style="position:relative;flex:none;width:' + size + 'px;height:' + size + 'px;border-radius:' + radio
+        + ';border:' + borde + 'px solid ' + color + ';background:' + mpFondo(p.name) + ';overflow:hidden;box-sizing:border-box;'
+        + 'display:flex;align-items:center;justify-content:center;font:700 ' + Math.round(size * 0.36) + 'px -apple-system,Segoe UI,sans-serif;color:#0B1220">'
+        + mpEscH(mpIni(p.name)) + img + '</div>';
+    }
+    function mpPinIcon(p, sel) {
+      var size = sel ? 56 : 46;
+      var color = p.type === 'empresa' ? '#0B1220' : '#1F5ED9';
+      var badge = p.video
+        ? '<div style="position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:#1F5ED9;border:2px solid #fff;'
+          + 'display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px;line-height:1">&#9654;</div>'
+        : '';
+      var html = '<div style="position:relative;width:' + size + 'px;height:' + size + 'px;filter:drop-shadow(0 3px 6px rgba(11,18,32,.28))">'
+        + mpCara(p, size, sel ? 4 : 3, sel ? '#FFC93C' : color) + badge + '</div>';
+      return L.divIcon({ html: html, className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+    }
+    function mpGrupoIcon(cluster) {
+      var hijos = cluster.getAllChildMarkers();
+      var total = cluster.getChildCount();
+      var caras = '';
+      var n = Math.min(3, hijos.length);
+      for (var i = 0; i < n; i++) {
+        var p = hijos[i].options.mp || {};
+        caras += '<div style="margin-left:' + (i ? -12 : 0) + 'px;z-index:' + (3 - i) + ';position:relative">'
+          + mpCara(p, 34, 2, '#fff') + '</div>';
+      }
+      var ancho = 34 + (n - 1) * 22 + 12 + (total > 9 ? 30 : 22) + 8;
+      var html = '<div style="display:flex;align-items:center;height:44px;padding:0 8px 0 5px;box-sizing:border-box;width:' + ancho + 'px;'
+        + 'background:#fff;border:1.5px solid #0B1220;border-radius:999px;box-shadow:0 3px 0 #0B1220">'
+        + caras + '<div style="margin-left:8px;font:800 14px -apple-system,Segoe UI,sans-serif;color:#0B1220">' + total + '</div></div>';
+      return L.divIcon({ html: html, className: '', iconSize: [ancho, 44], iconAnchor: [ancho / 2, 22] });
+    }
+
     var clusterGroup = L.markerClusterGroup({
       maxClusterRadius: 50,
       showCoverageOnHover: false,
       spiderfyOnMaxZoom: true,
-      iconCreateFunction: function (cluster) {
-        return L.divIcon({
-          html: '<div class="mp-cluster">' + cluster.getChildCount() + '</div>',
-          className: '',
-          iconSize: [40, 40],
-        });
-      },
+      // Tocar un grupo acerca el mapa; los que están en el mismo lugar se
+      // abren en abanico.
+      iconCreateFunction: mpGrupoIcon,
     });
     map.addLayer(clusterGroup);
 
@@ -207,26 +259,7 @@ const String _html = r'''
       clusterGroup.clearLayers();
       (pins || []).forEach(function (p) {
         var sel = (p.id === selectedId);
-        var size = sel ? 44 : 36;
-        var inner = p.avatar
-          ? '<img src="' + p.avatar + '" style="width:100%;height:100%;object-fit:cover" onerror="this.style.display=\'none\'"/>'
-          : '';
-        // Insignia de video: dato real (`has_video` de la RPC), no una
-        // categoría/rubro inventado — esa dimensión no existe en el dato.
-        var badge = p.video
-          ? '<div style="position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;'
-            + 'border-radius:50%;background:#1F5ED9;border:2px solid #fff;'
-            + 'display:flex;align-items:center;justify-content:center;">'
-            + '<div style="width:0;height:0;border-style:solid;border-width:3px 0 3px 5px;'
-            + 'border-color:transparent transparent transparent #fff;margin-left:1px;"></div></div>'
-          : '';
-        var html =
-          '<div style="position:relative;width:' + size + 'px;height:' + size + 'px;">'
-          + '<div style="width:100%;height:100%;border-radius:50%;'
-          + 'border:' + (sel ? 3 : 2) + 'px solid #1F5ED9;background:#fff;overflow:hidden;'
-          + 'box-shadow:0 2px 8px rgba(0,0,0,.35);">' + inner + '</div>' + badge + '</div>';
-        var icon = L.divIcon({ html: html, className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
-        var mk = L.marker([p.lat, p.lng], { icon: icon });
+        var mk = L.marker([p.lat, p.lng], { icon: mpPinIcon(p, sel), mp: p, zIndexOffset: sel ? 1000 : 0 });
         mk.on('click', function () { MployaMap.postMessage(JSON.stringify({ pinTap: p.id })); });
         clusterGroup.addLayer(mk);
       });
