@@ -161523,7 +161523,7 @@ $0(){this.a.y=this.b},
 $S:0}
 A.bH2.prototype={
 $1(a){var s=J.Z(a)
-return A.B(["id",s.h(a,"name"),"lat",A.fi(s.h(a,"lat")),"lng",A.fi(s.h(a,"lng")),"color",this.a.b8K(a),"avatar",A.cwB(a)],t.N,t.z)},
+return A.B(["id",s.h(a,"name"),"lat",A.fi(s.h(a,"lat")),"lng",A.fi(s.h(a,"lng")),"color",this.a.b8K(a),"avatar",A.cwB(a),"name",s.h(a,"name"),"type",s.h(a,"type"),"video",J.t(s.h(a,"video"),!0)],t.N,t.z)},
 $S:98}
 A.bH3.prototype={
 $1(a){var s=this.a,r=B.e.ii(s.z,new A.bH4(a),new A.bH5())
