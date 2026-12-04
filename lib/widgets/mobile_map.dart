@@ -228,6 +228,8 @@ const String _html = r'''
         + mpCara(p, size, sel ? 4 : 3, sel ? '#FFC93C' : color) + badge + '</div>';
       return L.divIcon({ html: html, className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
     }
+    // Celular (4/12/2026): grupo un 20% más chico que en la compu para que
+    // varios grupos no se pisen ni tapen las calles.
     function mpGrupoIcon(cluster) {
       var hijos = cluster.getAllChildMarkers();
       var total = cluster.getChildCount();
@@ -235,14 +237,14 @@ const String _html = r'''
       var n = Math.min(3, hijos.length);
       for (var i = 0; i < n; i++) {
         var p = hijos[i].options.mp || {};
-        caras += '<div style="margin-left:' + (i ? -12 : 0) + 'px;z-index:' + (3 - i) + ';position:relative">'
-          + mpCara(p, 34, 2, '#fff') + '</div>';
+        caras += '<div style="margin-left:' + (i ? -10 : 0) + 'px;z-index:' + (3 - i) + ';position:relative">'
+          + mpCara(p, 28, 2, '#fff') + '</div>';
       }
-      var ancho = 34 + (n - 1) * 22 + 12 + (total > 9 ? 30 : 22) + 8;
-      var html = '<div style="display:flex;align-items:center;height:44px;padding:0 8px 0 5px;box-sizing:border-box;width:' + ancho + 'px;'
-        + 'background:#fff;border:1.5px solid #0B1220;border-radius:999px;box-shadow:0 3px 0 #0B1220">'
-        + caras + '<div style="margin-left:8px;font:800 14px -apple-system,Segoe UI,sans-serif;color:#0B1220">' + total + '</div></div>';
-      return L.divIcon({ html: html, className: '', iconSize: [ancho, 44], iconAnchor: [ancho / 2, 22] });
+      var ancho = 28 + (n - 1) * 18 + 10 + (total > 9 ? 26 : 18) + 8;
+      var html = '<div style="display:flex;align-items:center;height:38px;padding:0 7px 0 4px;box-sizing:border-box;width:' + ancho + 'px;'
+        + 'background:#fff;border:1.5px solid #0B1220;border-radius:999px;box-shadow:0 2px 0 #0B1220">'
+        + caras + '<div style="margin-left:7px;font:800 13px -apple-system,Segoe UI,sans-serif;color:#0B1220">' + total + '</div></div>';
+      return L.divIcon({ html: html, className: '', iconSize: [ancho, 38], iconAnchor: [ancho / 2, 19] });
     }
 
     var clusterGroup = L.markerClusterGroup({
