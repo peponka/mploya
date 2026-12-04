@@ -60,6 +60,28 @@ class VideoCache {
     }
   }
 
+  /// Inicializa el controller. Si el archivo guardado no se puede abrir
+  /// (descarga cortada, formato raro), lo descarta y reproduce por internet:
+  /// así un archivo malo nunca deja el video en "Error de reproducción".
+  /// Devuelve el controller que quedó andando (puede ser otro).
+  static Future<VideoPlayerController> inicializar(
+      VideoPlayerController c, String url) async {
+    try {
+      await c.initialize();
+      return c;
+    } catch (e) {
+      if (c.dataSourceType != DataSourceType.file) rethrow;
+      debugPrint('VideoCache: archivo guardado inválido ($e), por internet');
+      await c.dispose();
+      try {
+        await _mgr.removeFile(url);
+      } catch (_) {}
+      final red = VideoPlayerController.networkUrl(Uri.parse(url));
+      await red.initialize();
+      return red;
+    }
+  }
+
   /// Borra los videos guardados (por ejemplo, al cerrar sesión).
   static Future<void> limpiar() => _mgr.emptyCache();
 }

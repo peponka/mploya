@@ -2199,51 +2199,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   const SizedBox(width: 6),
                   _botonMapa(claro: false, chico: true),
                 ],
-                // Con un solo filtro ("Para vos") no hace falta la fila: así
-                // no queda una píldora cortada al lado del botón de ciudad.
-                Expanded(
-                  child: visibleEntries.length <= 1
-                      ? const SizedBox(height: 36)
-                      : SizedBox(
-                    height: 36,
-                    child: ListView.separated(
-                      padding: EdgeInsets.only(
-                          left: widget.previewData == null ? 8 : 16),
-                      scrollDirection: Axis.horizontal,
-                      itemCount: visibleEntries.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, index) {
-                        final entry = visibleEntries[index];
-                        final selected = _selectedCategory == entry.key;
-                        return GestureDetector(
-                          onTap: () =>
-                              setState(() => _selectedCategory = entry.key),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? Colors.white
-                                  : Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              entry.value,
-                              style: TextStyle(
-                                color: selected
-                                    ? const Color(0xFF0B1220)
-                                    : Colors.white,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
+                // 4/12/2026 (Pedro): arriba solo ciudad, mapa, Boost y avisos.
+                // Las píldoras de filtro se cortaban y tapaban el mapa.
+                const Spacer(),
                 const SizedBox(width: 8),
                 // Boost es para quien busca trabajo. 2/12/2026: la
                 // comparación ahora ignora mayúsculas (al headhunter le

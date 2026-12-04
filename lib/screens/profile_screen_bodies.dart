@@ -1985,11 +1985,14 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
         c.dispose();
         return;
       }
-      _cc = c;
-      c.addListener(_cambio);
-      await c.initialize();
-      if (!mounted) return;
-      c.setLooping(true);
+      final listo = await VideoCache.inicializar(c, widget.url);
+      if (!mounted) {
+        listo.dispose();
+        return;
+      }
+      _cc = listo;
+      listo.addListener(_cambio);
+      listo.setLooping(true);
       setState(() => _listo = true);
     }).catchError((Object _) {
       if (mounted) setState(() => _error = true);

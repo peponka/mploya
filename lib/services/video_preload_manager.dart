@@ -196,8 +196,13 @@ class VideoPreloadManager {
         return;
       }
       cached.controller = controller;
-      await controller.initialize();
-      if (cached.liberado || !identical(_cache[url], cached)) return;
+      final listo = await VideoCache.inicializar(controller, resolved);
+      cached.controller = listo;
+      if (cached.liberado || !identical(_cache[url], cached)) {
+        if (!identical(listo, controller)) listo.dispose();
+        return;
+      }
+      controller = listo;
       controller.setLooping(true);
       cached.isReady = true;
       avisar();
