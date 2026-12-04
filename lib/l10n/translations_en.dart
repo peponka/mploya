@@ -3645,6 +3645,7 @@ const Map<String, String> translationsEn = {
   '\n\nLas preguntas todavía no se generaron. Se pueden generar más tarde: la entrevista queda igual.': '\n\nThe questions haven\'t been generated yet. They can be generated later: the interview stays the same.',
   '\n\nSe generaron {1} preguntas.': '\n\n{1} questions were generated.',
   'a 0-3 min': '0-3 min away',
+  'a menos de 1 km': 'less than 1 km away',
   'a {1} km': '{1} km away',
   'a {1} km de Asunción': '{1} km from Asunción',
   'a {1} km del centro': '{1} km from the center',

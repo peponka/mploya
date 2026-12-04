@@ -3645,6 +3645,7 @@ const Map<String, String> translationsPt = {
   '\n\nLas preguntas todavía no se generaron. Se pueden generar más tarde: la entrevista queda igual.': '\n\nAs perguntas ainda não foram geradas. Elas podem ser geradas depois: a entrevista continua igual.',
   '\n\nSe generaron {1} preguntas.': '\n\nForam geradas {1} perguntas.',
   'a 0-3 min': 'a 0-3 min',
+  'a menos de 1 km': 'a menos de 1 km',
   'a {1} km': 'a {1} km',
   'a {1} km de Asunción': 'a {1} km de Assunção',
   'a {1} km del centro': 'a {1} km do centro',

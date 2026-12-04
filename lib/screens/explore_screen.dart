@@ -258,6 +258,13 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
 
     setState(() {
       _filteredItems = results;
+      // La tarjeta de abajo no puede quedar mostrando a alguien que ya no
+      // está en el mapa (pasaba al cambiar de ciudad: quedaba la persona de
+      // la ciudad anterior aunque acá no hubiera nadie). 4/12/2026.
+      final sel = _selectedItem;
+      if (sel != null && !results.any((e) => e['id'] == sel['id'])) {
+        _selectedItem = null;
+      }
     });
   }
 
@@ -419,30 +426,13 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
       _mapCenter = coords;
       _moveMap(coords, 13.0);
 
-      // Auto select the closest item in the new city
-      _applyFilters();
       // Traer los usuarios reales de la ciudad nueva (el radio es sobre el centro).
+      // Ya no se autoselecciona "el más cercano": se calculaba con los pines
+      // de la ciudad anterior (los nuevos todavía no llegaron) y quedaba una
+      // tarjeta de alguien que no estaba en el mapa.
+      _selectedItem = null;
+      _applyFilters();
       _loadRealPins();
-      if (_filteredItems.isNotEmpty) {
-        double minDistance = double.infinity;
-        Map<String, dynamic>? closest;
-        for (final item in _filteredItems) {
-          final dist = haversineKm(
-            coords.latitude,
-            coords.longitude,
-            (item['lat'] as num).toDouble(),
-            (item['lng'] as num).toDouble(),
-          );
-          if (dist < minDistance) {
-            minDistance = dist;
-            closest = item;
-          }
-        }
-        if (closest != null) {
-          _selectedItem = closest;
-          _moveMap(_getLatLng(closest), 14.5);
-        }
-      }
     });
   }
 
@@ -917,7 +907,6 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
     final item = _selectedItem!;
     final isCompany = item['type'] == 'empresa';
     final hasVideo = item['video'] == true;
-    final match = 80 + (item['name'].hashCode.abs() % 18);
     return Positioned(
       bottom: 24,
       left: 0,
@@ -932,15 +921,24 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
             borderRadius: BorderRadius.circular(16),
             boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 20, offset: const Offset(0, 10))],
           ),
-          child: _candidateCardBody(item, isCompany, hasVideo, match),
+          child: _candidateCardBody(item, isCompany, hasVideo),
         ),
       ),
     );
   }
 
   // Cuerpo compartido de la tarjeta de candidato (web y móvil) — rediseño 24/7.
-  Widget _candidateCardBody(Map<String, dynamic> item, bool isCompany, bool hasVideo, int match) {
+  Widget _candidateCardBody(Map<String, dynamic> item, bool isCompany, bool hasVideo) {
     const brand = Color(0xFF185FA5);
+    // Distancia real que devuelve la base (desde tu ubicación o la ciudad
+    // elegida). Antes decía siempre "a 0-3 min" y mostraba un "% match"
+    // inventado. 4/12/2026.
+    final km = (item['distancia'] as num?)?.toDouble();
+    final distancia = km == null
+        ? ''
+        : km < 1
+        ? tr('a menos de 1 km')
+        : '${km < 10 ? km.toStringAsFixed(1) : km.round()} km';
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Row(children: [
         Stack(clipBehavior: Clip.none, children: [
@@ -980,16 +978,13 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
               ),
               const SizedBox(width: 8),
             ],
+            if (distancia.isNotEmpty) ...[
             const Icon(CupertinoIcons.location_solid, size: 11, color: Color(0xFF94A3B8)),
             const SizedBox(width: 2),
-            Text(tr('a 0-3 min'), style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8))),
+            Flexible(child: Text(distancia, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)))),
+            ],
           ]),
         ])),
-        const SizedBox(width: 8),
-        if (!isCompany) Column(children: [
-          Text('$match%', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: brand)),
-          const Text('match', style: TextStyle(fontSize: 10, color: Color(0xFF94A3B8))),
-        ]),
       ]),
       const SizedBox(height: 12),
       SizedBox(width: double.infinity, child: CupertinoButton(
@@ -1279,13 +1274,7 @@ class _ExploreScreenState extends State<ExploreScreen> with TickerProviderStateM
             ),
             const SizedBox(height: 12),
             
-            // "Cerca de ti" label
-            Text(
-              tr('Cerca tuyo (1)'),
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
-            ),
-            const SizedBox(height: 10),
-            _candidateCardBody(item, isCompany, hasVideo, 80 + (item['name'].hashCode.abs() % 18)),
+            _candidateCardBody(item, isCompany, hasVideo),
           ],
         ),
       ),
