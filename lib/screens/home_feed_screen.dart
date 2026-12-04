@@ -44,6 +44,7 @@ import 'notifications_screen.dart';
 import 'profile_screen.dart';
 import '../l10n/tr.dart';
 import '../navigation/main_navigation.dart' show currentMainTabNotifier;
+import 'explore_screen.dart';
 import 'headhunter/headhunter_busquedas_screen.dart';
 import 'headhunter/headhunter_publish_job_screen.dart';
 import 'headhunter/headhunter_talent_pool_screen.dart';
@@ -779,6 +780,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                       if (widget.previewData == null) ...[
                         const SizedBox(width: 16),
                         _chipLugar(claro: true),
+                        const SizedBox(width: 8),
+                        _botonMapa(claro: true),
                       ],
                         ],
                       ),
@@ -1911,6 +1914,36 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   /// va sobre el video, que es oscuro por diseño.
   /// "📍 Asunción ▾": desde dónde se arma el feed. Como Tinder: por
   /// defecto tu GPS; tocando podés mirar otra ciudad (Passport).
+  /// 🗺️ al lado de la ciudad (4/12/2026): abre el mapa en esa misma ciudad.
+  Widget _botonMapa({required bool claro, bool chico = false}) {
+    final tam = chico ? 32.0 : 40.0;
+    return Semantics(
+      button: true,
+      label: tr('Ver en el mapa'),
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => Navigator.of(context).push(
+              CupertinoPageRoute(builder: (_) => const ExploreScreen())),
+          child: Container(
+            width: tam,
+            height: tam,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: claro
+                  ? const Color(0xFFFFFFFF)
+                  : Colors.white.withValues(alpha: 0.22),
+              shape: BoxShape.circle,
+              border:
+                  claro ? Border.all(color: MpTokens.lightBorderStrong) : null,
+            ),
+            child: Text('🗺️', style: TextStyle(fontSize: chico ? 14 : 17)),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _chipLugar({required bool claro, bool chico = false}) {
     return ValueListenableBuilder<LugarFeed?>(
       valueListenable: PaisService.instance.lugar,
@@ -2163,6 +2196,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                     constraints: const BoxConstraints(maxWidth: 128),
                     child: _chipLugar(claro: false, chico: true),
                   ),
+                  const SizedBox(width: 6),
+                  _botonMapa(claro: false, chico: true),
                 ],
                 // Con un solo filtro ("Para vos") no hace falta la fila: así
                 // no queda una píldora cortada al lado del botón de ciudad.

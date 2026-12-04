@@ -17,7 +17,8 @@
        tienen muchos colores y compiten con los pines. Se desaturan y aclaran
        con CSS (sin otro proveedor ni clave) para que los pines azules sean lo
        único que resalta. */
-    .leaflet-tile-pane { filter: grayscale(0.9) brightness(1.06) contrast(0.88); }
+    /* A colores, igual que en el celular (4/12/2026; antes gris). */
+    .leaflet-tile-pane { filter: saturate(1.15) brightness(1.02); }
     /* Estilo "color" (Mapa de empresa en compu, 26/11/2026): el mapa con sus
        colores, apenas más vivo, y pines con iniciales como en la muestra. */
     body.mp-color .leaflet-tile-pane { filter: saturate(1.25) brightness(1.02); }

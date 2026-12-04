@@ -3489,6 +3489,7 @@ const Map<String, String> translationsEn = {
   'Ver el plan': 'See the plan',
   'Ver el video de tu empresa': 'Watch your company video',
   'Ver empresa': 'View company',
+  'Ver en el mapa': 'See on the map',
   'Ver entrevista': 'View interview',
   'Ver entrevistas': 'See interviews',
   'Ver feedback': 'See feedback',
