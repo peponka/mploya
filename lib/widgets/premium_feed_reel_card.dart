@@ -29,6 +29,9 @@ class PremiumFeedReelCard extends ConsumerStatefulWidget {
   final bool webMode;
   final bool isFirstCard;
 
+  /// Sólo el video de la página seleccionada debe reproducirse.
+  final bool isActive;
+
   /// Render aislado (tests y capturas): no abre el video ni consulta el estado
   /// de guardado. En producción es `false` y el comportamiento es el de antes.
   final bool esPreview;
@@ -44,6 +47,7 @@ class PremiumFeedReelCard extends ConsumerStatefulWidget {
     this.sinAcciones = false,
     this.webMode = false,
     this.isFirstCard = false,
+    this.isActive = true,
     this.esPreview = false,
     this.viewerAccountType,
   });
@@ -77,7 +81,7 @@ class _IdentityInitials extends StatelessWidget {
 /// Fondo violeta del reel mientras el video todavía no está listo para
 /// reproducirse. Es el mismo lenguaje visual de la composición aprobada
 /// (`cand_inicio_preview.dart` → `_Reel`): degradado violeta oscuro + círculo
-/// de play + "Video pitch". Sustituye sólo el negro plano que dejaba el
+/// de carga + "Video pitch". Sustituye sólo el negro plano que dejaba el
 /// spinner de carga; los estados reales de error y "sin video" de
 /// `ReelVideoBackground` —compartido con el feed de talento de Empresa— no
 /// se tocan.
@@ -94,7 +98,7 @@ Widget _fondoVideoIdle() {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _CirculoPlayIdle(),
+          const CupertinoActivityIndicator(radius: 16, color: Colors.white),
           SizedBox(height: 14),
           Text(
             tr('Video de presentación'),
@@ -109,31 +113,6 @@ Widget _fondoVideoIdle() {
       ),
     ),
   );
-}
-
-class _CirculoPlayIdle extends StatelessWidget {
-  const _CirculoPlayIdle();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 74,
-      height: 74,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.5),
-          width: 2,
-        ),
-      ),
-      child: const Icon(
-        CupertinoIcons.play_fill,
-        size: 30,
-        color: Colors.white,
-      ),
-    );
-  }
 }
 
 class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
@@ -157,7 +136,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
   }
   bool _isBookmarked = false;
   int _matchCount = 0;
-  bool _wasPlayingBeforeRoute = false;
+  bool _routeVisible = false;
   bool _isMuted = false;
 
   /// Feed limpio (nov 2026): a los 3 s la información y las acciones se
@@ -232,8 +211,18 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
     if (route is ModalRoute<dynamic>) {
+      _routeVisible = route.isCurrent;
       feedRouteObserver.subscribe(this, route);
+    } else {
+      _routeVisible = true;
     }
+    _syncPlayback();
+  }
+
+  @override
+  void didUpdateWidget(covariant PremiumFeedReelCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActive != widget.isActive) _syncPlayback();
   }
 
   @override
@@ -241,6 +230,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     _chromeTimer?.cancel();
     _muteFeedbackTimer?.cancel();
     currentMainTabNotifier.removeListener(_onTabChanged);
+    feedRouteObserver.unsubscribe(this);
     if (_controller != null && !_usesPreloaded) {
       _controller!.dispose();
     }
@@ -249,30 +239,18 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
 
   @override
   void didPushNext() {
-    if (_controller == null) return;
-    _wasPlayingBeforeRoute = _controller!.value.isPlaying;
-    if (_wasPlayingBeforeRoute) {
-      _controller!.pause();
-      _controller!.setVolume(0);
-    }
+    _routeVisible = false;
+    _syncPlayback();
   }
 
   @override
   void didPopNext() {
-    if (!mounted || _controller == null) return;
-    if (_wasPlayingBeforeRoute && currentMainTabNotifier.value == 0) {
-      _controller!.setVolume(_isMuted ? 0 : 1);
-      _controller!.play();
-    }
-    _wasPlayingBeforeRoute = false;
+    _routeVisible = true;
+    _syncPlayback();
   }
 
   void _onTabChanged() {
-    if (!mounted || _controller == null) return;
-    if (currentMainTabNotifier.value != 0 && _controller!.value.isPlaying) {
-      _controller!.pause();
-      _controller!.setVolume(0);
-    }
+    _syncPlayback();
   }
 
   Future<void> _loadBookmarkState() async {
@@ -321,14 +299,13 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
           _isInitialized = true;
           _hasError = false;
         });
-        _controller!.setVolume(_isMuted ? 0 : 1);
-        _controller!.play();
+        _syncPlayback();
       }
       return;
     }
 
     VideoPreloadManager.instance.onReady(url, () {
-      if (!mounted) return;
+      if (!mounted || widget.post.videoUrl != url) return;
       if (VideoPreloadManager.instance.hasError(url)) {
         setState(() => _hasError = true);
         return;
@@ -341,14 +318,28 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         _isInitialized = true;
         _hasError = false;
       });
-      _controller!.setVolume(_isMuted ? 0 : 1);
-      _controller!.play();
+      _syncPlayback();
     });
+  }
+
+  void _syncPlayback() {
+    final controller = _controller;
+    if (!mounted || !_isInitialized || controller == null) return;
+    final shouldPlay = widget.isActive &&
+        _routeVisible &&
+        currentMainTabNotifier.value == 0;
+    if (shouldPlay) {
+      controller.setVolume(_isMuted ? 0 : 1);
+      if (!controller.value.isPlaying) controller.play();
+    } else {
+      if (controller.value.isPlaying) controller.pause();
+      controller.setVolume(0);
+    }
   }
 
   void _handleVisibility(VisibilityInfo info) {
     if (!_isInitialized || _controller == null) return;
-    if (currentMainTabNotifier.value != 0) return;
+    if (!widget.isActive || !_routeVisible || currentMainTabNotifier.value != 0) return;
     if (info.visibleFraction > 0.6) {
       if (!_controller!.value.isPlaying) {
         _controller!.setVolume(_isMuted ? 0 : 1);

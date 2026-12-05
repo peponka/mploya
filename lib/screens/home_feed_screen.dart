@@ -885,6 +885,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                         }
                                         return PremiumFeedReelCard(
                                           post: _userToPost(rows[index]),
+                                          isActive: index == _currentPage,
                                           webMode: true,
                                           sinAcciones: true,
                                           isFirstCard: index == 0,
@@ -1834,6 +1835,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                               padding: const EdgeInsets.symmetric(vertical: 6),
                               child: PremiumFeedReelCard(
                                 post: _userToPost(rows[index]),
+                                isActive: index == _currentPage,
                                 webMode: true,
                                 isFirstCard: index == 0,
                                 esPreview: widget.previewData != null,
@@ -2151,6 +2153,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                     // aprobada.
                     final card = PremiumFeedReelCard(
                       post: _userToPost(rows[index]),
+                      isActive: index == _currentPage,
                       webMode: false,
                       isFirstCard: index == 0,
                       esPreview: widget.previewData != null,
