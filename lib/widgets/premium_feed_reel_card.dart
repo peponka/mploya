@@ -120,7 +120,6 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
   VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _hasError = false;
-  bool _usesPreloaded = false;
   bool _isMatched = false;
 
   /// Búsquedas abiertas de quien publica el video (solo para candidatos).
@@ -131,8 +130,9 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     if (viewer == 'empresa' || viewer == 'headhunter') return;
     final tipo = widget.post.author.accountType.toLowerCase();
     if (tipo != 'empresa' && tipo != 'headhunter') return;
-    final lista = await busquedasAbiertasDe(widget.post.author.id);
-    if (mounted && lista.isNotEmpty) setState(() => _busquedas = lista);
+    final id = widget.post.author.id;
+    final lista = await busquedasAbiertasDe(id);
+    if (mounted && widget.post.author.id == id) setState(() => _busquedas = lista);
   }
   bool _isBookmarked = false;
   int _matchCount = 0;
@@ -222,7 +222,31 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
   @override
   void didUpdateWidget(covariant PremiumFeedReelCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.isActive != widget.isActive) _syncPlayback();
+    final cambioAutor = oldWidget.post.author.id != widget.post.author.id;
+    if (cambioAutor) {
+      _isMatched = widget.post.isLiked;
+      _matchCount = widget.post.likes;
+      _isBookmarked = false;
+      _busquedas = const [];
+      if (!widget.esPreview) {
+        _loadBookmarkState();
+        _cargarBusquedas();
+      }
+    }
+    if (cambioAutor || oldWidget.post.videoUrl != widget.post.videoUrl ||
+        oldWidget.esPreview != widget.esPreview) {
+      VideoPreloadManager.instance.pauseForCard(this);
+      _controller = null;
+      _isInitialized = false;
+      _hasError = false;
+      if (!widget.esPreview) _initVideo();
+    } else if (oldWidget.isActive != widget.isActive) {
+      if (widget.isActive && !widget.esPreview) {
+        _initVideo();
+      } else {
+        _syncPlayback();
+      }
+    }
   }
 
   @override
@@ -231,9 +255,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     _muteFeedbackTimer?.cancel();
     currentMainTabNotifier.removeListener(_onTabChanged);
     feedRouteObserver.unsubscribe(this);
-    if (_controller != null && !_usesPreloaded) {
-      _controller!.dispose();
-    }
+    VideoPreloadManager.instance.pauseForCard(this);
     super.dispose();
   }
 
@@ -256,14 +278,15 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
   Future<void> _loadBookmarkState() async {
     final myId = Supabase.instance.client.auth.currentUser?.id;
     if (myId == null) return;
+    final authorId = widget.post.author.id;
     try {
       final row = await Supabase.instance.client
           .from('saved_profiles')
           .select('saved_user_id')
           .eq('user_id', myId)
-          .eq('saved_user_id', widget.post.author.id)
+          .eq('saved_user_id', authorId)
           .maybeSingle();
-      if (mounted) {
+      if (mounted && widget.post.author.id == authorId) {
         setState(() => _isBookmarked = row != null);
       }
     } catch (e, stackTrace) {
@@ -276,47 +299,22 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     }
   }
 
-  Future<void> _initVideo() async {
+  void _initVideo() {
     final url = widget.post.videoUrl;
     if (url == null || url.isEmpty) {
-      if (mounted) setState(() => _hasError = true);
+      _hasError = true;
       return;
     }
-    if (mounted) {
+    final pool = VideoPreloadManager.instance;
+    _isInitialized = false;
+    _hasError = false;
+    pool.onReady(url, () {
+      if (!mounted || widget.esPreview || widget.post.videoUrl != url) return;
+      final ready = pool.hasError(url) ? null : pool.getController(url);
       setState(() {
-        _isInitialized = false;
-        _hasError = false;
-      });
-    }
-
-    final preloaded = VideoPreloadManager.instance.getController(url);
-    if (preloaded != null) {
-      if (_controller != null && !_usesPreloaded) await _controller!.dispose();
-      _controller = preloaded;
-      _usesPreloaded = true;
-      if (mounted) {
-        setState(() {
-          _isInitialized = true;
-          _hasError = false;
-        });
-        _syncPlayback();
-      }
-      return;
-    }
-
-    VideoPreloadManager.instance.onReady(url, () {
-      if (!mounted || widget.post.videoUrl != url) return;
-      if (VideoPreloadManager.instance.hasError(url)) {
-        setState(() => _hasError = true);
-        return;
-      }
-      final ready = VideoPreloadManager.instance.getController(url);
-      if (ready == null) return;
-      _controller = ready;
-      _usesPreloaded = true;
-      setState(() {
-        _isInitialized = true;
-        _hasError = false;
+        _controller = ready;
+        _isInitialized = ready != null;
+        _hasError = ready == null;
       });
       _syncPlayback();
     });
@@ -329,11 +327,9 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         _routeVisible &&
         currentMainTabNotifier.value == 0;
     if (shouldPlay) {
-      controller.setVolume(_isMuted ? 0 : 1);
-      if (!controller.value.isPlaying) controller.play();
+      VideoPreloadManager.instance.playForCard(this, controller, _isMuted ? 0 : 1);
     } else {
-      if (controller.value.isPlaying) controller.pause();
-      controller.setVolume(0);
+      VideoPreloadManager.instance.pauseForCard(this);
     }
   }
 
@@ -342,14 +338,12 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     if (!widget.isActive || !_routeVisible || currentMainTabNotifier.value != 0) return;
     if (info.visibleFraction > 0.6) {
       if (!_controller!.value.isPlaying) {
-        _controller!.setVolume(_isMuted ? 0 : 1);
-        _controller!.play();
+        _syncPlayback();
         // Llegó a pantalla: se muestra la info y corre la cuenta otra vez.
         _showChrome();
       }
     } else if (info.visibleFraction < 0.2 && _controller!.value.isPlaying) {
-      _controller!.pause();
-      _controller!.setVolume(0);
+      VideoPreloadManager.instance.pauseForCard(this);
     }
   }
 
@@ -357,11 +351,9 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     if (!_isInitialized || _controller == null) return;
     HapticFeedback.selectionClick();
     if (_controller!.value.isPlaying) {
-      _controller!.pause();
-      _controller!.setVolume(0);
+      VideoPreloadManager.instance.pauseForCard(this);
     } else {
-      _controller!.setVolume(_isMuted ? 0 : 1);
-      _controller!.play();
+      _syncPlayback();
     }
     setState(() {});
   }

@@ -9,6 +9,7 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/gestures.dart' show GestureBinding, PointerScrollEvent, PointerSignalEvent;
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -89,6 +90,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   bool _isRefreshing = false;
   double _overscrollTotal = 0;
   int _currentPage = 0;
+  List<String> _preloadUrls = const [];
   String _selectedCategory = 'todos';
 
   /// Últimas postulaciones del candidato para la columna del Inicio
@@ -205,19 +207,12 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     currentMainTabNotifier.addListener(_onTabChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      VideoPreloadManager.instance.pauseAll();
       // ADENDA (Pedro, 29/8/2026): se saca el tour de 7 pantallas
       // (OnboardingTourOverlay) que aparecía acá al entrar por primera vez
       // al feed — Pedro pidió sacarlo (no pegaba con la app, muy largo) y
       // reemplazarlo por el coach-mark contextual de abajo
       // (CoachMarkService.showFeedTour), que señala los elementos reales
       // de esta misma pantalla en vez de una intro aparte.
-      // Esta pantalla se construye aunque no sea la pestaña visible (vive en
-      // un IndexedStack): sólo arranca el video si el usuario está en Inicio.
-      // Antes el headhunter, parado en Panel, escuchaba el video de fondo.
-      if (currentMainTabNotifier.value == 0) {
-        VideoPreloadManager.instance.resumeCurrent();
-      }
       ref.read(feedProvider.notifier).loadInitial();
       if (mounted) CoachMarkService.showFeedTour(context);
     });
@@ -410,18 +405,6 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
     // feed se armaba antes, el headhunter veía el panel de candidato
     // ("Mis postulaciones") y le faltaban sus filtros (1/12/2026).
     ref.watch(currentUserProvider);
-    if (preview == null) {
-      ref.listen(feedProvider, (prev, next) {
-        if (prev?.items != next.items) {
-          final urls = _protectFeedRows(next.items)
-              .map((row) => row['video_url']?.toString() ?? '')
-              .where((url) => url.isNotEmpty)
-              .toList();
-          VideoPreloadManager.instance.updateFeedUrls(urls);
-        }
-      });
-    }
-
     final feedState = preview != null
         ? FeedState(items: preview.feed, hasMore: false)
         : ref.watch(feedProvider);
@@ -430,6 +413,13 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
         ? FeedState(items: items, hasMore: false)
         : feedState;
     final rows = _filterByCategory(items);
+    if (preview == null) {
+      final urls = rows.map((row) => row['video_url']?.toString() ?? '').toList();
+      if (!listEquals(_preloadUrls, urls)) {
+        _preloadUrls = urls;
+        VideoPreloadManager.instance.updateFeedUrls(urls, currentIndex: _currentPage);
+      }
+    }
 
     // Los tres formatos de la tanda. El reel domina en mobile; en tablet y
     // desktop se acota y aparece la columna de contexto.
@@ -884,6 +874,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                           );
                                         }
                                         return PremiumFeedReelCard(
+                                          key: ValueKey(rows[index]['id']),
                                           post: _userToPost(rows[index]),
                                           isActive: index == _currentPage,
                                           webMode: true,
@@ -1834,6 +1825,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 6),
                               child: PremiumFeedReelCard(
+                                key: ValueKey(rows[index]['id']),
                                 post: _userToPost(rows[index]),
                                 isActive: index == _currentPage,
                                 webMode: true,
@@ -2152,6 +2144,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                     // dentro de otra — así lo muestra la composición
                     // aprobada.
                     final card = PremiumFeedReelCard(
+                      key: ValueKey(rows[index]['id']),
                       post: _userToPost(rows[index]),
                       isActive: index == _currentPage,
                       webMode: false,

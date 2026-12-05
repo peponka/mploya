@@ -39,6 +39,8 @@ class VideoPreloadManager {
 
   /// Pool de controllers indexados por URL
   final Map<String, _CachedController> _cache = {};
+  Object? _playingCard;
+  VideoPlayerController? _playingController;
 
   /// Orden de URLs para saber cuáles descartar (LRU)
   final List<String> _accessOrder = [];
@@ -50,8 +52,9 @@ class VideoPreloadManager {
   List<String> _feedUrls = [];
 
   /// Actualiza la lista de URLs del feed. Llamar cuando _allRows cambie.
-  void updateFeedUrls(List<String> urls) {
+  void updateFeedUrls(List<String> urls, {int? currentIndex}) {
     _feedUrls = urls;
+    if (currentIndex != null) _currentIndex = currentIndex;
     _preloadAround(_currentIndex);
   }
 
@@ -92,7 +95,7 @@ class VideoPreloadManager {
   void onReady(String url, VoidCallback callback) {
     final cached = _cache[url];
     if (cached != null) {
-      if (cached.isReady) {
+      if (cached.isReady || cached.hasError) {
         callback();
       } else {
         cached.onReadyCallbacks.add(callback);
@@ -105,6 +108,8 @@ class VideoPreloadManager {
 
   /// Detiene todos los videos (ej: cuando se cambia de tab).
   void pauseAll() {
+    _playingCard = null;
+    _playingController = null;
     for (final c in _cache.values) {
       final ctrl = c.controller;
       if (c.isReady && ctrl != null && ctrl.value.isPlaying) {
@@ -113,20 +118,31 @@ class VideoPreloadManager {
     }
   }
 
-  /// Reanuda el video del índice actual del feed.
-  void resumeCurrent() {
-    if (_currentIndex < _feedUrls.length) {
-      final url = _feedUrls[_currentIndex];
-      final cached = _cache[url];
-      final ctrl = cached?.controller;
-      if (cached != null && cached.isReady && ctrl != null && !ctrl.value.isPlaying) {
-        ctrl.play();
-      }
+  /// La tarjeta visible elige el video, incluso si la lista cambió de orden.
+  void playForCard(Object card, VideoPlayerController controller, double volume) {
+    final previous = _playingController;
+    if (previous != null && !identical(previous, controller)) {
+      previous.setVolume(0);
+      previous.pause();
     }
+    _playingCard = card;
+    _playingController = controller;
+    controller.setVolume(volume);
+    if (!controller.value.isPlaying) controller.play();
+  }
+
+  void pauseForCard(Object card) {
+    if (!identical(card, _playingCard)) return;
+    _playingController?.setVolume(0);
+    _playingController?.pause();
+    _playingCard = null;
+    _playingController = null;
   }
 
   /// Libera todos los controllers. Llamar en dispose del feed.
   void disposeAll() {
+    _playingCard = null;
+    _playingController = null;
     for (final c in _cache.values) {
       c.liberar();
     }
@@ -238,7 +254,9 @@ class VideoPreloadManager {
       // Encontrar el más antiguo que no esté en keepUrls
       String? toRemove;
       for (final url in _accessOrder) {
-        if (!keepUrls.contains(url)) {
+        if (!keepUrls.contains(url) &&
+            (_playingController == null ||
+                !identical(_cache[url]?.controller, _playingController))) {
           toRemove = url;
           break;
         }

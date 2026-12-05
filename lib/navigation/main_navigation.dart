@@ -495,8 +495,6 @@ class _MainNavigationState extends State<MainNavigation> {
     if (!kIsWeb) HapticFeedback.selectionClick();
     if (index != 0) {
       VideoPreloadManager.instance.pauseAll();
-    } else {
-      VideoPreloadManager.instance.resumeCurrent();
     }
     setState(() => _currentIndex = index);
     currentMainTabNotifier.value = index;
