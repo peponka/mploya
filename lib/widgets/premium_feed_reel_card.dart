@@ -483,7 +483,6 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
             : author.isConfidential
                 ? tr('Confidencial')
                 : tr('Candidato');
-    final playing = _controller?.value.isPlaying ?? false;
     // El reel llega a Supabase sin abrir el video en el render aislado
     // (tests, capturas): ahí queda siempre en el fondo violeta de espera.
     final mostrarFondoIdle =
@@ -642,26 +641,9 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
           const Center(
             child: CupertinoActivityIndicator(radius: 18, color: Colors.white),
           )
-        else if (!playing && _isInitialized && !_hasError)
-          Center(
-            child: Container(
-              width: widget.webMode ? 108 : 88,
-              height: widget.webMode ? 108 : 88,
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.32),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.26),
-                  width: 2,
-                ),
-              ),
-              child: Icon(
-                CupertinoIcons.play_fill,
-                color: Colors.white,
-                size: widget.webMode ? 42 : 36,
-              ),
-            ),
-          ),
+        // 5/12/2026: sin el círculo de play encima del video. Se dibujaba con
+        // el estado del momento del build y, como la tarjeta no escucha al
+        // reproductor, quedaba visible aunque el video ya estuviera andando.
         // Velo inferior sólo en el tercio de abajo (se va con la info).
         Positioned(
           left: 0,
