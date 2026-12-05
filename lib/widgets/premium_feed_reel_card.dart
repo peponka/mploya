@@ -640,7 +640,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         else if (!_hasError && !_isInitialized)
           const Center(
             child: CupertinoActivityIndicator(radius: 18, color: Colors.white),
-          )
+          ),
         // 5/12/2026: sin el círculo de play encima del video. Se dibujaba con
         // el estado del momento del build y, como la tarjeta no escucha al
         // reproductor, quedaba visible aunque el video ya estuviera andando.
