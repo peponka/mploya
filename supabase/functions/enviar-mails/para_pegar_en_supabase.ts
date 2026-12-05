@@ -193,12 +193,6 @@ function contenido(d: DatosMail, idioma: Idioma): Contenido {
 
 // ── Armado ──────────────────────────────────────────────────────────────────
 
-const COLOR: Record<Rol, string> = {
-  candidato: '#FFD84D',
-  confidencial: '#C9B8FF',
-  empresa: '#9BE3BF',
-  headhunter: '#A8DBFF',
-};
 
 export function armarMail(d: DatosMail): MailArmado {
   const idioma = idiomaDePais(d.pais);
@@ -209,48 +203,65 @@ export function armarMail(d: DatosMail): MailArmado {
     'Recibís este mail porque tenés una cuenta en Mploya. Si no querés recibir más, respondé con la palabra BAJA.',
     'You\'re getting this email because you have a Mploya account. To stop receiving them, reply with the word STOP.',
     'Você recebe este e-mail porque tem uma conta no Mploya. Para não receber mais, responda com a palavra SAIR.');
-  const color = COLOR[d.rol];
+
+  const LOGO = 'https://app.mploya.ai/icons/Icon-192.png';
+  const AZUL = '#1F5ED9';
+  const TINTA = '#0B1220';
+  const FUENTE = "'Helvetica Neue',Helvetica,Arial,sans-serif";
 
   const puntosHtml = c.puntos
     .map(([emo, t]) => `
           <tr>
-            <td width="40" valign="top" style="padding:8px 0;font-size:20px;line-height:24px">${emo}</td>
-            <td valign="top" style="padding:8px 0;font-size:15px;line-height:22px;color:#14161A">${esc(t)}</td>
+            <td width="52" valign="middle" style="padding:7px 0">
+              <div style="width:40px;height:40px;border-radius:12px;background:#EAF1FD;text-align:center;line-height:40px;font-size:19px">${emo}</div>
+            </td>
+            <td valign="middle" style="padding:7px 0;font-family:${FUENTE};font-size:15px;line-height:22px;color:#2B3343">${esc(t)}</td>
           </tr>`)
     .join('');
 
+  // Diseño 5/12/2026: logo grande arriba, franja celeste de marca con el
+  // saludo, puntos con íconos en cuadraditos celestes y botón celeste.
   const html = `<!DOCTYPE html>
 <html lang="${idioma}">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta name="color-scheme" content="light"/>
+<meta name="supported-color-schemes" content="light"/>
 <title>${esc(c.asunto)}</title>
 </head>
-<body style="margin:0;padding:0;background:#F4F5F7">
+<body style="margin:0;padding:0;background:#EEF2F8">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(c.bajada.slice(0, 110))}</span>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F5F7">
-  <tr><td align="center" style="padding:28px 14px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
-      <tr><td style="padding:0 4px 16px;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF2F8">
+  <tr><td align="center" style="padding:36px 14px 40px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px">
+      <tr><td align="center" style="padding:0 0 22px">
         <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-          <td style="width:28px;height:28px;background:#1F5ED9;border-radius:8px;color:#FFFFFF;font-size:17px;font-weight:bold;text-align:center;line-height:28px"><img src="https://app.mploya.ai/icons/Icon-192.png" width="28" height="28" alt="m" style="display:block;border:0;border-radius:8px;width:28px;height:28px;color:#FFFFFF"></td>
-          <td style="padding-left:8px;font-size:17px;font-weight:bold;color:#14161A">Mploya</td>
+          <td valign="middle"><img src="${LOGO}" width="48" height="48" alt="Mploya" style="display:block;border:0;border-radius:12px;width:48px;height:48px;background:${AZUL};color:#FFFFFF;font-family:${FUENTE};font-size:12px"></td>
+          <td valign="middle" style="padding-left:12px;font-family:${FUENTE};font-size:28px;line-height:32px;font-weight:800;letter-spacing:-0.5px;color:${TINTA}">mploya</td>
         </tr></table>
       </td></tr>
-      <tr><td style="background:${color};border:2px solid #14161A;border-radius:22px;padding:26px 24px;font-family:Arial,Helvetica,sans-serif">
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:34px;color:#14161A">${esc(c.titulo)}</div>
-        <div style="padding-top:10px;font-size:16px;line-height:24px;color:#14161A">${esc(c.bajada)}</div>
-      </td></tr>
-      ${c.puntos.length ? `<tr><td style="padding:18px 24px 4px;font-family:Arial,Helvetica,sans-serif">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${puntosHtml}
+      <tr><td style="background:#FFFFFF;border-radius:24px;overflow:hidden;border:1px solid #E1E7F0">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+          <tr><td style="background:${AZUL};background-image:linear-gradient(135deg,#2A6AE6 0%,#1748B3 100%);border-radius:24px 24px 0 0;padding:38px 34px 34px">
+            <div style="font-family:Georgia,'Times New Roman',serif;font-size:36px;line-height:40px;color:#FFFFFF">${esc(c.titulo)}</div>
+            <div style="padding-top:14px;font-family:${FUENTE};font-size:16px;line-height:25px;color:#DCE7FB">${esc(c.bajada)}</div>
+          </td></tr>
+          ${c.puntos.length ? `<tr><td style="padding:26px 34px 6px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${puntosHtml}
+            </table>
+          </td></tr>` : ''}
+          <tr><td style="padding:22px 34px 8px">
+            <a href="${APP}" style="display:inline-block;background:${AZUL};color:#FFFFFF;text-decoration:none;font-family:${FUENTE};font-weight:700;font-size:16px;line-height:20px;padding:15px 32px;border-radius:999px">${esc(c.cta)}</a>
+          </td></tr>
+          ${c.posdata ? `<tr><td style="padding:18px 34px 0;font-family:${FUENTE};font-size:14px;line-height:21px;color:#5A6475">${esc(c.posdata)}</td></tr>` : ''}
+          <tr><td style="padding:30px 34px 0"><div style="border-top:1px solid #E7ECF3;font-size:0;line-height:0">&nbsp;</div></td></tr>
+          <tr><td style="padding:18px 34px 30px;font-family:${FUENTE};font-size:14px;line-height:21px;color:#5A6475">
+            ${esc(T('Un abrazo,', 'Cheers,', 'Um abraço,'))}<br/><strong style="color:${TINTA}">${esc(T('El equipo de Mploya', 'The Mploya team', 'A equipe Mploya'))}</strong>
+          </td></tr>
         </table>
-      </td></tr>` : ''}
-      <tr><td align="left" style="padding:18px 24px 6px;font-family:Arial,Helvetica,sans-serif">
-        <a href="${APP}" style="display:inline-block;background:#14161A;color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 28px;border-radius:999px">${esc(c.cta)}</a>
       </td></tr>
-      ${c.posdata ? `<tr><td style="padding:16px 24px 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;color:#4A4F57">${esc(c.posdata)}</td></tr>` : ''}
-      <tr><td style="padding:28px 24px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#8A8F98">
+      <tr><td align="center" style="padding:24px 28px 0;font-family:${FUENTE};font-size:12px;line-height:18px;color:#8A93A3">
         ${esc(pie)}<br/>Mploya · Asunción, Paraguay
       </td></tr>
     </table>
