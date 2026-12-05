@@ -18,6 +18,34 @@ const CUENTA = '56d434330dbd8ebf014c03bf579e6f7b';
 const BUCKET = 'mploya-videos';
 const PUBLICO = 'https://pub-73dda3b36e464aaab6f7f27fe72c5d58.r2.dev';
 
+// Credenciales de R2 (5/12/2026). Lo normal es Access Key ID (32) + Secret
+// Access Key (64). Si en los secretos quedó el "Token value" de Cloudflare,
+// también sirve: el Access Key ID es el id del token y el Secret Access Key
+// es el SHA-256 del token (así lo define Cloudflare).
+let credCache: { accessKeyId: string; secretAccessKey: string } | null = null;
+async function credencialesR2(): Promise<{ accessKeyId: string; secretAccessKey: string } | null> {
+  if (credCache) return credCache;
+  const id = (Deno.env.get('R2_ACCESS_KEY_ID') ?? '').trim();
+  const secreto = (Deno.env.get('R2_SECRET_ACCESS_KEY') ?? '').trim();
+  if (/^[0-9a-f]{32}$/.test(id) && /^[0-9a-f]{64}$/.test(secreto)) {
+    return (credCache = { accessKeyId: id, secretAccessKey: secreto });
+  }
+  const token = [id, secreto].find((v) => v && !/^[0-9a-f]{32}$/.test(v) && !/^[0-9a-f]{64}$/.test(v));
+  if (!token) return null;
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CUENTA}/tokens/verify`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const j = await r.json().catch(() => null);
+  const tokenId = j?.result?.id;
+  if (!tokenId) {
+    console.log(`r2: el token no se pudo verificar (HTTP ${r.status})`);
+    return null;
+  }
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return (credCache = { accessKeyId: tokenId, secretAccessKey: hex });
+}
+
 const CARPETAS = new Set(['pitches', 'nexus', 'avatars', 'stories', 'culture', 'interviews']);
 const TIPOS: Record<string, string> = {
   mp4: 'video/mp4',
@@ -44,9 +72,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'metodo' }, 405);
 
-  const keyId = Deno.env.get('R2_ACCESS_KEY_ID');
-  const secreto = Deno.env.get('R2_SECRET_ACCESS_KEY');
-  if (!keyId || !secreto) return json({ error: 'r2_no_configurado' }, 500);
+  const cred = await credencialesR2();
+  if (!cred) return json({ error: 'r2_no_configurado' }, 500);
 
   const auth = req.headers.get('Authorization') ?? '';
   const supabase = createClient(
@@ -80,7 +107,7 @@ Deno.serve(async (req) => {
     'Cache-Control': 'public, max-age=31536000, immutable',
   };
 
-  const aws = new AwsClient({ accessKeyId: keyId, secretAccessKey: secreto, service: 's3', region: 'auto' });
+  const aws = new AwsClient({ ...cred, service: 's3', region: 'auto' });
   const destino = new URL(`https://${CUENTA}.r2.cloudflarestorage.com/${BUCKET}/${clave}`);
   destino.searchParams.set('X-Amz-Expires', '900');
   const firmado = await aws.sign(new Request(destino, { method: 'PUT', headers }), {

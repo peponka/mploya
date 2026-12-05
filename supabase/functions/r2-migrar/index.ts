@@ -19,6 +19,34 @@ const BUCKET = 'mploya-videos';
 const ORIGEN = 'videos';
 const LIMITE_MS = 100_000;
 
+// Credenciales de R2 (5/12/2026). Lo normal es Access Key ID (32) + Secret
+// Access Key (64). Si en los secretos quedó el "Token value" de Cloudflare,
+// también sirve: el Access Key ID es el id del token y el Secret Access Key
+// es el SHA-256 del token (así lo define Cloudflare).
+let credCache: { accessKeyId: string; secretAccessKey: string } | null = null;
+async function credencialesR2(): Promise<{ accessKeyId: string; secretAccessKey: string } | null> {
+  if (credCache) return credCache;
+  const id = (Deno.env.get('R2_ACCESS_KEY_ID') ?? '').trim();
+  const secreto = (Deno.env.get('R2_SECRET_ACCESS_KEY') ?? '').trim();
+  if (/^[0-9a-f]{32}$/.test(id) && /^[0-9a-f]{64}$/.test(secreto)) {
+    return (credCache = { accessKeyId: id, secretAccessKey: secreto });
+  }
+  const token = [id, secreto].find((v) => v && !/^[0-9a-f]{32}$/.test(v) && !/^[0-9a-f]{64}$/.test(v));
+  if (!token) return null;
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CUENTA}/tokens/verify`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const j = await r.json().catch(() => null);
+  const tokenId = j?.result?.id;
+  if (!tokenId) {
+    console.log(`r2: el token no se pudo verificar (HTTP ${r.status})`);
+    return null;
+  }
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+  const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return (credCache = { accessKeyId: tokenId, secretAccessKey: hex });
+}
+
 async function listarTodo(supabase: ReturnType<typeof createClient>, carpeta = ''): Promise<string[]> {
   const rutas: string[] = [];
   let offset = 0;
@@ -43,11 +71,8 @@ async function listarTodo(supabase: ReturnType<typeof createClient>, carpeta = '
 
 Deno.serve(async (req) => {
   const inicio = Date.now();
-  const keyId = Deno.env.get('R2_ACCESS_KEY_ID');
-  const secreto = Deno.env.get('R2_SECRET_ACCESS_KEY');
-  if (!keyId || !secreto) return Response.json({ error: 'r2_no_configurado' }, { status: 500 });
-
   const llave = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+  if (!llave) return Response.json({ error: 'no_autorizado' }, { status: 401 });
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, llave, {
     auth: { persistSession: false },
   });
@@ -55,7 +80,9 @@ Deno.serve(async (req) => {
   const prueba = await supabase.auth.admin.listUsers({ page: 1, perPage: 1 });
   if (prueba.error) return Response.json({ error: 'no_autorizado' }, { status: 401 });
 
-  const aws = new AwsClient({ accessKeyId: keyId, secretAccessKey: secreto, service: 's3', region: 'auto' });
+  const cred = await credencialesR2();
+  if (!cred) return Response.json({ error: 'r2_no_configurado' }, { status: 500 });
+  const aws = new AwsClient({ ...cred, service: 's3', region: 'auto' });
   const base = `https://${CUENTA}.r2.cloudflarestorage.com/${BUCKET}/`;
 
   const rutas = await listarTodo(supabase);
