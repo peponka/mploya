@@ -72,6 +72,11 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'metodo' }, 405);
 
+  // Apagado desde el 5/12/2026: los videos se guardan en Supabase (plan Pro).
+  // La app, al ver este error, sube directo a Supabase. Para volver a usar
+  // Cloudflare, agregar el secreto R2_ACTIVO = 1.
+  if (Deno.env.get('R2_ACTIVO') !== '1') return json({ error: 'r2_apagado' }, 503);
+
   const cred = await credencialesR2();
   if (!cred) return json({ error: 'r2_no_configurado' }, 500);
 
