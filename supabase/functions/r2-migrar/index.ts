@@ -85,6 +85,17 @@ Deno.serve(async (req) => {
   const aws = new AwsClient({ ...cred, service: 's3', region: 'auto' });
   const base = `https://${CUENTA}.r2.cloudflarestorage.com/${BUCKET}/`;
 
+  // Prueba chica antes de bajar nada de Supabase: si la clave de R2 no sirve,
+  // se corta acá y no se gasta tráfico de Supabase en descargas inútiles.
+  const pruebaR2 = await aws.fetch(base + '_prueba.txt', {
+    method: 'PUT', body: 'ok', headers: { 'Content-Type': 'text/plain' },
+  });
+  if (!pruebaR2.ok) {
+    const detalle = `R2 rechazó la prueba (${pruebaR2.status}): ${(await pruebaR2.text()).slice(0, 300)}`;
+    console.log(detalle);
+    return Response.json({ error: 'r2_rechaza', detalle }, { status: 500 });
+  }
+
   const rutas = await listarTodo(supabase);
   let copiados = 0, yaEstaban = 0, errores = 0;
   const detalleErrores: string[] = [];
