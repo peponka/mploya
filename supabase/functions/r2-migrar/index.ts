@@ -28,6 +28,9 @@ async function credencialesR2(): Promise<{ accessKeyId: string; secretAccessKey:
   if (credCache) return credCache;
   const id = (Deno.env.get('R2_ACCESS_KEY_ID') ?? '').trim();
   const secreto = (Deno.env.get('R2_SECRET_ACCESS_KEY') ?? '').trim();
+  // Diagnóstico sin mostrar las claves: sólo largo y si son hexadecimales.
+  const forma = (v: string) => `${v.length} caracteres, ${/^[0-9a-f]+$/.test(v) ? 'hex' : 'no hex'}`;
+  console.log(`r2: R2_ACCESS_KEY_ID = ${forma(id)}; R2_SECRET_ACCESS_KEY = ${forma(secreto)}; distintas = ${id !== secreto}`);
   if (/^[0-9a-f]{32}$/.test(id) && /^[0-9a-f]{64}$/.test(secreto)) {
     return (credCache = { accessKeyId: id, secretAccessKey: secreto });
   }
