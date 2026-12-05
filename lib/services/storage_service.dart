@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint, ValueNotifier;
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -65,6 +66,35 @@ class StorageService {
     return (bytes, fmt);
   }
 
+  // ── Cloudflare R2 (5/12/2026) ─────────────────────────────────────────────
+
+  /// Sube los bytes a Cloudflare R2 con un permiso firmado que da la Edge
+  /// Function `r2-subir`. Desde R2 la salida de datos es gratis (en Supabase
+  /// el tráfico de videos pasaba el límite del plan). Devuelve la URL pública,
+  /// o null si algo falla: en ese caso cada método sube a Supabase como antes,
+  /// así nunca se pierde una subida.
+  Future<String?> _subirR2(String carpeta, Uint8List bytes, String ext, {String? extra}) async {
+    try {
+      final r = await _client.functions.invoke('r2-subir', body: {
+        'carpeta': carpeta,
+        'ext': ext,
+        if (extra != null) 'extra': extra,
+      });
+      final d = r.data;
+      if (d is! Map || d['url'] is! String || d['publicUrl'] is! String) return null;
+      final headers = (d['headers'] as Map? ?? const {})
+          .map((k, v) => MapEntry(k.toString(), v.toString()));
+      final put = await http
+          .put(Uri.parse(d['url'] as String), headers: headers, body: bytes)
+          .timeout(const Duration(minutes: 5));
+      if (put.statusCode >= 200 && put.statusCode < 300) return d['publicUrl'] as String;
+      debugPrint('R2: la subida respondió ${put.statusCode}: ${put.body}');
+    } catch (e) {
+      debugPrint('R2 no disponible, se sube a Supabase: $e');
+    }
+    return null;
+  }
+
   // ── Upload principal ───────────────────────────────────────────────────────
 
   /// Sube el Video-Pitch al bucket "videos" en la ruta `pitches/<userId>.mp4`.
@@ -80,6 +110,9 @@ class StorageService {
       final listo = await _prepararVideo(file);
       if (listo == null) return null;
       final (bytes, fmt) = listo;
+
+      final enR2 = await _subirR2('pitches', bytes, fmt.ext);
+      if (enR2 != null) return enR2;
 
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final storagePath = 'pitches/${userId}_$timestamp.${fmt.ext}';
@@ -121,6 +154,9 @@ class StorageService {
       final listo = await _prepararVideo(file);
       if (listo == null) return null;
       final (bytes, fmt) = listo;
+      final enR2 = await _subirR2('nexus', bytes, fmt.ext, extra: receiverId);
+      if (enR2 != null) return enR2;
+
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final storagePath = 'nexus/${senderId}_${receiverId}_$timestamp.${fmt.ext}';
 
@@ -154,6 +190,10 @@ class StorageService {
     _lastError = null;
     try {
       final bytes = await file.readAsBytes();
+      // En R2 cada foto tiene nombre nuevo, así nunca queda la vieja en caché.
+      final enR2 = await _subirR2('avatars', bytes, 'jpg');
+      if (enR2 != null) return enR2;
+
       final storagePath = 'avatars/$userId.jpg';
 
       await _client.storage.from('videos').uploadBinary(
@@ -188,6 +228,9 @@ class StorageService {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final ext = fmt.ext;
       final contentType = fmt.contentType;
+      final enR2 = await _subirR2('stories', bytes, ext);
+      if (enR2 != null) return enR2;
+
       final storagePath = 'stories/${userId}_$timestamp.$ext';
 
       await _client.storage.from('videos').uploadBinary(
@@ -226,6 +269,9 @@ class StorageService {
       final listo = await _prepararVideo(file);
       if (listo == null) return null;
       final (bytes, fmt) = listo;
+      final enR2 = await _subirR2('culture', bytes, fmt.ext, extra: slot);
+      if (enR2 != null) return enR2;
+
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final storagePath = 'culture/${userId}_${slot}_$timestamp.${fmt.ext}';
 
@@ -261,6 +307,10 @@ class StorageService {
       final listo = await _prepararVideo(file);
       if (listo == null) return null;
       final (bytes, fmt) = listo;
+      final enR2 = await _subirR2('interviews', bytes, fmt.ext,
+          extra: '${interviewId}_$questionId');
+      if (enR2 != null) return enR2;
+
       final storagePath = 'interviews/${interviewId}_$questionId.${fmt.ext}';
 
       await _client.storage.from('videos').uploadBinary(
