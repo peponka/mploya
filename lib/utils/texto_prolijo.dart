@@ -11,8 +11,8 @@ String prolijo(String? texto, {bool cadaPalabra = false}) {
   var t = (texto ?? '').trim();
   if (t.isEmpty) return t;
   t = t.replaceAll(RegExp(r'[ \t]+'), ' ');
-  t = t.replaceAll(RegExp(r' +([,.;:])'), r'$1');
-  t = t.replaceAllMapped(RegExp(r'([,;])(?=\S)'), (m) => '${m[1]} ');
+  t = t.replaceAllMapped(RegExp(r' +([,.;:])'), (m) => m[1]!);
+  t = t.replaceAllMapped(RegExp(r'([,;])(?=[^\s\d])'), (m) => '${m[1]} ');
   if (cadaPalabra) {
     t = t.split(' ').map(_palabraLugar).join(' ');
   } else {
