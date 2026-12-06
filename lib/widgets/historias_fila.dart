@@ -202,13 +202,15 @@ class _Burbuja extends StatelessWidget {
                   ),
                   clipBehavior: Clip.antiAlias,
                   alignment: Alignment.center,
+                  // IgnorePointer (6/12/2026): el avatar abre el perfil al
+                  // tocarlo y se comía el toque de la historia.
                   child: mas
                       ? Icon(
                           CupertinoIcons.add,
                           size: tamano * 0.38,
                           color: sobreVideo ? Colors.white : MpTokens.primary,
                         )
-                      : avatar,
+                      : IgnorePointer(child: avatar),
                 ),
               ),
               const SizedBox(height: 5),

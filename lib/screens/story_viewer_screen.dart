@@ -420,7 +420,8 @@ class _StoryViewerScreenState extends State<StoryViewerScreen> {
                 right: 12,
                 child: Row(
                   children: [
-                    NexAvatar(user: _storyUsers[_currentUserIndex].user, size: 38, showStoryRing: false),
+                    // Sin abrir el perfil propio al tocar la foto (6/12/2026).
+                    IgnorePointer(child: NexAvatar(user: _storyUsers[_currentUserIndex].user, size: 38, showStoryRing: false)),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
