@@ -484,6 +484,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                             ? AspectRatio(
                                 aspectRatio: 9 / 15,
                                 child: _VideoVerticalPerfil(
+                                  compacto: true,
                                   url: p.videoUrl!.trim(),
                                   nombre: p.name,
                                   headline: p.headline,
@@ -936,7 +937,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
         '🧰',
         const Color(0xFFFFE4DA),
         tr('Mis herramientas'),
-        tr('CV, referidos e impulsar perfil'),
+        tr('CV, referidos y destacar tu perfil'),
         b.onOpenTools,
       ),
       (
@@ -1369,7 +1370,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '🚀 ${tr('Destacate')}',
+              '⭐ ${tr('Destacate')}',
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
                 fontSize: 28,
@@ -1835,7 +1836,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
         '🧰',
         const Color(0xFFFFE4DA),
         tr('Mis herramientas'),
-        tr('CV, referidos e impulsar perfil'),
+        tr('CV, referidos y destacar tu perfil'),
         b.onOpenTools,
       ),
       (
@@ -1976,6 +1977,7 @@ class _VideoVerticalPerfil extends StatefulWidget {
     required this.headline,
     this.aviso,
     this.foto,
+    this.compacto = false,
   });
 
   final String url;
@@ -1986,6 +1988,10 @@ class _VideoVerticalPerfil extends StatefulWidget {
   /// Foto de perfil: se muestra de portada hasta que el video arranca,
   /// en vez de un cuadro negro (6/12/2026).
   final String? foto;
+
+  /// Tarjeta angosta (perfil en el celular, 6/12/2026): sin "Publicado" ni
+  /// "Hola, soy…", que ahí se encimaban y salían cortados.
+  final bool compacto;
 
   @override
   State<_VideoVerticalPerfil> createState() => _VideoVerticalPerfilState();
@@ -2138,6 +2144,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                 ),
               ),
             ),
+            if (!widget.compacto)
             Positioned(
               left: 16,
               top: 16,
@@ -2204,8 +2211,8 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
             if (_listo && !sonando)
               Center(
                 child: Container(
-                  width: 88,
-                  height: 88,
+                  width: widget.compacto ? 60 : 88,
+                  height: widget.compacto ? 60 : 88,
                   decoration: const BoxDecoration(
                     color: Color(0xFFFFFFFF),
                     shape: BoxShape.circle,
@@ -2213,8 +2220,8 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                       BoxShadow(color: MpTokens.primary, offset: Offset(0, 5)),
                     ],
                   ),
-                  child: const Icon(CupertinoIcons.play_fill,
-                      size: 38, color: _pInk),
+                  child: Icon(CupertinoIcons.play_fill,
+                      size: widget.compacto ? 26 : 38, color: _pInk),
                 ),
               ),
             if (widget.aviso != null)
@@ -2238,6 +2245,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                   ),
                 ),
               ),
+            if (!widget.compacto)
             Positioned(
               left: 22,
               right: 84,

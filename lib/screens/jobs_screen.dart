@@ -1,4 +1,5 @@
 import '../services/vistas_vacante.dart';
+import '../utils/texto_prolijo.dart';
 import 'candidato/cand_vacantes_hub_screen.dart' show abrirVacantesCandidato;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
@@ -970,10 +971,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 
     return CandVacanteVista(
       id: id,
-      puesto: job['title']?.toString().trim() ?? tr('Sin título'),
-      empresa: empresa.isEmpty ? 'Empresa' : empresa,
+      puesto: job['title'] == null ? tr('Sin título') : prolijo(job['title'].toString()),
+      empresa: empresa.isEmpty ? tr('Empresa') : prolijo(empresa, cadaPalabra: true),
       logoEmpresa: (logo != null && logo.isNotEmpty) ? logo : null,
-      ubicacion: job['location']?.toString().trim() ?? '',
+      ubicacion: prolijo(job['location']?.toString(), cadaPalabra: true),
       modalidad: _jobModality(job),
       salario:
           (job['salary_range']?.toString() ?? job['salary']?.toString() ?? '')

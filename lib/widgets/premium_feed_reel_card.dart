@@ -606,7 +606,8 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                     ? CupertinoIcons.heart_fill
                     : CupertinoIcons.heart,
                 label: tr('Match'),
-                value: '${_matchCount < 0 ? 0 : _matchCount}',
+                // Sin "0" arriba de "Match" (6/12/2026): un cero desanima.
+                value: _matchCount > 0 ? '$_matchCount' : null,
                 onTap: _toggleMatch,
                 activo: true,
               ),

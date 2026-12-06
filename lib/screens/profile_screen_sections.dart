@@ -625,14 +625,16 @@ class _SignalSummaryCard extends StatelessWidget {
           const SizedBox(height: 10),
           _SignalRow(
             label: tr('Portfolio'),
-            value: '${facts.portfolio.length} piezas',
+            value: facts.portfolio.length == 1
+                ? tr('1 pieza')
+                : tr('{1} piezas', {'1': facts.portfolio.length}),
             foreground: foreground,
             subtitle: sub,
           ),
           const SizedBox(height: 10),
           _SignalRow(
             label: tr('Habilidades visibles'),
-            value: '${facts.primarySkills.length}+ ',
+            value: '${facts.primarySkills.length}',
             foreground: foreground,
             subtitle: sub,
           ),

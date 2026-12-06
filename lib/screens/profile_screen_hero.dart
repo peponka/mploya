@@ -45,9 +45,11 @@ class _CandidateTimelineScreen extends StatelessWidget {
                   facts: facts,
                   ctaLabel: tr('Ver perfil público'),
                 );
+                // En el perfil propio muestra "Perfil listo" y no una
+                // "Afinidad estimada 0%" con uno mismo (6/12/2026).
                 final summary = _SignalSummaryCard(
                   facts: facts,
-                  ownMode: false,
+                  ownMode: isOwnProfile,
                 );
                 if (stacked) {
                   return Column(

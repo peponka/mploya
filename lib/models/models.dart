@@ -269,7 +269,7 @@ class NexUser {
       name: json['name']?.toString() ?? 'Usuario',
       headline: json['headline']?.toString() ?? '',
       company: json['company']?.toString(),
-      location: json['location']?.toString(),
+      location: _ubicacionLegible(json['location'], json['city']),
       avatarUrl: json['avatar_url']?.toString(),
       bannerUrl: json['banner_url']?.toString(),
       videoUrl: json['video_url']?.toString(),
@@ -471,4 +471,18 @@ class NexNotification {
     required this.timeAgo,
     this.isRead = false,
   });
+}
+
+/// Ubicación para mostrar (6/12/2026). La columna `location` puede venir
+/// como punto del mapa en formato interno de la base (texto hexadecimal tipo
+/// "0101000020E6…"), que se mostraba crudo en Trayectoria y Portfolio. En ese
+/// caso se usa la ciudad escrita por la persona.
+String? _ubicacionLegible(Object? location, Object? city) {
+  final loc = location?.toString().trim() ?? '';
+  final ciudad = city?.toString().trim() ?? '';
+  final esPuntoDelMapa = RegExp(r'^[0-9A-Fa-f]{16,}$').hasMatch(loc) ||
+      loc.startsWith('POINT(') ||
+      loc.startsWith('SRID=');
+  if (loc.isEmpty || esPuntoDelMapa) return ciudad.isEmpty ? null : ciudad;
+  return loc;
 }

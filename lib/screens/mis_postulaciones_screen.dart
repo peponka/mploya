@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/safe_profile_query_service.dart';
+import '../utils/texto_prolijo.dart';
 import '../widgets/candidato/cand_ui.dart';
 import '../widgets/candidato/cand_pagina.dart';
 import '../widgets/ds/mploya_ds.dart';
@@ -144,10 +145,10 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
       id: row['id'].toString(),
       estado: _Estado.fromStatus(row['status']?.toString()),
       creada: DateTime.tryParse(row['created_at']?.toString() ?? ''),
-      jobTitle: job?['title']?.toString() ?? tr('Vacante'),
-      location: job?['location']?.toString(),
+      jobTitle: job?['title'] == null ? tr('Vacante') : prolijo(job!['title'].toString()),
+      location: job?['location'] == null ? null : prolijo(job!['location'].toString(), cadaPalabra: true),
       isRemote: job?['is_remote'] == true,
-      companyName: empresa?['name']?.toString() ?? tr('Empresa'),
+      companyName: empresa?['name'] == null ? tr('Empresa') : prolijo(empresa!['name'].toString(), cadaPalabra: true),
       companyAvatarUrl: empresa?['avatar_url']?.toString(),
     );
   }

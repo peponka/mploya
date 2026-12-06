@@ -450,7 +450,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    '🚀 ${tr('Destacate')}',
+                    '⭐ ${tr('Destacate')}',
                     style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,

@@ -941,7 +941,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '🚀 ${tr('Destacate')}',
+                      '⭐ ${tr('Destacate')}',
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
                         fontSize: 22,
@@ -1207,7 +1207,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '🚀 ${tr('Destacate')}',
+                    '⭐ ${tr('Destacate')}',
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
                       fontSize: 26,
@@ -1223,7 +1223,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
               ),
             ),
             const SizedBox(width: 12),
-            cpPildora('${tr('Destacate')} →',
+            cpPildora('${tr('Ver')} →',
                 () => _ir(const BoostProfileScreen(isCompany: false)),
                 lleno: true),
           ],

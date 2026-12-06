@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import '../widgets/candidato/cand_pagina.dart';
+import '../utils/texto_prolijo.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/job_offer_service.dart';
@@ -99,10 +100,10 @@ class _OfertasRecibidasScreenState extends State<OfertasRecibidasScreen> {
     final empresa = job?['users'] as Map<String, dynamic>?;
     return _OfertaConContexto(
       oferta: JobOffer.fromRow(row),
-      jobTitle: job?['title']?.toString() ?? tr('Vacante'),
-      location: job?['location']?.toString(),
+      jobTitle: job?['title'] == null ? tr('Vacante') : prolijo(job!['title'].toString()),
+      location: job?['location'] == null ? null : prolijo(job!['location'].toString(), cadaPalabra: true),
       isRemote: job?['is_remote'] == true,
-      companyName: empresa?['name']?.toString() ?? tr('Empresa'),
+      companyName: empresa?['name'] == null ? tr('Empresa') : prolijo(empresa!['name'].toString(), cadaPalabra: true),
       companyAvatarUrl: empresa?['avatar_url']?.toString(),
     );
   }

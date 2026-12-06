@@ -384,7 +384,7 @@ const Map<String, String> translationsPt = {
   'CFO estratégico con track record comprobado liderando áreas de finanzas en {1}. Experto en planificación financiera y fiscal, optimización de flujos de caja y {2}.': 'CFO estratégico com histórico comprovado liderando áreas de finanças na {1}. Especialista em planejamento financeiro e fiscal, otimização de fluxo de caixa e {2}.',
   'CV con IA': 'Currículo com IA',
   'CV copiado ✓': 'Currículo copiado ✓',
-  'CV, referidos e impulsar perfil': 'CV, indicações e impulsionar perfil',
+  'CV, referidos y destacar tu perfil': 'CV, indicações e impulsionar perfil',
   'CV, referidos, impulsar perfil': 'Currículo, indicações, impulsionar perfil',
   'Cada amigo que se registre te da un boost de visibilidad': 'Cada amigo que se cadastrar dá a você um boost de visibilidade',
   'Cada desbloqueo usa 1 crédito': 'Cada desbloqueio usa 1 crédito',

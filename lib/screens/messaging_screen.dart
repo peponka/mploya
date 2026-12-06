@@ -1963,6 +1963,30 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
 
   // ── Iniciar videollamada Jitsi (estilo Google Meet) ──
   Widget _headerAction({required IconData icon, required String label, required VoidCallback onTap}) {
+    // Celular (6/12/2026): sólo el ícono, en un círculo de 36. Con los tres
+    // textos ("Video", "Ver perfil", "Más") el nombre quedaba en "jilo ● b…".
+    if (MediaQuery.sizeOf(context).width < 600) {
+      return Semantics(
+        button: true,
+        label: label,
+        child: CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: Size.zero,
+          onPressed: onTap,
+          child: Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: context.cardColor,
+              shape: BoxShape.circle,
+              boxShadow: const [BoxShadow(color: Color(0x0C000000), blurRadius: 8, offset: Offset(0, 2))],
+            ),
+            child: Icon(icon, size: 17, color: MpTokens.primary),
+          ),
+        ),
+      );
+    }
     return CupertinoButton(
       padding: EdgeInsets.zero,
       minimumSize: Size.zero,
@@ -2239,7 +2263,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                       Flexible(
                         child: Text(
                           otherUser.headline.isNotEmpty
-                              ? otherUser.headline
+                              ? prolijo(otherUser.headline)
                               : tr('Conexión activa'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

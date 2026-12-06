@@ -564,8 +564,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
             .trim();
     return CandVacanteVista(
       id: job['id']?.toString() ?? '',
-      puesto: job['title']?.toString().trim() ?? tr('Vacante'),
-      empresa: empresa.isEmpty ? 'Empresa' : empresa,
+      puesto: job['title'] == null ? tr('Vacante') : prolijo(job['title'].toString()),
+      empresa: empresa.isEmpty ? tr('Empresa') : prolijo(empresa, cadaPalabra: true),
       logoEmpresa: (job['users'] as Map?)?['avatar_url']?.toString(),
       modalidad: switch (job['modality']?.toString()) {
         'remote' => 'Remoto',
