@@ -160,7 +160,7 @@ class _Burbuja extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: tamano + 6,
+          width: tamano + 18,
           child: Column(
             children: [
               Container(
