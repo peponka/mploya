@@ -26,7 +26,17 @@ Future<Map<String, dynamic>?> loadMyProfile({SupabaseClient? client}) async {
   final hasSession = db.auth.currentUser != null;
   if (!hasSession) return null;
 
-  final response = await db.rpc('get_my_profile');
+  dynamic response;
+  try {
+    response = await db.rpc('get_my_profile');
+  } on PostgrestException catch (e) {
+    // Sesión vencida (6/12/2026): con la pestaña abierta mucho tiempo el
+    // token caducaba y el perfil mostraba "JWT expired". Se renueva la sesión
+    // y se intenta una vez más.
+    if (!sesionVencida(e)) rethrow;
+    await db.auth.refreshSession();
+    response = await db.rpc('get_my_profile');
+  }
   final fila = decodeMyProfileRpcResult(hasSession: true, response: response);
   if (fila != null) {
     _ultimoPerfil = fila;
@@ -297,4 +307,12 @@ Future<void> updateMyConfidentialProfile({
     updateCompany: updateCompany,
     client: client,
   );
+}
+
+/// True si el error de la base es por sesión vencida (token caducado).
+bool sesionVencida(Object e) {
+  if (e is PostgrestException) {
+    return e.code == 'PGRST303' || e.message.toLowerCase().contains('jwt expired');
+  }
+  return e.toString().toLowerCase().contains('jwt expired');
 }

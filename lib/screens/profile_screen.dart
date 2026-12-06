@@ -607,7 +607,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (snapshot.hasError) {
           return _ProfileErrorScaffold(
             title: tr('No pudimos cargar tu perfil'),
-            message: snapshot.error.toString(),
+            // Mensaje claro en vez del error técnico (6/12/2026).
+            message: sesionVencida(snapshot.error!)
+                ? tr('Tu sesión venció. Tocá Reintentar o volvé a iniciar sesión.')
+                : tr('Revisá tu conexión y tocá Reintentar.'),
             onRetry: _reloadOwnProfile,
           );
         }

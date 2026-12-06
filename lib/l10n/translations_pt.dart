@@ -4038,4 +4038,6 @@ const Map<String, String> translationsPt = {
   'Sumá contactos': 'Adicione contatos',
   'Publicar una historia': 'Publicar uma história',
   'Historias': 'Histórias',
+  'Tu sesión venció. Tocá Reintentar o volvé a iniciar sesión.': 'Sua sessão expirou. Toque em Tentar de novo ou entre novamente.',
+  'Revisá tu conexión y tocá Reintentar.': 'Verifique sua conexão e toque em Tentar de novo.',
 };
