@@ -33,8 +33,13 @@ class StoryService {
       final me = await loadMyProfile(client: _db);
       final myType = me?['account_type']?.toString() ?? 'candidato';
 
-      // Tipo opuesto
-      final targetType = (myType == 'empresa' || myType == 'headhunter') ? 'candidato' : 'empresa';
+      // Tipo opuesto: empresas y headhunters ven candidatos; candidatos ven
+      // empresas y headhunters (6/12/2026: antes el candidato sólo veía
+      // empresas).
+      final ladoEmpresa = myType == 'empresa' || myType == 'headhunter';
+      bool esDelOtroLado(String? tipo) => ladoEmpresa
+          ? tipo == 'candidato'
+          : (tipo == 'empresa' || tipo == 'headhunter');
 
       // Historias activas del tipo opuesto, con datos del usuario
       final rows = await _db
@@ -87,7 +92,9 @@ class StoryService {
       // Luego historias del tipo opuesto
       for (final row in rows) {
         final userData = profiles[row['user_id']?.toString()];
-        if (userData == null || userData['account_type']?.toString() != targetType) {
+        if (userData == null ||
+            userData['id']?.toString() == uid ||
+            !esDelOtroLado(userData['account_type']?.toString())) {
           continue;
         }
         final userId = userData['id'].toString();

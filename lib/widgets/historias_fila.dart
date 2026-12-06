@@ -1,0 +1,235 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+import '../l10n/tr.dart';
+import '../screens/create_story_screen.dart';
+import '../screens/story_viewer_screen.dart';
+import '../services/story_service.dart';
+import '../theme/mploya_tokens.dart';
+import '../utils/texto_prolijo.dart';
+import 'nex_avatar.dart';
+
+/// Fila de historias (6/12/2026).
+///
+/// Las historias se podían publicar desde "Crear", pero no se veían en ningún
+/// lado. Esta fila las muestra con la regla de siempre: los candidatos ven las
+/// de empresas y headhunters; las empresas y headhunters, las de candidatos.
+///
+/// - El primer círculo es el tuyo: con "+" para publicar, o con anillo si ya
+///   tenés una activa (al tocarlo la ves).
+/// - Después, una burbuja por cada persona o empresa con historias de las
+///   últimas 24 h. Al tocarla se abre el visor en esa persona.
+///
+/// [sobreVideo] es para ponerla encima del video del feed (texto blanco).
+/// Con [ocultarSiVacia], si nadie tiene historias (ni vos) no ocupa lugar.
+class HistoriasFila extends StatefulWidget {
+  const HistoriasFila({
+    super.key,
+    this.sobreVideo = false,
+    this.ocultarSiVacia = false,
+    this.tamano = 58,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final bool sobreVideo;
+  final bool ocultarSiVacia;
+  final double tamano;
+  final EdgeInsets padding;
+
+  @override
+  State<HistoriasFila> createState() => _HistoriasFilaState();
+}
+
+class _HistoriasFilaState extends State<HistoriasFila> {
+  List<StoryUser> _grupos = const [];
+  bool _cargada = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargar();
+  }
+
+  Future<void> _cargar() async {
+    final grupos = await StoryService.instance.getStoryUsers();
+    if (!mounted) return;
+    setState(() {
+      _grupos = grupos;
+      _cargada = true;
+    });
+  }
+
+  Future<void> _abrirVisor(int indice) async {
+    await Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => StoryViewerScreen(initialIndex: indice),
+      ),
+    );
+    _cargar();
+  }
+
+  Future<void> _crear() async {
+    await Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => const CreateStoryScreen(),
+      ),
+    );
+    _cargar();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mia = _grupos.where((g) => g.isMe).toList();
+    final otros = _grupos.where((g) => !g.isMe).toList();
+    if (widget.ocultarSiVacia && (!_cargada || otros.isEmpty)) {
+      return const SizedBox.shrink();
+    }
+
+    final burbujas = <Widget>[
+      _Burbuja(
+        etiqueta: tr('Tu historia'),
+        tamano: widget.tamano,
+        sobreVideo: widget.sobreVideo,
+        conAnillo: mia.isNotEmpty,
+        mas: mia.isEmpty,
+        avatar: mia.isNotEmpty
+            ? NexAvatar(user: mia.first.user, size: widget.tamano - 8)
+            : null,
+        onTap: mia.isNotEmpty ? () => _abrirVisor(0) : _crear,
+      ),
+      for (var i = 0; i < otros.length; i++)
+        _Burbuja(
+          etiqueta: _primerNombre(otros[i].user.name),
+          tamano: widget.tamano,
+          sobreVideo: widget.sobreVideo,
+          conAnillo: true,
+          avatar: NexAvatar(user: otros[i].user, size: widget.tamano - 8),
+          // El visor recibe la misma lista que esta fila (primero la tuya).
+          onTap: () => _abrirVisor(mia.length + i),
+        ),
+    ];
+
+    return SizedBox(
+      height: widget.tamano + 26,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: widget.padding,
+        itemCount: burbujas.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (_, i) => burbujas[i],
+      ),
+    );
+  }
+
+  static String _primerNombre(String nombre) {
+    final limpio = prolijo(nombre, cadaPalabra: true);
+    if (limpio.length <= 10) return limpio;
+    final primero = limpio.split(' ').first;
+    return primero.length <= 10 ? primero : '${primero.substring(0, 9)}…';
+  }
+}
+
+class _Burbuja extends StatelessWidget {
+  const _Burbuja({
+    required this.etiqueta,
+    required this.tamano,
+    required this.sobreVideo,
+    required this.conAnillo,
+    required this.onTap,
+    this.avatar,
+    this.mas = false,
+  });
+
+  final String etiqueta;
+  final double tamano;
+  final bool sobreVideo;
+  final bool conAnillo;
+  final bool mas;
+  final Widget? avatar;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorTexto = sobreVideo ? Colors.white : MpTokens.lightText;
+    return Semantics(
+      button: true,
+      label: mas ? tr('Publicar una historia') : etiqueta,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: tamano + 6,
+          child: Column(
+            children: [
+              Container(
+                width: tamano,
+                height: tamano,
+                padding: const EdgeInsets.all(2.5),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: conAnillo
+                      ? const LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFFFFC93C), MpTokens.primary],
+                        )
+                      : null,
+                  border: conAnillo
+                      ? null
+                      : Border.all(
+                          color: sobreVideo
+                              ? const Color(0x99FFFFFF)
+                              : const Color(0xFFD5DAE3),
+                          width: 1.5,
+                        ),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: sobreVideo
+                        ? const Color(0x33000000)
+                        : const Color(0xFFF2F4F8),
+                    border: conAnillo
+                        ? Border.all(
+                            color: sobreVideo
+                                ? const Color(0xFF0B1220)
+                                : Colors.white,
+                            width: 2,
+                          )
+                        : null,
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  alignment: Alignment.center,
+                  child: mas
+                      ? Icon(
+                          CupertinoIcons.add,
+                          size: tamano * 0.38,
+                          color: sobreVideo ? Colors.white : MpTokens.primary,
+                        )
+                      : avatar,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                etiqueta,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: colorTexto,
+                  shadows: sobreVideo
+                      ? const [Shadow(color: Color(0x99000000), blurRadius: 6)]
+                      : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

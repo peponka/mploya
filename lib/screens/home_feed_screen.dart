@@ -51,6 +51,7 @@ import 'headhunter/headhunter_publish_job_screen.dart';
 import 'headhunter/headhunter_talent_pool_screen.dart';
 import 'empresa/empresa_confidenciales_screen.dart';
 import '../utils/texto_prolijo.dart';
+import '../widgets/historias_fila.dart';
 
 /// Datos ya resueltos para el render aislado. Mismo patrón que
 /// `JobsPreviewData`: si llega, la pantalla NO consulta Supabase ni abre video.
@@ -881,6 +882,19 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                           _botonMapa(claro: true),
                                         ],
                                       ),
+                                    ],
+                                    if (widget.previewData == null) ...[
+                                      const SizedBox(height: 22),
+                                      Text(
+                                        tr('Historias'),
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: _ink,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      const HistoriasFila(tamano: 50),
                                     ],
                                     const SizedBox(height: 20),
                                     _columnaYo(perfil),
@@ -2254,71 +2268,89 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                 ],
               ),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                // 3/12/2026: "📍 Ciudad ▾" también en el celular (antes solo
-                // estaba en la compu): primero lo cercano, como Tinder.
-                if (widget.previewData == null) ...[
-                  const SizedBox(width: 16),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 128),
-                    child: _chipLugar(claro: false, chico: true),
-                  ),
-                  const SizedBox(width: 6),
-                  _botonMapa(claro: false, chico: true),
-                ],
-                // 4/12/2026 (Pedro): arriba solo ciudad, mapa, Boost y avisos.
-                // Las píldoras de filtro se cortaban y tapaban el mapa.
-                const Spacer(),
-                const SizedBox(width: 8),
-                // Boost es para quien busca trabajo. 2/12/2026: la
-                // comparación ahora ignora mayúsculas (al headhunter le
-                // aparecía Boost y le faltaba el botón de su cuenta).
-                if (!const ['empresa', 'headhunter']
-                    .contains((_viewerAccountType ?? '').toLowerCase())) ...[
-                  GestureDetector(
-                    onTap: () => Navigator.of(context).push(
-                      CupertinoPageRoute(
-                        builder: (_) =>
-                            const BoostProfileScreen(isCompany: false),
-                      ),
+                Row(
+                children: [
+                  // 3/12/2026: "📍 Ciudad ▾" también en el celular (antes solo
+                  // estaba en la compu): primero lo cercano, como Tinder.
+                  if (widget.previewData == null) ...[
+                    const SizedBox(width: 16),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 128),
+                      child: _chipLugar(claro: false, chico: true),
                     ),
-                    child: Container(
-                      height: 34,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFC93C),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                            color: const Color(0xFF0B1220), width: 1.5),
+                    const SizedBox(width: 6),
+                    _botonMapa(claro: false, chico: true),
+                  ],
+                  // 4/12/2026 (Pedro): arriba solo ciudad, mapa, Boost y avisos.
+                  // Las píldoras de filtro se cortaban y tapaban el mapa.
+                  const Spacer(),
+                  const SizedBox(width: 8),
+                  // Boost es para quien busca trabajo. 2/12/2026: la
+                  // comparación ahora ignora mayúsculas (al headhunter le
+                  // aparecía Boost y le faltaba el botón de su cuenta).
+                  if (!const ['empresa', 'headhunter']
+                      .contains((_viewerAccountType ?? '').toLowerCase())) ...[
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).push(
+                        CupertinoPageRoute(
+                          builder: (_) =>
+                              const BoostProfileScreen(isCompany: false),
+                        ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(CupertinoIcons.star_fill,
-                              size: 13, color: Color(0xFF0B1220)),
-                          const SizedBox(width: 5),
-                          Text(
-                            tr('Destacate'),
-                            style: const TextStyle(
-                              color: Color(0xFF0B1220),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
+                      child: Container(
+                        height: 34,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFC93C),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                              color: const Color(0xFF0B1220), width: 1.5),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(CupertinoIcons.star_fill,
+                                size: 13, color: Color(0xFF0B1220)),
+                            const SizedBox(width: 5),
+                            Text(
+                              tr('Destacate'),
+                              style: const TextStyle(
+                                color: Color(0xFF0B1220),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
+                  ],
+                  _campana(claro: false),
+                  if ((_viewerAccountType ?? '').toLowerCase() == 'headhunter' &&
+                      widget.previewData == null) ...[
+                    const SizedBox(width: 8),
+                    const BotonCuentaHeadhunter(tam: 40, claro: true),
+                  ],
+                ],
+              ),
+                // Historias (6/12/2026): candidatos ven las de empresas y
+                // headhunters, y al revés. Si nadie tiene, no ocupa lugar.
+                if (widget.previewData == null)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: HistoriasFila(
+                      sobreVideo: true,
+                      ocultarSiVacia: true,
+                      tamano: 52,
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                ],
-                _campana(claro: false),
-                if ((_viewerAccountType ?? '').toLowerCase() == 'headhunter' &&
-                    widget.previewData == null) ...[
-                  const SizedBox(width: 8),
-                  const BotonCuentaHeadhunter(tam: 40, claro: true),
-                ],
               ],
             ),
           ),

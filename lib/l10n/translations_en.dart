@@ -4036,4 +4036,6 @@ const Map<String, String> translationsEn = {
   'Escribile a una empresa y sumá tu primera conexión': 'Message a company to make your first connection',
   'Compartí tu perfil': 'Share your profile',
   'Sumá contactos': 'Add connections',
+  'Publicar una historia': 'Post a story',
+  'Historias': 'Stories',
 };

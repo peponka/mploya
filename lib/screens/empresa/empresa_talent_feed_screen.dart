@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import 'empresa_proceso_screen.dart' show empresaProcesoPestanaNotifier;
 import '../../widgets/ds/adaptive_sheet.dart';
+import '../../widgets/historias_fila.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -630,6 +631,31 @@ class _EmpresaTalentFeedScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Historias de candidatos (6/12/2026).
+          Container(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              color: MpTokens.lightCard,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: MpTokens.lightBorder),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  tr('Historias'),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: MpTokens.ink,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const HistoriasFila(tamano: 48),
+              ],
+            ),
+          ),
           KeyedSubtree(
             key: cmEmpresaFeedMatchKey,
             child: Container(
@@ -1108,6 +1134,17 @@ class _EmpresaTalentFeedScreenState
                   ],
                 ),
               ],
+              // Historias de candidatos (6/12/2026), sólo en el celular: en
+              // la compu van en la columna izquierda. Si no hay, no ocupa lugar.
+              if (!mpIsWide(context))
+                const Padding(
+                  padding: EdgeInsets.only(top: MpTokens.space12),
+                  child: HistoriasFila(
+                    sobreVideo: true,
+                    ocultarSiVacia: true,
+                    tamano: 52,
+                  ),
+                ),
             ],
           ),
         ),
