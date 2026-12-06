@@ -1987,17 +1987,18 @@ class _TopNavBoost extends StatelessWidget {
             height: 40,
             padding: const EdgeInsets.symmetric(horizontal: 16),
             alignment: Alignment.center,
+            // Secundario (6/12/2026): blanco con borde suave, para que
+            // "Crear" sea el único botón que llama la atención arriba.
             decoration: BoxDecoration(
-              color: const Color(0xFFFFC93C),
+              color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: ink, width: 1.5),
-              boxShadow: const [BoxShadow(color: ink, offset: Offset(0, 3))],
+              border: Border.all(color: const Color(0xFFE2E5EA)),
             ),
             child: const Text(
               '🚀 Boost',
               style: TextStyle(
                 fontSize: 14,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: ink,
               ),
             ),

@@ -4034,4 +4034,9 @@ const Map<String, String> translationsPt = {
   '📲 Probá Mploya — la app donde candidatos y empresas se conectan con videos de 60 segundos. 100% gratis.\n\n{1}': '📲 Experimente o Mploya — o app onde candidatos e empresas se conectam com vídeos de 60 segundos. 100% grátis.\n\n{1}',
   '📹 Videollamada entrante': '📹 Videochamada recebida',
   '🔄 Híbrido': '🔄 Híbrido',
+  // batch94 (6/12/2026)
+  'Compartí tu perfil para recibir tus primeras visitas': 'Compartilhe seu perfil para receber as primeiras visitas',
+  'Escribile a una empresa y sumá tu primera conexión': 'Escreva para uma empresa e faça sua primeira conexão',
+  'Compartí tu perfil': 'Compartilhe seu perfil',
+  'Sumá contactos': 'Adicione contatos',
 };

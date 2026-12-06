@@ -73,6 +73,14 @@ class FeedService {
       return _cachedUsers!;
     }
 
+    // Las conexiones (para ordenar) se piden a la vez que el feed, no
+    // después (6/12/2026): eran dos esperas seguidas antes de mostrar nada.
+    final conexiones = offset == 0
+        ? SocialAlgorithmService.instance
+            .preloadConnections()
+            .catchError((Object _) {})
+        : null;
+
     try {
       List<dynamic> rows;
 
@@ -166,8 +174,8 @@ class FeedService {
       // Apply advanced social algorithm for the first page,
       // fallback to basic sort for subsequent pages.
       if (offset == 0) {
-        // Pre-load social graph for social scoring
-        await SocialAlgorithmService.instance.preloadConnections();
+        // Pre-load social graph for social scoring (pedido arriba, en paralelo)
+        await conexiones;
         result = SocialAlgorithmService.instance.rankFeed(
           result,
           myTags: myTags,

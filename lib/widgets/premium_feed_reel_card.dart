@@ -23,6 +23,7 @@ import '../services/video_preload_manager.dart';
 import 'reel_card_video.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
+import '../utils/texto_prolijo.dart';
 
 class PremiumFeedReelCard extends ConsumerStatefulWidget {
   final Post post;
@@ -445,15 +446,15 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         : (widget.post.matchPercentage > 0
               ? widget.post.matchPercentage.round()
               : null);
-    final location = (author.location ?? '').trim();
+    final location = prolijo(author.location, cadaPalabra: true);
     final salary = (author.salaryExpectation ?? '').trim();
-    final title = author.headline.isNotEmpty
+    final title = prolijo(author.headline.isNotEmpty
         ? author.headline
-        : (author.isCompanyAct ? tr('Oportunidad destacada') : author.name);
+        : (author.isCompanyAct ? tr('Oportunidad destacada') : author.name));
     // La línea chica siempre es el nombre de quien publica (29/11/2026):
     // antes el headhunter mostraba su titular dos veces y su nombre no
     // aparecía, así no se entendía quién era.
-    final subtitle = author.name;
+    final subtitle = prolijo(author.name, cadaPalabra: true);
     // El CTA describe el destino, no el rol del espectador: un candidato
     // puede ver empresas y headhunters en el mismo feed.
     final detailActionLabel = isCompany ? 'Ver vacante' : tr('Ver perfil');
@@ -760,11 +761,13 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                 title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
+                // Sin la letra de revista (6/12/2026): el puesto lo escribe
+                // cada usuario y en serif quedaba raro; la serif queda para
+                // los títulos de la app.
                 style: TextStyle(
-                  fontFamily: MpTokens.serif,
-                  fontSize: widget.webMode ? 30 : 30,
-                  fontWeight: FontWeight.w400,
-                  letterSpacing: -0.5,
+                  fontSize: widget.webMode ? 28 : 26,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.6,
                   color: Colors.white,
                   height: 1.05,
                   shadows: _textShadow,

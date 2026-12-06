@@ -50,6 +50,7 @@ import 'headhunter/headhunter_busquedas_screen.dart';
 import 'headhunter/headhunter_publish_job_screen.dart';
 import 'headhunter/headhunter_talent_pool_screen.dart';
 import 'empresa/empresa_confidenciales_screen.dart';
+import '../utils/texto_prolijo.dart';
 
 /// Datos ya resueltos para el render aislado. Mismo patrón que
 /// `JobsPreviewData`: si llega, la pantalla NO consulta Supabase ni abre video.
@@ -716,20 +717,79 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
         // quedaba cortado abajo. La rueda sobre el video cambia de video;
         // en el resto de la pantalla mueve la página.
         child: LayoutBuilder(builder: (context, vista) {
-        final altoVideo =
-            (vista.maxHeight - 200).clamp(520.0, 720.0).toDouble();
-        final anchoVideo = (altoVideo * 9 / 16).clamp(300.0, 400.0).toDouble();
+        // Video lo más grande posible (6/12/2026, Pedro): con la columna
+        // izquierda, el título y los filtros pasan ahí y el video ocupa todo
+        // el alto de la pantalla. El ancho sale del alto (9:16) y se recorta
+        // sólo si no entra la ficha de la derecha (mínimo 340).
         final conLateral = vista.maxWidth >= 1150;
+        final anchoPagina = vista.maxWidth.clamp(0.0, 1440.0).toDouble() - 64;
+        final double altoVideo;
+        final double anchoVideo;
+        if (conLateral) {
+          final anchoMax = anchoPagina - 276 - 104 - 340;
+          var alto = (vista.maxHeight - 40).clamp(560.0, 1200.0).toDouble();
+          if (alto * 9 / 16 > anchoMax) alto = anchoMax * 16 / 9;
+          altoVideo = alto;
+          anchoVideo = alto * 9 / 16;
+        } else {
+          final anchoMax = anchoPagina - 104 - 320;
+          var alto = (vista.maxHeight - 170).clamp(520.0, 1000.0).toDouble();
+          if (alto * 9 / 16 > anchoMax) alto = (anchoMax * 16 / 9).clamp(480.0, 1000.0).toDouble();
+          altoVideo = alto;
+          anchoVideo = alto * 9 / 16;
+        }
+        final filtros = <Widget>[
+                      if (visibleEntries.length > 1) ...[
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.start,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final e in visibleEntries) ...[
+                                // Dos grupos (29/11/2026): tipo de cuenta y,
+                                // separado por una raya, el área.
+                                if (_esPrimeraArea(e.key, visibleEntries))
+                                  Container(
+                                    width: 1.5,
+                                    height: 30,
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 6),
+                                    color: MpTokens.lightBorderStrong,
+                                  ),
+                                _pildoraCategoria(
+                                  e.value,
+                                  activa: _selectedCategory == e.key,
+                                  onTap: () {
+                                    setState(() {
+                                      _selectedCategory = e.key;
+                                      _currentPage = 0;
+                                    });
+                                    if (_pageController.hasClients) {
+                                      _pageController.jumpToPage(0);
+                                    }
+                                  },
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+        ];
         return SingleChildScrollView(
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1304),
+            constraints: const BoxConstraints(maxWidth: 1440),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(32, 26, 32, 32),
+              padding: const EdgeInsets.fromLTRB(32, 20, 32, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (!conLateral) ...[
                   // Filtros debajo del título, en una sola fila (29/11/2026):
                   // a la derecha se apilaban en tres renglones.
                   Column(
@@ -775,55 +835,57 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                       ],
                         ],
                       ),
-                      if (visibleEntries.length > 1) ...[
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: double.infinity,
-                          child: Wrap(
-                            alignment: WrapAlignment.start,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final e in visibleEntries) ...[
-                                // Dos grupos (29/11/2026): tipo de cuenta y,
-                                // separado por una raya, el área.
-                                if (_esPrimeraArea(e.key, visibleEntries))
-                                  Container(
-                                    width: 1.5,
-                                    height: 30,
-                                    margin: const EdgeInsets.symmetric(
-                                        horizontal: 6),
-                                    color: MpTokens.lightBorderStrong,
-                                  ),
-                                _pildoraCategoria(
-                                  e.value,
-                                  activa: _selectedCategory == e.key,
-                                  onTap: () {
-                                    setState(() {
-                                      _selectedCategory = e.key;
-                                      _currentPage = 0;
-                                    });
-                                    if (_pageController.hasClients) {
-                                      _pageController.jumpToPage(0);
-                                    }
-                                  },
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
+                      ...filtros,
                     ],
                   ),
                   const SizedBox(height: 20),
+                  ],
                   Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (conLateral) ...[
                               SizedBox(
                                 width: 256,
-                                child: _columnaYo(perfil),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      tr('Para vos'),
+                                      style: const TextStyle(
+                                        fontFamily: MpTokens.serif,
+                                        fontSize: 36,
+                                        height: 1,
+                                        letterSpacing: -0.7,
+                                        color: _ink,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      tr(rows.length == 1
+                                          ? '1 video elegido para tu perfil.'
+                                          : '{1} videos de empresas, headhunters y talento, elegidos para tu perfil.',
+                                          {'1': rows.length}),
+                                      style: const TextStyle(
+                                        fontSize: 13.5,
+                                        height: 1.35,
+                                        color: MpTokens.lightTextSecondary,
+                                      ),
+                                    ),
+                                    ...filtros,
+                                    if (widget.previewData == null) ...[
+                                      const SizedBox(height: 14),
+                                      Row(
+                                        children: [
+                                          Flexible(child: _chipLugar(claro: true)),
+                                          const SizedBox(width: 8),
+                                          _botonMapa(claro: true),
+                                        ],
+                                      ),
+                                    ],
+                                    const SizedBox(height: 20),
+                                    _columnaYo(perfil),
+                                  ],
+                                ),
                               ),
                               const SizedBox(width: 20),
                             ],
@@ -2619,7 +2681,7 @@ class _FichaInicioState extends State<_FichaInicio> {
 
   @override
   Widget build(BuildContext context) {
-    final nombre = a.name.trim();
+    final nombre = prolijo(a.name, cadaPalabra: true);
     final iniciales = nombre.isEmpty
         ? '?'
         : nombre
@@ -2629,8 +2691,8 @@ class _FichaInicioState extends State<_FichaInicio> {
             .map((p) => p[0].toUpperCase())
             .join();
     final trabajo = a.experience.isNotEmpty ? a.experience.first : null;
-    final lugar = (a.location ?? '').trim();
-    final sobre = (a.about ?? '').trim();
+    final lugar = prolijo(a.location, cadaPalabra: true);
+    final sobre = prolijo(a.about);
     final foto = (a.avatarUrl ?? '').isNotEmpty;
 
     return Container(
@@ -2718,7 +2780,7 @@ class _FichaInicioState extends State<_FichaInicio> {
                     if (a.headline.trim().isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(
-                        a.headline.trim(),
+                        prolijo(a.headline),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(

@@ -582,8 +582,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return FutureBuilder<Map<String, dynamic>?>(
       future: _ownFuture,
+      // Lo que la app ya leyó se muestra al toque; la lectura fresca lo
+      // reemplaza cuando llega (6/12/2026).
+      initialData: perfilPropioEnMemoria(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return _ProfileLoadingScaffold(
             title: tr('Cargando tu perfil'),
             subtitle:

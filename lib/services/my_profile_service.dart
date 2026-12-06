@@ -27,7 +27,28 @@ Future<Map<String, dynamic>?> loadMyProfile({SupabaseClient? client}) async {
   if (!hasSession) return null;
 
   final response = await db.rpc('get_my_profile');
-  return decodeMyProfileRpcResult(hasSession: true, response: response);
+  final fila = decodeMyProfileRpcResult(hasSession: true, response: response);
+  if (fila != null) {
+    _ultimoPerfil = fila;
+    _ultimoPerfilUid = db.auth.currentUser?.id;
+  }
+  return fila;
+}
+
+// Última lectura del perfil propio (6/12/2026): la pantalla de Perfil la
+// muestra al instante mientras trae la versión fresca, en vez de quedarse en
+// "Cargando tu perfil" con datos que la app ya tenía.
+Map<String, dynamic>? _ultimoPerfil;
+String? _ultimoPerfilUid;
+
+/// Copia del último perfil propio leído, sólo si es de la sesión actual.
+Map<String, dynamic>? perfilPropioEnMemoria({SupabaseClient? client}) {
+  final db = client ?? Supabase.instance.client;
+  final uid = db.auth.currentUser?.id;
+  if (uid == null || uid != _ultimoPerfilUid || _ultimoPerfil == null) {
+    return null;
+  }
+  return Map<String, dynamic>.from(_ultimoPerfil!);
 }
 
 Future<Map<String, dynamic>?> loadMyProfileEntitlements({

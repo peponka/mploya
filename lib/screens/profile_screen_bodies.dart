@@ -387,8 +387,13 @@ class _PerfilDeskCandidato extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _numero('${f.viewCount}', tr('vistas de tu perfil'),
-                              const Color(0xFFFFC93C)),
+                          // Sin ceros grandes (6/12/2026): en 0 desanimaban;
+                          // en su lugar, qué hacer para que suba.
+                          f.viewCount > 0
+                              ? _numero('${f.viewCount}', tr('vistas de tu perfil'),
+                                  const Color(0xFFFFC93C))
+                              : _numero('👀', tr('Compartí tu perfil para recibir tus primeras visitas'),
+                                  const Color(0xFFFFC93C)),
                           const SizedBox(height: 14),
                           // 2/12/2026: el confidencial no paga; pagan la
                           // empresa o el headhunter que lo desbloquean.
@@ -396,8 +401,11 @@ class _PerfilDeskCandidato extends StatelessWidget {
                               ? _numero(tr('Gratis'),
                                   tr('para vos: paga quien te desbloquea'),
                                   const Color(0xFFEDE7FF))
-                              : _numero('${p.connections}', tr('conexiones'),
-                                  const Color(0xFF7FE0B6)),
+                              : p.connections > 0
+                                  ? _numero('${p.connections}', tr('conexiones'),
+                                      const Color(0xFF7FE0B6))
+                                  : _numero('🤝', tr('Escribile a una empresa y sumá tu primera conexión'),
+                                      const Color(0xFF7FE0B6)),
                           const SizedBox(height: 14),
                           _numero(
                               '${f.profileStrengthScore}%',
@@ -479,6 +487,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                                   url: p.videoUrl!.trim(),
                                   nombre: p.name,
                                   headline: p.headline,
+                                  foto: b._esConfidencial ? null : p.avatarUrl,
                                   aviso: b._esConfidencial
                                       ? tr('Solo lo ven las empresas que te desbloquean')
                                       : null,
@@ -493,16 +502,22 @@ class _PerfilDeskCandidato extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Expanded(
-                            child: _numeroChico('${f.viewCount}',
-                                tr('vistas de tu perfil'), const Color(0xFFFFC93C)),
+                            child: f.viewCount > 0
+                                ? _numeroChico('${f.viewCount}',
+                                    tr('vistas de tu perfil'), const Color(0xFFFFC93C))
+                                : _numeroChico('👀', tr('Compartí tu perfil'),
+                                    const Color(0xFFFFC93C)),
                           ),
                           const SizedBox(height: 10),
                           Expanded(
                             child: b._esConfidencial
                                 ? _numeroChico(tr('Gratis'), tr('para vos'),
                                     const Color(0xFFEDE7FF))
-                                : _numeroChico('${p.connections}', tr('conexiones'),
-                                    const Color(0xFF7FE0B6)),
+                                : p.connections > 0
+                                    ? _numeroChico('${p.connections}', tr('conexiones'),
+                                        const Color(0xFF7FE0B6))
+                                    : _numeroChico('🤝', tr('Sumá contactos'),
+                                        const Color(0xFF7FE0B6)),
                           ),
                           const SizedBox(height: 10),
                           Expanded(
@@ -1553,6 +1568,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                   url: p.videoUrl!.trim(),
                   nombre: p.name,
                   headline: p.headline,
+                  foto: b._esConfidencial ? null : p.avatarUrl,
                   aviso: b._esConfidencial
                       ? tr('Solo lo ven las empresas que te desbloquean')
                       : null,
@@ -1959,12 +1975,17 @@ class _VideoVerticalPerfil extends StatefulWidget {
     required this.nombre,
     required this.headline,
     this.aviso,
+    this.foto,
   });
 
   final String url;
   final String nombre;
   final String headline;
   final String? aviso;
+
+  /// Foto de perfil: se muestra de portada hasta que el video arranca,
+  /// en vez de un cuadro negro (6/12/2026).
+  final String? foto;
 
   @override
   State<_VideoVerticalPerfil> createState() => _VideoVerticalPerfilState();
@@ -1976,6 +1997,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
   VideoPlayerController get _c => _cc!;
   bool _listo = false;
   bool _error = false;
+  bool _yaSono = false;
 
   @override
   void initState() {
@@ -2007,7 +2029,40 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
   }
 
   void _cambio() {
+    if (_cc?.value.isPlaying ?? false) _yaSono = true;
     if (mounted) setState(() {});
+  }
+
+  Widget _portada() {
+    final nombre = widget.nombre.trim();
+    final inicial = nombre.isEmpty ? '' : nombre[0].toUpperCase();
+    final sinFoto = DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [MpTokens.primary, Color(0xFF13203A)],
+        ),
+      ),
+      child: Center(
+        child: Text(
+          inicial,
+          style: const TextStyle(
+            fontFamily: MpTokens.serif,
+            fontSize: 120,
+            height: 1,
+            color: Color(0x33FFFFFF),
+          ),
+        ),
+      ),
+    );
+    final foto = (widget.foto ?? '').trim();
+    if (foto.isEmpty) return sinFoto;
+    return Image.network(
+      foto,
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => sinFoto,
+    );
   }
 
   @override
@@ -2061,8 +2116,12 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                 ),
               )
             else
+              const SizedBox.shrink(),
+            if (!_yaSono && !_error) Positioned.fill(child: _portada()),
+            if (!_listo && !_error)
               const Center(
-                child: CupertinoActivityIndicator(color: Color(0xFFFFFFFF)),
+                child: CupertinoActivityIndicator(
+                    radius: 14, color: Color(0xFFFFFFFF)),
               ),
             const Positioned(
               left: 0,
@@ -4192,6 +4251,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                               headline: consultora.isEmpty
                                   ? tr('Headhunter')
                                   : '${tr('Headhunter')} · $consultora',
+                              foto: p.avatarUrl,
                             )
                           : Container(
                               padding: const EdgeInsets.all(28),
