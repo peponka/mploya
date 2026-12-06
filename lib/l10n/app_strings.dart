@@ -47,7 +47,7 @@ class AppStrings {
   static const contacts = 'Contactos';
   static const myProfile = 'Mi Perfil';
   static const profileSettings = 'Ajustes de Perfil';
-  static const boostProfile = 'Destacar Perfil (Boost)';
+  static const boostProfile = 'Destacate';
   static const pitchChallenge = '🏆 Pitch Challenge Semanal';
   static const verifyCompany = '✅ Verificar Empresa';
   static const whoViewedProfile = 'Quién vio tu perfil →';

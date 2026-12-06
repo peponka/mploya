@@ -95,7 +95,7 @@ class InvitaService {
 
   static String premio(bool empresa) => empresa
       ? tr('5 créditos (1 desbloqueo)')
-      : tr('7 días de Boost: salís primero en el feed');
+      : tr('7 días destacado: salís primero en el feed');
 
   // ── Fundador ──────────────────────────────────────────────────────────────
 

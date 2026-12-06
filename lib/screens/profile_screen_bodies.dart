@@ -1369,7 +1369,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              '🚀 ${tr('Boost tu perfil')}',
+              '🚀 ${tr('Destacate')}',
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
                 fontSize: 28,

@@ -16,6 +16,16 @@ String timeAgo(Object? raw, {String fallback = '', String prefix = ''}) {
   final dt = DateTime.tryParse(raw.toString());
   if (dt == null) return fallback;
   final diff = DateTime.now().difference(dt);
+  // Desde una semana se muestra la fecha (6/12/2026): "23d" o "67d" no se
+  // entendía. Otro año: "6/11/25".
+  if (diff.inDays >= 7) {
+    final local = dt.toLocal();
+    final hoy = DateTime.now();
+    final fecha = '${local.day}/${local.month}';
+    return local.year == hoy.year
+        ? fecha
+        : '$fecha/${(local.year % 100).toString().padLeft(2, '0')}';
+  }
   if (diff.inDays > 0) return '$prefix${diff.inDays}d';
   if (diff.inHours > 0) return '$prefix${diff.inHours}h';
   if (diff.inMinutes > 0) return '$prefix${diff.inMinutes}m';

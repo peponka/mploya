@@ -124,7 +124,7 @@ class MisHerramientasScreen extends StatelessWidget {
               _ToolTile(
                 icon: CupertinoIcons.rocket_fill,
                 color: MployaTheme.brandAccent,
-                title: tr('Impulsar mi perfil'),
+                title: tr('Destacar mi perfil'),
                 subtitle: tr('Multiplicá tu alcance en el feed'),
                 onTap: () => _push(context, const BoostProfileScreen(isCompany: false)),
               ),
@@ -629,7 +629,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
       ]),
       _Grupo(tr('Que te descubran'), tr('Aparecé ante más empresas'),
           const Color(0xFFE8F0FF), MpTokens.primary, [
-        _Herramienta('🚀', tr('Impulsar mi perfil'),
+        _Herramienta('🚀', tr('Destacar mi perfil'),
             tr('Aparecé primero en el feed'),
             () => _ir(const BoostProfileScreen(isCompany: false))),
         _Herramienta('👀', tr('Quién vio mi perfil'),
@@ -941,7 +941,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '🚀 ${tr('Boost tu perfil')}',
+                      '🚀 ${tr('Destacate')}',
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
                         fontSize: 22,
@@ -1207,7 +1207,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '🚀 ${tr('Boost tu perfil')}',
+                    '🚀 ${tr('Destacate')}',
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
                       fontSize: 26,
@@ -1223,7 +1223,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
               ),
             ),
             const SizedBox(width: 12),
-            cpPildora('${tr('Ver Boost')} →',
+            cpPildora('${tr('Destacate')} →',
                 () => _ir(const BoostProfileScreen(isCompany: false)),
                 lleno: true),
           ],

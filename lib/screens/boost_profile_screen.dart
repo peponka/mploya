@@ -117,7 +117,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
       builder: (dialogContext) => CupertinoAlertDialog(
         title: Text(tr('Próximamente')),
         content: Text(
-          tr('Los Boosts estarán disponibles cuando podamos validar la compra y la activación de forma segura.'),
+          tr('Destacarte estará disponible cuando podamos validar la compra y la activación de forma segura.'),
         ),
         actions: [
           CupertinoDialogAction(
@@ -159,7 +159,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
               const Icon(CupertinoIcons.flame_fill, color: Colors.white, size: 18),
               const SizedBox(width: 8),
               Text(
-                tr('Boost activo'),
+                tr('Destacado activo'),
                 style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800),
               ),
               const Spacer(),
@@ -217,19 +217,19 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
       // Antes se llamaban Local / Remoto / Passport y prometían ciudad o
       // mundo, pero el feed no los distinguía.
       (
-        '⚡', const Color(0xFF3E8EE8), const Color(0x4DFFFFFF), tr('Boost 1 semana'), tr('En todos lados'),
+        '⚡', const Color(0xFF3E8EE8), const Color(0x4DFFFFFF), tr('Destacado 1 semana'), tr('En todos lados'),
         tr('Salí primero en el feed durante 7 días.'),
         [tr('Primero en el feed de las empresas'), tr('Insignia de destacado')],
         tr('Elegir 1 semana'), false,
       ),
       (
-        '🚀', const Color(0xFF7FE0B6), const Color(0x59FFFFFF), tr('Boost 2 semanas'), tr('En todos lados'),
+        '🚀', const Color(0xFF7FE0B6), const Color(0x59FFFFFF), tr('Destacado 2 semanas'), tr('En todos lados'),
         tr('Salí primero en el feed durante 14 días.'),
         [tr('Primero en el feed de las empresas'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
         tr('Elegir 2 semanas'), true,
       ),
       (
-        '🏆', const Color(0xFFB9A7FF), const Color(0x59FFFFFF), tr('Boost 1 mes'), tr('En todos lados'),
+        '🏆', const Color(0xFFB9A7FF), const Color(0x59FFFFFF), tr('Destacado 1 mes'), tr('En todos lados'),
         tr('Salí primero en el feed durante 30 días. El que más rinde.'),
         [tr('Primero en el feed de las empresas'), tr('Insignia de destacado'), tr('Te mostramos cuántas vistas sumaste')],
         tr('Elegir 1 mes'), false,
@@ -270,7 +270,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    tr('Boost'),
+                    tr('Destacate'),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
@@ -304,7 +304,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          tr('Con Boost aparecés primero cuando las empresas buscan talento.'),
+                          tr('Si te destacás, aparecés primero cuando las empresas buscan talento.'),
                           style: const TextStyle(
                               fontSize: 14, height: 1.4, color: Color(0xFF3A2A00)),
                         ),
@@ -317,7 +317,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                   ],
                   const SizedBox(height: 22),
                   Text(
-                    tr('Elegí tu Boost'),
+                    tr('Elegí cuánto tiempo destacarte'),
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
                       fontSize: 24,
@@ -331,7 +331,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                     const SizedBox(height: 14),
                   ],
                   Text(
-                    tr('Los Boosts se activan cuando habilitemos los pagos en Mploya. Te avisamos apenas estén.'),
+                    tr('Destacarte se activa cuando habilitemos los pagos en Mploya. Te avisamos apenas esté.'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 13, color: cpTexto2),
                   ),
@@ -348,7 +348,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
     final planes = _planesBoost;
 
     return CandPaginaCompu(
-      titulo: tr('Boost'),
+      titulo: tr('Destacate'),
       anchoMax: 1304,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -360,7 +360,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
           ],
           const SizedBox(height: 36),
           Text(
-            tr('Elegí tu Boost'),
+            tr('Elegí cuánto tiempo destacarte'),
             style: const TextStyle(
               fontFamily: MpTokens.serif,
               fontSize: 34,
@@ -382,7 +382,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
           ),
           const SizedBox(height: 22),
           Text(
-            tr('Los Boosts se activan cuando habilitemos los pagos en Mploya. Te avisamos apenas estén.'),
+            tr('Destacarte se activa cuando habilitemos los pagos en Mploya. Te avisamos apenas esté.'),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 14, color: cpTexto2),
           ),
@@ -450,7 +450,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    '🚀 ${tr('Boost tu perfil')}',
+                    '🚀 ${tr('Destacate')}',
                     style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
@@ -827,7 +827,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
     final bool isCompany = widget.isCompany;
     final List<Map<String, dynamic>> options = [
       {
-        'title': tr('Boost 1 semana'),
+        'title': tr('Destacado 1 semana'),
         'price': isCompany ? r'$3.99' : r'$2.99',
         'duration': tr('1 semana'),
         'desc': tr('Tu empresa sale primero ante los candidatos durante 7 días.'),
@@ -835,7 +835,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
         'icon': CupertinoIcons.location_solid,
       },
       {
-        'title': tr('Boost 2 semanas'),
+        'title': tr('Destacado 2 semanas'),
         'price': isCompany ? r'$6.99' : r'$4.99',
         'duration': tr('2 semanas'),
         'desc': tr('Tu empresa sale primero ante los candidatos durante 14 días.'),
@@ -843,7 +843,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
         'icon': CupertinoIcons.house_fill,
       },
       {
-        'title': tr('Boost 1 mes'),
+        'title': tr('Destacado 1 mes'),
         'price': isCompany ? r'$11.99' : r'$8.99',
         'duration': tr('1 mes'),
         'desc': tr('Tu empresa sale primero ante los candidatos durante 30 días.'),

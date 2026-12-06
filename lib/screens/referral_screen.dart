@@ -250,7 +250,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                       _paso(3, tr('Da su primer paso'),
                           tr('Graba su video o publica su primera vacante o búsqueda.')),
                       _paso(4, tr('Ganan los dos'),
-                          tr('Empresas y headhunters: 5 créditos. Candidatos: 7 días de Boost.')),
+                          tr('Empresas y headhunters: 5 créditos. Candidatos: 7 días destacados.')),
                     ],
                   ),
                 ),

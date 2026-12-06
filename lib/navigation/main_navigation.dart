@@ -307,7 +307,9 @@ class _MainNavigationState extends State<MainNavigation> {
       default:
         // La barra presenta cuatro destinos; Red y Perfil quedan disponibles
         // desde el menú central. Herramientas ya no queda escondida.
-        return const {0, 1, 2, 5, 8, 9}.contains(index);
+        // 3 = Alertas (6/12/2026): la campanita de la compu llevaba ahí y,
+        // al no estar permitida, no hacía nada.
+        return const {0, 1, 2, 3, 5, 8, 9}.contains(index);
     }
   }
 
@@ -1974,7 +1976,7 @@ class _TopNavBoost extends StatelessWidget {
     const ink = Color(0xFF0B1220);
     return Semantics(
       button: true,
-      label: tr('Boost tu perfil'),
+      label: tr('Destacate'),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
@@ -1994,13 +1996,23 @@ class _TopNavBoost extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
               border: Border.all(color: const Color(0xFFE2E5EA)),
             ),
-            child: const Text(
-              '🚀 Boost',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: ink,
-              ),
+            // "Destacate" con ícono, no emoji (6/12/2026): en la web el emoji
+            // se veía como una raya hasta que cargaba su fuente.
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(CupertinoIcons.star_fill,
+                    size: 15, color: Color(0xFFF5A623)),
+                const SizedBox(width: 6),
+                Text(
+                  tr('Destacate'),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

@@ -24,6 +24,7 @@ import '../widgets/mploya_toast.dart';
 import '../services/chat_service.dart';
 import '../services/content_moderation_service.dart';
 import '../utils/time_utils.dart';
+import '../utils/texto_prolijo.dart';
 import '../utils/headhunter_candidate_privacy.dart';
 import 'videollamada_screen.dart';
 import 'headhunter/headhunter_interviews_screen.dart';
@@ -507,7 +508,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
         ultimo['sender_id']?.toString() == u.id;
     return CandConversacionVista(
       id: u.id,
-      nombre: u.name,
+      nombre: prolijo(u.name, cadaPalabra: true),
       avatarUrl: u.avatarUrl,
       ultimo: ultimo != null
           ? (ultimoProtegido
@@ -1475,7 +1476,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
           NexAvatar(user: u, size: 72),
           const SizedBox(height: 12),
           Text(
-            u.name,
+            prolijo(u.name, cadaPalabra: true),
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -1489,7 +1490,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
           if (u.headline.trim().isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
-              u.headline,
+              prolijo(u.headline),
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -1555,11 +1556,11 @@ class _MessagingScreenState extends State<MessagingScreen> {
             ),
             child: Row(
               children: [
-                const Text('🚀', style: TextStyle(fontSize: 18)),
+                const Icon(CupertinoIcons.star_fill, size: 18, color: Color(0xFFF5A623)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    tr('Boost: destacá tu perfil ante las empresas'),
+                    tr('Destacate: aparecé primero ante las empresas'),
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -2213,7 +2214,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    otherUser.name,
+                    prolijo(otherUser.name, cadaPalabra: true),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

@@ -618,8 +618,10 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       flex: 2,
+                      // Texto corto en la compu (6/12/2026): el largo quedaba
+                      // cortado ("Subir un video que ya").
                       child: cpPildora(
-                        '⬆ ${tr('Subir un video que ya tengo')}',
+                        '⬆ ${tr('Subir video')}',
                         _isUploading ? null : _subirDeLaCompu,
                         alto: 56,
                       ),

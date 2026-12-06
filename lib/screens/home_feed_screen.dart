@@ -598,9 +598,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       otras.add(
         CandPersonaVista(
           id: autor.id,
-          nombre: autor.name,
-          titulo: autor.headline,
-          ciudad: (autor.location ?? '').trim(),
+          nombre: prolijo(autor.name, cadaPalabra: true),
+          titulo: prolijo(autor.headline),
+          ciudad: prolijo(autor.location, cadaPalabra: true),
           avatarUrl: autor.avatarUrl,
           verificado: autor.isVerified,
         ),
@@ -1442,13 +1442,13 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Text('🚀', style: TextStyle(fontSize: 18)),
+                    const Icon(CupertinoIcons.star_fill, size: 18, color: Color(0xFFF5A623)),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         conf
-                            ? tr('Boost: destacá tu perfil sin mostrar quién sos')
-                            : tr('Boost: destacá tu perfil ante las empresas'),
+                            ? tr('Destacate sin mostrar quién sos')
+                            : tr('Destacate: aparecé primero ante las empresas'),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -1993,7 +1993,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               border:
                   claro ? Border.all(color: MpTokens.lightBorderStrong) : null,
             ),
-            child: Text('🗺️', style: TextStyle(fontSize: chico ? 14 : 17)),
+            child: Icon(CupertinoIcons.map,
+                size: chico ? 15 : 18,
+                color: claro ? _ink : Colors.white),
           ),
         ),
       ),
@@ -2028,8 +2030,16 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(viajando ? '✈️' : '📍',
-                      style: TextStyle(fontSize: chico ? 12 : 14)),
+                  // Íconos, no emojis (6/12/2026): en la web el emoji salía
+                  // como una raya hasta que cargaba su fuente.
+                  Icon(
+                      viajando
+                          ? CupertinoIcons.airplane
+                          : CupertinoIcons.location_solid,
+                      size: chico ? 13 : 15,
+                      color: claro
+                          ? (viajando ? const Color(0xFF6E4BD8) : MpTokens.primary)
+                          : Colors.white),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
@@ -2283,13 +2293,21 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         border: Border.all(
                             color: const Color(0xFF0B1220), width: 1.5),
                       ),
-                      child: Text(
-                        '🚀 ${tr('Boost')}',
-                        style: const TextStyle(
-                          color: Color(0xFF0B1220),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(CupertinoIcons.star_fill,
+                              size: 13, color: Color(0xFF0B1220)),
+                          const SizedBox(width: 5),
+                          Text(
+                            tr('Destacate'),
+                            style: const TextStyle(
+                              color: Color(0xFF0B1220),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
