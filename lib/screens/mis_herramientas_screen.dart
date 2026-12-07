@@ -21,7 +21,6 @@ import 'resume_builder_screen.dart';
 import 'ats_dashboard_screen.dart';
 import 'onboarding_pitch_screen.dart';
 import 'settings_screen.dart';
-import 'admin_dashboard_screen.dart';
 import '../widgets/web_ui.dart';
 import '../services/my_profile_service.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -272,14 +271,6 @@ class MisHerramientasScreen extends StatelessWidget {
             subtitle: tr('Privacidad, notificaciones y más'),
             onTap: () => _push(context, const SettingsScreen()),
           ),
-          if (isAdmin)
-            _ToolTile(
-              icon: CupertinoIcons.shield_lefthalf_fill,
-              color: const Color(0xFF6B7280),
-              title: tr('Panel de administración'),
-              subtitle: tr('Usuarios, ofertas, reportes y métricas'),
-              onTap: () => _push(context, const AdminDashboardScreen()),
-            ),
         ],
       );
 
@@ -1000,12 +991,6 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                       size: 15, color: Color(0xFF9AA1AD)),
                 ],
               ),
-              if (widget.isAdmin) ...[
-                const SizedBox(height: 12),
-                cpPildora(tr('Panel de administración'),
-                    () => _ir(const AdminDashboardScreen()),
-                    alto: 40),
-              ],
             ],
           ),
         ),
@@ -1362,12 +1347,6 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                 style: const TextStyle(fontSize: 14, color: cpTexto2),
               ),
             ),
-            if (widget.isAdmin) ...[
-              cpPildora(tr('Panel de administración'),
-                  () => _ir(const AdminDashboardScreen()),
-                  alto: 44),
-              const SizedBox(width: 10),
-            ],
             cpPildora('${tr('Configuración')} →',
                 () => _ir(const SettingsScreen()),
                 alto: 44),

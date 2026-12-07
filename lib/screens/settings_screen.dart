@@ -18,7 +18,6 @@ import '../services/my_profile_service.dart';
 import '../services/block_user_service.dart';
 import '../services/connectivity_service.dart';
 import 'premium_paywall_screen.dart';
-import 'admin_dashboard_screen.dart';
 import 'splash_screen.dart';
 import '../l10n/tr.dart';
 import '../widgets/language_picker.dart';
@@ -418,27 +417,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
 
-            // ══════ Administración (solo admins) ══════
-            if (_isAdmin) ...[
-              _SectionHeader(title: tr('Administración')),
-              _SettingsGroup(
-                children: [
-                  _SettingsTile(
-                    icon: CupertinoIcons.shield_lefthalf_fill,
-                    iconBg: MpTokens.primary,
-                    title: tr('Panel de administración'),
-                    subtitle: tr('Usuarios, ofertas, reportes y métricas'),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        CupertinoPageRoute<void>(
-                          builder: (_) => const AdminDashboardScreen(),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ],
+            // El panel de administración vive en admin.mploya.ai (fuera de la app).
 
             // ══════ Soporte ══════
             _SectionHeader(title: tr('Soporte').toUpperCase()),
