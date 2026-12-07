@@ -9,7 +9,6 @@ import '../l10n/tr.dart';
 import '../models/models.dart';
 import '../screens/create_story_screen.dart';
 import '../screens/story_viewer_screen.dart';
-import '../services/my_profile_service.dart';
 import '../services/story_service.dart';
 import '../theme/mploya_tokens.dart';
 import '../utils/texto_prolijo.dart';
@@ -67,9 +66,12 @@ class _HistoriasFilaState extends State<HistoriasFila> {
     // sesión aparece o se renueva, y cada 2 minutos (historias nuevas o
     // vencidas).
     _sesion = Supabase.instance.client.auth.onAuthStateChange.listen((e) {
-      if (e.event == AuthChangeEvent.signedIn ||
+      if (e.event == AuthChangeEvent.signedOut) {
+        _limpiar();
+      } else if (e.event == AuthChangeEvent.signedIn ||
           e.event == AuthChangeEvent.initialSession ||
-          e.event == AuthChangeEvent.tokenRefreshed) {
+          e.event == AuthChangeEvent.tokenRefreshed ||
+          e.event == AuthChangeEvent.userUpdated) {
         _cargar();
       }
     });
@@ -83,15 +85,34 @@ class _HistoriasFilaState extends State<HistoriasFila> {
     super.dispose();
   }
 
-  Future<void> _cargar() async {
-    if (Supabase.instance.client.auth.currentUser == null) return;
-    final grupos = await StoryService.instance.getStoryUsers();
-    final fila = perfilPropioEnMemoria();
+  // Cuenta de la que son los datos en pantalla. Al entrar con otra cuenta
+  // se borran (7/12/2026: seguía mostrando "JP" y no la historia propia).
+  String? _uidCargado;
+
+  void _limpiar() {
+    _uidCargado = null;
     if (!mounted) return;
     setState(() {
+      _grupos = const [];
+      _yo = null;
+      _cargada = false;
+    });
+    widget.alCambiarVisible?.call(false);
+  }
+
+  Future<void> _cargar() async {
+    final uid = Supabase.instance.client.auth.currentUser?.id;
+    if (uid == null) return _limpiar();
+    if (_uidCargado != null && _uidCargado != uid) _limpiar();
+    final grupos = await StoryService.instance.getStoryUsers();
+    // Si mientras cargaba se cambió de cuenta, esta respuesta no sirve.
+    if (!mounted || Supabase.instance.client.auth.currentUser?.id != uid) return;
+    final yo = StoryService.instance.yo;
+    setState(() {
+      _uidCargado = uid;
       _grupos = grupos;
       _cargada = true;
-      if (fila != null) _yo = NexUser.fromJson(fila);
+      _yo = (yo != null && yo.id == uid) ? yo : null;
     });
     widget.alCambiarVisible?.call(grupos.any((g) => !g.isMe));
   }

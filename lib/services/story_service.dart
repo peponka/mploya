@@ -28,6 +28,9 @@ class StoryService {
   /// Tipo de cuenta de quien mira (se guarda al cargar las historias).
   String miTipo = 'candidato';
 
+  /// Quien mira, tal como se leyó al cargar (para "Tu historia").
+  NexUser? yo;
+
   /// Emojis de reacción rápida (Pedro, 7/12/2026).
   static const reacciones = ['❤️', '👏', '🔥', '🙌', '💼', '🚀'];
 
@@ -54,6 +57,7 @@ class StoryService {
       final me = await loadMyProfile(client: _db);
       final myType = me?['account_type']?.toString() ?? 'candidato';
       miTipo = myType.toLowerCase();
+      yo = me == null ? null : NexUser.fromJson(Map<String, dynamic>.from(me));
       final ahora = DateTime.now().toUtc().toIso8601String();
 
       // La base ya filtra por rol; acá se vuelve a filtrar por las dudas.
