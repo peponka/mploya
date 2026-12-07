@@ -1,11 +1,12 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './public-config';
 
 let client: SupabaseClient | null = null;
 
 /** Cliente propio del panel: sesión separada de la app de usuarios (otra clave de almacenamiento). */
 export function sb(): SupabaseClient {
   if (!client) {
-    client = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    client = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: { storageKey: 'mploya-admin-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
     });
   }
