@@ -29,12 +29,17 @@ class HistoriasFila extends StatefulWidget {
     this.ocultarSiVacia = false,
     this.tamano = 58,
     this.padding = EdgeInsets.zero,
+    this.alCambiarVisible,
   });
 
   final bool sobreVideo;
   final bool ocultarSiVacia;
   final double tamano;
   final EdgeInsets padding;
+
+  /// Avisa si la fila se muestra o no (con [ocultarSiVacia]), para que la
+  /// pantalla baje lo que quedaría tapado (el botón de sonido, 7/12/2026).
+  final ValueChanged<bool>? alCambiarVisible;
 
   @override
   State<HistoriasFila> createState() => _HistoriasFilaState();
@@ -57,6 +62,7 @@ class _HistoriasFilaState extends State<HistoriasFila> {
       _grupos = grupos;
       _cargada = true;
     });
+    widget.alCambiarVisible?.call(grupos.any((g) => !g.isMe));
   }
 
   Future<void> _abrirVisor(int indice) async {

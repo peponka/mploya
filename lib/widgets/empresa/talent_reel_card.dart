@@ -70,6 +70,10 @@ class TalentReelCard extends StatefulWidget {
   /// vive en la pantalla para que no se reinicie al pasar de candidato.
   final VoidCallback? onToggleMute;
 
+  /// Alto extra de la barra de arriba (la fila de historias, 7/12/2026):
+  /// baja el botón de sonido para que no quede tapado.
+  final double extraArriba;
+
   /// Avisa a la pantalla si la información está visible o atenuada, para que
   /// la barra superior se atenúe junto con el card.
   final ValueChanged<bool>? onChromeVisibleChanged;
@@ -95,6 +99,7 @@ class TalentReelCard extends StatefulWidget {
     this.matchPercentage,
     this.onShortlist,
     this.onToggleMute,
+    this.extraArriba = 0,
     this.onChromeVisibleChanged,
     this.isFirstCard = false,
     this.showOverlay = true,
@@ -633,7 +638,9 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                           if (widget.onToggleMute != null)
                             Positioned(
                               left: MpTokens.screenPadding,
-                              top: widget.showOverlay ? railTop : MpTokens.space16,
+                              top: widget.showOverlay
+                                  ? railTop + widget.extraArriba
+                                  : MpTokens.space16,
                               child: Semantics(
                                 button: true,
                                 label: widget.muted

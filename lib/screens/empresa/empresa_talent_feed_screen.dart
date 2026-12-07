@@ -88,6 +88,8 @@ class _EmpresaTalentFeedScreenState
   /// Silencio del feed. Vive acá y no en cada reel para que no se reinicie al
   /// pasar de candidato.
   bool _muted = kIsWeb;
+  // Si la fila de historias se ve en el celular, el botón de sonido baja.
+  bool _historiasVisibles = false;
 
   /// La barra superior se atenúa junto con la información del card activo
   /// (feed limpio, nov 2026).
@@ -1038,6 +1040,7 @@ class _EmpresaTalentFeedScreenState
           matchPercentage: _matchFor(rows, index),
           onSelectJob: _openJobSelector,
           onToggleMute: () => setState(() => _muted = !_muted),
+          extraArriba: _historiasVisibles ? 90 : 0,
           onChromeVisibleChanged: (visible) {
             if (index == _currentPage && mounted) {
               setState(() => _chromeVisible = visible);
@@ -1137,12 +1140,17 @@ class _EmpresaTalentFeedScreenState
               // Historias de candidatos (6/12/2026), sólo en el celular: en
               // la compu van en la columna izquierda. Si no hay, no ocupa lugar.
               if (!mpIsWide(context))
-                const Padding(
-                  padding: EdgeInsets.only(top: MpTokens.space12),
+                Padding(
+                  padding: const EdgeInsets.only(top: MpTokens.space12),
                   child: HistoriasFila(
                     sobreVideo: true,
                     ocultarSiVacia: true,
                     tamano: 52,
+                    alCambiarVisible: (v) {
+                      if (mounted && v != _historiasVisibles) {
+                        setState(() => _historiasVisibles = v);
+                      }
+                    },
                   ),
                 ),
             ],
