@@ -129,8 +129,10 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (error || !user?.fcm_token) {
+      let proyecto: string | null = null;
+      try { proyecto = JSON.parse(Deno.env.get('FIREBASE_SERVICE_ACCOUNT') ?? '{}').project_id ?? null; } catch { /* sin dato */ }
       return new Response(
-        JSON.stringify({ error: 'Usuario sin FCM token registrado', skipped: true }),
+        JSON.stringify({ error: 'Usuario sin FCM token registrado', skipped: true, proyecto }),
         { status: 200, headers: corsHeaders },
       );
     }
@@ -182,7 +184,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return new Response(JSON.stringify(result), {
+    return new Response(JSON.stringify({ ...result, proyecto: sa.project_id }), {
       status: fcmRes.ok ? 200 : fcmRes.status,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
