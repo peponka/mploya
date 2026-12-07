@@ -1,24 +1,44 @@
 import 'dart:async';
-import '../services/video_cache.dart';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
+
+import '../l10n/tr.dart';
 import '../models/models.dart';
-import '../theme/app_theme.dart';
-import '../widgets/nex_avatar.dart';
 import '../services/story_service.dart';
+import '../services/video_preload_manager.dart';
+import '../theme/mploya_tokens.dart';
+import '../utils/headhunter_paywall.dart';
+import '../utils/texto_prolijo.dart';
+import '../utils/time_utils.dart';
+import '../widgets/nex_avatar.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// StoryViewerScreen — Instagram-style story viewer
+// Visor de historias estilo Instagram (reescrito 7/12/2026).
 //
-// Carga historias del tipo opuesto de usuario (empresa→candidatos, vice versa).
-// Like = "Estoy interesado / Contactame" → notificación al creador.
+// Por qué se reescribió (la pantalla quedaba congelada después de ver una
+// historia):
+//  - El video de la historia se creaba con varias esperas seguidas; si se
+//    tocaba rápido para pasar, quedaban reproductores viejos sin liberar. En
+//    Android cada uno ocupa un decodificador y al quedarse sin, los videos
+//    (los de la historia y los del feed al volver) se congelaban.
+//  - El feed seguía con su video listo y a veces sonando detrás.
+//
+// Ahora:
+//  - Un solo reproductor a la vez; cada carga tiene un número y la que llega
+//    tarde se descarta y se libera.
+//  - Al abrir se pausa el feed; al cerrar, el feed se reanuda solo (las
+//    tarjetas escuchan el cierre de esta pantalla).
+//  - Se pausa al mandar la app al fondo y al mantener apretado.
+//  - Varias historias por persona: barra de progreso por cada una.
+//  - Vistas, reacciones con emoji y respuesta por Mensajes; en las propias,
+//    quién la vio y opción de eliminar.
 // ─────────────────────────────────────────────────────────────────────────────
 
 class StoryViewerScreen extends StatefulWidget {
-  /// Si se pasan users con videoUrl, se usan como fallback demo.
-  /// Si no, se cargan desde StoryService (historias reales de Supabase).
+  /// Se mantiene por compatibilidad con la fila vieja; no se usa.
   final List<NexUser> users;
   final int initialIndex;
 
@@ -32,532 +52,887 @@ class StoryViewerScreen extends StatefulWidget {
   State<StoryViewerScreen> createState() => _StoryViewerScreenState();
 }
 
-class _StoryViewerScreenState extends State<StoryViewerScreen> {
-  late PageController _pageController;
-  int _currentUserIndex = 0;
+class _StoryViewerScreenState extends State<StoryViewerScreen>
+    with WidgetsBindingObserver {
+  List<StoryUser> _grupos = [];
+  bool _cargando = true;
+  int _g = 0; // persona
+  int _s = 0; // historia de esa persona
 
-  // Datos reales cargados desde Supabase
-  List<StoryUser> _storyUsers = [];
-  bool _isLoading = true;
+  VideoPlayerController? _video;
+  int _cargaN = 0; // número de la carga actual (descarta las viejas)
+  bool _errorVideo = false;
+  bool _pausadoAMano = false;
+  bool _cerrando = false;
 
-  // Video
-  VideoPlayerController? _videoController;
-  final ValueNotifier<double> _progressNotifier = ValueNotifier(0.0);
-  Timer? _progressTimer;
-  bool _isClosing = false; // evita múltiples Navigator.pop() al cerrar
+  final ValueNotifier<double> _progreso = ValueNotifier(0);
+  Timer? _reloj;
 
-  // Like state
-  bool _isLiked = false;
-  bool _likeAnimating = false;
+  final TextEditingController _respuesta = TextEditingController();
+  final FocusNode _foco = FocusNode();
+  String? _confirmacion; // "Enviado ✓" unos segundos
+  Timer? _confirmacionTimer;
+  bool _enviando = false;
 
-  // Message
-  final TextEditingController _messageController = TextEditingController();
+  StoryUser? get _grupo => _g < _grupos.length ? _grupos[_g] : null;
+  Story? get _historia {
+    final g = _grupo;
+    if (g == null || _s >= g.stories.length) return null;
+    return g.stories[_s];
+  }
 
   @override
   void initState() {
     super.initState();
-    _currentUserIndex = widget.initialIndex;
-    _pageController = PageController(initialPage: _currentUserIndex);
-    _loadStories();
+    WidgetsBinding.instance.addObserver(this);
+    // Que no suene el feed detrás de la historia.
+    VideoPreloadManager.instance.pauseAll();
+    _foco.addListener(() {
+      // Mientras se escribe la respuesta, la historia espera.
+      if (_foco.hasFocus) {
+        _video?.pause();
+      } else if (!_pausadoAMano) {
+        _video?.play();
+      }
+    });
+    _cargar();
   }
 
-  Future<void> _loadStories() async {
-    if (widget.users.isNotEmpty) {
-      // Priorizar los users pasados como parámetro (pitch videos)
-      setState(() {
-        _storyUsers = widget.users
-            .where((u) => u.videoUrl != null && u.videoUrl!.isNotEmpty)
-            .map((u) => StoryUser(
-                  user: u,
-                  stories: [
-                    Story(
-                      id: 'demo-${u.id}',
-                      userId: u.id,
-                      videoUrl: u.videoUrl!,
-                      caption: u.headline,
-                      createdAt: DateTime.now(),
-                      expiresAt: DateTime.now().add(const Duration(hours: 24)),
-                    ),
-                  ],
-                ))
-            .toList();
-        _isLoading = false;
-      });
-      if (_storyUsers.isNotEmpty) {
-        _loadVideoForIndex(_currentUserIndex.clamp(0, _storyUsers.length - 1));
-      }
+  Future<void> _cargar() async {
+    final grupos = await StoryService.instance.getStoryUsers();
+    if (!mounted) return;
+    setState(() {
+      _grupos = grupos.where((g) => g.stories.isNotEmpty).toList();
+      _cargando = false;
+      _g = widget.initialIndex.clamp(0, _grupos.isEmpty ? 0 : _grupos.length - 1);
+      _s = _grupo?.isMe == true ? 0 : (_grupo?.primeraSinVer ?? 0);
+    });
+    if (_grupos.isNotEmpty) _cargarVideo();
+  }
+
+  // ── Video ────────────────────────────────────────────────────────────────
+
+  Future<void> _cargarVideo() async {
+    final historia = _historia;
+    if (historia == null) return;
+    final n = ++_cargaN;
+    _soltarVideo();
+    setState(() => _errorVideo = false);
+
+    final url = resolveVideoUrl(historia.videoUrl);
+    VideoPlayerController c;
+    if (url.startsWith('asset:')) {
+      c = VideoPlayerController.asset(url.replaceAll('asset:', ''));
+    } else {
+      // Por internet y sin guardar en el celular: una historia se mira una
+      // vez, y así no compite con los archivos del feed.
+      c = VideoPlayerController.networkUrl(Uri.parse(url));
+    }
+    try {
+      await c.initialize();
+    } catch (e) {
+      debugPrint('Historia: no se pudo abrir el video: $e');
+      await c.dispose();
+      if (mounted && n == _cargaN) setState(() => _errorVideo = true);
       return;
     }
+    // Llegó tarde (la persona ya pasó a otra): se libera y listo.
+    if (!mounted || n != _cargaN || _cerrando) {
+      await c.dispose();
+      return;
+    }
+    _video = c;
+    setState(() {});
+    if (!_pausadoAMano && !_foco.hasFocus) c.play();
+    _arrancarReloj();
+    final g = _grupo;
+    if (g != null && !g.isMe && !historia.vista) {
+      historia.vista = true;
+      StoryService.instance.marcarVista(historia.id);
+    }
+  }
 
-    // Intentar cargar historias reales
-    final storyUsers = await StoryService.instance.getStoryUsers();
+  void _soltarVideo() {
+    _reloj?.cancel();
+    final viejo = _video;
+    _video = null;
+    _progreso.value = 0;
+    if (viejo != null) {
+      viejo.pause();
+      viejo.dispose();
+    }
+  }
 
-    if (storyUsers.isNotEmpty) {
+  void _arrancarReloj() {
+    _reloj?.cancel();
+    _reloj = Timer.periodic(const Duration(milliseconds: 80), (_) {
+      final c = _video;
+      if (!mounted || c == null || !c.value.isInitialized) return;
+      final total = c.value.duration.inMilliseconds;
+      if (total <= 0) return;
+      final p = (c.value.position.inMilliseconds / total).clamp(0.0, 1.0);
+      _progreso.value = p;
+      final termino = (p >= 0.995 && !c.value.isPlaying) ||
+          (c.value.position >= c.value.duration &&
+              c.value.duration > Duration.zero);
+      // Sólo una vez: _siguiente() suelta este reloj al cargar la próxima.
+      if (termino && !_pausadoAMano) _siguiente();
+    });
+  }
+
+  // ── Navegación ───────────────────────────────────────────────────────────
+
+  void _siguiente() {
+    final g = _grupo;
+    if (g == null) return _cerrar();
+    if (_s < g.stories.length - 1) {
+      setState(() => _s++);
+      _cargarVideo();
+    } else if (_g < _grupos.length - 1) {
       setState(() {
-        _storyUsers = storyUsers;
-        _isLoading = false;
+        _g++;
+        _s = _grupos[_g].isMe ? 0 : _grupos[_g].primeraSinVer;
       });
-      _loadVideoForIndex(_currentUserIndex.clamp(0, _storyUsers.length - 1));
+      _cargarVideo();
     } else {
-      setState(() => _isLoading = false);
+      _cerrar();
     }
   }
 
-  Future<void> _loadVideoForIndex(int index) async {
-    if (index >= _storyUsers.length) return;
-    _cleanupVideo();
-
-    final storyUser = _storyUsers[index];
-    if (storyUser.stories.isEmpty) return;
-
-    final videoUrl = resolveVideoUrl(storyUser.stories.first.videoUrl);
-    if (videoUrl.isEmpty) return;
-
-    if (videoUrl.startsWith('asset:')) {
-      _videoController = VideoPlayerController.asset(videoUrl.replaceAll('asset:', ''));
+  void _anterior() {
+    if (_s > 0) {
+      setState(() => _s--);
+      _cargarVideo();
+    } else if (_g > 0) {
+      setState(() {
+        _g--;
+        _s = _grupos[_g].stories.length - 1;
+      });
+      _cargarVideo();
     } else {
-      _videoController = await VideoCache.controlador(videoUrl);
-      if (!mounted) {
-        _videoController?.dispose();
-        _videoController = null;
-        return;
-      }
-    }
-
-    // ❌ NO usar addListener+setState aquí — reconstruye todo el árbol 60fps y congela el video
-
-    try {
-      await _videoController!.initialize();
-      debugPrint('📹 Story video initialized: size=${_videoController!.value.size}, duration=${_videoController!.value.duration}');
-      if (mounted) {
-        setState(() {});
-        _videoController!.play();
-        debugPrint('📹 Story video play() called, isPlaying=${_videoController!.value.isPlaying}');
-        _startProgressTimer();
-        _checkLikeStatus(storyUser.stories.first.id);
-      }
-    } catch (e) {
-      debugPrint('❌ Story video error: $e');
+      _video?.seekTo(Duration.zero);
     }
   }
 
-  void _cleanupVideo() {
-    _progressTimer?.cancel();
-    _videoController?.pause();
-    _videoController?.dispose();
-    _videoController = null;
-    _progressNotifier.value = 0.0;
+  void _cerrar() {
+    if (_cerrando) return;
+    _cerrando = true;
+    _cargaN++;
+    _soltarVideo();
+    if (mounted) Navigator.of(context).maybePop();
   }
 
-  void _startProgressTimer() {
-    _progressTimer?.cancel();
-    _progressTimer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
-      if (!mounted || _videoController == null || !_videoController!.value.isInitialized) return;
+  void _pausar(bool pausar) {
+    _pausadoAMano = pausar;
+    if (pausar) {
+      _video?.pause();
+    } else {
+      _video?.play();
+    }
+  }
 
-      final position = _videoController!.value.position;
-      final duration = _videoController!.value.duration;
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (!_pausadoAMano && !_foco.hasFocus) _video?.play();
+    } else {
+      _video?.pause();
+    }
+  }
 
-      if (duration.inMilliseconds > 0) {
-        _progressNotifier.value = position.inMilliseconds / duration.inMilliseconds;
+  // ── Reacciones y respuesta ───────────────────────────────────────────────
 
-        if (_progressNotifier.value >= 1.0) {
-          _nextStory();
-        }
-      }
+  Future<bool> _puedeEscribir() async {
+    // El headhunter tiene su límite de contactos: se respeta igual que en
+    // Mensajes (una reacción no puede saltearlo).
+    if (StoryService.instance.miTipo == 'headhunter') {
+      _video?.pause();
+      final ok = await puedeContactarComoHeadhunter(context);
+      if (!_pausadoAMano) _video?.play();
+      return ok;
+    }
+    return true;
+  }
+
+  void _mostrarConfirmacion(String texto) {
+    _confirmacionTimer?.cancel();
+    setState(() => _confirmacion = texto);
+    _confirmacionTimer = Timer(const Duration(milliseconds: 1800), () {
+      if (mounted) setState(() => _confirmacion = null);
     });
   }
 
-  void _nextStory() {
-    if (_currentUserIndex < _storyUsers.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-    } else {
-      // Cerrar UNA sola vez. El timer de progreso corre cada 50ms y, durante la
-      // animación de pop (~300ms), seguía llamando a _nextStory() => varios
-      // Navigator.pop() que cerraban también el feed y dejaban la pantalla en blanco.
-      if (_isClosing) return;
-      _isClosing = true;
-      _progressTimer?.cancel();
-      _videoController?.pause();
-      Navigator.of(context).pop();
-    }
-  }
-
-  void _previousStory() {
-    if (_currentUserIndex > 0) {
-      _pageController.previousPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
-    }
-  }
-
-  void _onTapDown(TapDownDetails details) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final dx = details.globalPosition.dx;
-    if (dx < screenWidth * 0.3) {
-      _previousStory();
-    } else {
-      _nextStory();
-    }
-  }
-
-  void _onLongPressStart(LongPressStartDetails details) {
-    _videoController?.pause();
-  }
-
-  void _onLongPressEnd(LongPressEndDetails details) {
-    _videoController?.play();
-  }
-
-  void _onPageChanged(int index) {
-    setState(() {
-      _currentUserIndex = index;
-      _isLiked = false;
-    });
-    _loadVideoForIndex(index);
-  }
-
-  Future<void> _checkLikeStatus(String storyId) async {
-    final liked = await StoryService.instance.hasLiked(storyId);
-    if (mounted) setState(() => _isLiked = liked);
-  }
-
-  Future<void> _toggleLike() async {
-    if (_currentUserIndex >= _storyUsers.length) return;
-    final story = _storyUsers[_currentUserIndex].stories.first;
-
+  Future<void> _reaccionar(String emoji) async {
+    final h = _historia;
+    if (h == null || _enviando) return;
+    if (!await _puedeEscribir()) return;
     HapticFeedback.mediumImpact();
-
-    // Animación
-    setState(() => _likeAnimating = true);
-    Future.delayed(const Duration(milliseconds: 600), () {
-      if (mounted) setState(() => _likeAnimating = false);
-    });
-
-    final result = await StoryService.instance.toggleStoryLike(story.id);
-    if (mounted) setState(() => _isLiked = result);
+    setState(() => _enviando = true);
+    final ok = await StoryService.instance.reaccionar(h, emoji);
+    if (!mounted) return;
+    setState(() => _enviando = false);
+    _mostrarConfirmacion(ok
+        ? tr('{1} Enviado a {2}', {'1': emoji, '2': _primerNombre(_grupo!.user.name)})
+        : tr('Ya reaccionaste con {1}', {'1': emoji}));
   }
+
+  Future<void> _responder() async {
+    final h = _historia;
+    final texto = _respuesta.text.trim();
+    if (h == null || texto.isEmpty || _enviando) return;
+    if (!await _puedeEscribir()) return;
+    setState(() => _enviando = true);
+    final ok = await StoryService.instance.responder(h, texto);
+    if (!mounted) return;
+    setState(() => _enviando = false);
+    if (ok) {
+      _respuesta.clear();
+      _foco.unfocus();
+      _mostrarConfirmacion(tr('Respuesta enviada a Mensajes ✓'));
+    } else {
+      _mostrarConfirmacion(tr('No se pudo enviar. Probá de nuevo.'));
+    }
+  }
+
+  // ── Historias propias: vistas y eliminar ─────────────────────────────────
+
+  Future<void> _verVistas() async {
+    final h = _historia;
+    if (h == null) return;
+    _video?.pause();
+    await showCupertinoModalPopup<void>(
+      context: context,
+      builder: (ctx) => _HojaVistas(storyId: h.id),
+    );
+    if (mounted && !_pausadoAMano) _video?.play();
+  }
+
+  Future<void> _eliminar() async {
+    final h = _historia;
+    if (h == null) return;
+    _video?.pause();
+    final seguro = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(tr('¿Eliminar esta historia?')),
+        content: Text(tr('Se borra para todos y no se puede deshacer.')),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(tr('Cancelar')),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(tr('Eliminar')),
+          ),
+        ],
+      ),
+    );
+    if (seguro != true || !mounted) {
+      if (mounted && !_pausadoAMano) _video?.play();
+      return;
+    }
+    final ok = await StoryService.instance.deleteStory(h.id);
+    if (!mounted) return;
+    if (!ok) {
+      _mostrarConfirmacion(tr('No se pudo eliminar. Probá de nuevo.'));
+      _video?.play();
+      return;
+    }
+    final g = _grupo!;
+    g.stories.removeAt(_s);
+    if (g.stories.isEmpty) {
+      _grupos.removeAt(_g);
+      if (_grupos.isEmpty) return _cerrar();
+      _g = _g.clamp(0, _grupos.length - 1);
+      _s = 0;
+    } else {
+      _s = _s.clamp(0, g.stories.length - 1);
+    }
+    setState(() {});
+    _cargarVideo();
+  }
+
+  // ── Ciclo de vida ────────────────────────────────────────────────────────
 
   @override
   void dispose() {
-    _cleanupVideo();
-    _pageController.dispose();
-    _messageController.dispose();
-    _progressNotifier.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _cargaN++;
+    _soltarVideo();
+    _confirmacionTimer?.cancel();
+    _progreso.dispose();
+    _respuesta.dispose();
+    _foco.dispose();
     super.dispose();
   }
 
+  static String _primerNombre(String nombre) =>
+      prolijo(nombre, cadaPalabra: true).split(' ').first;
+
+  static String _rol(String tipo) {
+    switch (tipo.toLowerCase()) {
+      case 'empresa':
+        return tr('Empresa');
+      case 'headhunter':
+        return tr('Headhunter');
+      default:
+        return tr('Candidato');
+    }
+  }
+
+  // ── Pantalla ─────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
+    if (_cargando) {
       return const CupertinoPageScaffold(
         backgroundColor: Colors.black,
-        child: Center(child: CupertinoActivityIndicator(radius: 16, color: Colors.white)),
+        child: Center(
+            child: CupertinoActivityIndicator(radius: 16, color: Colors.white)),
       );
     }
+    if (_grupos.isEmpty) return _vacio();
 
-    if (_storyUsers.isEmpty) {
-      return CupertinoPageScaffold(
-        backgroundColor: Colors.black,
-        child: SafeArea(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(CupertinoIcons.film, size: 64, color: Colors.white24),
-              const SizedBox(height: 16),
-              const Text(
-                'No hay historias por ahora',
-                style: TextStyle(color: Colors.white54, fontSize: 16, fontWeight: FontWeight.w500),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Las historias aparecerán aquí cuando\notros usuarios las publiquen',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.3), fontSize: 13),
-              ),
-              const SizedBox(height: 32),
-              CupertinoButton(
-                color: NexTheme.brandAccent,
-                borderRadius: BorderRadius.circular(24),
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Volver', style: TextStyle(fontWeight: FontWeight.w700)),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    final g = _grupo!;
+    final h = _historia!;
+    final pad = MediaQuery.paddingOf(context);
+    final teclado = MediaQuery.viewInsetsOf(context).bottom;
 
     return CupertinoPageScaffold(
-      backgroundColor: Colors.black,
-      child: SafeArea(
-        top: false,
-        // NO usar Dismissible aquí (aplica Transform que congela platform views)
-        child: Stack(
-            children: [
-              // ── Video PageView ──
-              PageView.builder(
-                controller: _pageController,
-                onPageChanged: _onPageChanged,
-                itemCount: _storyUsers.length,
-                itemBuilder: (context, index) {
-                  return GestureDetector(
-                    onTapDown: _onTapDown,
-                    onLongPressStart: _onLongPressStart,
-                    onLongPressEnd: _onLongPressEnd,
-                    child: Container(
-                      color: Colors.black,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          // Video — NO usar FittedBox/Transform (congela platform view en CanvasKit)
-                          // AspectRatio mantiene la proporción original del video:
-                          //  - Vertical (9:16, celular): llena pantalla completa
-                          //  - Horizontal (16:9, webcam): centrado con franjas negras
-                          //  - Cuadrado (1:1): centrado con franjas mínimas
-                          if (_videoController != null && _videoController!.value.isInitialized)
-                            Positioned.fill(
-                              child: Center(
-                                child: AspectRatio(
-                                  aspectRatio: _videoController!.value.aspectRatio,
-                                  child: VideoPlayer(_videoController!),
-                                ),
-                              ),
-                            )
-                          else
-                            const Center(child: CupertinoActivityIndicator(radius: 16)),
-
-                          // Gradiente inferior
-                          Positioned(
-                            bottom: 0, left: 0, right: 0, height: 180,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [Colors.black.withValues(alpha: 0.85), Colors.transparent],
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter,
-                                ),
-                              ),
+      backgroundColor: const Color(0xFF05080F),
+      resizeToAvoidBottomInset: false,
+      child: LayoutBuilder(builder: (context, caja) {
+        // En la compu la historia va en un marco vertical centrado (como
+        // Instagram web); en el celular ocupa toda la pantalla.
+        final ancho = caja.maxWidth > 600
+            ? (caja.maxHeight * 9 / 16).clamp(320.0, 480.0).toDouble()
+            : caja.maxWidth;
+        return Center(
+          child: SizedBox(
+            width: ancho,
+            height: caja.maxHeight,
+            child: ClipRRect(
+              borderRadius:
+                  BorderRadius.circular(caja.maxWidth > 600 ? 18 : 0),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Video
+                  ColoredBox(
+                    color: Colors.black,
+                    child: _video != null && _video!.value.isInitialized
+                        ? Center(
+                            child: AspectRatio(
+                              aspectRatio: _video!.value.aspectRatio,
+                              child: VideoPlayer(_video!),
                             ),
+                          )
+                        : Center(
+                            child: _errorVideo
+                                ? Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(CupertinoIcons.wifi_exclamationmark,
+                                          color: Colors.white70, size: 36),
+                                      const SizedBox(height: 10),
+                                      Text(tr('No se pudo cargar esta historia'),
+                                          style: const TextStyle(
+                                              color: Colors.white70, fontSize: 14)),
+                                      const SizedBox(height: 12),
+                                      CupertinoButton(
+                                        color: MpTokens.primary,
+                                        borderRadius: BorderRadius.circular(22),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 20, vertical: 10),
+                                        onPressed: _cargarVideo,
+                                        child: Text(tr('Reintentar'),
+                                            style: const TextStyle(fontSize: 14)),
+                                      ),
+                                    ],
+                                  )
+                                : const CupertinoActivityIndicator(
+                                    radius: 16, color: Colors.white),
                           ),
-
-                          // Gradiente superior
-                          Positioned(
-                            top: 0, left: 0, right: 0, height: 120,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [Colors.black.withValues(alpha: 0.7), Colors.transparent],
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                ),
-                              ),
-                            ),
+                  ),
+                  // Toques: izquierda atrás, derecha adelante; mantener pausa.
+                  Positioned.fill(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _anterior,
+                            onLongPressStart: (_) => _pausar(true),
+                            onLongPressEnd: (_) => _pausar(false),
                           ),
-                        ],
+                        ),
+                        Expanded(
+                          flex: 7,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: _siguiente,
+                            onLongPressStart: (_) => _pausar(true),
+                            onLongPressEnd: (_) => _pausar(false),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Sombra arriba y abajo para leer
+                  const Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 140,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xAA000000), Color(0x00000000)],
+                          ),
+                        ),
                       ),
                     ),
-                  );
-                },
-              ),
-
-              // ── Progress Bars ──
-              Positioned(
-                top: MediaQuery.of(context).padding.top + 8,
-                left: 8,
-                right: 8,
-                child: ValueListenableBuilder<double>(
-                  valueListenable: _progressNotifier,
-                  builder: (context, progress, _) {
-                    return Row(
-                      children: List.generate(
-                        _storyUsers.length,
-                        (index) => Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: Container(
-                              height: 2.5,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.25),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                              child: LayoutBuilder(
-                                builder: (context, constraints) {
-                                  double width = 0.0;
-                                  if (index < _currentUserIndex) {
-                                    width = constraints.maxWidth;
-                                  } else if (index == _currentUserIndex) {
-                                    width = constraints.maxWidth * progress;
-                                  }
-                                  return Align(
+                  ),
+                  const Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    height: 220,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
+                            colors: [Color(0xCC000000), Color(0x00000000)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Barras de progreso (una por historia de esta persona)
+                  Positioned(
+                    top: pad.top + 8,
+                    left: 10,
+                    right: 10,
+                    child: IgnorePointer(
+                      child: ValueListenableBuilder<double>(
+                        valueListenable: _progreso,
+                        builder: (_, p, _) => Row(
+                          children: [
+                            for (var i = 0; i < g.stories.length; i++)
+                              Expanded(
+                                child: Container(
+                                  height: 3,
+                                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0x4DFFFFFF),
+                                    borderRadius: BorderRadius.circular(2),
+                                  ),
+                                  child: FractionallySizedBox(
                                     alignment: Alignment.centerLeft,
+                                    widthFactor: i < _s ? 1 : (i == _s ? p : 0),
                                     child: Container(
-                                      width: width,
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(2),
                                       ),
                                     ),
-                                  );
-                                },
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Autor: foto, nombre, rol, hace cuánto y cerrar
+                  Positioned(
+                    top: pad.top + 20,
+                    left: 12,
+                    right: 4,
+                    child: Row(
+                      children: [
+                        IgnorePointer(
+                          child: NexAvatar(
+                              user: g.user, size: 38, showStoryRing: false),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                g.isMe
+                                    ? tr('Tu historia')
+                                    : prolijo(g.user.name, cadaPalabra: true),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                '${_rol(g.user.accountType)} · ${timeAgo(h.createdAt.toUtc().toIso8601String(), fallback: tr('ahora'))}',
+                                style: const TextStyle(
+                                    color: Color(0xCCFFFFFF), fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (g.isMe)
+                          _BotonIcono(
+                            icono: CupertinoIcons.trash,
+                            etiqueta: tr('Eliminar historia'),
+                            onTap: _eliminar,
+                          ),
+                        _BotonIcono(
+                          icono: CupertinoIcons.xmark,
+                          etiqueta: tr('Cerrar'),
+                          onTap: _cerrar,
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Texto de la historia
+                  if ((h.caption ?? '').trim().isNotEmpty)
+                    Positioned(
+                      left: 16,
+                      right: 16,
+                      bottom: pad.bottom + (g.isMe ? 84 : 132),
+                      child: IgnorePointer(
+                        child: Text(
+                          h.caption!.trim(),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            shadows: [Shadow(color: Colors.black, blurRadius: 8)],
+                          ),
+                        ),
+                      ),
+                    ),
+                  // Abajo: propias → vistas; ajenas → emojis + responder
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: (teclado > 0 ? teclado : pad.bottom) + 14,
+                    child: g.isMe ? _barraPropia() : _barraReacciones(g),
+                  ),
+                  // Confirmación de envío
+                  if (_confirmacion != null)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: caja.maxHeight * 0.42,
+                      child: IgnorePointer(
+                        child: Center(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 18, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xE6FFFFFF),
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                            child: Text(
+                              _confirmacion!,
+                              style: const TextStyle(
+                                color: MpTokens.ink,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-
-              // ── Header (Avatar, Name, Close) ──
-              Positioned(
-                top: MediaQuery.of(context).padding.top + 20,
-                left: 12,
-                right: 12,
-                child: Row(
-                  children: [
-                    // Sin abrir el perfil propio al tocar la foto (6/12/2026).
-                    IgnorePointer(child: NexAvatar(user: _storyUsers[_currentUserIndex].user, size: 38, showStoryRing: false)),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _storyUsers[_currentUserIndex].user.name,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
-                            ),
-                          ),
-                          Text(
-                            _storyUsers[_currentUserIndex].user.headline,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
-                    GestureDetector(
-                      onTap: () => Navigator.of(context).maybePop(),
-                      behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.all(12.0),
-                        child: Icon(CupertinoIcons.xmark, color: Colors.white, size: 24),
-                      ),
-                    ),
-                  ],
-                ),
+                ],
               ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
 
-              // ── Caption overlay ──
-              if (_storyUsers[_currentUserIndex].stories.isNotEmpty &&
-                  _storyUsers[_currentUserIndex].stories.first.caption != null)
-                Positioned(
-                  bottom: 120,
-                  left: 16,
-                  right: 80,
-                  child: Text(
-                    _storyUsers[_currentUserIndex].stories.first.caption!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      shadows: [Shadow(color: Colors.black, blurRadius: 8)],
+  Widget _barraPropia() {
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: _verVistas,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0x33FFFFFF),
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(CupertinoIcons.eye, color: Colors.white, size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  tr('Quién la vio'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _barraReacciones(StoryUser g) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Emojis rápidos
+        if (!_foco.hasFocus)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              for (final e in StoryService.reacciones)
+                Semantics(
+                  button: true,
+                  label: tr('Reaccionar con {1}', {'1': e}),
+                  child: GestureDetector(
+                    onTap: () => _reaccionar(e),
+                    child: Container(
+                      width: 46,
+                      height: 46,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        color: Color(0x26FFFFFF),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(e, style: const TextStyle(fontSize: 24)),
                     ),
                   ),
                 ),
-
-              // ── Like animation (center) ──
-              if (_likeAnimating)
-                Center(
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.5, end: 1.3),
-                    duration: const Duration(milliseconds: 400),
-                    curve: Curves.elasticOut,
-                    builder: (context, scale, child) {
-                      return Transform.scale(
-                        scale: scale,
-                        child: Icon(
-                          CupertinoIcons.bolt_fill,
-                          size: 80,
-                          color: NexTheme.brandAccent.withValues(alpha: 0.9),
-                          shadows: [Shadow(color: NexTheme.brandAccent, blurRadius: 30)],
-                        ),
-                      );
-                    },
-                  ),
+            ],
+          ),
+        if (!_foco.hasFocus) const SizedBox(height: 12),
+        // Responder
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                height: 46,
+                decoration: BoxDecoration(
+                  color: const Color(0x33000000),
+                  borderRadius: BorderRadius.circular(23),
+                  border: Border.all(color: const Color(0x66FFFFFF)),
                 ),
-
-              // ── Bottom bar (Message + Like) ──
-              Positioned(
-                bottom: MediaQuery.of(context).padding.bottom + MediaQuery.of(context).viewInsets.bottom + 16,
-                left: 16,
-                right: 16,
-                child: Row(
-                  children: [
-                    // Message field
-                    Expanded(
-                      child: Container(
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-                        ),
-                        child: CupertinoTextField(
-                          controller: _messageController,
-                          placeholder: 'Enviar un mensaje...',
-                          placeholderStyle: const TextStyle(color: Colors.white54, fontSize: 14, fontWeight: FontWeight.w400),
-                          style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w500),
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: null,
-                          cursorColor: NexTheme.brandAccent,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (text) {
-                            if (text.trim().isNotEmpty) {
-                              _messageController.clear();
-                              FocusScope.of(context).unfocus();
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    // ⚡ Interesado button (Like = Contactame)
-                    GestureDetector(
-                      onTap: _toggleLike,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: _isLiked ? NexTheme.brandAccent : Colors.black.withValues(alpha: 0.4),
-                          shape: BoxShape.circle,
-                          border: _isLiked ? null : Border.all(color: Colors.white.withValues(alpha: 0.25)),
-                          boxShadow: _isLiked
-                              ? [BoxShadow(color: NexTheme.brandAccent.withValues(alpha: 0.5), blurRadius: 16, offset: const Offset(0, 4))]
-                              : null,
-                        ),
-                        child: const Icon(CupertinoIcons.bolt_fill, color: Colors.white, size: 24),
-                      ),
-                    ),
-                  ],
+                child: CupertinoTextField(
+                  controller: _respuesta,
+                  focusNode: _foco,
+                  placeholder: tr('Responder a {1}…',
+                      {'1': _primerNombre(g.user.name)}),
+                  placeholderStyle:
+                      const TextStyle(color: Color(0xB3FFFFFF), fontSize: 14),
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: null,
+                  cursorColor: Colors.white,
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: (_) => _responder(),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            ),
+            if (_respuesta.text.trim().isNotEmpty) ...[
+              const SizedBox(width: 10),
+              GestureDetector(
+                onTap: _responder,
+                child: Container(
+                  width: 46,
+                  height: 46,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: MpTokens.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: _enviando
+                      ? const CupertinoActivityIndicator(color: Colors.white)
+                      : const Icon(CupertinoIcons.arrow_up,
+                          color: Colors.white, size: 22),
                 ),
               ),
             ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _vacio() {
+    return CupertinoPageScaffold(
+      backgroundColor: Colors.black,
+      child: SafeArea(
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(CupertinoIcons.film, size: 56, color: Colors.white24),
+              const SizedBox(height: 14),
+              Text(
+                tr('No hay historias por ahora'),
+                style: const TextStyle(
+                    color: Colors.white70, fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 20),
+              CupertinoButton(
+                color: MpTokens.primary,
+                borderRadius: BorderRadius.circular(24),
+                onPressed: _cerrar,
+                child: Text(tr('Volver')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BotonIcono extends StatelessWidget {
+  const _BotonIcono({
+    required this.icono,
+    required this.etiqueta,
+    required this.onTap,
+  });
+
+  final IconData icono;
+  final String etiqueta;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: etiqueta,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Icon(icono, color: Colors.white, size: 24),
+        ),
+      ),
+    );
+  }
+}
+
+/// Hoja con quién vio una historia propia.
+class _HojaVistas extends StatelessWidget {
+  const _HojaVistas({required this.storyId});
+
+  final String storyId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.sizeOf(context).height * 0.55,
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD5DAE3),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              tr('Quién la vio'),
+              style: const TextStyle(
+                fontFamily: MpTokens.serif,
+                fontSize: 24,
+                color: MpTokens.ink,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: FutureBuilder<List<VistaHistoria>>(
+                future: StoryService.instance.vistasDe(storyId),
+                builder: (context, snap) {
+                  if (!snap.hasData) {
+                    return const Center(child: CupertinoActivityIndicator());
+                  }
+                  final vistas = snap.data!;
+                  if (vistas.isEmpty) {
+                    return Center(
+                      child: Text(
+                        tr('Todavía nadie la vio.'),
+                        style: const TextStyle(
+                            color: MpTokens.lightTextSecondary, fontSize: 14),
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    itemCount: vistas.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) {
+                      final v = vistas[i];
+                      return Row(
+                        children: [
+                          IgnorePointer(
+                            child: NexAvatar(user: v.user, size: 40),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              prolijo(v.user.name, cadaPalabra: true),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: MpTokens.ink,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            timeAgo(v.vistaEl.toUtc().toIso8601String()),
+                            style: const TextStyle(
+                                fontSize: 12.5,
+                                color: MpTokens.lightTextSecondary),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );

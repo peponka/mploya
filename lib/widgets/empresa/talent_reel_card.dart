@@ -250,8 +250,13 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
     super.dispose();
   }
 
+  // Hay otra pantalla encima (una historia, un perfil): nada suena acá
+  // aunque el video termine de cargar mientras tanto (7/12/2026).
+  bool _tapada = false;
+
   @override
   void didPushNext() {
+    _tapada = true;
     if (_controller == null) return;
     _wasPlayingBeforeRoute = _controller!.value.isPlaying;
     if (_wasPlayingBeforeRoute) {
@@ -262,6 +267,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
 
   @override
   void didPopNext() {
+    _tapada = false;
     _syncPlayback();
     _wasPlayingBeforeRoute = false;
   }
@@ -320,7 +326,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
   /// Todo lo demás se pausa y se silencia.
   void _syncPlayback() {
     if (!mounted || _controller == null || !_isInitialized) return;
-    if (widget.isActive && widget.screenVisible && !_userPaused) {
+    if (widget.isActive && widget.screenVisible && !_userPaused && !_tapada) {
       _controller!.setVolume(widget.muted ? 0 : 1);
       _controller!.play();
     } else {

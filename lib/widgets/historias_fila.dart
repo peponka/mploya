@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../l10n/tr.dart';
+import '../models/models.dart';
 import '../screens/create_story_screen.dart';
 import '../screens/story_viewer_screen.dart';
+import '../services/my_profile_service.dart';
 import '../services/story_service.dart';
 import '../theme/mploya_tokens.dart';
 import '../utils/texto_prolijo.dart';
@@ -48,19 +54,44 @@ class HistoriasFila extends StatefulWidget {
 class _HistoriasFilaState extends State<HistoriasFila> {
   List<StoryUser> _grupos = const [];
   bool _cargada = false;
+  NexUser? _yo;
+  StreamSubscription<AuthState>? _sesion;
+  Timer? _refresco;
 
   @override
   void initState() {
     super.initState();
     _cargar();
+    // Al abrir la app la sesión a veces no está lista todavía y la fila
+    // quedaba vacía para siempre (7/12/2026): se vuelve a cargar cuando la
+    // sesión aparece o se renueva, y cada 2 minutos (historias nuevas o
+    // vencidas).
+    _sesion = Supabase.instance.client.auth.onAuthStateChange.listen((e) {
+      if (e.event == AuthChangeEvent.signedIn ||
+          e.event == AuthChangeEvent.initialSession ||
+          e.event == AuthChangeEvent.tokenRefreshed) {
+        _cargar();
+      }
+    });
+    _refresco = Timer.periodic(const Duration(minutes: 2), (_) => _cargar());
+  }
+
+  @override
+  void dispose() {
+    _sesion?.cancel();
+    _refresco?.cancel();
+    super.dispose();
   }
 
   Future<void> _cargar() async {
+    if (Supabase.instance.client.auth.currentUser == null) return;
     final grupos = await StoryService.instance.getStoryUsers();
+    final fila = perfilPropioEnMemoria();
     if (!mounted) return;
     setState(() {
       _grupos = grupos;
       _cargada = true;
+      if (fila != null) _yo = NexUser.fromJson(fila);
     });
     widget.alCambiarVisible?.call(grupos.any((g) => !g.isMe));
   }
@@ -93,16 +124,20 @@ class _HistoriasFilaState extends State<HistoriasFila> {
       return const SizedBox.shrink();
     }
 
+    final yo = mia.isNotEmpty ? mia.first.user : _yo;
     final burbujas = <Widget>[
+      // Tu historia: tu foto con "+" para publicar; si ya tenés, anillo y al
+      // tocarla la ves (el "+" chico sigue sirviendo para sumar otra).
       _Burbuja(
         etiqueta: tr('Tu historia'),
         tamano: widget.tamano,
         sobreVideo: widget.sobreVideo,
         conAnillo: mia.isNotEmpty,
-        mas: mia.isEmpty,
-        avatar: mia.isNotEmpty
-            ? NexAvatar(user: mia.first.user, size: widget.tamano - 8)
+        mas: yo == null,
+        avatar: yo != null
+            ? NexAvatar(user: yo, size: widget.tamano - 8)
             : null,
+        insignia: yo != null ? _crear : null,
         onTap: mia.isNotEmpty ? () => _abrirVisor(0) : _crear,
       ),
       for (var i = 0; i < otros.length; i++)
@@ -111,6 +146,7 @@ class _HistoriasFilaState extends State<HistoriasFila> {
           tamano: widget.tamano,
           sobreVideo: widget.sobreVideo,
           conAnillo: true,
+          vista: otros[i].todasVistas,
           avatar: NexAvatar(user: otros[i].user, size: widget.tamano - 8),
           // El visor recibe la misma lista que esta fila (primero la tuya).
           onTap: () => _abrirVisor(mia.length + i),
@@ -146,6 +182,8 @@ class _Burbuja extends StatelessWidget {
     required this.onTap,
     this.avatar,
     this.mas = false,
+    this.vista = false,
+    this.insignia,
   });
 
   final String etiqueta;
@@ -155,6 +193,12 @@ class _Burbuja extends StatelessWidget {
   final bool mas;
   final Widget? avatar;
   final VoidCallback onTap;
+
+  /// Ya vio todas: anillo gris en vez del de color (como Instagram).
+  final bool vista;
+
+  /// "+" chico abajo a la derecha (en "Tu historia"): publicar otra.
+  final VoidCallback? insignia;
 
   @override
   Widget build(BuildContext context) {
@@ -169,55 +213,81 @@ class _Burbuja extends StatelessWidget {
           width: tamano + 18,
           child: Column(
             children: [
-              Container(
-                width: tamano,
-                height: tamano,
-                padding: const EdgeInsets.all(2.5),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: conAnillo
-                      ? const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0xFFFFC93C), MpTokens.primary],
-                        )
-                      : null,
-                  border: conAnillo
-                      ? null
-                      : Border.all(
-                          color: sobreVideo
-                              ? const Color(0x99FFFFFF)
-                              : const Color(0xFFD5DAE3),
-                          width: 1.5,
-                        ),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: sobreVideo
-                        ? const Color(0x33000000)
-                        : const Color(0xFFF2F4F8),
-                    border: conAnillo
-                        ? Border.all(
-                            color: sobreVideo
-                                ? const Color(0xFF0B1220)
-                                : Colors.white,
-                            width: 2,
-                          )
-                        : null,
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: tamano,
+                    height: tamano,
+                    padding: const EdgeInsets.all(2.5),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: conAnillo && !vista
+                          ? const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFFFFC93C), MpTokens.primary],
+                            )
+                          : null,
+                      border: conAnillo && !vista
+                          ? null
+                          : Border.all(
+                              color: sobreVideo
+                                  ? const Color(0x99FFFFFF)
+                                  : const Color(0xFFD5DAE3),
+                              width: 1.5,
+                            ),
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: sobreVideo
+                            ? const Color(0x33000000)
+                            : const Color(0xFFF2F4F8),
+                        border: conAnillo
+                            ? Border.all(
+                                color: sobreVideo
+                                    ? const Color(0xFF0B1220)
+                                    : Colors.white,
+                                width: 2,
+                              )
+                            : null,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      alignment: Alignment.center,
+                      // IgnorePointer (6/12/2026): el avatar abre el perfil al
+                      // tocarlo y se comía el toque de la historia.
+                      child: mas
+                          ? Icon(
+                              CupertinoIcons.add,
+                              size: tamano * 0.38,
+                              color: sobreVideo ? Colors.white : MpTokens.primary,
+                            )
+                          : IgnorePointer(child: avatar),
+                    ),
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  alignment: Alignment.center,
-                  // IgnorePointer (6/12/2026): el avatar abre el perfil al
-                  // tocarlo y se comía el toque de la historia.
-                  child: mas
-                      ? Icon(
-                          CupertinoIcons.add,
-                          size: tamano * 0.38,
-                          color: sobreVideo ? Colors.white : MpTokens.primary,
-                        )
-                      : IgnorePointer(child: avatar),
-                ),
+                  if (insignia != null)
+                    Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: GestureDetector(
+                        onTap: insignia,
+                        child: Container(
+                          width: 22,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: MpTokens.primary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: sobreVideo ? const Color(0xFF0B1220) : Colors.white,
+                                width: 2),
+                          ),
+                          child: const Icon(CupertinoIcons.add,
+                              size: 13, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(height: 5),
               Text(
