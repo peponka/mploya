@@ -174,7 +174,7 @@ on conflict (product_key) do nothing;
 -- Definiciones (documentadas también en el panel):
 --   activo  = usó su sesión (auth.sessions.refreshed_at/updated_at) en la ventana.
 --   app     = sesión con user_agent de Dart (app Android); web = navegador.
---   completo= nombre + foto + (video si es candidato/confidencial | descripción si empresa/headhunter).
+--   completo= nombre + (video si es candidato/confidencial | descripción si empresa/headhunter). La foto no cuenta: casi nadie la sube porque el video hace de portada.
 create or replace function public.admin_dashboard(p_days int default 30)
 returns jsonb language plpgsql stable security definer set search_path = public, auth, pg_temp as $$
 declare
@@ -184,7 +184,7 @@ begin
   perform public.admin_require('dashboard');
   with u as (
     select x.*, public.admin_tipo(x.account_type::text) tipo,
-      (x.name is not null and x.avatar_url is not null and
+      (coalesce(btrim(x.name),'') <> '' and
         case when public.admin_tipo(x.account_type::text) in ('candidato','confidencial')
              then x.video_url is not null else coalesce(btrim(x.about),'') <> '' end) completo
     from public.users x

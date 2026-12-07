@@ -148,7 +148,7 @@ export default function Dashboard() {
               <ul className="muted small" style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 6 }}>
                 <li><b>Activos:</b> personas que usaron su sesión en la ventana (24 h, 7 o 30 días). Si alguien cerró sesión, no cuenta hasta volver a entrar.</li>
                 <li><b>App / web:</b> se distingue por el dispositivo de la sesión. iOS todavía no existe.</li>
-                <li><b>Perfil completo:</b> nombre y foto, más video (candidatos) o descripción (empresas y headhunters).</li>
+                <li><b>Perfil completo:</b> nombre, más video (candidatos) o descripción (empresas y headhunters). La foto no cuenta porque el video hace de portada.</li>
                 <li><b>Ingresos:</b> solo órdenes de dLocal aprobadas, en USD brutos. dLocal no informa su comisión: el neto figura como dato pendiente.</li>
                 <li><b>MRR:</b> planes pagos vigentes llevados a 30 días.</li>
               </ul>
