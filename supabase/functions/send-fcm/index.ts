@@ -81,8 +81,30 @@ async function getAccessToken(sa: ServiceAccount): Promise<string> {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** true si el request viene con la clave de servicio (JWT con role=service_role o la clave exacta). */
+function esServicio(req: Request): boolean {
+  const auth = req.headers.get('Authorization') ?? '';
+  const token = auth.replace(/^Bearer\s+/i, '');
+  if (!token) return false;
+  const env = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (env && token === env) return true;
+  try {
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const json = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)));
+    return json.role === 'service_role';
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+
+  // Solo el servidor (triggers con la clave de servicio) puede mandar push.
+  // Antes cualquier usuario logueado podía mandarle una notificación a otro.
+  if (!esServicio(req)) {
+    return new Response(JSON.stringify({ error: 'solo_servidor' }), { status: 403, headers: corsHeaders });
+  }
 
   try {
     const { target_user_id, title, body, data } = await req.json();
@@ -145,7 +167,7 @@ Deno.serve(async (req) => {
           apns: {
             payload: { aps: { sound: 'default', badge: 1 } },
           },
-          data: data ?? {},
+          data: Object.fromEntries(Object.entries(data ?? {}).map(([k, v]) => [k, String(v)])),
         },
       }),
     });
@@ -155,7 +177,7 @@ Deno.serve(async (req) => {
     // FCM v1 devuelve error con código UNREGISTERED si el token no es válido
     if (!fcmRes.ok) {
       const errCode = result?.error?.details?.[0]?.errorCode ?? result?.error?.status ?? '';
-      if (errCode === 'UNREGISTERED' || errCode === 'INVALID_ARGUMENT') {
+      if (errCode === 'UNREGISTERED' || errCode === 'INVALID_ARGUMENT' || result?.error?.status === 'NOT_FOUND') {
         await supabase.from('users').update({ fcm_token: null }).eq('id', target_user_id);
       }
     }

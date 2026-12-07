@@ -2076,17 +2076,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
       debugPrint('⚠️ Call auto-message send failed: $e');
     }
 
-    // ── 3. Push FCM al receptor ──
-    try {
-      await Supabase.instance.client.functions.invoke('send-fcm', body: {
-        'target_user_id': _otherId,
-        'title': tr('📹 Videollamada entrante'),
-        'body': tr('{1} te está llamando. Abrí el chat para unirte.', {'1': myName}),
-        'data': {'type': 'call', 'channel_name': roomId, 'caller_name': myName},
-      });
-    } catch (e) {
-      debugPrint('⚠️ FCM call notify failed: $e');
-    }
+    // El push de la llamada lo manda el servidor al guardarse el mensaje 📹 CALL.
 
     // ── 4. Abrir la videollamada dentro de la app ──
     // Una sola ruta para web y celular: VideollamadaScreen embebe la sala de

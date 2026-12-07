@@ -1,9 +1,13 @@
 import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'my_profile_service.dart';
+import 'deep_link_service.dart';
+import '../screens/messages_screen.dart';
+import '../screens/notifications_screen.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PushNotificationService — FCM + Supabase token persistence
@@ -57,7 +61,11 @@ class PushNotificationService {
           settings.authorizationStatus == AuthorizationStatus.provisional) {
         await _getAndSaveToken();
         _listenTokenRefresh();
+        _listenAuth();
         _setupHandlers();
+        // App abierta tocando una notificación con la app cerrada.
+        final inicial = await _messaging.getInitialMessage();
+        if (inicial != null) _abrirDesdePush(inicial);
       }
     } catch (e) {
       debugPrint('Error inicializando Push: $e');
@@ -102,19 +110,121 @@ class PushNotificationService {
     }
   }
 
+  // El token se guarda en la cuenta logueada. Si la app abre antes del login
+  // (o se cambia de cuenta), hay que volver a guardarlo al entrar: si no, los
+  // push le llegan a nadie o a la cuenta anterior.
+  StreamSubscription<AuthState>? _authSub;
+  void _listenAuth() {
+    _authSub?.cancel();
+    _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((e) {
+      if (e.event == AuthChangeEvent.signedIn || e.event == AuthChangeEvent.initialSession) {
+        if (e.session != null) _getAndSaveToken();
+      }
+    });
+  }
+
   // ── Handlers ────────────────────────────────────────────────────────────
 
+  StreamSubscription<RemoteMessage>? _fgSub;
+  StreamSubscription<RemoteMessage>? _openSub;
+
   void _setupHandlers() {
-    // Foreground
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    _fgSub?.cancel();
+    _openSub?.cancel();
+    // Con la app abierta Android no muestra la notificación: la mostramos
+    // nosotros como un aviso arriba de la pantalla.
+    _fgSub = FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       debugPrint('📬 FG push: ${message.notification?.title}');
-      _onForegroundMessage?.call(message);
+      if (_onForegroundMessage != null) {
+        _onForegroundMessage!.call(message);
+      } else {
+        _mostrarAviso(message);
+      }
     });
 
     // App abierta desde notificación (background → foreground)
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    _openSub = FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       debugPrint('📬 Opened from BG: ${message.data}');
-      _onNotificationTapped?.call(message);
+      if (_onNotificationTapped != null) {
+        _onNotificationTapped!.call(message);
+      } else {
+        _abrirDesdePush(message);
+      }
+    });
+  }
+
+  /// Mensajes y llamadas → bandeja de mensajes. Todo lo demás → notificaciones.
+  void _abrirDesdePush(RemoteMessage m, [int intento = 0]) {
+    final nav = DeepLinkService.navigatorKey.currentState;
+    if (nav == null || Supabase.instance.client.auth.currentUser == null) {
+      if (intento < 8) {
+        Future.delayed(const Duration(milliseconds: 700), () => _abrirDesdePush(m, intento + 1));
+      }
+      return;
+    }
+    final tipo = m.data['type'] ?? '';
+    final Widget destino = (tipo == 'message' || tipo == 'call')
+        ? const MessagesScreen()
+        : const NotificationsScreen();
+    nav.push(CupertinoPageRoute<void>(builder: (_) => destino));
+  }
+
+  OverlayEntry? _aviso;
+  void _mostrarAviso(RemoteMessage m) {
+    final overlay = DeepLinkService.navigatorKey.currentState?.overlay;
+    final titulo = m.notification?.title ?? '';
+    final cuerpo = m.notification?.body ?? '';
+    if (overlay == null || (titulo.isEmpty && cuerpo.isEmpty)) return;
+    _aviso?.remove();
+    late final OverlayEntry entry;
+    entry = OverlayEntry(builder: (ctx) {
+      final top = MediaQuery.of(ctx).padding.top + 8;
+      return Positioned(
+        top: top, left: 12, right: 12,
+        child: GestureDetector(
+          onTap: () {
+            if (entry.mounted) entry.remove();
+            if (identical(_aviso, entry)) _aviso = null;
+            _abrirDesdePush(m);
+          },
+          onVerticalDragEnd: (_) {
+            if (entry.mounted) entry.remove();
+            if (identical(_aviso, entry)) _aviso = null;
+          },
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0D1A32),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 6))],
+            ),
+            child: Row(children: [
+              Container(
+                width: 34, height: 34,
+                decoration: BoxDecoration(color: const Color(0xFF1F5ED9), borderRadius: BorderRadius.circular(10)),
+                child: const Icon(CupertinoIcons.bell_fill, color: Color(0xFFFFFFFF), size: 18),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (titulo.isNotEmpty)
+                    Text(titulo, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFFFFFFFF), fontWeight: FontWeight.w700, fontSize: 14, decoration: TextDecoration.none)),
+                  if (cuerpo.isNotEmpty)
+                    Text(cuerpo, maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 13, height: 1.3, decoration: TextDecoration.none)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      );
+    });
+    _aviso = entry;
+    overlay.insert(entry);
+    Future.delayed(const Duration(seconds: 5), () {
+      if (entry.mounted) entry.remove();
+      if (identical(_aviso, entry)) _aviso = null;
     });
   }
 
@@ -155,25 +265,14 @@ class PushNotificationService {
   ///
   /// Los Database Webhooks manejan: connections, reactions, comments.
   /// Esta función se usa para: mensajes de chat y notificaciones custom.
+  /// Ya no se usa: los push los manda el servidor (triggers de mensajes y
+  /// notificaciones) y send-fcm solo acepta la clave de servicio.
+  @Deprecated('Los push los manda el servidor')
   static Future<void> sendPushToUser({
     required String targetUserId,
     required String title,
     required String body,
     Map<String, String>? data,
-  }) async {
-    try {
-      await Supabase.instance.client.functions.invoke(
-        'send-fcm',
-        body: {
-          'target_user_id': targetUserId,
-          'title': title,
-          'body': body,
-          if (data != null) 'data': data,
-        },
-      );
-    } catch (e) {
-      // No bloquear la UI si falla el push
-      debugPrint('⚠️ sendPushToUser: $e');
-    }
-  }
+  }) async {}
+
 }

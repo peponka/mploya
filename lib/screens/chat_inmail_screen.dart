@@ -203,16 +203,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
       debugPrint('Call message insert error: $e');
     }
 
-    try {
-      await _supabase.functions.invoke('send-fcm', body: {
-        'target_user_id': otherId,
-        'title': tr('📹 Videollamada entrante'),
-        'body': tr('{1} te está llamando. Abrí el chat para unirte.', {'1': myName}),
-        'data': {'type': 'call', 'channel_name': channelName, 'caller_name': myName},
-      });
-    } catch (e) {
-      debugPrint('FCM call notify error: $e');
-    }
+    // El push de la llamada lo manda el servidor al guardarse el mensaje 📹 CALL.
 
     if (!context.mounted) return;
     Navigator.push(

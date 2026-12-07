@@ -61,19 +61,9 @@ Future<bool> mostrarCambiarHorario(
       duracionInicial: duracion,
     );
 
-/// Push al celular, además del aviso en la app. Best-effort.
-Future<void> avisarPush(String userId, String titulo, String cuerpo) async {
-  try {
-    await Supabase.instance.client.functions.invoke('send-fcm', body: {
-      'target_user_id': userId,
-      'title': titulo,
-      'body': cuerpo,
-      'data': {'type': 'interview'},
-    });
-  } catch (e) {
-    debugPrint('push entrevista: $e');
-  }
-}
+/// Antes mandaba un push desde la app. Ahora lo manda el servidor cuando se
+/// crea el aviso de la entrevista (trigger de notifications), así no llega doble.
+Future<void> avisarPush(String userId, String titulo, String cuerpo) async {}
 
 class _AgendarSheet extends StatefulWidget {
   const _AgendarSheet({
