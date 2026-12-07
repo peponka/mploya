@@ -34,9 +34,21 @@ class VideoCache {
   /// [sigueQueriendo]: si se pasa, antes de bajar un video nuevo se espera un
   /// instante y se pregunta si todavía hace falta. Así, al pasar rápido por el
   /// feed no se bajan enteros los videos que la persona salteó.
+  /// Videos cuyo archivo guardado se trabó: van siempre por internet.
+  static final Set<String> _soloRed = {};
+
+  /// Borra el archivo guardado de [url] y la próxima vez lo reproduce por
+  /// internet (7/12/2026: archivos cortados dejaban el video congelado).
+  static Future<void> descartar(String url) async {
+    _soloRed.add(url);
+    try {
+      await _mgr.removeFile(url);
+    } catch (_) {}
+  }
+
   static Future<VideoPlayerController> controlador(String url,
       {bool Function()? sigueQueriendo}) async {
-    if (!_cacheable(url)) {
+    if (!_cacheable(url) || _soloRed.contains(url)) {
       return VideoPlayerController.networkUrl(Uri.parse(url));
     }
     try {

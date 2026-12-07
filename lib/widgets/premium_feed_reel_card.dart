@@ -146,6 +146,17 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
   static const Duration _chromeIdle = Duration(seconds: 3);
   bool _chromeVisible = true;
   Timer? _chromeTimer;
+
+  // Vigía del video (7/12/2026): en el celular algunos videos quedaban
+  // congelados, como fotos. Cada 2 s, si esta tarjeta debería sonar:
+  // - si el video no está andando, lo vuelve a arrancar;
+  // - si dice que anda pero la imagen no avanza en 6 s (archivo guardado
+  //   cortado), lo reinicia por internet. Una sola vez por tarjeta.
+  Timer? _vigia;
+  Duration _ultimaPosicion = Duration.zero;
+  int _segundosQuieto = 0;
+  bool _yaReinicio = false;
+  bool _pausadoAMano = false;
   bool _showMuteFeedback = false;
   Timer? _muteFeedbackTimer;
 
@@ -202,6 +213,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     // del reel sin abrir nada.
     if (widget.esPreview) return;
     _initVideo();
+    _vigia = Timer.periodic(const Duration(seconds: 2), (_) => _vigilar());
     _loadBookmarkState();
     _scheduleChromeHide();
     _cargarBusquedas();
@@ -242,6 +254,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
       _hasError = false;
       if (!widget.esPreview) _initVideo();
     } else if (oldWidget.isActive != widget.isActive) {
+      _pausadoAMano = false;
       if (widget.isActive && !widget.esPreview) {
         _initVideo();
       } else {
@@ -250,8 +263,62 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     }
   }
 
+  void _vigilar() {
+    if (!mounted) return;
+    // La visibilidad de la pantalla se vuelve a mirar acá: si la ruta de
+    // arriba se reemplazó (no se cerró), didPopNext no llega y el video
+    // quedaba en pausa para siempre con la primera imagen.
+    final ruta = ModalRoute.of(context);
+    final visibleAhora = ruta == null || ruta.isCurrent;
+    if (visibleAhora != _routeVisible) {
+      _routeVisible = visibleAhora;
+      _syncPlayback();
+    }
+    final c = _controller;
+    final debeSonar = mounted &&
+        !widget.esPreview &&
+        _isInitialized &&
+        c != null &&
+        widget.isActive &&
+        _routeVisible &&
+        currentMainTabNotifier.value == 0 &&
+        !_pausadoAMano;
+    if (!debeSonar) {
+      _segundosQuieto = 0;
+      return;
+    }
+    final v = c.value;
+    if (!v.isPlaying) {
+      _syncPlayback();
+      return;
+    }
+    if (v.isBuffering) return;
+    if (v.position == _ultimaPosicion) {
+      _segundosQuieto += 2;
+      if (_segundosQuieto >= 6 && !_yaReinicio) {
+        _yaReinicio = true;
+        _segundosQuieto = 0;
+        final url = widget.post.videoUrl;
+        if (url != null && url.isNotEmpty) {
+          VideoPreloadManager.instance.reiniciar(url).then((_) {
+            if (!mounted || widget.post.videoUrl != url) return;
+            setState(() {
+              _controller = null;
+              _isInitialized = false;
+            });
+            _initVideo();
+          });
+        }
+      }
+    } else {
+      _segundosQuieto = 0;
+    }
+    _ultimaPosicion = v.position;
+  }
+
   @override
   void dispose() {
+    _vigia?.cancel();
     _chromeTimer?.cancel();
     _muteFeedbackTimer?.cancel();
     currentMainTabNotifier.removeListener(_onTabChanged);
@@ -352,8 +419,10 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     if (!_isInitialized || _controller == null) return;
     HapticFeedback.selectionClick();
     if (_controller!.value.isPlaying) {
+      _pausadoAMano = true;
       VideoPreloadManager.instance.pauseForCard(this);
     } else {
+      _pausadoAMano = false;
       _syncPlayback();
     }
     setState(() {});

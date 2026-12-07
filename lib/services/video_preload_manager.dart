@@ -139,6 +139,22 @@ class VideoPreloadManager {
     _playingController = null;
   }
 
+  /// Saca un video de la caché para volver a crearlo desde cero (y por
+  /// internet). Lo usa la tarjeta cuando el video quedó congelado.
+  Future<void> reiniciar(String url) async {
+    final resolved = resolveVideoUrl(url);
+    final quitado = _cache.remove(url);
+    _accessOrder.remove(url);
+    if (quitado != null) {
+      if (identical(quitado.controller, _playingController)) {
+        _playingCard = null;
+        _playingController = null;
+      }
+      quitado.liberar();
+    }
+    await VideoCache.descartar(resolved);
+  }
+
   /// Libera todos los controllers. Llamar en dispose del feed.
   void disposeAll() {
     _playingCard = null;
