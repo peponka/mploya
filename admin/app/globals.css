@@ -54,7 +54,7 @@ p { margin: 0; }
 .content { padding: 28px; max-width: 1360px; width: 100%; }
 .pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
 .pagehead p { margin-top: 4px; color: var(--soft); max-width: 70ch; }
-.menu-btn { display: none; }
+.iconbtn.menu-btn { display: none; }
 
 /* Surfaces */
 .card { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); }
@@ -184,7 +184,7 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
   .app { grid-template-columns: 1fr; }
   .side { position: fixed; z-index: 70; left: 0; width: 270px; transform: translateX(-100%); transition: transform .2s; box-shadow: var(--pop); }
   .side.open { transform: none; }
-  .menu-btn { display: grid; }
+  .iconbtn.menu-btn { display: grid; }
   .top { padding: 0 14px; } .content { padding: 18px 14px; }
   .g2 { grid-template-columns: 1fr; }
   .who .role { display: none; }
