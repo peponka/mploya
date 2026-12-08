@@ -912,8 +912,21 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                               child: Listener(
                                 onPointerSignal: (e) =>
                                     _ruedaVideo(e, rows.length),
+                                // Sin marco de celular (8/12/2026): esquinas
+                                // redondeadas y una sombra suave, nada más.
+                                child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x290B1220),
+                                      blurRadius: 30,
+                                      offset: Offset(0, 14),
+                                    ),
+                                  ],
+                                ),
                                 child: ClipRRect(
-                                borderRadius: BorderRadius.circular(24),
+                                borderRadius: BorderRadius.circular(20),
                                 child: ColoredBox(
                                   color: const Color(0xFF13203A),
                                   child: ScrollConfiguration(
@@ -966,6 +979,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                     ),
                                   ),
                                 ),
+                              ),
                               ),
                               ),
                             ),
@@ -1901,16 +1915,21 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                 ),
                               );
                             }
+                            // Las esquinas las pone acá la pantalla: la
+                            // tarjeta ya no dibuja marco propio (8/12/2026).
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 6),
-                              child: PremiumFeedReelCard(
-                                key: ValueKey(rows[index]['id']),
-                                post: _userToPost(rows[index]),
-                                isActive: index == _currentPage,
-                                webMode: true,
-                                isFirstCard: index == 0,
-                                esPreview: widget.previewData != null,
-                                viewerAccountType: _viewerAccountType,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(20),
+                                child: PremiumFeedReelCard(
+                                  key: ValueKey(rows[index]['id']),
+                                  post: _userToPost(rows[index]),
+                                  isActive: index == _currentPage,
+                                  webMode: true,
+                                  isFirstCard: index == 0,
+                                  esPreview: widget.previewData != null,
+                                  viewerAccountType: _viewerAccountType,
+                                ),
                               ),
                             );
                           },
@@ -2763,8 +2782,9 @@ class _FichaInicioState extends State<_FichaInicio> {
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _ink, width: 1.5),
-        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+        // Modelo D: borde suave en vez del negro.
+        border: Border.all(color: const Color(0xFFE6E8EC)),
+        boxShadow: const [BoxShadow(color: Color(0x140B1220), blurRadius: 20, offset: Offset(0, 8))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

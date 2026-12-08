@@ -992,26 +992,13 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
               child: overlay,
             );
           }
+          // Compu (8/12/2026, Pedro): el video llena su recuadro, sin el
+          // margen que dejaba un marco oscuro tipo celular alrededor. El
+          // recuadro (esquinas y sombra) lo pone la pantalla que lo contiene.
           return SizedBox(
             height: constraints.maxHeight,
             width: constraints.maxWidth,
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(4, 8, 4, 4),
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(34)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x33000000),
-                    blurRadius: 26,
-                    offset: Offset(0, 16),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: const BorderRadius.all(Radius.circular(34)),
-                child: overlay,
-              ),
-            ),
+            child: overlay,
           );
         },
       ),
