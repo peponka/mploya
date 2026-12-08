@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import {
   LayoutDashboard, Users, Building2, UserRound, EyeOff, Briefcase, FileText, GitBranch, Video, CircleDot,
   ShieldAlert, Wallet, Receipt, Coins, Rocket, Tags, Globe2, KeyRound, ScrollText, Hourglass, Search, Moon, Sun, LogOut, Menu,
-  BadgeCheck, LineChart, ShieldCheck,
+  BadgeCheck, LineChart,
 } from 'lucide-react';
 import { useAdmin } from './AdminProvider';
 import Logo from './Logo';
@@ -22,7 +22,6 @@ const GRUPOS: { titulo: string; items: Item[] }[] = [
     { href: '/candidatos/', label: 'Candidatos', icon: UserRound, perm: 'usuarios_ver' },
     { href: '/confidenciales/', label: 'Confidenciales', icon: EyeOff, perm: 'usuarios_ver' },
     { href: '/headhunters/', label: 'Headhunters', icon: BadgeCheck, perm: 'usuarios_ver' },
-    { href: '/verificaciones/', label: 'Verificaciones', icon: ShieldCheck, perm: 'verificar' },
   ] },
   { titulo: 'Trabajo', items: [
     { href: '/vacantes/', label: 'Vacantes', icon: Briefcase, perm: 'vacantes_ver' },

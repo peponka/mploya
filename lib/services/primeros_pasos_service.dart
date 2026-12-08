@@ -108,9 +108,6 @@ class PrimerosPasosService {
               tr('Mostrá el equipo y la oficina en un minuto.'), video),
           Paso('vacante', tr('Publicá tu primera vacante'),
               tr('Empezá a recibir candidatos con video.'), vacantes > 0),
-          Paso('verificacion', tr('Verificá tu empresa'),
-              tr('La insignia de verificada da confianza a los candidatos.'),
-              perfil['is_verified'] == true),
         ];
       case 'headhunter':
         final busquedas = await _contar('jobs', 'company_id', uid);

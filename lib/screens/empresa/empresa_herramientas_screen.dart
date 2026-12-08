@@ -20,7 +20,6 @@ import 'empresa_video_pitch_screen.dart';
 import 'empresa_guardados_screen.dart';
 import 'empresa_perfil_screen.dart';
 import 'empresa_pipeline_screen.dart';
-import 'empresa_verificacion_screen.dart';
 import 'empresa_filtros_screen.dart';
 import 'empresa_publicar_vacante_screen.dart';
 import 'empresa_talent_feed_screen.dart';
@@ -689,10 +688,6 @@ class EmpresaHerramientasScreen extends StatelessWidget {
             tr('Filtros avanzados'),
             tr('Buscá talento por habilidad, ciudad y distancia.'),
             const EmpresaFiltrosScreen()),
-        (CupertinoIcons.checkmark_seal, MpAccent.amber,
-            tr('Verificación de empresa'),
-            tr('Tu nivel de verificación y su historial.'),
-            const EmpresaVerificacionScreen()),
         (CupertinoIcons.lock_fill, MpAccent.rose, tr('Talento confidencial'),
             tr('Perfiles reservados y tus créditos de desbloqueo.'),
             const EmpresaConfidencialesScreen()),
@@ -759,14 +754,6 @@ class EmpresaHerramientasScreen extends StatelessWidget {
           titulo: tr('Filtros avanzados'),
           subtitulo: tr('Buscá talento por habilidad, ciudad y distancia.'),
           destino: const EmpresaFiltrosScreen(),
-        ),
-        _fila(
-          context,
-          icon: CupertinoIcons.checkmark_seal,
-          color: MpTokens.success,
-          titulo: tr('Verificación de empresa'),
-          subtitulo: tr('Tu nivel de verificación y su historial.'),
-          destino: const EmpresaVerificacionScreen(),
         ),
         _fila(
           context,
@@ -951,8 +938,6 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
         _Herr(CupertinoIcons.videocam, tr('Video de tu empresa'),
             tr('Contales quiénes son en 60 segundos'),
             const EmpresaVideoPitchScreen()),
-        _Herr(CupertinoIcons.checkmark_seal, tr('Verificación'),
-            tr('Tu nivel y su historial'), const EmpresaVerificacionScreen()),
         _Herr(CupertinoIcons.creditcard, tr('Créditos'),
             tr('Saldo y desbloqueos'), const EmpresaCreditosScreen()),
         _Herr(CupertinoIcons.chart_bar, tr('Métricas'),
@@ -1309,8 +1294,6 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
                       const EmpresaPublicarVacanteScreen()),
                   atajo(tr('Ver entrevistas'), const EmpresaEntrevistasScreen()),
                   atajo(tr('Créditos'), const EmpresaCreditosScreen()),
-                  atajo(tr('Verificar empresa'),
-                      const EmpresaVerificacionScreen()),
                 ],
               ),
             ],
