@@ -25,6 +25,9 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
 import '../utils/texto_prolijo.dart';
 
+/// Color de acción del feed (8/12/2026): el único que llama la atención.
+const Color _amarilloAccion = Color(0xFFFFC93C);
+
 class PremiumFeedReelCard extends ConsumerStatefulWidget {
   final Post post;
   final bool webMode;
@@ -526,7 +529,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     final subtitle = prolijo(author.name, cadaPalabra: true);
     // El CTA describe el destino, no el rol del espectador: un candidato
     // puede ver empresas y headhunters en el mismo feed.
-    final detailActionLabel = isCompany ? 'Ver vacante' : tr('Ver perfil');
+    final detailActionLabel = isCompany ? tr('Ver vacante') : tr('Ver perfil');
     // Etiqueta del tipo de perfil, bien visible: en el feed del headhunter
     // se mezclan candidatos, confidenciales y empresas (informe 1/12/2026).
     final roleLabel = isCompany
@@ -561,18 +564,21 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
           children: [
             // Feed limpio: sólo la acción principal lleva placa; el resto es
             // el ícono solo, con sombra para leerse sobre cualquier video.
+            // Un solo color de acción (8/12/2026): el amarillo. Encendido
+            // (ya te interesa) el círculo se pinta amarillo; apagado es
+            // traslúcido como los demás. Antes era azul siempre y competía
+            // con "Ver vacante".
             if (activo)
               Container(
                 width: tamano,
                 height: tamano,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: MpTokens.primary,
-                  boxShadow: MpTokens.glow(MpTokens.primary),
+                  color: _amarilloAccion,
                 ),
                 child: Icon(
                   icon,
-                  color: Colors.white,
+                  color: MpTokens.ink,
                   size: widget.webMode ? 23 : 21,
                 ),
               )
@@ -674,11 +680,13 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                 icon: _isMatched
                     ? CupertinoIcons.heart_fill
                     : CupertinoIcons.heart,
-                label: tr('Match'),
-                // Sin "0" arriba de "Match" (6/12/2026): un cero desanima.
+                // "Me interesa" como en la compu (8/12/2026): antes decía
+                // "Match" acá y "Me interesa" allá.
+                label: _isMatched ? tr('Te interesa') : tr('Me interesa'),
+                // Sin "0" arriba (6/12/2026): un cero desanima.
                 value: _matchCount > 0 ? '$_matchCount' : null,
                 onTap: _toggleMatch,
-                activo: true,
+                activo: _isMatched,
               ),
               const SizedBox(height: 16),
               sideAction(
@@ -761,8 +769,9 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                   Container(
                     width: 30,
                     height: 30,
+                    // Neutro (8/12/2026): el amarillo queda sólo para la acción.
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFC93C),
+                      color: Colors.white.withValues(alpha: 0.92),
                       borderRadius: BorderRadius.circular(9),
                     ),
                     alignment: Alignment.center,
@@ -807,6 +816,8 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                       size: 14,
                     ),
                   ],
+                  // Sin repetir: si el nombre ya es "Empresa", no va la etiqueta.
+                  if (subtitle.toLowerCase() != roleLabel.toLowerCase()) ...[
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -824,6 +835,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                       ),
                     ),
                   ),
+                  ],
                 ],
               ),
               const SizedBox(height: 6),

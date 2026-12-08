@@ -16,3 +16,15 @@
 /// confidencial y el candidato común son gratis (solo Boost opcional); Boost
 /// candidato 2,99/4,99/8,99 y empresa 3,99/6,99/11,99. Solo se paga en la web.
 const bool kPagosActivos = false;
+
+/// Funciones que no son el núcleo de Mploya (8/12/2026, revisión de diseño).
+///
+/// El núcleo es: video, vacante, "Me interesa", postulación y chat. Lo demás
+/// suma pantallas y confunde mientras no haya usuarios que lo pidan. Con esto
+/// en `false` se esconden de los menús (el código queda; nada se borra):
+///   - Candidato: CV con IA, Validá tus habilidades, Practicá entrevistas,
+///     Desafío de video.
+///   - Empresa: Match IA (repetía el Inicio), Filtros avanzados (repetía
+///     Buscar talento), Ofertas, Contrataciones, Rendimiento de vacantes.
+/// Para volver a mostrarlas: poner `true`, compilar y desplegar.
+const bool kFuncionesExtra = false;

@@ -18,8 +18,28 @@ String prolijo(String? texto, {bool cadaPalabra = false}) {
   } else {
     t = t[0].toUpperCase() + t.substring(1);
   }
+  // Siglas de puestos y herramientas (8/12/2026): "cfo" → "CFO", no "Cfo".
+  t = t.replaceAllMapped(RegExp(r'[A-Za-z0-9ÁÉÍÓÚáéíóúÑñ.]+'), (m) {
+    final w = m[0]!;
+    final clave = w.replaceAll('.', '').toLowerCase();
+    if (clave == 'ios') return 'iOS';
+    if (_siglasPuesto.contains(clave) && (w == w.toLowerCase() ||
+        w == w[0].toUpperCase() + w.substring(1).toLowerCase())) {
+      return w.toUpperCase();
+    }
+    return w;
+  });
   return t;
 }
+
+/// Siglas que la gente escribe en minúscula en el puesto. Sin palabras
+/// comunes del castellano (por eso no está "ti").
+const _siglasPuesto = {
+  'ceo', 'cfo', 'cto', 'coo', 'cmo', 'cio', 'cpo', 'cso', 'chro', 'vp',
+  'rrhh', 'hr', 'qa', 'ux', 'ui', 'it', 'seo', 'sem', 'sap', 'erp', 'crm',
+  'bi', 'pm', 'pmo', 'sql', 'aws', 'api', 'saas', 'kpi', 'hse', 'sst', 'b2b',
+  'b2c', 'php', 'css', 'html', 'ai', 'ia', 'ml', 'nlp', 'gcp', 'sre', 'dba',
+};
 
 const _siglas = {'usa', 'eeuu', 'caba', 'uk', 'ee.uu.', 'gba'};
 

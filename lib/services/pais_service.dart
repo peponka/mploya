@@ -376,25 +376,33 @@ class PaisService {
   }
 
   /// Hoja para elegir desde dónde ver el feed.
-  Future<void> elegirLugar(BuildContext context) async {
+  /// [alVerMapa] (8/12/2026): en el celular el mapa ya no tiene botón propio
+  /// arriba del video; se abre desde acá, con una fila "Ver en el mapa".
+  Future<void> elegirLugar(BuildContext context, {VoidCallback? alVerMapa}) async {
     final elegido = await showCupertinoDialog<_Eleccion>(
       context: context,
       barrierDismissible: true,
-      builder: (_) => _BuscarCiudad(servicio: this),
+      builder: (_) => _BuscarCiudad(servicio: this, conMapa: alVerMapa != null),
     );
     if (elegido == null) return;
+    if (elegido.mapa) {
+      alVerMapa?.call();
+      return;
+    }
     await _ponerPassport(elegido.lugar);
   }
 }
 
 class _Eleccion {
   final LugarFeed? lugar; // null = mi ubicación
-  const _Eleccion(this.lugar);
+  final bool mapa; // tocó "Ver en el mapa"
+  const _Eleccion(this.lugar, {this.mapa = false});
 }
 
 class _BuscarCiudad extends StatefulWidget {
-  const _BuscarCiudad({required this.servicio});
+  const _BuscarCiudad({required this.servicio, this.conMapa = false});
   final PaisService servicio;
+  final bool conMapa;
 
   @override
   State<_BuscarCiudad> createState() => _BuscarCiudadState();
@@ -499,7 +507,7 @@ class _BuscarCiudadState extends State<_BuscarCiudad> {
                       Expanded(
                         child: Text(tr('¿Desde dónde querés mirar?'),
                             style: const TextStyle(
-                                fontFamily: 'Georgia',
+                                fontFamily: 'Tinos',
                                 fontSize: 22,
                                 color: cpInk)),
                       ),
@@ -524,6 +532,14 @@ class _BuscarCiudadState extends State<_BuscarCiudad> {
                     child: ListView(
                       shrinkWrap: true,
                       children: [
+                        if (widget.conMapa)
+                          _fila(
+                            '🗺️',
+                            tr('Ver en el mapa'),
+                            tr('Vacantes y personas cerca, en el mapa'),
+                            () => Navigator.pop(
+                                context, const _Eleccion(null, mapa: true)),
+                          ),
                         _fila(
                           '📍',
                           tr('Mi ubicación'),

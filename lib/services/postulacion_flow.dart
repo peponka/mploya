@@ -3,6 +3,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../l10n/tr.dart';
+import '../config/features.dart';
+import '../screens/boost_profile_screen.dart';
 import '../screens/camera_screen.dart';
 import '../widgets/candidato/cand_pagina.dart';
 import '../widgets/candidato/cand_postular_dialog.dart';
@@ -99,14 +101,7 @@ Future<bool> postularseAVacante(
       festejar(Hito.primeraPostulacion);
       return true;
     }
-    if (context.mounted) {
-      _aviso(
-        context,
-        tr('¡Postulación enviada!'),
-        tr('Tu perfil fue enviado para "{1}". La empresa va a recibir tu video.',
-            {'1': jobTitle}),
-      );
-    }
+    if (context.mounted) _avisoEnviada(context, jobTitle);
     return true;
   } on PostgrestException catch (e) {
     if (!context.mounted) return e.code == '23505';
@@ -127,6 +122,48 @@ Future<bool> postularseAVacante(
     }
     return false;
   }
+}
+
+/// Postulación enviada (8/12/2026): es el momento justo para ofrecer
+/// Destacate, cuando la persona ya está buscando activamente. Antes era un
+/// botón amarillo fijo arriba del feed, lo primero que veía alguien nuevo.
+void _avisoEnviada(BuildContext context, String jobTitle) {
+  // Sin cobros activos no se ofrece algo que no se puede comprar.
+  if (!kPagosActivos) {
+    _aviso(
+      context,
+      tr('¡Postulación enviada!'),
+      tr('Tu perfil fue enviado para "{1}". La empresa va a recibir tu video.',
+          {'1': jobTitle}),
+    );
+    return;
+  }
+  showCupertinoDialog<void>(
+    context: context,
+    builder: (ctx) => CupertinoAlertDialog(
+      title: Text(tr('¡Postulación enviada!')),
+      content: Text(
+        '${tr('Tu perfil fue enviado para "{1}". La empresa va a recibir tu video.', {'1': jobTitle})}\n\n'
+        '${tr('¿Querés que te vean primero? Con Destacate salís arriba ante las empresas durante 7 días.')}',
+      ),
+      actions: [
+        CupertinoDialogAction(
+          child: Text(tr('Ahora no')),
+          onPressed: () => Navigator.pop(ctx),
+        ),
+        CupertinoDialogAction(
+          isDefaultAction: true,
+          child: Text(tr('Destacarme')),
+          onPressed: () {
+            Navigator.pop(ctx);
+            Navigator.of(context).push(CupertinoPageRoute(
+              builder: (_) => const BoostProfileScreen(isCompany: false),
+            ));
+          },
+        ),
+      ],
+    ),
+  );
 }
 
 void _aviso(BuildContext context, String titulo, String mensaje) {
@@ -301,7 +338,7 @@ class _ElegirBusqueda extends StatelessWidget {
                     child: Text(
                       tr('¿A qué búsqueda te postulás?'),
                       style: const TextStyle(
-                        fontFamily: 'Georgia',
+                        fontFamily: 'Tinos',
                         fontSize: 24,
                         height: 1.15,
                         color: cpInk,

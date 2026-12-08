@@ -106,6 +106,7 @@ class MisHerramientasScreen extends StatelessWidget {
               subtitle: tr('Grabá o reemplazá tu video de 60 segundos'),
               onTap: () => _push(context, const OnboardingPitchScreen(isCompany: false)),
             ),
+            if (kFuncionesExtra)
             _ToolTile(
               icon: CupertinoIcons.doc_text_fill,
               color: const Color(0xFFD97706),
@@ -148,6 +149,7 @@ class MisHerramientasScreen extends StatelessWidget {
             ),
           ],
         ),
+        if (kFuncionesExtra)
         _PillarSection(
           title: tr('Preparate y crecé'),
           subtitle: tr('Llegá listo a la entrevista'),

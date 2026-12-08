@@ -2030,7 +2030,15 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
         return MouseRegion(
           cursor: SystemMouseCursors.click,
           child: GestureDetector(
-            onTap: () => PaisService.instance.elegirLugar(context),
+            // Sobre el video (celular) el mapa se abre desde acá: un botón
+            // menos arriba (8/12/2026).
+            onTap: () => PaisService.instance.elegirLugar(
+              context,
+              alVerMapa: claro
+                  ? null
+                  : () => Navigator.of(context).push(CupertinoPageRoute(
+                      builder: (_) => const ExploreScreen())),
+            ),
             child: Container(
               padding: EdgeInsets.symmetric(
                   horizontal: chico ? 11 : 14,
@@ -2282,11 +2290,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   if (widget.previewData == null) ...[
                     const SizedBox(width: 16),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 128),
+                      constraints: const BoxConstraints(maxWidth: 150),
                       child: _chipLugar(claro: false, chico: true),
                     ),
-                    const SizedBox(width: 6),
-                    _botonMapa(claro: false, chico: true),
                   ],
                   // 4/12/2026 (Pedro): arriba solo ciudad, mapa, Boost y avisos.
                   // Las píldoras de filtro se cortaban y tapaban el mapa.
@@ -2308,22 +2314,23 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         height: 34,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         alignment: Alignment.center,
+                        // Discreto (8/12/2026): traslúcido como la ciudad,
+                        // con la estrella amarilla. Antes era lo más
+                        // llamativo de la pantalla y tapaba el video.
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFC93C),
+                          color: Colors.white.withValues(alpha: 0.22),
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                              color: const Color(0xFF0B1220), width: 1.5),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(CupertinoIcons.star_fill,
-                                size: 13, color: Color(0xFF0B1220)),
+                                size: 13, color: Color(0xFFFFC93C)),
                             const SizedBox(width: 5),
                             Text(
                               tr('Destacate'),
                               style: const TextStyle(
-                                color: Color(0xFF0B1220),
+                                color: Colors.white,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),

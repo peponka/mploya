@@ -4072,4 +4072,9 @@ const Map<String, String> translationsPt = {
   'Enviar documentación': 'Enviar documentação',
   'Todavía no hay candidatos con video que coincidan. Compartí la vacante: tiene su propia página pública y se puede encontrar en Google.': 'Ainda não há candidatos com vídeo que combinem. Compartilhe a vaga: ela tem sua própria página pública e pode ser encontrada no Google.',
   'Estamos buscando gente. Postulate con tu video en Mploya: {1}': 'Estamos contratando. Candidate-se com seu vídeo no Mploya: {1}',
+
+  // batch96 — revisión de diseño (8/12/2026)
+  'Vacantes y personas cerca, en el mapa': 'Vagas e pessoas por perto, no mapa',
+  '¿Querés que te vean primero? Con Destacate salís arriba ante las empresas durante 7 días.': 'Quer ser visto primeiro? Com Destaque-se você aparece no topo para as empresas durante 7 dias.',
+  'Destacarme': 'Quero me destacar',
 };

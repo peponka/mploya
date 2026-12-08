@@ -1793,7 +1793,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                         Text(
                           title,
                           style: const TextStyle(
-                            fontFamily: 'Georgia',
+                            fontFamily: 'Tinos',
                             fontSize: 32,
                             fontWeight: FontWeight.w700,
                             color: Color(0xFF22211F),
@@ -1825,7 +1825,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                           Text(
                             tr('Sobre el rol'),
                             style: TextStyle(
-                              fontFamily: 'Georgia',
+                              fontFamily: 'Tinos',
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF22211F),
@@ -1855,7 +1855,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                           Text(
                             tr('Ubicación en mapa'),
                             style: TextStyle(
-                              fontFamily: 'Georgia',
+                              fontFamily: 'Tinos',
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF22211F),
@@ -1894,7 +1894,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                               Text(
                                 tr('Detalles'),
                                 style: TextStyle(
-                                  fontFamily: 'Georgia',
+                                  fontFamily: 'Tinos',
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
                                   color: Color(0xFF22211F),
@@ -2202,7 +2202,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
           Text(
             tr('Tecnologías'),
             style: TextStyle(
-              fontFamily: 'Georgia',
+              fontFamily: 'Tinos',
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: Color(0xFF22211F),

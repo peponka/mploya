@@ -429,7 +429,7 @@ class EmpresaHerramientasScreen extends StatelessWidget {
   Widget _herramientasIA(BuildContext context) {
     if (MpShellScope.isDesktop(context)) {
       return _grillaEscritorio(context, destacarPrimera: true, items: [
-        (CupertinoIcons.sparkles, MpAccent.blue, tr('Match IA'),
+        if (kFuncionesExtra) (CupertinoIcons.sparkles, MpAccent.blue, tr('Match IA'),
             tr('Encontrá candidatos ideales mucho más rápido.'),
             const EmpresaTalentFeedScreen()),
         (CupertinoIcons.doc_text, MpAccent.violet, tr('Redacción con IA'),
@@ -447,6 +447,7 @@ class EmpresaHerramientasScreen extends StatelessWidget {
     return MpRowGroup(
       dividerIndent: 62,
       rows: [
+        if (kFuncionesExtra)
         _fila(
           context,
           icon: CupertinoIcons.sparkles,
@@ -684,7 +685,7 @@ class EmpresaHerramientasScreen extends StatelessWidget {
         (CupertinoIcons.folder, MpAccent.teal, tr('Base de talento'),
             tr('Administrá tus candidatos guardados.'),
             const EmpresaGuardadosScreen()),
-        (CupertinoIcons.slider_horizontal_3, MpAccent.violet,
+        if (kFuncionesExtra) (CupertinoIcons.slider_horizontal_3, MpAccent.violet,
             tr('Filtros avanzados'),
             tr('Buscá talento por habilidad, ciudad y distancia.'),
             const EmpresaFiltrosScreen()),
@@ -696,14 +697,14 @@ class EmpresaHerramientasScreen extends StatelessWidget {
         (CupertinoIcons.creditcard, MpAccent.violet, tr('Créditos'),
             tr('Tu saldo y los perfiles que desbloqueaste.'),
             const EmpresaCreditosScreen()),
-        (CupertinoIcons.paperplane, MpAccent.sky, tr('Ofertas'),
+        if (kFuncionesExtra) (CupertinoIcons.paperplane, MpAccent.sky, tr('Ofertas'),
             tr('Candidatos con oferta, por vacante.'),
             const EmpresaOfertasScreen()),
-        (CupertinoIcons.check_mark_circled_solid, MpAccent.teal,
+        if (kFuncionesExtra) (CupertinoIcons.check_mark_circled_solid, MpAccent.teal,
             tr('Contrataciones'),
             tr('Personas registradas como contratadas en tu proceso.'),
             const EmpresaContratacionesScreen()),
-        (CupertinoIcons.chart_bar_square, MpAccent.amber,
+        if (kFuncionesExtra) (CupertinoIcons.chart_bar_square, MpAccent.amber,
             tr('Rendimiento de vacantes'),
             tr('Cuáles atraen candidatos y cuáles no.'),
             const EmpresaRendimientoScreen()),
@@ -747,6 +748,7 @@ class EmpresaHerramientasScreen extends StatelessWidget {
           subtitulo: tr('Administrá tus candidatos guardados.'),
           destino: const EmpresaGuardadosScreen(),
         ),
+        if (kFuncionesExtra)
         _fila(
           context,
           icon: CupertinoIcons.slider_horizontal_3,
@@ -779,6 +781,7 @@ class EmpresaHerramientasScreen extends StatelessWidget {
           subtitulo: tr('Tu saldo y los perfiles que desbloqueaste.'),
           destino: const EmpresaCreditosScreen(),
         ),
+        if (kFuncionesExtra)
         _fila(
           context,
           icon: CupertinoIcons.paperplane,
@@ -787,6 +790,7 @@ class EmpresaHerramientasScreen extends StatelessWidget {
           subtitulo: tr('Candidatos con oferta, por vacante.'),
           destino: const EmpresaOfertasScreen(),
         ),
+        if (kFuncionesExtra)
         _fila(
           context,
           icon: CupertinoIcons.check_mark_circled_solid,
@@ -795,6 +799,7 @@ class EmpresaHerramientasScreen extends StatelessWidget {
           subtitulo: tr('Personas registradas como contratadas en tu proceso.'),
           destino: const EmpresaContratacionesScreen(),
         ),
+        if (kFuncionesExtra)
         _fila(
           context,
           icon: CupertinoIcons.chart_bar_square,

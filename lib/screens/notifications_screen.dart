@@ -1277,7 +1277,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                 const Text(
                   "Career Quantum Explorer",
                   style: TextStyle(
-                    fontFamily: 'Georgia',
+                    fontFamily: 'Tinos',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
