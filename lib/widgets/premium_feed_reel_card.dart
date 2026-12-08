@@ -568,47 +568,28 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
       String? value,
       bool activo = false,
     }) {
-      final tamano = widget.webMode ? 50.0 : 46.0;
+      final tamano = widget.webMode ? 50.0 : 56.0;
       return GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Feed limpio: sólo la acción principal lleva placa; el resto es
-            // el ícono solo, con sombra para leerse sobre cualquier video.
-            // Un solo color de acción (8/12/2026): el amarillo. Encendido
-            // (ya te interesa) el círculo se pinta amarillo; apagado es
-            // traslúcido como los demás. Antes era azul siempre y competía
-            // con "Ver vacante".
-            if (activo)
-              Container(
-                width: tamano,
-                height: tamano,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _amarilloAccion,
-                ),
-                child: Icon(
-                  icon,
-                  color: MpTokens.ink,
-                  size: widget.webMode ? 23 : 21,
-                ),
-              )
-            else
-              // Boceto 40: círculo traslúcido con el ícono blanco.
-              Container(
-                width: tamano,
-                height: tamano,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.2),
-                ),
-                child: Icon(
-                  icon,
-                  color: Colors.white,
-                  size: widget.webMode ? 23 : 21,
-                ),
+            // Versión D (8/12/2026, Pedro): íconos sueltos tipo TikTok, sin
+            // círculos ni fondos, con sombra para leerse sobre cualquier video.
+            // Encendido (ya te interesa) el corazón se pinta amarillo.
+            SizedBox(
+              width: tamano,
+              height: 36,
+              child: Icon(
+                icon,
+                color: activo ? _amarilloAccion : Colors.white,
+                size: widget.webMode ? 32 : 31,
+                shadows: const [
+                  Shadow(color: Color(0x73000000), blurRadius: 8),
+                ],
               ),
+            ),
             const SizedBox(height: 4),
             if (value != null)
               Text(
@@ -681,14 +662,6 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
             mainAxisSize: MainAxisSize.min,
             children: [
               sideAction(
-                icon: _isBookmarked
-                    ? CupertinoIcons.bookmark_fill
-                    : CupertinoIcons.bookmark,
-                label: tr('Guardar'),
-                onTap: _toggleBookmark,
-              ),
-              const SizedBox(height: 16),
-              sideAction(
                 icon: _isMatched
                     ? CupertinoIcons.heart_fill
                     : CupertinoIcons.heart,
@@ -700,7 +673,15 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                 onTap: _toggleMatch,
                 activo: _isMatched,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
+              sideAction(
+                icon: _isBookmarked
+                    ? CupertinoIcons.bookmark_fill
+                    : CupertinoIcons.bookmark,
+                label: tr('Guardar'),
+                onTap: _toggleBookmark,
+              ),
+              const SizedBox(height: 18),
               sideAction(
                 icon: CupertinoIcons.arrowshape_turn_up_right,
                 label: tr('Compartir'),
@@ -778,6 +759,9 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
             children: [
               Row(
                 children: [
+                  // Versión D (8/12/2026): sin el cuadradito de la inicial;
+                  // queda sólo el nombre con el tilde.
+                  if (widget.webMode) ...[
                   Container(
                     width: 30,
                     height: 30,
@@ -807,6 +791,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                           ),
                   ),
                   const SizedBox(width: 8),
+                  ],
                   Flexible(
                     child: Text(
                       subtitle.isNotEmpty ? subtitle : author.name,
@@ -815,7 +800,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w700,
-                        fontSize: 13,
+                        fontSize: 14,
                         shadows: _textShadow,
                       ),
                     ),
@@ -829,7 +814,12 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                     ),
                   ],
                   // Sin repetir: si el nombre ya es "Empresa", no va la etiqueta.
-                  if (subtitle.toLowerCase() != roleLabel.toLowerCase()) ...[
+                  // La etiqueta del tipo sólo hace falta donde se mezclan
+                  // tipos: el feed del headhunter (y la compu).
+                  if (subtitle.toLowerCase() != roleLabel.toLowerCase() &&
+                      (widget.webMode ||
+                          (widget.viewerAccountType ?? '').toLowerCase() ==
+                              'headhunter')) ...[
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -859,7 +849,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                 // cada usuario y en serif quedaba raro; la serif queda para
                 // los títulos de la app.
                 style: TextStyle(
-                  fontSize: widget.webMode ? 28 : 26,
+                  fontSize: widget.webMode ? 28 : 24,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.6,
                   color: Colors.white,
@@ -873,18 +863,18 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                   [
                     if (salary.isNotEmpty) salary,
                     if (location.isNotEmpty) location,
-                  ].join('  ·  '),
+                  ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white.withValues(alpha: 0.88),
                     shadows: _textShadow,
                   ),
                 ),
               ],
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Row(
                 key: widget.isFirstCard ? cmFeedActionsKey : null,
                 mainAxisSize: MainAxisSize.min,
@@ -926,12 +916,12 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                       ),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 9,
+                          horizontal: 20,
+                          vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFC93C),
-                          borderRadius: BorderRadius.circular(999),
+                          color: _amarilloAccion,
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           _busquedas.length == 1
@@ -940,8 +930,8 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                                   {'1': _busquedas.length}),
                           style: const TextStyle(
                             color: Color(0xFF0B1220),
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -953,36 +943,26 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                     onTap: _openProfile,
                     child: Container(
                       // Boceto 40: píldora amarilla de mploya.ai.
+                      // Versión D (8/12/2026): botón rectangular, sin flecha.
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 9,
+                        horizontal: 22,
+                        vertical: 12,
                       ),
                       decoration: BoxDecoration(
                         color: _busquedas.isNotEmpty
                             ? const Color(0xE6FFFFFF)
-                            : const Color(0xFFFFC93C),
-                        borderRadius: BorderRadius.circular(999),
+                            : _amarilloAccion,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _busquedas.isNotEmpty
-                                ? tr('Ver perfil')
-                                : detailActionLabel,
-                            style: const TextStyle(
-                              color: Color(0xFF0B1220),
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(
-                            CupertinoIcons.chevron_right,
-                            size: 12,
-                            color: Color(0xFF0B1220),
-                          ),
-                        ],
+                      child: Text(
+                        _busquedas.isNotEmpty
+                            ? tr('Ver perfil')
+                            : detailActionLabel,
+                        style: const TextStyle(
+                          color: Color(0xFF0B1220),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ),

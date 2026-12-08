@@ -2043,10 +2043,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               padding: EdgeInsets.symmetric(
                   horizontal: chico ? 11 : 14,
                   vertical: chico ? (claro ? 7 : 9) : 9),
+              // Sobre el video, sólo texto (versión D, 8/12/2026).
               decoration: BoxDecoration(
                 color: claro
                     ? (viajando ? const Color(0xFFEDE7FF) : const Color(0xFFFFFFFF))
-                    : Colors.white.withValues(alpha: 0.22),
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(999),
                 border: claro
                     ? Border.all(color: MpTokens.lightBorderStrong)
@@ -2057,6 +2058,9 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                 children: [
                   // Íconos, no emojis (6/12/2026): en la web el emoji salía
                   // como una raya hasta que cargaba su fuente.
+                  // Sobre el video (versión D) sólo el nombre; el avión
+                  // queda para cuando mirás otra ciudad.
+                  if (claro || viajando) ...[
                   Icon(
                       viajando
                           ? CupertinoIcons.airplane
@@ -2066,15 +2070,21 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           ? (viajando ? const Color(0xFF6E4BD8) : MpTokens.primary)
                           : Colors.white),
                   const SizedBox(width: 6),
+                  ],
                   Flexible(
                     child: Text(
                       texto,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: chico ? 12.5 : 14,
+                        fontSize: claro ? (chico ? 12.5 : 14) : 15.5,
                         fontWeight: FontWeight.w700,
                         color: claro ? _ink : Colors.white,
+                        shadows: claro
+                            ? null
+                            : const [
+                                Shadow(color: Color(0x59000000), blurRadius: 6)
+                              ],
                       ),
                     ),
                   ),
@@ -2310,36 +2320,24 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                               const BoostProfileScreen(isCompany: false),
                         ),
                       ),
-                      child: Container(
-                        height: 34,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        alignment: Alignment.center,
-                        // Discreto (8/12/2026): traslúcido como la ciudad,
-                        // con la estrella amarilla. Antes era lo más
-                        // llamativo de la pantalla y tapaba el video.
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(CupertinoIcons.star_fill,
-                                size: 13, color: Color(0xFFFFC93C)),
-                            const SizedBox(width: 5),
-                            Text(
-                              tr('Destacate'),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
+                      // Versión D (8/12/2026): sólo la estrella amarilla.
+                      child: Semantics(
+                        button: true,
+                        label: tr('Destacate'),
+                        child: const SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Icon(
+                            CupertinoIcons.star_fill,
+                            size: 23,
+                            color: Color(0xFFFFC93C),
+                            shadows: [
+                              Shadow(color: Color(0x59000000), blurRadius: 6),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
                   ],
                   _campana(claro: false),
                   if ((_viewerAccountType ?? '').toLowerCase() == 'headhunter' &&
@@ -2410,18 +2408,22 @@ class _TopCircleButton extends StatelessWidget {
           Container(
             width: 42,
             height: 42,
-            decoration: BoxDecoration(
-              color: claro
-                  ? MpTokens.lightFill
-                  : Colors.white.withValues(alpha: 0.08),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: claro
-                    ? MpTokens.lightBorder
-                    : Colors.white.withValues(alpha: 0.08),
-              ),
+            // Sobre el video, el ícono suelto con sombra (versión D).
+            decoration: claro
+                ? BoxDecoration(
+                    color: MpTokens.lightFill,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: MpTokens.lightBorder),
+                  )
+                : null,
+            child: Icon(
+              icon,
+              color: frente,
+              size: claro ? 20 : 24,
+              shadows: claro
+                  ? null
+                  : const [Shadow(color: Color(0x59000000), blurRadius: 6)],
             ),
-            child: Icon(icon, color: frente, size: 20),
           ),
           if (badgeCount > 0)
             Positioned(
