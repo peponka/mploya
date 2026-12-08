@@ -72,6 +72,11 @@ class EmpresaTalentFeedScreen extends ConsumerStatefulWidget {
       _EmpresaTalentFeedScreenState();
 }
 
+/// Sombra para leer texto suelto sobre cualquier video (modelo D).
+const List<Shadow> _sombraTexto = [
+  Shadow(color: Color(0x73000000), blurRadius: 8),
+];
+
 class _EmpresaTalentFeedScreenState
     extends ConsumerState<EmpresaTalentFeedScreen> {
   final PageController _pageController = PageController();
@@ -554,7 +559,7 @@ class _EmpresaTalentFeedScreenState
                                 '${_currentPage + 1}',
                                 style: const TextStyle(
                                   fontFamily: MpTokens.serif,
-                                  fontSize: 26,
+                                  fontSize: 22.5,
                                   height: 1,
                                   color: MpTokens.ink,
                                 ),
@@ -659,7 +664,7 @@ class _EmpresaTalentFeedScreenState
                     tr('Tu vacante'),
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 24,
+                      fontSize: 20.5,
                       height: 1.1,
                       color: MpTokens.ink,
                     ),
@@ -977,7 +982,7 @@ class _EmpresaTalentFeedScreenState
                 border: Border.all(color: MpTokens.ink, width: 1.5),
                 boxShadow: primary
                     ? const [
-                        BoxShadow(color: MpTokens.primary, offset: Offset(0, 4)),
+                        BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                       ]
                     : const [],
               ),
@@ -1160,34 +1165,50 @@ class _EmpresaTalentFeedScreenState
           child: Container(
             constraints: const BoxConstraints(maxWidth: 190),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: viajando
-                  ? const Color(0xFFEDE7FF)
-                  : const Color(0xFFFFFFFF),
-              borderRadius: BorderRadius.circular(MpTokens.radiusPill),
-              border: claro ? Border.all(color: MpTokens.lightBorder) : null,
-            ),
+            // Sobre el video, sólo texto con sombra (modelo D).
+            decoration: claro
+                ? BoxDecoration(
+                    color: viajando
+                        ? const Color(0xFFEDE7FF)
+                        : const Color(0xFFFFFFFF),
+                    borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+                    border: Border.all(color: MpTokens.lightBorder),
+                  )
+                : null,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(viajando ? '✈️' : '📍',
-                    style: const TextStyle(fontSize: 12)),
-                const SizedBox(width: 5),
+                if (claro || viajando) ...[
+                  Icon(
+                    viajando
+                        ? CupertinoIcons.airplane
+                        : CupertinoIcons.location_solid,
+                    size: 13,
+                    color: claro ? MpTokens.primary : const Color(0xFFFFFFFF),
+                  ),
+                  const SizedBox(width: 5),
+                ],
                 Flexible(
                   child: Text(
                     texto,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: MpTokens.micro.copyWith(
-                      color: const Color(0xFF0B1220),
-                      fontSize: 13,
+                      color: claro
+                          ? const Color(0xFF0B1220)
+                          : const Color(0xFFFFFFFF),
+                      fontSize: claro ? 13 : 14.5,
                       fontWeight: FontWeight.w700,
+                      shadows: claro ? null : _sombraTexto,
                     ),
                   ),
                 ),
                 const SizedBox(width: 3),
-                const Icon(CupertinoIcons.chevron_down,
-                    size: 11, color: Color(0xFF0B1220)),
+                Icon(CupertinoIcons.chevron_down,
+                    size: 11,
+                    color: claro
+                        ? const Color(0xFF0B1220)
+                        : const Color(0xFFFFFFFF)),
               ],
             ),
           ),
@@ -1211,11 +1232,8 @@ class _EmpresaTalentFeedScreenState
           constraints: BoxConstraints(
             maxWidth: MediaQuery.sizeOf(context).width < 480 ? 260 : 170,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF),
-            borderRadius: BorderRadius.circular(MpTokens.radiusPill),
-          ),
+          // Modelo D (8/12/2026): sobre el video, texto suelto con sombra.
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1223,8 +1241,9 @@ class _EmpresaTalentFeedScreenState
                 title == null
                     ? CupertinoIcons.sparkles
                     : CupertinoIcons.briefcase_fill,
-                size: 13,
-                color: const Color(0xFF0B1220),
+                size: 14,
+                color: const Color(0xFFFFFFFF),
+                shadows: _sombraTexto,
               ),
               const SizedBox(width: 5),
               Flexible(
@@ -1233,9 +1252,10 @@ class _EmpresaTalentFeedScreenState
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: MpTokens.micro.copyWith(
-                    color: const Color(0xFF0B1220),
-                    fontSize: 13,
+                    color: const Color(0xFFFFFFFF),
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w700,
+                    shadows: _sombraTexto,
                   ),
                 ),
               ),
@@ -1243,7 +1263,7 @@ class _EmpresaTalentFeedScreenState
               const Icon(
                 CupertinoIcons.chevron_down,
                 size: 11,
-                color: Color(0xFF0B1220),
+                color: Color(0xFFFFFFFF),
               ),
             ],
           ),

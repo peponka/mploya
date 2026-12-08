@@ -357,7 +357,7 @@ class CandPanelFiltros extends StatelessWidget {
                   tr('Afiná la búsqueda'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 24,
+                    fontSize: 20.5,
                     letterSpacing: -0.4,
                     color: MpTokens.lightText,
                   ),
@@ -541,7 +541,7 @@ class CandDetalleVacante extends StatelessWidget {
                     v.puesto,
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 30,
+                      fontSize: 26,
                       height: 1.08,
                       fontWeight: FontWeight.w400,
                       letterSpacing: -0.6,

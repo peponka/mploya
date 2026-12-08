@@ -412,7 +412,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontFamily: MpTokens.serif,
-                                fontSize: 21,
+                                fontSize: 18,
                                 height: 1.08,
                                 color: cpInk,
                               ),
@@ -849,7 +849,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
             _data.conteoNoDisponible ? '—' : '${_data.candidatos}',
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 24,
+              fontSize: 20.5,
               height: 1,
               color: MpTokens.ink,
             ),
@@ -1054,7 +1054,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
               width: hot ? 1.5 : 1,
             ),
             boxShadow: hot
-                ? const [BoxShadow(color: MpTokens.ink, offset: Offset(0, 6))]
+                ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
                 : const [],
           ),
           clipBehavior: Clip.antiAlias,
@@ -1148,7 +1148,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontFamily: MpTokens.serif,
-                                  fontSize: 32,
+                                  fontSize: 27.5,
                                   height: 1.02,
                                   letterSpacing: -0.6,
                                   color: MpTokens.ink,
@@ -1170,7 +1170,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                                   : '${v.candidatos}',
                               style: const TextStyle(
                                 fontFamily: MpTokens.serif,
-                                fontSize: 64,
+                                fontSize: 55,
                                 height: 0.9,
                                 color: MpTokens.ink,
                               ),
@@ -1322,7 +1322,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
                   tr('Publicá una vacante nueva'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 30,
+                    fontSize: 26,
                     height: 1.05,
                     color: MpTokens.ink,
                   ),

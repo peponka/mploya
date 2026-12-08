@@ -332,7 +332,7 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 28,
+                        fontSize: 24,
                         height: 1.05,
                         color: cpInk)),
                 Text(detalle.isEmpty ? ' ' : detalle,
@@ -387,7 +387,7 @@ class _HeadhunterClientsScreenState extends State<HeadhunterClientsScreen> {
               const SizedBox(height: 14),
               Text(tr('Sumá un cliente'),
                   style: const TextStyle(
-                      fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
+                      fontFamily: MpTokens.serif, fontSize: 22.5, color: cpInk)),
               const SizedBox(height: 6),
               Text(tr('Cargá la empresa y creá sus búsquedas.'),
                   textAlign: TextAlign.center,

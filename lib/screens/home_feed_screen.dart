@@ -812,7 +812,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                             tr('Para vos'),
                             style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 40,
+                              fontSize: 34.5,
                               height: 1,
                               letterSpacing: -0.8,
                               color: _ink,
@@ -870,7 +870,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                       tr('Para vos'),
                                       style: const TextStyle(
                                         fontFamily: MpTokens.serif,
-                                        fontSize: 36,
+                                        fontSize: 31,
                                         height: 1,
                                         letterSpacing: -0.7,
                                         color: _ink,
@@ -986,7 +986,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                     '${activeIndex + 1}',
                                     style: const TextStyle(
                                       fontFamily: MpTokens.serif,
-                                      fontSize: 26,
+                                      fontSize: 22.5,
                                       height: 1,
                                       color: _ink,
                                     ),
@@ -1096,7 +1096,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               shape: BoxShape.circle,
               border: Border.all(color: _ink, width: 1.5),
               boxShadow: primaria
-                  ? const [BoxShadow(color: MpTokens.primary, offset: Offset(0, 4))]
+                  ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
                   : const [],
             ),
             child: Icon(icon,
@@ -1232,7 +1232,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           tr('Tu perfil'),
                           style: const TextStyle(
                             fontFamily: MpTokens.serif,
-                            fontSize: 20,
+                            fontSize: 17,
                             height: 1,
                             color: _ink,
                           ),
@@ -1683,7 +1683,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                 : tr('Gente que te puede interesar'),
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 22,
+              fontSize: 19,
               letterSpacing: -0.3,
               color: _ink,
             ),
@@ -2576,9 +2576,9 @@ class _FeedEmptyState extends StatelessWidget {
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                 color: Colors.white,
-                fontSize: 24,
+                fontSize: 20.5,
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -2712,25 +2712,26 @@ class _FichaInicioState extends State<_FichaInicio> {
         child: Container(
           height: 50,
           padding: const EdgeInsets.symmetric(horizontal: 12),
+          // Modelo D (8/12/2026): la principal amarilla, todas rectangulares.
           decoration: BoxDecoration(
-            color: lleno ? _ink : const Color(0xFFFFFFFF),
-            borderRadius: BorderRadius.circular(999),
+            color: lleno ? const Color(0xFFFFC93C) : const Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(12),
             border: lleno ? null : Border.all(color: _ink, width: 1.5),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: lleno ? const Color(0xFFFFFFFF) : _ink),
+              Icon(icon, size: 16, color: _ink),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: lleno ? const Color(0xFFFFFFFF) : _ink,
+                    fontWeight: FontWeight.w700,
+                    color: _ink,
                   ),
                 ),
               ),
@@ -2763,7 +2764,7 @@ class _FichaInicioState extends State<_FichaInicio> {
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _ink, width: 1.5),
-        boxShadow: const [BoxShadow(color: _ink, offset: Offset(0, 5))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2825,7 +2826,7 @@ class _FichaInicioState extends State<_FichaInicio> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 34,
+                              fontSize: 29,
                               height: 1,
                               letterSpacing: -0.7,
                               color: _ink,

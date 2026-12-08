@@ -178,7 +178,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                 Text(
                   '$views',
                   style: const TextStyle(
-      fontFamily: 'Tinos',color: Colors.white, fontSize: 36, fontWeight: FontWeight.w400, height: 1),
+      fontFamily: 'Titulos',color: Colors.white, fontSize: 31, fontWeight: FontWeight.w400, height: 1),
                 ),
                 const SizedBox(width: 8),
                 Padding(
@@ -296,7 +296,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                           tr('Aparecé primero ante las empresas'),
                           style: const TextStyle(
                             fontFamily: MpTokens.serif,
-                            fontSize: 30,
+                            fontSize: 26,
                             height: 1.04,
                             letterSpacing: -0.5,
                             color: cpInk,
@@ -320,7 +320,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                     tr('Elegí cuánto tiempo destacarte'),
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 24,
+                      fontSize: 20.5,
                       letterSpacing: -0.4,
                       color: cpInk,
                     ),
@@ -363,7 +363,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
             tr('Elegí cuánto tiempo destacarte'),
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 34,
+              fontSize: 29,
               letterSpacing: -0.6,
               color: cpInk,
             ),
@@ -463,7 +463,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                   tr('Que las empresas te vean primero'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 52,
+                    fontSize: 44.5,
                     height: 1.02,
                     letterSpacing: -1.2,
                     color: cpInk,
@@ -730,7 +730,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                     p.$4,
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 34,
+                      fontSize: 29,
                       letterSpacing: -0.6,
                       color: cpInk,
                     ),
@@ -771,7 +771,7 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                         tr('Precio'),
                         style: const TextStyle(
                           fontFamily: MpTokens.serif,
-                          fontSize: 26,
+                          fontSize: 22.5,
                           color: cpInk,
                         ),
                       ),
@@ -883,8 +883,8 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                 isCompany ? tr('Multiplicá tus postulantes') : tr('Multiplicá tus entrevistas'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-      fontFamily: 'Tinos',
-                  fontSize: 28,
+      fontFamily: 'Titulos',
+                  fontSize: 24,
                   fontWeight: FontWeight.w400,
                   color: context.textPrimary,
                   letterSpacing: -0.5,
@@ -980,8 +980,8 @@ class _BoostProfileScreenState extends ConsumerState<BoostProfileScreen> {
                             Text(
                               opt['price'] as String,
                               style: TextStyle(
-      fontFamily: 'Tinos',
-                                fontSize: 24,
+      fontFamily: 'Titulos',
+                                fontSize: 20.5,
                                 fontWeight: FontWeight.w400,
                                 color: context.textPrimary,
                               ),

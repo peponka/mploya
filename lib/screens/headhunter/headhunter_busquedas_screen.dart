@@ -234,7 +234,7 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
             Text(titulo,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    fontFamily: MpTokens.serif, fontSize: 28, color: cpInk)),
+                    fontFamily: MpTokens.serif, fontSize: 24, color: cpInk)),
             const SizedBox(height: 6),
             Text(detalle,
                 textAlign: TextAlign.center,
@@ -321,7 +321,7 @@ class _HeadhunterBusquedasScreenState extends State<HeadhunterBusquedasScreen> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontFamily: MpTokens.serif,
-                            fontSize: 28,
+                            fontSize: 24,
                             height: 1.05,
                             color: cpInk,
                           ),

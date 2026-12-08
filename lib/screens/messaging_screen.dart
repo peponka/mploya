@@ -702,7 +702,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                     tr('Mensajes'),
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 34,
+                      fontSize: 29,
                       height: 1.05,
                       letterSpacing: -0.6,
                       color: _mInk,
@@ -893,7 +893,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 tr('Empezá tu primera conversación'),
                 style: const TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 30,
+                  fontSize: 26,
                   height: 1.04,
                   letterSpacing: -0.5,
                   color: Color(0xFFFFFFFF),
@@ -1041,7 +1041,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                   tr('Mensajes'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 40,
+                    fontSize: 34.5,
                     height: 1.05,
                     letterSpacing: -0.8,
                     color: _mInk,
@@ -1244,7 +1244,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 tr('Tu bandeja está vacía'),
                 style: const TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 24,
+                  fontSize: 20.5,
                   color: _mInk,
                 ),
               ),
@@ -1274,7 +1274,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: _mInk, width: 1.5),
                 boxShadow: const [
-                  BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+                  BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                 ],
               ),
               child: Text(
@@ -1299,7 +1299,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: _mInk, width: 1.5),
                   boxShadow: const [
-                    BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                   ],
                 ),
                 child: Column(
@@ -1321,7 +1321,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                       titulo,
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 24,
+                        fontSize: 20.5,
                         height: 1.05,
                         color: _mInk,
                       ),
@@ -1361,7 +1361,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
             tr('Empezá tu primera conversación'),
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 46,
+              fontSize: 39.5,
               height: 1.02,
               letterSpacing: -1,
               color: Color(0xFFFFFFFF),
@@ -1447,7 +1447,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
               tr('Respondé rápido'),
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 24,
+                fontSize: 20.5,
                 color: _mInk,
               ),
             ),
@@ -1482,7 +1482,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 24,
+              fontSize: 20.5,
               height: 1.05,
               color: _mInk,
             ),
@@ -2511,7 +2511,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                           decoration: BoxDecoration(
                             // Identidad violeta aprobada de la Tanda 1.
                             gradient: const LinearGradient(
-                              colors: [MpTokens.primary, MpTokens.primaryDeep],
+                              colors: [MpTokens.primary, MpTokens.primary] /* plano, modelo D */,
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
@@ -2591,7 +2591,7 @@ class _EmptyChat extends StatelessWidget {
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(colors: [MpTokens.primary, MpTokens.primaryDeep]),
+                gradient: const LinearGradient(colors: [MpTokens.primary, MpTokens.primary] /* plano, modelo D */),
                 boxShadow: [
                   BoxShadow(color: MpTokens.primary.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 8))
                 ],
@@ -2633,7 +2633,7 @@ class _EmptyChat extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF1F5ED9), Color(0xFFAE3EC9)],
+                  colors: [Color(0xFF1F5ED9), Color(0xFF1F5ED9)] /* plano, modelo D */,
                 ),
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -2775,7 +2775,7 @@ class _MessageBubble extends StatelessWidget {
                     color: isMe ? null : context.cardColor,
                     gradient: isMe
                         ? const LinearGradient(
-                            colors: [MpTokens.primary, MpTokens.primaryDeep],
+                            colors: [MpTokens.primary, MpTokens.primary] /* plano, modelo D */,
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           )

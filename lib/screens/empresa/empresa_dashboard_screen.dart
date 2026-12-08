@@ -413,7 +413,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
             t,
             style: TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 25,
+              fontSize: 21.5,
               letterSpacing: -0.4,
               height: 1.1,
               color: d.text,
@@ -558,7 +558,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                 '$value',
                 style: TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 36,
+                  fontSize: 31,
                   height: 1,
                   color: d.text,
                 ),
@@ -689,7 +689,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                                 '${etapas[i].value}',
                                 style: TextStyle(
                                   fontFamily: MpTokens.serif,
-                                  fontSize: 32,
+                                  fontSize: 27.5,
                                   height: 1,
                                   color: d.text,
                                 ),
@@ -834,7 +834,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                 tr('Respondé en 48 horas'),
                 style: TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 24,
+                  fontSize: 20.5,
                   height: 1.1,
                   letterSpacing: -0.3,
                   color: d.text,
@@ -900,7 +900,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
                 Text('$n',
                     style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 30,
+                        fontSize: 26,
                         height: 1,
                         color: MpTokens.ink)),
                 const SizedBox(height: 3),
@@ -924,7 +924,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
               child: Text(tr('Panel'),
                   style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 34,
+                      fontSize: 29,
                       height: 1.05,
                       letterSpacing: -0.6,
                       color: MpTokens.ink)),
@@ -939,7 +939,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
             color: MpTokens.primary,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: MpTokens.ink, width: 1.5),
-            boxShadow: const [BoxShadow(color: MpTokens.ink, offset: Offset(0, 5))],
+            boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -947,7 +947,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
               Text(_saludoHora(),
                   style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 30,
+                      fontSize: 26,
                       height: 1.04,
                       color: Color(0xFFFFFFFF))),
               const SizedBox(height: 4),

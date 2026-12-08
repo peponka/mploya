@@ -523,7 +523,7 @@ class _HeadhunterClientFormScreenState
                           Text(tr('Consejo Mploya'),
                               style: const TextStyle(
                                   fontFamily: MpTokens.serif,
-                                  fontSize: 24,
+                                  fontSize: 20.5,
                                   color: cpInk)),
                           const SizedBox(height: 6),
                           Text(
@@ -545,7 +545,7 @@ class _HeadhunterClientFormScreenState
                           Text(tr('Confidencialidad'),
                               style: const TextStyle(
                                   fontFamily: MpTokens.serif,
-                                  fontSize: 22,
+                                  fontSize: 19,
                                   color: cpInk)),
                           const SizedBox(height: 6),
                           Text(

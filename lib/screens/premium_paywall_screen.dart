@@ -239,8 +239,8 @@ class _PremiumPaywallScreenState extends State<PremiumPaywallScreen> {
                         Text(
                           isB2B ? 'Corporate\nGreen' : 'Premium\nGreen',
                           style: const TextStyle(
-      fontFamily: 'Tinos',
-                            fontSize: 42,
+      fontFamily: 'Titulos',
+                            fontSize: 36,
                             fontWeight: FontWeight.w400,
                             color: Colors.white,
                             letterSpacing: -1.5,

@@ -113,17 +113,17 @@ class MpButton extends StatelessWidget {
 
     switch (variant) {
       case MpButtonVariant.primary:
-        // Estilo mploya.ai: píldora negra (blanca sobre fondo oscuro), plana.
+        // Modelo D (8/12/2026): la acción principal es amarilla, rectangular
+        // y con texto negro, en toda la app. Antes era una píldora negra.
         // Con color propio (p. ej. danger) se rellena con ese color.
-        final fill = color ?? (s.isDark ? const Color(0xFFFFFFFF) : MpTokens.ink);
-        // Un relleno claro (amarillo del póster) lleva texto negro.
-        foreground = (color == null && s.isDark) ||
-                (color != null && color!.computeLuminance() > 0.5)
+        final fill = color ?? const Color(0xFFFFC93C);
+        foreground = fill.computeLuminance() > 0.5
             ? MpTokens.ink
             : const Color(0xFFFFFFFF);
         decoration = BoxDecoration(
           color: fill,
-          borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+          borderRadius:
+              BorderRadius.circular(pill ? MpTokens.radiusPill : 12),
         );
 
       case MpButtonVariant.outline:
@@ -131,7 +131,8 @@ class MpButton extends StatelessWidget {
         foreground = line;
         decoration = BoxDecoration(
           color: const Color(0x00000000),
-          borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+          borderRadius:
+              BorderRadius.circular(pill ? MpTokens.radiusPill : 12),
           border: Border.all(color: line, width: 1.5),
         );
 
@@ -167,7 +168,7 @@ class MpButton extends StatelessWidget {
             style: TextStyle(
               color: foreground,
               fontSize: _fontSize,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               letterSpacing: -0.1,
             ),
           ),

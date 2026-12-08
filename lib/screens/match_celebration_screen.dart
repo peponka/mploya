@@ -76,7 +76,7 @@ class _MatchCelebrationScreenState extends State<MatchCelebrationScreen> with Si
                       ),
                       const SizedBox(height: 22),
                       const Text('¡Nuevo Match!', style: TextStyle(
-      fontFamily: 'Tinos',color: Colors.white, fontSize: 32, fontWeight: FontWeight.w400, letterSpacing: -0.5)),
+      fontFamily: 'Titulos',color: Colors.white, fontSize: 27.5, fontWeight: FontWeight.w400, letterSpacing: -0.5)),
                       const SizedBox(height: 28),
                       // Avatar grande con anillo blanco
                       Container(

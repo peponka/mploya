@@ -209,8 +209,8 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
                                 Text(
                                   tr('Identidad anónima'),
                                   style: const TextStyle(
-                                    fontFamily: 'Tinos',
-                                    fontSize: 30,
+                                    fontFamily: 'Titulos',
+                                    fontSize: 26,
                                     height: 1.05,
                                     fontWeight: FontWeight.w700,
                                     color: Colors.white,
@@ -324,7 +324,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(color: ink, width: 1.5),
                                 boxShadow: const [
-                                  BoxShadow(color: ink, offset: Offset(0, 4)),
+                                  BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                                 ],
                               ),
                               child: _isLoading
@@ -369,8 +369,8 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
         child: Text(
           titulo,
           style: const TextStyle(
-            fontFamily: 'Tinos',
-            fontSize: 22,
+            fontFamily: 'Titulos',
+            fontSize: 19,
             fontWeight: FontWeight.w700,
             color: Color(0xFF0B1220),
           ),

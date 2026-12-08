@@ -404,8 +404,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Tinos',
-                    fontSize: 26,
+                    fontFamily: 'Titulos',
+                    fontSize: 22.5,
                     height: 1.1,
                     color: _ink,
                   ),
@@ -428,7 +428,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
             children: [
               Text(titulo,
                   style: const TextStyle(
-                      fontFamily: 'Tinos', fontSize: 26, color: _ink)),
+                      fontFamily: 'Titulos', fontSize: 22.5, color: _ink)),
               const SizedBox(height: 10),
               hijo,
             ],
@@ -491,7 +491,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(color: _ink, width: 1.5),
                     boxShadow: const [
-                      BoxShadow(color: _ink, offset: Offset(0, 6)),
+                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -567,8 +567,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                                 Text(
                                   title,
                                   style: const TextStyle(
-                                    fontFamily: 'Tinos',
-                                    fontSize: 60,
+                                    fontFamily: 'Titulos',
+                                    fontSize: 51.5,
                                     height: 1.02,
                                     letterSpacing: -1.5,
                                     color: _ink,
@@ -789,8 +789,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                                     border:
                                         Border.all(color: _ink, width: 1.5),
                                     boxShadow: const [
-                                      BoxShadow(
-                                          color: _ink, offset: Offset(0, 6)),
+                                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                                     ],
                                   ),
                                   child: Stack(
@@ -809,9 +808,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                                             color: Colors.white,
                                             shape: BoxShape.circle,
                                             boxShadow: [
-                                              BoxShadow(
-                                                  color: _ink,
-                                                  offset: Offset(0, 5)),
+                                              BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                                             ],
                                           ),
                                           child: const Icon(
@@ -833,8 +830,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                                                   {'1': companyName}),
                                               maxLines: 2,
                                               style: const TextStyle(
-                                                fontFamily: 'Tinos',
-                                                fontSize: 28,
+                                                fontFamily: 'Titulos',
+                                                fontSize: 24,
                                                 height: 1.05,
                                                 color: Colors.white,
                                               ),
@@ -1060,9 +1057,9 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                           Text(
                             title.isEmpty ? tr('Vacante sin título') : title,
                             style: const TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                               color: Colors.white,
-                              fontSize: 25,
+                              fontSize: 21.5,
                               height: 1.12,
                               fontWeight: FontWeight.w400,
                               letterSpacing: -0.5,
@@ -1320,8 +1317,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
           child: Text(
             t,
             style: const TextStyle(
-              fontFamily: 'Tinos',
-              fontSize: 22,
+              fontFamily: 'Titulos',
+              fontSize: 19,
               letterSpacing: -0.3,
               color: _ink,
             ),
@@ -1393,8 +1390,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontFamily: 'Tinos',
-                        fontSize: 34,
+                        fontFamily: 'Titulos',
+                        fontSize: 29,
                         height: 1.02,
                         letterSpacing: -0.6,
                         color: _ink,
@@ -1517,7 +1514,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
           border: _applied ? null : Border.all(color: _ink, width: 1.5),
           boxShadow: _applied
               ? null
-              : const [BoxShadow(color: _ink, offset: Offset(0, 4))],
+              : const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
         ),
         child: _applying
             ? const CupertinoActivityIndicator()
@@ -1793,8 +1790,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                         Text(
                           title,
                           style: const TextStyle(
-                            fontFamily: 'Tinos',
-                            fontSize: 32,
+                            fontFamily: 'Titulos',
+                            fontSize: 27.5,
                             fontWeight: FontWeight.w700,
                             color: Color(0xFF22211F),
                             height: 1.2,
@@ -1825,8 +1822,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                           Text(
                             tr('Sobre el rol'),
                             style: TextStyle(
-                              fontFamily: 'Tinos',
-                              fontSize: 20,
+                              fontFamily: 'Titulos',
+                              fontSize: 17,
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF22211F),
                             ),
@@ -1855,8 +1852,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                           Text(
                             tr('Ubicación en mapa'),
                             style: TextStyle(
-                              fontFamily: 'Tinos',
-                              fontSize: 20,
+                              fontFamily: 'Titulos',
+                              fontSize: 17,
                               fontWeight: FontWeight.w700,
                               color: Color(0xFF22211F),
                             ),
@@ -1894,7 +1891,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                               Text(
                                 tr('Detalles'),
                                 style: TextStyle(
-                                  fontFamily: 'Tinos',
+                                  fontFamily: 'Titulos',
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
                                   color: Color(0xFF22211F),
@@ -2202,7 +2199,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
           Text(
             tr('Tecnologías'),
             style: TextStyle(
-              fontFamily: 'Tinos',
+              fontFamily: 'Titulos',
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: Color(0xFF22211F),

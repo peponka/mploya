@@ -261,8 +261,8 @@ class _EmpresaVacanteDetalleScreenState
                     Text(
                       v.titulo,
                       style: const TextStyle(
-                        fontFamily: 'Tinos',
-                        fontSize: 28,
+                        fontFamily: 'Titulos',
+                        fontSize: 24,
                         height: 1.1,
                         fontWeight: FontWeight.w700,
                         color: MpTokens.ink,

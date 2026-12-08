@@ -680,7 +680,7 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
           tr('Así se va a ver'),
           style: const TextStyle(
             fontFamily: MpTokens.serif,
-            fontSize: 24,
+            fontSize: 20.5,
             color: cpInk,
           ),
         ),
@@ -764,7 +764,7 @@ class _PostComposerScreenState extends State<PostComposerScreen> {
                 tr('Contá algo concreto'),
                 style: const TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 22,
+                  fontSize: 19,
                   color: cpInk,
                 ),
               ),

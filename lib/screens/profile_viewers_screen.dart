@@ -93,9 +93,9 @@ class _ProfileViewersScreenState extends State<ProfileViewersScreen> {
                             Text(
                               '${viewers.length}',
                               style: const TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                                 color: Colors.white,
-                                fontSize: 28,
+                                fontSize: 24,
                                 fontWeight: FontWeight.w400,
                               ),
                             ),

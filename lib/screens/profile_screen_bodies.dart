@@ -426,7 +426,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                   tr('Todo tu perfil'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 32,
+                    fontSize: 27.5,
                     letterSpacing: -0.6,
                     color: _pInk,
                   ),
@@ -582,7 +582,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                 tr('Todo tu perfil'),
                 style: const TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 24,
+                  fontSize: 20.5,
                   letterSpacing: -0.4,
                   color: _pInk,
                 ),
@@ -685,7 +685,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: _pInk, width: 3),
                       boxShadow: const [
-                        BoxShadow(color: _pInk, offset: Offset(0, 5)),
+                        BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                       ],
                       image: foto
                           ? DecorationImage(
@@ -739,7 +739,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 32,
+                        fontSize: 27.5,
                         height: 1.05,
                         letterSpacing: -0.6,
                         color: _pInk,
@@ -848,7 +848,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                 n,
                 style: const TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 30,
+                  fontSize: 26,
                   height: 1,
                   color: _pInk,
                 ),
@@ -1104,7 +1104,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     fontFamily: MpTokens.serif,
-                                    fontSize: 44,
+                                    fontSize: 38,
                                     height: 1.05,
                                     letterSpacing: -1,
                                     color: _pInk,
@@ -1198,7 +1198,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: _pInk, width: 3),
                   boxShadow: const [
-                    BoxShadow(color: _pInk, offset: Offset(0, 6)),
+                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                   ],
                   image: foto
                       ? DecorationImage(
@@ -1250,7 +1250,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
             tr('Completá tu perfil'),
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 26,
+              fontSize: 22.5,
               letterSpacing: -0.4,
               color: _pInk,
             ),
@@ -1280,7 +1280,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                       '$pct%',
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 22,
+                        fontSize: 19,
                         color: _pInk,
                       ),
                     ),
@@ -1364,7 +1364,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
           color: const Color(0xFFFFC93C),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: _pInk, width: 1.5),
-          boxShadow: const [BoxShadow(color: _pInk, offset: Offset(0, 5))],
+          boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1373,7 +1373,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
               '⭐ ${tr('Destacate')}',
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 28,
+                fontSize: 24,
                 height: 1.05,
                 color: _pInk,
               ),
@@ -1408,7 +1408,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
       decoration: BoxDecoration(
         color: _pInk,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: cpVioleta, offset: Offset(0, 5))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1443,7 +1443,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                     Text(headhunterProtectedCandidateName,
                         style: const TextStyle(
                             fontFamily: MpTokens.serif,
-                            fontSize: 24,
+                            fontSize: 20.5,
                             color: Color(0xFFFFFFFF))),
                     Text(tr('Nombre, foto, empresa y ubicación ocultos'),
                         style: const TextStyle(
@@ -1548,7 +1548,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(
             fontFamily: MpTokens.serif,
-            fontSize: 30,
+            fontSize: 26,
             letterSpacing: -0.5,
             color: _pInk,
           ),
@@ -1618,7 +1618,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
           color: const Color(0xFFE8F0FF),
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: _pInk, width: 2),
-          boxShadow: const [BoxShadow(color: _pInk, offset: Offset(0, 6))],
+          boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1640,7 +1640,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 28,
+                fontSize: 24,
                 height: 1.05,
                 color: _pInk,
               ),
@@ -1670,7 +1670,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
               n,
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 46,
+                fontSize: 39.5,
                 height: 1,
                 letterSpacing: -1,
                 color: _pInk,
@@ -1713,7 +1713,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                   tr('Sobre mí'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 26,
+                    fontSize: 22.5,
                     color: _pInk,
                   ),
                 ),
@@ -1889,7 +1889,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 24,
+                        fontSize: 20.5,
                         height: 1.05,
                         color: _pInk,
                       ),
@@ -2055,7 +2055,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
           inicial,
           style: const TextStyle(
             fontFamily: MpTokens.serif,
-            fontSize: 120,
+            fontSize: 103,
             height: 1,
             color: Color(0x33FFFFFF),
           ),
@@ -2090,7 +2090,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
         color: _pInk,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: _pInk, width: 2),
-        boxShadow: const [BoxShadow(color: _pInk, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
       ),
       clipBehavior: Clip.antiAlias,
       child: _clic(
@@ -2217,7 +2217,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                     color: Color(0xFFFFFFFF),
                     shape: BoxShape.circle,
                     boxShadow: [
-                      BoxShadow(color: MpTokens.primary, offset: Offset(0, 5)),
+                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                   child: Icon(CupertinoIcons.play_fill,
@@ -2259,7 +2259,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 28,
+                      fontSize: 24,
                       height: 1.05,
                       color: Color(0xFFFFFFFF),
                     ),
@@ -3509,8 +3509,8 @@ class _CandidatePortfolioScreenState extends State<_CandidatePortfolioScreen> {
                                   Text(
                                     tr('¿Querés ver el portfolio completo?'),
                                     style: TextStyle(
-      fontFamily: 'Tinos',
-                                      fontSize: 24,
+      fontFamily: 'Titulos',
+                                      fontSize: 20.5,
                                       fontWeight: FontWeight.w400,
                                       color: context.textPrimary,
                                     ),
@@ -3650,7 +3650,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                 Text(n == null ? '–' : '$n',
                     style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 28,
+                        fontSize: 24,
                         height: 1,
                         color: cpInk)),
                 Text(t,
@@ -3747,7 +3747,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                       shape: BoxShape.circle,
                       border: Border.all(color: cpInk, width: 3),
                       boxShadow: const [
-                        BoxShadow(color: cpInk, offset: Offset(0, 5))
+                        BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))
                       ],
                       image: foto
                           ? DecorationImage(
@@ -3778,7 +3778,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 32,
+                      fontSize: 27.5,
                       height: 1.05,
                       letterSpacing: -0.6,
                       color: cpInk)),
@@ -3833,7 +3833,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                       Text(tr('Tu carta de presentación'),
                           style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 20,
+                              fontSize: 17,
                               color: cpInk)),
                       if (about.isNotEmpty) ...[
                         const SizedBox(height: 6),
@@ -3904,7 +3904,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
               const SizedBox(height: 18),
               Text(tr('Tu cuenta'),
                   style: const TextStyle(
-                      fontFamily: MpTokens.serif, fontSize: 22, color: cpInk)),
+                      fontFamily: MpTokens.serif, fontSize: 19, color: cpInk)),
               const SizedBox(height: 8),
               Container(
                 decoration: cpTarjeta(radio: 20),
@@ -4004,7 +4004,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
               Text(n == null ? '–' : '$n',
                   style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 46,
+                      fontSize: 39.5,
                       height: 1,
                       color: cpInk)),
               const SizedBox(width: 12),
@@ -4094,7 +4094,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                         fontFamily: MpTokens.serif,
-                                        fontSize: 44,
+                                        fontSize: 38,
                                         height: 1.05,
                                         letterSpacing: -1,
                                         color: cpInk)),
@@ -4142,7 +4142,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                     child: Container(
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        boxShadow: [BoxShadow(color: cpInk, offset: Offset(0, 6))],
+                        boxShadow: [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
                       ),
                       child: hhAvatar(p.name,
                           foto: p.avatarUrl, tam: 124, fondo: const Color(0xFFE8F0FF)),
@@ -4168,7 +4168,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                         children: [
                           Text(tr('Tu carta de presentación'),
                               style: const TextStyle(
-                                  fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
+                                  fontFamily: MpTokens.serif, fontSize: 22.5, color: cpInk)),
                           Text(tr('Lo que ven las empresas y los candidatos.'),
                               style: const TextStyle(fontSize: 14, color: cpTexto2)),
                           const SizedBox(height: 12),
@@ -4201,7 +4201,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                               Text(tr('Tu plan'),
                                   style: const TextStyle(
                                       fontFamily: MpTokens.serif,
-                                      fontSize: 26,
+                                      fontSize: 22.5,
                                       color: cpInk)),
                               const Spacer(),
                               hhChip(tr('Cobro próximamente'), const Color(0xFFFFFFFF),
@@ -4215,7 +4215,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                               const Text(kPrecioPlanHeadhunter,
                                   style: TextStyle(
                                       fontFamily: MpTokens.serif,
-                                      fontSize: 42,
+                                      fontSize: 36,
                                       height: 1,
                                       color: cpInk)),
                               const SizedBox(width: 6),
@@ -4245,7 +4245,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                     Text(tr('Tu video de presentación'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                            fontFamily: MpTokens.serif, fontSize: 30, color: cpInk)),
+                            fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
                     Text(tr('Contá qué talento buscás y qué valor aportás.'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(fontSize: 14, color: cpTexto2)),
@@ -4268,7 +4268,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                                 borderRadius: BorderRadius.circular(28),
                                 border: Border.all(color: cpInk, width: 2),
                                 boxShadow: const [
-                                  BoxShadow(color: cpInk, offset: Offset(0, 6))
+                                  BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))
                                 ],
                               ),
                               child: Column(
@@ -4280,7 +4280,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                                       textAlign: TextAlign.center,
                                       style: const TextStyle(
                                           fontFamily: MpTokens.serif,
-                                          fontSize: 28,
+                                          fontSize: 24,
                                           color: cpInk)),
                                   const SizedBox(height: 10),
                                   Text(
@@ -4342,7 +4342,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                                 child: Text(tr('Sobre vos'),
                                     style: const TextStyle(
                                         fontFamily: MpTokens.serif,
-                                        fontSize: 26,
+                                        fontSize: 22.5,
                                         color: cpInk)),
                               ),
                               _clic(
@@ -4379,7 +4379,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
           const SizedBox(height: 40),
           Text(tr('Todo tu trabajo'),
               style: const TextStyle(
-                  fontFamily: MpTokens.serif, fontSize: 32, color: cpInk)),
+                  fontFamily: MpTokens.serif, fontSize: 27.5, color: cpInk)),
           const SizedBox(height: 16),
           Row(
             children: [
@@ -4405,7 +4405,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                   fontFamily: MpTokens.serif,
-                                  fontSize: 24,
+                                  fontSize: 20.5,
                                   height: 1.05,
                                   color: cpInk)),
                           Text(tiles[i].$4,

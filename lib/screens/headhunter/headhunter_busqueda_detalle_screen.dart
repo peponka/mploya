@@ -277,7 +277,7 @@ class _HeadhunterBusquedaDetalleScreenState
                             title.isEmpty ? tr('Búsqueda') : title,
                             style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 52,
+                              fontSize: 44.5,
                               height: 1,
                               letterSpacing: -1.2,
                               color: cpInk,
@@ -386,7 +386,7 @@ class _HeadhunterBusquedaDetalleScreenState
                   const SizedBox(height: 14),
                   Text(tr('Todavía no hay candidatos en esta búsqueda'),
                       style: const TextStyle(
-                          fontFamily: MpTokens.serif, fontSize: 28, color: cpInk)),
+                          fontFamily: MpTokens.serif, fontSize: 24, color: cpInk)),
                   const SizedBox(height: 6),
                   Text(tr('Buscá candidatos con IA o agregalos a mano.'),
                       style: const TextStyle(fontSize: 15, color: cpTexto2)),
@@ -431,7 +431,7 @@ class _HeadhunterBusquedaDetalleScreenState
                             Text(tr('Shortlists'),
                                 style: const TextStyle(
                                     fontFamily: MpTokens.serif,
-                                    fontSize: 24,
+                                    fontSize: 20.5,
                                     color: cpInk)),
                             Text(tr('Los candidatos que elegís para presentarle al cliente.'),
                                 style: const TextStyle(
@@ -460,7 +460,7 @@ class _HeadhunterBusquedaDetalleScreenState
                             Text(tr('¿Contrataron a alguien?'),
                                 style: const TextStyle(
                                     fontFamily: MpTokens.serif,
-                                    fontSize: 24,
+                                    fontSize: 20.5,
                                     color: cpInk)),
                             Text(
                                 tr('Arrastrá su tarjeta a «Colocado» y registrás la colocación con el fee.'),
@@ -656,7 +656,7 @@ class _HeadhunterBusquedaDetalleScreenState
                         title.isEmpty ? tr('Búsqueda') : title,
                         style: const TextStyle(
                           fontFamily: MpTokens.serif,
-                          fontSize: 32,
+                          fontSize: 27.5,
                           height: 1.02,
                           letterSpacing: -0.5,
                           color: cpInk,

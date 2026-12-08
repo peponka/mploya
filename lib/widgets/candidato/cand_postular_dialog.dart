@@ -103,7 +103,7 @@ class _DialogoPostularState extends State<_DialogoPostular> {
                     width: elegida ? 2 : 1,
                   ),
                   boxShadow: elegida
-                      ? const [BoxShadow(color: cpInk, offset: Offset(0, 5))]
+                      ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
                       : null,
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -215,7 +215,7 @@ class _DialogoPostularState extends State<_DialogoPostular> {
               color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(color: cpInk, width: 1.5),
-              boxShadow: const [BoxShadow(color: cpInk, offset: Offset(0, 8))],
+              boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

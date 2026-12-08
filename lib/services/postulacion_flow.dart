@@ -338,8 +338,8 @@ class _ElegirBusqueda extends StatelessWidget {
                     child: Text(
                       tr('¿A qué búsqueda te postulás?'),
                       style: const TextStyle(
-                        fontFamily: 'Tinos',
-                        fontSize: 24,
+                        fontFamily: 'Titulos',
+                        fontSize: 20.5,
                         height: 1.15,
                         color: cpInk,
                       ),

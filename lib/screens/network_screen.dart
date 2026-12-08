@@ -573,7 +573,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: _rInk, width: 1.5),
             boxShadow: const [
-              BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+              BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
             ],
           ),
           child: Row(
@@ -591,7 +591,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
                   n,
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 20,
+                    fontSize: 17,
                     color: _rInk,
                   ),
                 ),
@@ -635,7 +635,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
                     tr('Tu red profesional'),
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 48,
+                      fontSize: 41.5,
                       height: 1,
                       letterSpacing: -1,
                       color: Color(0xFFFFFFFF),
@@ -831,7 +831,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: _rInk, width: 1.5),
-        boxShadow: const [BoxShadow(color: _rInk, offset: Offset(0, 5))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -910,7 +910,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 28,
+                    fontSize: 24,
                     height: 1,
                     letterSpacing: -0.5,
                     color: _rInk,
@@ -1020,7 +1020,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
                         {'1': personas.length}),
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 30,
+                      fontSize: 26,
                       height: 1.05,
                       letterSpacing: -0.5,
                       color: _rInk,
@@ -1157,7 +1157,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
             titulo,
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 24,
+              fontSize: 20.5,
               letterSpacing: -0.4,
               color: _rInk,
             ),
@@ -1289,7 +1289,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
         color: const Color(0xFFFFC93C),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: _rInk, width: 1.5),
-        boxShadow: const [BoxShadow(color: _rInk, offset: Offset(0, 5))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1298,7 +1298,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
             tr('Traé a tu gente'),
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 26,
+              fontSize: 22.5,
               height: 1.05,
               color: _rInk,
             ),

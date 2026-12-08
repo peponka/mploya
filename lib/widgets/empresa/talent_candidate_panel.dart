@@ -205,7 +205,7 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                                     style: const TextStyle(
                                       fontFamily: MpTokens.serif,
                                       color: MpTokens.lightText,
-                                      fontSize: 32,
+                                      fontSize: 27.5,
                                       height: 1.05,
                                       letterSpacing: -0.6,
                                     ),

@@ -419,7 +419,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontFamily: 'Tinos',
+                            fontFamily: 'Titulos',
                             fontSize: movil ? 21 : 30,
                             height: 1,
                             letterSpacing: -0.5,

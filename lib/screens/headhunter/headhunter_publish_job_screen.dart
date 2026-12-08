@@ -540,7 +540,7 @@ class _HeadhunterPublishJobScreenState
                   children: [
                     Text(tr('Así la ven los candidatos'),
                         style: const TextStyle(
-                            fontFamily: MpTokens.serif, fontSize: 24, color: cpInk)),
+                            fontFamily: MpTokens.serif, fontSize: 20.5, color: cpInk)),
                     const SizedBox(height: 12),
                     Container(
                       decoration: cpTarjeta(radio: 22),
@@ -583,7 +583,7 @@ class _HeadhunterPublishJobScreenState
                                   titulo.isEmpty ? tr('Título del puesto') : titulo,
                                   style: TextStyle(
                                     fontFamily: MpTokens.serif,
-                                    fontSize: 32,
+                                    fontSize: 27.5,
                                     height: 1,
                                     color: titulo.isEmpty
                                         ? const Color(0x800B1220)
@@ -655,7 +655,7 @@ class _HeadhunterPublishJobScreenState
                           Text(tr('Revisá esto'),
                               style: const TextStyle(
                                   fontFamily: MpTokens.serif,
-                                  fontSize: 22,
+                                  fontSize: 19,
                                   color: cpInk)),
                           const SizedBox(height: 6),
                           Text(

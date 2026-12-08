@@ -540,10 +540,10 @@ class _EmpresaPanelScreenState extends State<EmpresaPanelScreen> {
         Text(
           '${stage.value}',
           style: TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
             color: context.textPrimary,
             fontWeight: FontWeight.w400,
-            fontSize: 30,
+            fontSize: 26,
             letterSpacing: -1.0,
           ),
         ),
@@ -629,10 +629,10 @@ class _EmpresaPanelScreenState extends State<EmpresaPanelScreen> {
                         Text(
                           '$_postulantes',
                           style: TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                             color: context.textPrimary,
                             fontWeight: FontWeight.w400,
-                            fontSize: 28,
+                            fontSize: 24,
                           ),
                         ),
                         Text(
@@ -1047,9 +1047,9 @@ class _DashboardKpi extends StatelessWidget {
             Text(
               value,
               style: TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                 color: context.textPrimary,
-                fontSize: 28,
+                fontSize: 24,
                 fontWeight: FontWeight.w400,
                 letterSpacing: -1.0,
               ),

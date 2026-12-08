@@ -135,7 +135,7 @@ class _AnalisisVideoCardState extends State<AnalisisVideoCard> {
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: _tinta, width: 2),
-        boxShadow: const [BoxShadow(color: _tinta, offset: Offset(0, 5))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

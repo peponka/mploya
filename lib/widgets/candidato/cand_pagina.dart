@@ -198,24 +198,25 @@ Widget cpPildora(
           height: alto,
           padding: const EdgeInsets.symmetric(horizontal: 24),
           alignment: Alignment.center,
+          // Modelo D (8/12/2026): la llena es amarilla y rectangular.
           decoration: BoxDecoration(
-            color: fondo ?? (lleno ? cpInk : const Color(0xFFFFFFFF)),
-            borderRadius: BorderRadius.circular(999),
+            color: fondo ?? (lleno ? cpAmarillo : const Color(0xFFFFFFFF)),
+            borderRadius: BorderRadius.circular(12),
             border: lleno || fondo != null
                 ? null
                 : Border.all(color: cpInk, width: 1.5),
           ),
           child: cargando
-              ? CupertinoActivityIndicator(
-                  color: lleno ? const Color(0xFFFFFFFF) : cpInk,
-                )
+              ? const CupertinoActivityIndicator(color: cpInk)
               : Text(
                   label,
                   maxLines: 1,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: lleno ? const Color(0xFFFFFFFF) : cpInk,
+                    color: fondo != null && fondo.computeLuminance() < 0.5
+                        ? const Color(0xFFFFFFFF)
+                        : cpInk,
                   ),
                 ),
         ),
@@ -231,7 +232,7 @@ BoxDecoration cpTarjeta({bool poster = false, Color color = const Color(0xFFFFFF
           ? Border.all(color: cpInk, width: 1.5)
           : Border.all(color: const Color(0xFFE6E7EB)),
       boxShadow:
-          poster ? const [BoxShadow(color: cpInk, offset: Offset(0, 6))] : null,
+          poster ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))] : null,
     );
 
 /// Cuadradito con emoji y borde negro, como en los íconos de la landing.
@@ -296,7 +297,7 @@ Widget cpCabeceraMovil(
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 34,
+                fontSize: 29,
                 height: 1.05,
                 letterSpacing: -0.6,
                 color: cpInk,
@@ -412,7 +413,7 @@ Widget cpNumeroChico(String n, String etiqueta, Color fondo) => Container(
               n,
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 28,
+                fontSize: 24,
                 height: 1,
                 color: cpInk,
               ),

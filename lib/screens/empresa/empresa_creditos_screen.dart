@@ -229,7 +229,7 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
         color: const Color(0xFFFFC93C),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: MpTokens.ink, width: 1.5),
-        boxShadow: const [BoxShadow(color: MpTokens.ink, offset: Offset(0, 5))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

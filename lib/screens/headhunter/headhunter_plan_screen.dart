@@ -45,7 +45,7 @@ class HhTarjetaPlan extends StatelessWidget {
                 kPrecioPlanHeadhunter,
                 style: TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 44,
+                  fontSize: 38,
                   height: 1,
                   color: cpInk,
                 ),
@@ -242,7 +242,7 @@ class HeadhunterPlanScreen extends StatelessWidget {
           // Antes la página listaba secciones pero no decía qué se cobra.
           Text(tr('Qué es gratis y qué pide el plan'),
               style: const TextStyle(
-                  fontFamily: MpTokens.serif, fontSize: 32, color: cpInk)),
+                  fontFamily: MpTokens.serif, fontSize: 27.5, color: cpInk)),
           const SizedBox(height: 16),
           LayoutBuilder(builder: (context, c) {
             final angosto = c.maxWidth < 760;
@@ -259,7 +259,7 @@ class HeadhunterPlanScreen extends StatelessWidget {
                       Text(titulo,
                           style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 24,
+                              fontSize: 20.5,
                               color: cpInk)),
                       const SizedBox(height: 10),
                       for (final it in items)
@@ -315,7 +315,7 @@ class HeadhunterPlanScreen extends StatelessWidget {
           const SizedBox(height: 36),
           Text(tr('Qué incluye'),
               style: const TextStyle(
-                  fontFamily: MpTokens.serif, fontSize: 32, color: cpInk)),
+                  fontFamily: MpTokens.serif, fontSize: 27.5, color: cpInk)),
           const SizedBox(height: 16),
           LayoutBuilder(builder: (context, c) {
             const gap = 16.0;
@@ -342,7 +342,7 @@ class HeadhunterPlanScreen extends StatelessWidget {
                         Text(it.$3,
                             style: const TextStyle(
                                 fontFamily: MpTokens.serif,
-                                fontSize: 24,
+                                fontSize: 20.5,
                                 color: cpInk)),
                         Text(it.$4,
                             style: const TextStyle(
@@ -356,7 +356,7 @@ class HeadhunterPlanScreen extends StatelessWidget {
           const SizedBox(height: 36),
           Text(tr('Preguntas frecuentes'),
               style: const TextStyle(
-                  fontFamily: MpTokens.serif, fontSize: 32, color: cpInk)),
+                  fontFamily: MpTokens.serif, fontSize: 27.5, color: cpInk)),
           const SizedBox(height: 16),
           LayoutBuilder(builder: (context, c) {
             const gap = 16.0;

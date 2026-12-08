@@ -232,7 +232,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
                       Text(titulo,
                           style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 46,
+                              fontSize: 39.5,
                               height: 1,
                               letterSpacing: -1,
                               color: cpInk)),
@@ -259,7 +259,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
           children: [
             Text('$n',
                 style: const TextStyle(
-                    fontFamily: MpTokens.serif, fontSize: 44, height: 1, color: cpInk)),
+                    fontFamily: MpTokens.serif, fontSize: 38, height: 1, color: cpInk)),
             Text(t,
                 style: const TextStyle(
                     fontSize: 13, fontWeight: FontWeight.w700, color: cpInk)),
@@ -307,7 +307,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
               color: on ? cpInk : const Color(0xFFE2E5EA), width: on ? 2 : 1),
-          boxShadow: on ? const [BoxShadow(color: cpInk, offset: Offset(0, 5))] : null,
+          boxShadow: on ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))] : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,7 +339,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
+                    fontFamily: MpTokens.serif, fontSize: 22.5, color: cpInk)),
             Text(headline.isEmpty ? ' ' : headline,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -403,7 +403,7 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
                   const SizedBox(height: 14),
                   Text(tr('Sin candidatos en el pipeline'),
                       style: const TextStyle(
-                          fontFamily: MpTokens.serif, fontSize: 28, color: cpInk)),
+                          fontFamily: MpTokens.serif, fontSize: 24, color: cpInk)),
                   const SizedBox(height: 6),
                   Text(tr('Agregá candidatos a esta búsqueda antes de armar una shortlist.'),
                       style: const TextStyle(fontSize: 15, color: cpTexto2)),

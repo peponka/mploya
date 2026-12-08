@@ -303,7 +303,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                         nombre.isEmpty ? saludo : '$saludo, $nombre',
                         style: const TextStyle(
                           fontFamily: MpTokens.serif,
-                          fontSize: 50,
+                          fontSize: 43,
                           height: 1,
                           letterSpacing: -1.2,
                           color: Color(0xFFFFFFFF),
@@ -366,7 +366,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                                 child: Text(tr('Tus búsquedas'),
                                     style: const TextStyle(
                                         fontFamily: MpTokens.serif,
-                                        fontSize: 28,
+                                        fontSize: 24,
                                         color: cpInk)),
                               ),
                               cpPildora('${tr('Ver todas')} →', () => _irA(6), alto: 40),
@@ -381,7 +381,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                                   Text(tr('Todavía no publicaste vacantes'),
                                       style: const TextStyle(
                                           fontFamily: MpTokens.serif,
-                                          fontSize: 24,
+                                          fontSize: 20.5,
                                           color: cpInk)),
                                   const SizedBox(height: 12),
                                   Row(mainAxisSize: MainAxisSize.min, children: [
@@ -413,7 +413,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                                   Text(tr('Tus comisiones'),
                                       style: const TextStyle(
                                           fontFamily: MpTokens.serif,
-                                          fontSize: 28,
+                                          fontSize: 24,
                                           color: cpInk)),
                                   Text(tr('De las colocaciones que cargaste'),
                                       style: const TextStyle(
@@ -453,7 +453,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                         children: [
                           Text(tr('Atajos'),
                               style: const TextStyle(
-                                  fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
+                                  fontFamily: MpTokens.serif, fontSize: 22.5, color: cpInk)),
                           const SizedBox(height: 14),
                           GridView.count(
                             crossAxisCount: 2,
@@ -485,7 +485,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                         children: [
                           Text(tr('Sumá un cliente'),
                               style: const TextStyle(
-                                  fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
+                                  fontFamily: MpTokens.serif, fontSize: 22.5, color: cpInk)),
                           const SizedBox(height: 6),
                           Text(tr('Cargá la empresa y creá sus búsquedas desde un mismo lugar.'),
                               style: const TextStyle(
@@ -536,7 +536,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                 Text(n,
                     style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 30,
+                        fontSize: 26,
                         height: 1,
                         color: cpInk)),
                 const SizedBox(height: 3),
@@ -614,7 +614,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                         nombre.isEmpty ? saludo : '$saludo, $nombre',
                         style: const TextStyle(
                           fontFamily: MpTokens.serif,
-                          fontSize: 30,
+                          fontSize: 26,
                           height: 1.04,
                           letterSpacing: -0.5,
                           color: Color(0xFFFFFFFF),
@@ -663,7 +663,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                       child: Text(tr('Tus búsquedas'),
                           style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 24,
+                              fontSize: 20.5,
                               color: cpInk)),
                     ),
                     GestureDetector(
@@ -718,7 +718,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                         Text(tr('Tus comisiones'),
                             style: const TextStyle(
                                 fontFamily: MpTokens.serif,
-                                fontSize: 21,
+                                fontSize: 18,
                                 color: cpInk)),
                         const SizedBox(height: 10),
                         Row(
@@ -853,7 +853,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                   maxLines: 2,
                   style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 21,
+                      fontSize: 18,
                       height: 1.05,
                       color: cpInk)),
             ],
@@ -913,7 +913,7 @@ class _HeadhunterDashboardScreenState extends State<HeadhunterDashboardScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                                 fontFamily: MpTokens.serif,
-                                fontSize: 22,
+                                fontSize: 19,
                                 height: 1.1,
                                 color: cpInk)),
                       ),

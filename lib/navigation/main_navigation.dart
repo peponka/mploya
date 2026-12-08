@@ -1377,9 +1377,9 @@ class _DesktopTopBar extends StatelessWidget {
                 title,
                 style: TextStyle(
                   color: d.text,
-                  fontFamily: 'Tinos',
+                  fontFamily: 'Titulos',
                   fontWeight: FontWeight.w400,
-                  fontSize: 34,
+                  fontSize: 29,
                   letterSpacing: -0.7,
                   height: 1.05,
                 ),
@@ -1772,7 +1772,7 @@ class _CrearMenu extends StatelessWidget {
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: ink, width: 1.5),
-        boxShadow: const [BoxShadow(color: ink, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1793,8 +1793,8 @@ class _CrearMenu extends StatelessWidget {
           Text(
             tr('¿Qué querés crear?'),
             style: const TextStyle(
-              fontFamily: 'Tinos',
-              fontSize: 28,
+              fontFamily: 'Titulos',
+              fontSize: 24,
               letterSpacing: -0.5,
               color: ink,
               decoration: TextDecoration.none,

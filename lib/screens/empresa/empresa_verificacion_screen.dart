@@ -311,8 +311,8 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
                 : tr('Sin verificar'),
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Tinos',
-              fontSize: 26,
+              fontFamily: 'Titulos',
+              fontSize: 22.5,
               fontWeight: FontWeight.w700,
               color: verificada ? MpTokens.ink : MpTokens.lightText,
             ),

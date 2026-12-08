@@ -716,7 +716,7 @@ class _MobileSheet extends StatelessWidget {
                         DefaultTextStyle.merge(
                           style: TextStyle(
                             fontFamily: MpTokens.serif,
-                            fontSize: 22,
+                            fontSize: 19,
                             height: 1.15,
                             fontWeight: FontWeight.w500,
                             color: text,

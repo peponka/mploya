@@ -579,13 +579,16 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                                   color: Colors.white,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700,
+                                  shadows: _sombra,
                                 ),
                               ),
                               const SizedBox(height: 1),
                               Text(
                                 '${_rol(g.user.accountType)} · ${timeAgo(h.createdAt.toUtc().toIso8601String(), fallback: tr('ahora'))}',
                                 style: const TextStyle(
-                                    color: Color(0xCCFFFFFF), fontSize: 12),
+                                    color: Color(0xCCFFFFFF),
+                                    fontSize: 12,
+                                    shadows: _sombra),
                               ),
                             ],
                           ),
@@ -672,23 +675,22 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
       children: [
         GestureDetector(
           onTap: _verVistas,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0x33FFFFFF),
-              borderRadius: BorderRadius.circular(22),
-            ),
+          // Modelo D (8/12/2026): ícono y texto sueltos, sin fondo.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(CupertinoIcons.eye, color: Colors.white, size: 18),
+                const Icon(CupertinoIcons.eye,
+                    color: Colors.white, size: 20, shadows: _sombra),
                 const SizedBox(width: 8),
                 Text(
                   tr('Quién la vio'),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 14,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
+                    shadows: _sombra,
                   ),
                 ),
               ],
@@ -715,15 +717,13 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                   label: tr('Reaccionar con {1}', {'1': e}),
                   child: GestureDetector(
                     onTap: () => _reaccionar(e),
-                    child: Container(
-                      width: 46,
-                      height: 46,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: Color(0x26FFFFFF),
-                        shape: BoxShape.circle,
+                    // Modelo D: los emojis sueltos, sin círculo.
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: Center(
+                        child: Text(e, style: const TextStyle(fontSize: 28)),
                       ),
-                      child: Text(e, style: const TextStyle(fontSize: 24)),
                     ),
                   ),
                 ),
@@ -766,14 +766,15 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                   width: 46,
                   height: 46,
                   alignment: Alignment.center,
+                  // El amarillo es el color de acción (modelo D).
                   decoration: const BoxDecoration(
-                    color: MpTokens.primary,
+                    color: Color(0xFFFFC93C),
                     shape: BoxShape.circle,
                   ),
                   child: _enviando
-                      ? const CupertinoActivityIndicator(color: Colors.white)
+                      ? const CupertinoActivityIndicator(color: MpTokens.ink)
                       : const Icon(CupertinoIcons.arrow_up,
-                          color: Colors.white, size: 22),
+                          color: MpTokens.ink, size: 22),
                 ),
               ),
             ],
@@ -813,6 +814,9 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
   }
 }
 
+/// Sombra para leer texto e íconos sueltos sobre la historia (modelo D).
+const List<Shadow> _sombra = [Shadow(color: Color(0x73000000), blurRadius: 8)];
+
 class _BotonIcono extends StatelessWidget {
   const _BotonIcono({
     required this.icono,
@@ -834,7 +838,7 @@ class _BotonIcono extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsets.all(10),
-          child: Icon(icono, color: Colors.white, size: 24),
+          child: Icon(icono, color: Colors.white, size: 24, shadows: _sombra),
         ),
       ),
     );
@@ -876,7 +880,7 @@ class _HojaVistas extends StatelessWidget {
               tr('Quién la vio'),
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 24,
+                fontSize: 20.5,
                 color: MpTokens.ink,
               ),
             ),

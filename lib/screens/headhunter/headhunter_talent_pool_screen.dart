@@ -174,7 +174,7 @@ class _HeadhunterTalentPoolScreenState
                         tr('Talento'),
                         style: const TextStyle(
                           fontFamily: MpTokens.serif,
-                          fontSize: 48,
+                          fontSize: 41.5,
                           height: 1,
                           letterSpacing: -1,
                           color: Color(0xFFFFFFFF),
@@ -245,7 +245,7 @@ class _HeadhunterTalentPoolScreenState
                             ? tr('No hay talento público en esta zona')
                             : tr('No encontramos coincidencias')),
                     style: const TextStyle(
-                        fontFamily: MpTokens.serif, fontSize: 28, color: cpInk),
+                        fontFamily: MpTokens.serif, fontSize: 24, color: cpInk),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -408,7 +408,7 @@ class _HeadhunterTalentPoolScreenState
                 Text(tr('Talento'),
                     style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 32,
+                        fontSize: 27.5,
                         height: 1,
                         color: Color(0xFFFFFFFF))),
                 const SizedBox(height: 4),
@@ -460,7 +460,7 @@ class _HeadhunterTalentPoolScreenState
                             : tr('No encontramos coincidencias')),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                        fontFamily: MpTokens.serif, fontSize: 22, color: cpInk),
+                        fontFamily: MpTokens.serif, fontSize: 19, color: cpInk),
                   ),
                 ],
               ),

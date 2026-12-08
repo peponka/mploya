@@ -264,8 +264,8 @@ class _EmpresaOfertaDetalleScreenState
                 child: Text(
                   o.salarioFormateado,
                   style: const TextStyle(
-                    fontFamily: 'Tinos',
-                    fontSize: 30,
+                    fontFamily: 'Titulos',
+                    fontSize: 26,
                     fontWeight: FontWeight.w700,
                     color: MpTokens.ink,
                   ),

@@ -170,9 +170,9 @@ class _PersonalityResultScreenState extends State<PersonalityResultScreen>
                               Text(
                                 a.personalityType,
                                 style: const TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                                   color: Colors.white,
-                                  fontSize: 28,
+                                  fontSize: 24,
                                   fontWeight: FontWeight.w400,
                                   letterSpacing: -0.5,
                                 ),

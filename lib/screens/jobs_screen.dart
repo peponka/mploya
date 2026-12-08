@@ -1323,7 +1323,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                     tr('Vacantes'),
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 34,
+                      fontSize: 29,
                       height: 1.05,
                       letterSpacing: -0.6,
                       color: _vInk,
@@ -1392,7 +1392,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   tr('Encontrá tu próximo trabajo'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 27,
+                    fontSize: 23,
                     height: 1.05,
                     letterSpacing: -0.4,
                     color: Color(0xFFFFFFFF),
@@ -1498,7 +1498,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 23,
+                      fontSize: 20,
                       height: 1.05,
                       letterSpacing: -0.3,
                       color: _vInk,
@@ -1704,7 +1704,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                                 {'1': visible.length}),
                             style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 30,
+                              fontSize: 26,
                               letterSpacing: -0.5,
                               color: _vInk,
                             ),
@@ -1790,7 +1790,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               color: c,
               borderRadius: BorderRadius.circular(22),
               boxShadow: const [
-                BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 7)),
+                BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
               ],
             ),
             child: Column(
@@ -1811,7 +1811,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 26,
+                    fontSize: 22.5,
                     height: 1.05,
                     color: _vInk,
                   ),
@@ -1863,7 +1863,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 tr('Encontrá tu próximo trabajo'),
                 style: const TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 46,
+                  fontSize: 39.5,
                   height: 1,
                   letterSpacing: -1,
                   color: Color(0xFFFFFFFF),
@@ -1890,7 +1890,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: _vInk, width: 1.5),
                     boxShadow: const [
-                      BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                   child: Row(
@@ -1970,7 +1970,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   tr('Afiná la búsqueda'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 24,
+                    fontSize: 20.5,
                     letterSpacing: -0.4,
                     color: _vInk,
                   ),
@@ -2102,7 +2102,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               width: seleccionada ? 1.5 : 1,
             ),
             boxShadow: seleccionada
-                ? const [BoxShadow(color: _vInk, offset: Offset(0, 5))]
+                ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
                 : const [],
           ),
           clipBehavior: Clip.antiAlias,
@@ -2153,7 +2153,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontFamily: MpTokens.serif,
-                                      fontSize: 28,
+                                      fontSize: 24,
                                       height: 1.02,
                                       letterSpacing: -0.5,
                                       color: _vInk,
@@ -2337,7 +2337,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: _vInk, width: 1.5),
-        boxShadow: const [BoxShadow(color: _vInk, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -2382,7 +2382,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 40,
+                    fontSize: 34.5,
                     height: 1,
                     letterSpacing: -0.8,
                     color: _vInk,

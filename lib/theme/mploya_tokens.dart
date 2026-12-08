@@ -320,13 +320,15 @@ class MpTokens {
   // en oscuro.
   // ───────────────────────────────────────────────────────────────────────────
 
-  /// Familia serif de los títulos grandes (igual que mploya.ai).
-  static const String serif = 'Tinos';
+  /// Familia de los títulos grandes. Modelo D (8/12/2026, Pedro): Inter
+  /// negrita en vez de la serif Tinos (ver la familia "Titulos" en pubspec).
+  /// El nombre `serif` queda para no tocar los 300 lugares que lo usan.
+  static const String serif = 'Titulos';
 
   /// Titular de bienvenida ("Sí, el CV ya no alcanza.").
   static const TextStyle display = TextStyle(
     fontFamily: serif,
-    fontSize: 36,
+    fontSize: 31,
     fontWeight: FontWeight.w400,
     letterSpacing: -0.9,
     height: 1.05,
@@ -335,18 +337,18 @@ class MpTokens {
   /// Título de pantalla ("Centro de Notificaciones", "Créditos & Planes").
   static const TextStyle h1 = TextStyle(
     fontFamily: serif,
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: FontWeight.w400,
     letterSpacing: -0.6,
-    height: 1.1,
+    height: 1.12,
   );
 
   /// Título de sección ("Pipeline general", "Actividad reciente").
   static const TextStyle h2 = TextStyle(
     fontFamily: serif,
-    fontSize: 22,
+    fontSize: 19,
     fontWeight: FontWeight.w400,
-    letterSpacing: -0.3,
+    letterSpacing: -0.4,
     height: 1.15,
   );
 
@@ -361,9 +363,9 @@ class MpTokens {
   /// Número grande de métrica ("24", "156", "92%"), en serif como la web.
   static const TextStyle stat = TextStyle(
     fontFamily: serif,
-    fontSize: 34,
+    fontSize: 29,
     fontWeight: FontWeight.w400,
-    letterSpacing: -0.6,
+    letterSpacing: -0.8,
     height: 1.0,
   );
 

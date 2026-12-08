@@ -209,8 +209,8 @@ class _EmpresaContratacionesScreenState
                       child: Text(
                         items[i].valor,
                         style: const TextStyle(
-                          fontFamily: 'Tinos',
-                          fontSize: 34,
+                          fontFamily: 'Titulos',
+                          fontSize: 29,
                           fontWeight: FontWeight.w700,
                           color: MpTokens.ink,
                         ),

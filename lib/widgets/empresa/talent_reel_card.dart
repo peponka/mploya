@@ -662,19 +662,21 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                                 child: GestureDetector(
                                   behavior: HitTestBehavior.opaque,
                                   onTap: widget.onToggleMute,
-                                  child: Container(
-                                    width: 40,
-                                    height: 40,
-                                    decoration: const BoxDecoration(
-                                      color: Color(0x59000000),
-                                      shape: BoxShape.circle,
-                                    ),
+                                  // Modelo D: ícono suelto con sombra.
+                                  child: SizedBox(
+                                    width: 44,
+                                    height: 44,
                                     child: Icon(
                                       widget.muted
                                           ? CupertinoIcons.volume_off
                                           : CupertinoIcons.volume_up,
-                                      size: 20,
+                                      size: 24,
                                       color: const Color(0xFFFFFFFF),
+                                      shadows: const [
+                                        Shadow(
+                                            color: Color(0x73000000),
+                                            blurRadius: 8),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -723,8 +725,9 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
           icon: _interested
               ? CupertinoIcons.hand_thumbsup_fill
               : CupertinoIcons.hand_thumbsup,
-          label: tr('Interesado'),
-          solid: true,
+          // Mismo nombre que en el feed del candidato (modelo D).
+          label: _interested ? tr('Te interesa') : tr('Me interesa'),
+          active: _interested,
           onTap: _markInterested,
         ),
         const SizedBox(height: 20),
@@ -771,36 +774,21 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (solid)
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: MpTokens.primary,
-                  shape: BoxShape.circle,
-                  boxShadow: MpTokens.glow(MpTokens.primary),
-                ),
-                child: Icon(icon, size: 23, color: const Color(0xFFFFFFFF)),
-              )
-            else
-              // Boceto 43: círculo traslúcido.
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: active
-                      ? const Color(0xFFFFC93C)
-                      : const Color(0x33FFFFFF),
-                ),
-                child: Icon(
-                  icon,
-                  size: 21,
-                  color: active
-                      ? const Color(0xFF0B1220)
-                      : const Color(0xFFFFFFFF),
-                ),
+            // Modelo D (8/12/2026): íconos sueltos tipo TikTok, sin
+            // círculos; encendido se pinta amarillo.
+            SizedBox(
+              height: 36,
+              child: Icon(
+                icon,
+                size: solid ? 32 : 30,
+                color: active
+                    ? const Color(0xFFFFC93C)
+                    : const Color(0xFFFFFFFF),
+                shadows: const [
+                  Shadow(color: Color(0x73000000), blurRadius: 8),
+                ],
               ),
+            ),
             const SizedBox(height: 4),
             Text(
               label,
@@ -837,27 +825,20 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (match != null) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-              // El verde queda para un match alto. Con 0% no se muestra un
-              // "0%" festivo: se dice que no hay coincidencias.
-              decoration: BoxDecoration(
+            // Modelo D: el match como texto, sin pastilla.
+            Text(
+              match == 0
+                  ? tr('Sin coincidencias con tu vacante')
+                  : '✦ ${tr('{1}% match con tu vacante', {'1': match})}',
+              style: MpTokens.micro.copyWith(
                 color: match >= 60
                     ? const Color(0xFF7FE0B6)
                     : match >= 30
                         ? const Color(0xFFFFD66B)
                         : const Color(0xE6FFFFFF),
-                borderRadius: BorderRadius.circular(MpTokens.radiusPill),
-              ),
-              child: Text(
-                match == 0
-                    ? tr('Sin coincidencias con tu vacante')
-                    : '✦ ${tr('{1}% match con tu vacante', {'1': match})}',
-                style: MpTokens.micro.copyWith(
-                  color: MpTokens.ink,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                ),
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                shadows: _textShadow,
               ),
             ),
             const SizedBox(height: 8),
@@ -872,8 +853,9 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
+                    fontWeight: FontWeight.w700,
                     color: white,
-                    fontSize: 32,
+                    fontSize: 27.5,
                     height: 1.04,
                     letterSpacing: -0.5,
                     shadows: _textShadow,
@@ -900,29 +882,34 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
               ),
             ),
           ],
+          // Modelo D: habilidades como una línea de texto, sin pastillas.
           if (skills.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final skill in skills) _skillChip(skill),
-                if (extra > 0) _skillChip('+$extra'),
-              ],
+            const SizedBox(height: 4),
+            Text(
+              [...skills, if (extra > 0) '+$extra'].join(' · '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: MpTokens.micro.copyWith(
+                color: const Color(0xD9FFFFFF),
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                shadows: _textShadow,
+              ),
             ),
           ],
           const SizedBox(height: 12),
+          // Botón rectangular amarillo, sin flecha (modelo D).
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
             decoration: BoxDecoration(
               color: const Color(0xFFFFC93C),
-              borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
-              '${tr('Ver perfil completo')} →',
+              tr('Ver perfil'),
               style: const TextStyle(
                 color: Color(0xFF0B1220),
-                fontSize: 14,
+                fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -932,22 +919,4 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
     );
   }
 
-  Widget _skillChip(String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: const Color(0x2EFFFFFF),
-        borderRadius: BorderRadius.circular(MpTokens.radiusPill),
-      ),
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: MpTokens.micro.copyWith(
-          color: const Color(0xFFFFFFFF),
-          fontSize: 12,
-        ),
-      ),
-    );
-  }
 }

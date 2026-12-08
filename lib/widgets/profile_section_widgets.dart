@@ -351,7 +351,7 @@ class ProfileCompletionBar extends StatelessWidget {
               Text(
                 '$pct',
                 style: TextStyle(
-      fontFamily: 'Tinos',fontSize: 24, fontWeight: FontWeight.w400, color: context.textPrimary),
+      fontFamily: 'Titulos',fontSize: 20.5, fontWeight: FontWeight.w400, color: context.textPrimary),
               ),
               Text(
                 ' %',

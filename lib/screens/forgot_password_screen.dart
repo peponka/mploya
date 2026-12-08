@@ -147,8 +147,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         Text(
           tr('Olvidé mi contraseña'),
           style: TextStyle(
-      fontFamily: 'Tinos',
-            fontSize: 26,
+      fontFamily: 'Titulos',
+            fontSize: 22.5,
             fontWeight: FontWeight.w400,
             letterSpacing: -0.5,
           ),
@@ -247,8 +247,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
         Text(
           tr('¡Correo enviado!'),
           style: TextStyle(
-      fontFamily: 'Tinos',
-            fontSize: 26,
+      fontFamily: 'Titulos',
+            fontSize: 22.5,
             fontWeight: FontWeight.w400,
             letterSpacing: -0.5,
           ),

@@ -285,7 +285,7 @@ class _HeadhunterInterviewsScreenState
                           ? tr('No pudimos cargar las entrevistas')
                           : tr('Todavía no hay entrevistas'),
                       style: const TextStyle(
-                          fontFamily: MpTokens.serif, fontSize: 28, color: cpInk)),
+                          fontFamily: MpTokens.serif, fontSize: 24, color: cpInk)),
                   const SizedBox(height: 6),
                   Text(
                       _data.error
@@ -316,7 +316,7 @@ class _HeadhunterInterviewsScreenState
                               Text(e.key,
                                   style: const TextStyle(
                                       fontFamily: MpTokens.serif,
-                                      fontSize: 24,
+                                      fontSize: 20.5,
                                       color: cpInk)),
                               Text(
                                   tr(e.value.length == 1

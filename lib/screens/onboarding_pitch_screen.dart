@@ -390,7 +390,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(color: cpInk, width: 2),
                   boxShadow: const [
-                    BoxShadow(color: cpInk, offset: Offset(0, 6)),
+                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                   ],
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -472,7 +472,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                               tr('Contá quién sos y a qué te dedicás'),
                               style: const TextStyle(
                                 fontFamily: MpTokens.serif,
-                                fontSize: 21,
+                                fontSize: 18,
                                 height: 1.15,
                                 color: cpInk,
                               ),
@@ -517,7 +517,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                             p.$1,
                             style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 22,
+                              fontSize: 19,
                               color: cpInk,
                             ),
                           ),
@@ -600,7 +600,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(color: cpInk, width: 1.5),
                               boxShadow: const [
-                                BoxShadow(color: cpInk, offset: Offset(0, 5)),
+                                BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                               ],
                             ),
                             child: Text(
@@ -727,7 +727,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                         : tr('Presentate en un minuto'),
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 32,
+                      fontSize: 27.5,
                       height: 1.04,
                       letterSpacing: -0.6,
                       color: cpInk,
@@ -850,7 +850,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(color: cpInk, width: 1.5),
                           boxShadow: const [
-                            BoxShadow(color: cpInk, offset: Offset(0, 4)),
+                            BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                           ],
                         ),
                         child: _isUploading

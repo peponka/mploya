@@ -714,7 +714,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
             q.isEmpty ? tr('Por lo que necesitás') : tr('Lo que encontramos'),
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 32,
+              fontSize: 27.5,
               letterSpacing: -0.6,
               color: cpInk,
             ),
@@ -765,7 +765,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
             tr('Herramientas'),
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 34,
+              fontSize: 29,
               height: 1.05,
               letterSpacing: -0.6,
               color: cpInk,
@@ -937,7 +937,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                       '⭐ ${tr('Destacate')}',
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 22,
+                        fontSize: 19,
                         color: cpInk,
                       ),
                     ),
@@ -1034,7 +1034,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                   tr('Mis herramientas'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 48,
+                    fontSize: 41.5,
                     height: 1,
                     letterSpacing: -1,
                     color: Color(0xFFFFFFFF),
@@ -1056,7 +1056,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: cpInk, width: 1.5),
                     boxShadow: const [
-                      BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                   child: Row(
@@ -1143,7 +1143,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                   tr('Modo de tu perfil'),
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 26,
+                    fontSize: 22.5,
                     color: cpInk,
                   ),
                 ),
@@ -1197,7 +1197,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                     '⭐ ${tr('Destacate')}',
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 26,
+                      fontSize: 22.5,
                       color: cpInk,
                     ),
                   ),
@@ -1233,7 +1233,7 @@ class _HerramientasDeskState extends State<_HerramientasDesk> {
                     g.titulo,
                     style: const TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 26,
+                      fontSize: 22.5,
                       color: cpInk,
                     ),
                   ),

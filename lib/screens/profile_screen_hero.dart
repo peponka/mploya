@@ -213,8 +213,8 @@ class _CandidateReferencesScreen extends StatelessWidget {
                         child: Text(
                           tiene ? profile.ratingStars.toStringAsFixed(1) : '–',
                           style: TextStyle(
-                            fontFamily: 'Tinos',
-                            fontSize: 24,
+                            fontFamily: 'Titulos',
+                            fontSize: 20.5,
                             color: context.textPrimary,
                           ),
                         ),
@@ -379,7 +379,7 @@ class _PasoReferencia extends StatelessWidget {
             child: Text(
               numero,
               style: const TextStyle(
-                fontFamily: 'Tinos',
+                fontFamily: 'Titulos',
                 fontSize: 17,
                 color: Color(0xFF0B1220),
               ),
@@ -572,8 +572,8 @@ class _OwnedHero extends StatelessWidget {
                       Text(
                         profile.name,
                         style: const TextStyle(
-      fontFamily: 'Tinos',
-                          fontSize: 34,
+      fontFamily: 'Titulos',
+                          fontSize: 29,
                           height: 1.0,
                           fontWeight: FontWeight.w400,
                           color: Colors.white,
@@ -640,9 +640,9 @@ class _OwnedHero extends StatelessWidget {
                                 child: Text(
                                   profile.initials,
                                   style: const TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                                     color: Colors.white,
-                                    fontSize: 28,
+                                    fontSize: 24,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -762,7 +762,7 @@ class _PublicHero extends StatelessWidget {
                           child: Text(
                             profile.initials,
                             style: TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                               color: Colors.white,
                               fontSize: isMobile ? 28 : 34,
                               fontWeight: FontWeight.w400,
@@ -781,7 +781,7 @@ class _PublicHero extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                           fontSize: isMobile ? 28 : 34,
                           height: 1.05,
                           fontWeight: FontWeight.w400,

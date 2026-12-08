@@ -1277,7 +1277,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                 const Text(
                   "Career Quantum Explorer",
                   style: TextStyle(
-                    fontFamily: 'Tinos',
+                    fontFamily: 'Titulos',
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -1855,8 +1855,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                                     ? tr('Todas las novedades')
                                     : _deskCatLabel(_deskCat),
                                 style: const TextStyle(
-                                  fontFamily: 'Tinos',
-                                  fontSize: 30,
+                                  fontFamily: 'Titulos',
+                                  fontSize: 26,
                                   letterSpacing: -0.5,
                                   color: _deskInk,
                                 ),
@@ -1931,7 +1931,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                   color: Color(0xFFFFC93C),
                   shape: BoxShape.circle,
                   boxShadow: [
-                    BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 6)),
+                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                   ],
                 ),
                 child: const Icon(CupertinoIcons.bell_fill,
@@ -1945,8 +1945,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               Text(
                 tr('Alertas'),
                 style: const TextStyle(
-                  fontFamily: 'Tinos',
-                  fontSize: 46,
+                  fontFamily: 'Titulos',
+                  fontSize: 39.5,
                   height: 1,
                   letterSpacing: -1,
                   color: Colors.white,
@@ -1972,8 +1972,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                   Text(
                     '$unread',
                     style: const TextStyle(
-                      fontFamily: 'Tinos',
-                      fontSize: 72,
+                      fontFamily: 'Titulos',
+                      fontSize: 62,
                       height: 0.9,
                       color: Colors.white,
                     ),
@@ -2035,7 +2035,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             borderRadius: BorderRadius.circular(18),
             boxShadow: sel
                 ? const [
-                    BoxShadow(color: Color(0xFF1F5ED9), offset: Offset(0, 5)),
+                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                   ]
                 : const [],
           ),
@@ -2066,8 +2066,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               Text(
                 '$n',
                 style: TextStyle(
-                  fontFamily: 'Tinos',
-                  fontSize: 30,
+                  fontFamily: 'Titulos',
+                  fontSize: 26,
                   height: 1,
                   color: foreground,
                 ),
@@ -2272,7 +2272,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               ),
               boxShadow: isRead
                   ? const []
-                  : const [BoxShadow(color: _deskInk, offset: Offset(0, 5))],
+                  : const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
             ),
             clipBehavior: Clip.antiAlias,
             child: IntrinsicHeight(
@@ -2452,8 +2452,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Tinos',
-                    fontSize: 26,
+                    fontFamily: 'Titulos',
+                    fontSize: 22.5,
                     color: _deskInk,
                   ),
                 ),

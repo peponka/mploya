@@ -240,8 +240,8 @@ class NexTheme {
             letterSpacing: -0.3,
           ),
           navLargeTitleTextStyle: TextStyle(
-            fontFamily: 'Tinos',
-            fontSize: 36,
+            fontFamily: 'Titulos',
+            fontSize: 31,
             fontWeight: FontWeight.w400,
             color: lightText,
             letterSpacing: -0.8,
@@ -271,8 +271,8 @@ class NexTheme {
             letterSpacing: -0.3,
           ),
           navLargeTitleTextStyle: TextStyle(
-            fontFamily: 'Tinos',
-            fontSize: 36,
+            fontFamily: 'Titulos',
+            fontSize: 31,
             fontWeight: FontWeight.w400,
             color: darkText,
             letterSpacing: -0.8,

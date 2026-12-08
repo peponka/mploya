@@ -331,9 +331,9 @@ class _OnboardingTourOverlayState extends State<OnboardingTourOverlay>
                           Text(
                             step.title,
                             style: const TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                               color: Colors.white,
-                              fontSize: 30,
+                              fontSize: 26,
                               fontWeight: FontWeight.w400,
                               letterSpacing: -0.8,
                               height: 1.1,

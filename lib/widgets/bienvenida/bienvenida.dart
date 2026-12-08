@@ -149,7 +149,7 @@ class _Bienvenida extends StatelessWidget {
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: cpInk, width: 1.5),
                 boxShadow: const [
-                  BoxShadow(color: cpInk, offset: Offset(0, 5)),
+                  BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                 ],
               ),
               child: Text(r.emoji, style: const TextStyle(fontSize: 40)),
@@ -174,7 +174,7 @@ class _Bienvenida extends StatelessWidget {
         Text(
           hola,
           style: TextStyle(
-            fontFamily: 'Tinos',
+            fontFamily: 'Titulos',
             fontSize: movil ? 38 : 44,
             height: 1.05,
             letterSpacing: -0.6,
@@ -288,7 +288,7 @@ class _Bienvenida extends StatelessWidget {
               border: movil ? null : Border.all(color: cpInk, width: 1.5),
               boxShadow: movil
                   ? null
-                  : const [BoxShadow(color: cpInk, offset: Offset(0, 8))],
+                  : const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
             ),
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
@@ -398,8 +398,8 @@ class _PrimerosPasosCardState extends State<PrimerosPasosCard> {
                     children: [
                       Text(tr('Tus primeros pasos'),
                           style: const TextStyle(
-                              fontFamily: 'Tinos',
-                              fontSize: 24,
+                              fontFamily: 'Titulos',
+                              fontSize: 20.5,
                               color: cpInk)),
                       const SizedBox(height: 2),
                       Text(
@@ -604,8 +604,8 @@ class _FestejoState extends State<_Festejo>
                         widget.titulo,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                            fontFamily: 'Tinos',
-                            fontSize: 30,
+                            fontFamily: 'Titulos',
+                            fontSize: 26,
                             height: 1.1,
                             color: cpInk),
                       ),

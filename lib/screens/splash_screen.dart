@@ -524,7 +524,7 @@ class _SplashScreenState extends State<SplashScreen>
                 color: const Color(0xFFFFC93C),
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: _ink, width: 1.5),
-                boxShadow: const [BoxShadow(color: _ink, offset: Offset(0, 4))],
+                boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
               ),
               child: Text(
                 '${tr('Empezar')} →',
@@ -658,7 +658,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   Widget _heroTitle(double size) {
     final base = TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
       fontSize: size,
       height: 0.98,
       letterSpacing: -size * 0.025,
@@ -787,8 +787,8 @@ class _SplashScreenState extends State<SplashScreen>
         Text(
           value,
           style: const TextStyle(
-            fontFamily: 'Tinos',
-            fontSize: 48,
+            fontFamily: 'Titulos',
+            fontSize: 41.5,
             height: 1,
             color: Colors.white,
             decoration: TextDecoration.none,
@@ -842,7 +842,7 @@ class _SplashScreenState extends State<SplashScreen>
         Text(
           tr('¿Cómo querés usar Mploya?'),
           style: TextStyle(
-            fontFamily: 'Tinos',
+            fontFamily: 'Titulos',
             fontSize: compact ? 32 : 46,
             height: 1.02,
             letterSpacing: compact ? -0.6 : -1,
@@ -1038,7 +1038,7 @@ class _RoleTile extends StatelessWidget {
                 width: selected ? 1.5 : 1,
               ),
               boxShadow: selected
-                  ? const [BoxShadow(color: ink, offset: Offset(0, 5))]
+                  ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
                   : const [],
             ),
             child: Stack(

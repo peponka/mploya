@@ -125,7 +125,7 @@ class _InvitaBannerState extends State<InvitaBanner> {
                   children: [
                     Text(tr('Invitá y ganá'),
                         style: const TextStyle(
-                            fontFamily: 'Tinos', fontSize: 22, color: cpInk)),
+                            fontFamily: 'Titulos', fontSize: 19, color: cpInk)),
                     const SizedBox(height: 2),
                     Text(
                       tr('Por cada persona que se sume y dé su primer paso, ganan los dos: {1}.',
@@ -332,8 +332,8 @@ class _CompartirPerfilState extends State<_CompartirPerfil> {
                     Expanded(
                       child: Text(tr('Compartir perfil'),
                           style: const TextStyle(
-                              fontFamily: 'Tinos',
-                              fontSize: 26,
+                              fontFamily: 'Titulos',
+                              fontSize: 22.5,
                               color: cpInk,
                               decoration: TextDecoration.none)),
                     ),
@@ -468,8 +468,8 @@ class _TarjetaPerfil extends StatelessWidget {
             child: (avatarUrl ?? '').isEmpty
                 ? Text(inicial,
                     style: const TextStyle(
-                        fontFamily: 'Tinos',
-                        fontSize: 40,
+                        fontFamily: 'Titulos',
+                        fontSize: 34.5,
                         color: cpInk,
                         decoration: sinSubrayado))
                 : Image.network(
@@ -479,8 +479,8 @@ class _TarjetaPerfil extends StatelessWidget {
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Text(inicial,
                         style: const TextStyle(
-                            fontFamily: 'Tinos',
-                            fontSize: 40,
+                            fontFamily: 'Titulos',
+                            fontSize: 34.5,
                             color: cpInk,
                             decoration: sinSubrayado)),
                   ),
@@ -490,8 +490,8 @@ class _TarjetaPerfil extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                  fontFamily: 'Tinos',
-                  fontSize: 32,
+                  fontFamily: 'Titulos',
+                  fontSize: 27.5,
                   height: 1.05,
                   letterSpacing: -0.5,
                   color: cpInk,

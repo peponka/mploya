@@ -507,8 +507,8 @@ class _BuscarCiudadState extends State<_BuscarCiudad> {
                       Expanded(
                         child: Text(tr('¿Desde dónde querés mirar?'),
                             style: const TextStyle(
-                                fontFamily: 'Tinos',
-                                fontSize: 22,
+                                fontFamily: 'Titulos',
+                                fontSize: 19,
                                 color: cpInk)),
                       ),
                       cpCirculo(CupertinoIcons.xmark,

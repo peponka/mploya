@@ -148,8 +148,8 @@ class _ReferralScreenState extends State<ReferralScreen> {
                       const SizedBox(height: 16),
                       Text(tr('Invitá y ganan los dos'),
                           style: const TextStyle(
-                              fontFamily: 'Tinos',
-                              fontSize: 34,
+                              fontFamily: 'Titulos',
+                              fontSize: 29,
                               height: 1.05,
                               letterSpacing: -0.6,
                               color: cpInk)),
@@ -243,7 +243,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(tr('Cómo funciona'),
-                          style: const TextStyle(fontFamily: 'Tinos', fontSize: 22, color: cpInk)),
+                          style: const TextStyle(fontFamily: 'Titulos', fontSize: 19, color: cpInk)),
                       const SizedBox(height: 6),
                       _paso(1, tr('Mandá tu link'), tr('Por WhatsApp, redes o donde quieras.')),
                       _paso(2, tr('Se registra en Mploya'), tr('Candidato, empresa o headhunter: cualquiera suma.')),
@@ -271,7 +271,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(tr('¿Te invitó alguien?'),
-                            style: const TextStyle(fontFamily: 'Tinos', fontSize: 22, color: cpInk)),
+                            style: const TextStyle(fontFamily: 'Titulos', fontSize: 19, color: cpInk)),
                         const SizedBox(height: 4),
                         Text(tr('Poné su código y ganás tu premio cuando des tu primer paso.'),
                             style: const TextStyle(fontSize: 14, height: 1.35, color: cpTexto2)),

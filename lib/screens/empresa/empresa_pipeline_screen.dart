@@ -1168,7 +1168,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 26,
+                        fontSize: 22.5,
                         letterSpacing: -0.4,
                         color: MpTokens.ink,
                       ),
@@ -1292,10 +1292,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                           color: _colorEtapa[muestra[i].etapa],
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: const [
-                            BoxShadow(
-                              color: Color(0xFF0A3A9A),
-                              offset: Offset(0, 7),
-                            ),
+                            BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                           ],
                         ),
                         child: Column(
@@ -1368,7 +1365,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                 ),
                 boxShadow: sel
                     ? const [
-                        BoxShadow(color: MpTokens.primary, offset: Offset(0, 5)),
+                        BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                       ]
                     : const [],
               ),
@@ -1379,7 +1376,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                     '$valor',
                     style: TextStyle(
                       fontFamily: MpTokens.serif,
-                      fontSize: 40,
+                      fontSize: 34.5,
                       height: 1,
                       color: fg,
                     ),
@@ -1754,7 +1751,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontFamily: MpTokens.serif,
-                                  fontSize: 36,
+                                  fontSize: 31,
                                   height: 1,
                                   letterSpacing: -0.7,
                                   color: MpTokens.ink,

@@ -322,7 +322,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
                       Text(tr('Herramientas'),
                           style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 40,
+                              fontSize: 34.5,
                               height: 1,
                               letterSpacing: -1,
                               color: Color(0xFFFFFFFF))),
@@ -349,7 +349,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
           const SizedBox(height: 28),
           Text(q.isEmpty ? tr('Por lo que necesitás') : tr('Lo que encontramos'),
               style: const TextStyle(
-                  fontFamily: MpTokens.serif, fontSize: 32, color: cpInk)),
+                  fontFamily: MpTokens.serif, fontSize: 27.5, color: cpInk)),
           const SizedBox(height: 16),
           if (visibles.isEmpty)
             Container(
@@ -398,7 +398,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
                               Text(tr('Tus comisiones'),
                                   style: const TextStyle(
                                       fontFamily: MpTokens.serif,
-                                      fontSize: 26,
+                                      fontSize: 22.5,
                                       color: cpInk)),
                               Text(tr('Cargá el fee de cada colocación y marcá lo que ya cobraste.'),
                                   style: const TextStyle(
@@ -434,7 +434,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
                               Text('⭐ ${tr('Plan Headhunter')}',
                                   style: const TextStyle(
                                       fontFamily: MpTokens.serif,
-                                      fontSize: 26,
+                                      fontSize: 22.5,
                                       color: cpInk)),
                               Text(
                                   '$kPrecioPlanHeadhunter ${tr('por mes')} · ${tr('cobro próximamente')}',
@@ -491,7 +491,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
           Text(tr('Herramientas'),
               style: const TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 34,
+                  fontSize: 29,
                   height: 1.05,
                   letterSpacing: -0.6,
                   color: cpInk)),
@@ -516,7 +516,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
                       Text(tr('Tus comisiones'),
                           style: const TextStyle(
                               fontFamily: MpTokens.serif,
-                              fontSize: 21,
+                              fontSize: 18,
                               color: cpInk)),
                     ],
                   ),
@@ -556,7 +556,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
                           Text('⭐ ${tr('Plan Headhunter')}',
                               style: const TextStyle(
                                   fontFamily: MpTokens.serif,
-                                  fontSize: 20,
+                                  fontSize: 17,
                                   color: cpInk)),
                           Text(
                               '$kPrecioPlanHeadhunter ${tr('por mes')} · ${tr('cobro próximamente')}',
@@ -641,7 +641,7 @@ class _HhHerramientasDeskState extends State<_HhHerramientasDesk> {
                 children: [
                   Text(g.$1,
                       style: const TextStyle(
-                          fontFamily: MpTokens.serif, fontSize: 26, color: cpInk)),
+                          fontFamily: MpTokens.serif, fontSize: 22.5, color: cpInk)),
                   Text(g.$2,
                       style: TextStyle(
                           fontSize: 14, fontWeight: FontWeight.w700, color: g.$4)),

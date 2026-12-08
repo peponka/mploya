@@ -723,7 +723,7 @@ class CandEncabezado extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 34,
+                    fontSize: 29,
                     height: 1.05,
                     fontWeight: FontWeight.w400,
                     letterSpacing: -0.6,
@@ -887,7 +887,8 @@ class CandBoton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inactivo = deshabilitado || cargando;
-    final frente = secundario ? MpTokens.lightText : CupertinoColors.white;
+    // Modelo D (8/12/2026): principal amarillo con texto negro.
+    final frente = MpTokens.ink;
 
     final boton = Opacity(
       opacity: inactivo ? 0.55 : 1,
@@ -896,8 +897,8 @@ class CandBoton extends StatelessWidget {
         height: alto,
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
-          color: secundario ? MpTokens.lightCard : MpTokens.ink,
-          borderRadius: BorderRadius.circular(MpTokens.radiusPill),
+          color: secundario ? MpTokens.lightCard : const Color(0xFFFFC93C),
+          borderRadius: BorderRadius.circular(12),
           border: secundario
               ? Border.all(color: MpTokens.ink, width: 1.5)
               : null,
@@ -924,7 +925,7 @@ class CandBoton extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 14.5,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                   color: frente,
                 ),
               ),
@@ -985,7 +986,7 @@ class CandTituloDesktop extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontFamily: MpTokens.serif,
-            fontSize: 34,
+            fontSize: 29,
             height: 1.05,
             fontWeight: FontWeight.w400,
             letterSpacing: -0.7,

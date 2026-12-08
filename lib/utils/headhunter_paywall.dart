@@ -100,8 +100,8 @@ class _AvisoPlan extends StatelessWidget {
                   Text(
                     tr('Para contactar necesitás el Plan Headhunter'),
                     style: const TextStyle(
-                      fontFamily: 'Tinos',
-                      fontSize: 26,
+                      fontFamily: 'Titulos',
+                      fontSize: 22.5,
                       height: 1.15,
                       color: cpInk,
                     ),

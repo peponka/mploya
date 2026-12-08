@@ -154,8 +154,8 @@ class _EmployerRatingSectionState extends State<EmployerRatingSection> {
                       Text(
                         '${summary.avgOverall}',
                         style: TextStyle(
-      fontFamily: 'Tinos',
-                          fontSize: 42,
+      fontFamily: 'Titulos',
+                          fontSize: 36,
                           fontWeight: FontWeight.w400,
                           color: context.textPrimary,
                           letterSpacing: -1,

@@ -591,7 +591,7 @@ class EmpresaHerramientasScreen extends StatelessWidget {
                         titulo,
                         style: TextStyle(
                           fontFamily: MpTokens.serif,
-                          fontSize: 23,
+                          fontSize: 20,
                           height: 1.1,
                           letterSpacing: -0.3,
                           color: destacada ? const Color(0xFFFFFFFF) : d.text,
@@ -1011,7 +1011,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
                   child: Text(tr('Herramientas'),
                       style: const TextStyle(
                           fontFamily: MpTokens.serif,
-                          fontSize: 34,
+                          fontSize: 29,
                           height: 1.05,
                           letterSpacing: -0.6,
                           color: MpTokens.ink)),
@@ -1216,7 +1216,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
                 tr('Herramientas'),
                 style: const TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 48,
+                  fontSize: 41.5,
                   height: 1,
                   letterSpacing: -1,
                   color: Color(0xFFFFFFFF),
@@ -1241,7 +1241,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: _ink, width: 1.5),
                     boxShadow: const [
-                      BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5)),
+                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                   child: Row(
@@ -1317,7 +1317,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
             color: color,
             borderRadius: BorderRadius.circular(22),
             boxShadow: const [
-              BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 7)),
+              BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
             ],
           ),
           child: Icon(icon, size: 46, color: _ink),
@@ -1365,7 +1365,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
               titulo,
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 30,
+                fontSize: 26,
                 letterSpacing: -0.5,
                 color: _ink,
               ),
@@ -1489,7 +1489,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
                       h.titulo,
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 26,
+                        fontSize: 22.5,
                         height: 1.05,
                         letterSpacing: -0.4,
                         color: _ink,
@@ -1550,7 +1550,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
                   titulo,
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 26,
+                    fontSize: 22.5,
                     letterSpacing: -0.4,
                     color: _ink,
                   ),

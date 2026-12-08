@@ -821,7 +821,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontFamily: MpTokens.serif,
-                    fontSize: 28,
+                    fontSize: 24,
                     height: 1.05,
                     letterSpacing: -0.5,
                     color: MpTokens.ink,
@@ -986,7 +986,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 26,
+                fontSize: 22.5,
                 letterSpacing: -0.4,
                 color: d.text,
               ),
@@ -1297,7 +1297,7 @@ class _HojaNuevoMensajeState extends State<_HojaNuevoMensaje> {
                       tr('Nuevo mensaje'),
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 28,
+                        fontSize: 24,
                         color: MpTokens.ink,
                       ),
                     ),

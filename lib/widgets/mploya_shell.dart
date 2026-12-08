@@ -107,22 +107,16 @@ class MployaPrimaryButton extends StatelessWidget {
       child: Container(
         height: compact ? 42 : 48,
         padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20),
+        // Modelo D (8/12/2026): amarillo plano, rectangular, texto negro.
         decoration: BoxDecoration(
-          gradient: context.primaryGradient,
-          borderRadius: BorderRadius.circular(999),
-          boxShadow: [
-            BoxShadow(
-              color: context.primaryAccent.withValues(alpha: 0.28),
-              blurRadius: 20,
-              offset: const Offset(0, 10),
-            ),
-          ],
+          color: const Color(0xFFFFC93C),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: compact ? 16 : 18, color: Colors.white),
+              Icon(icon, size: compact ? 16 : 18, color: const Color(0xFF0B1220)),
               const SizedBox(width: 8),
             ],
             Flexible(
@@ -130,7 +124,7 @@ class MployaPrimaryButton extends StatelessWidget {
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: const Color(0xFF0B1220),
                   fontWeight: FontWeight.w700,
                   fontSize: compact ? 13.5 : 14.5,
                   letterSpacing: -0.2,
@@ -301,9 +295,9 @@ class MployaStatTile extends StatelessWidget {
           Text(
             value,
             style: TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
               color: context.textPrimary,
-              fontSize: 26,
+              fontSize: 22.5,
               fontWeight: FontWeight.w400,
               letterSpacing: -1.0,
             ),
@@ -353,9 +347,9 @@ class MployaSectionTitle extends StatelessWidget {
         Text(
           title,
           style: TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
             color: context.textPrimary,
-            fontSize: 26,
+            fontSize: 22.5,
             fontWeight: FontWeight.w400,
             letterSpacing: -1.1,
           ),

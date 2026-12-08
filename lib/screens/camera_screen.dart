@@ -320,8 +320,8 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
             Text(
               tr('¡Video grabado!'),
               style: const TextStyle(
-                fontFamily: 'Tinos',
-                fontSize: 34,
+                fontFamily: 'Titulos',
+                fontSize: 29,
                 height: 1.05,
                 fontWeight: FontWeight.w700,
                 color: ink,
@@ -448,7 +448,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                     : const BorderRadius.vertical(top: Radius.circular(28)),
                 border: ancho ? Border.all(color: ink, width: 1.5) : null,
                 boxShadow: ancho
-                    ? const [BoxShadow(color: ink, offset: Offset(0, 6))]
+                    ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
                     : null,
               ),
               child: SingleChildScrollView(

@@ -153,7 +153,7 @@ Widget hhNumero(
                   ? Border.all(color: const Color(0xFFE2E5EA))
                   : null),
           boxShadow: poster
-              ? const [BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5))]
+              ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
               : null,
         ),
         child: Column(
@@ -203,7 +203,7 @@ Widget hhBuscador({
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: cpInk, width: 1.5),
         boxShadow: sombraAzul
-            ? const [BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 5))]
+            ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
             : null,
       ),
       child: Row(

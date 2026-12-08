@@ -658,7 +658,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                     : '{1} candidatos cerca', {'1': visibles.length}),
             style: const TextStyle(
               fontFamily: MpTokens.serif,
-              fontSize: 30,
+              fontSize: 26,
               letterSpacing: -0.5,
               color: MpTokens.ink,
             ),
@@ -790,7 +790,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontFamily: MpTokens.serif,
-                        fontSize: 26,
+                        fontSize: 22.5,
                         height: 1.05,
                         letterSpacing: -0.4,
                         color: MpTokens.ink,

@@ -1040,7 +1040,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
               tr('Vacantes abiertas en {1}', {'1': e.name}),
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 30,
+                fontSize: 26,
                 letterSpacing: -0.5,
                 color: MpTokens.ink,
               ),
@@ -1065,7 +1065,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
               color: c,
               borderRadius: BorderRadius.circular(20),
               boxShadow: const [
-                BoxShadow(color: Color(0xFF0A3A9A), offset: Offset(0, 7)),
+                BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
               ],
             ),
           ),
@@ -1157,7 +1157,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontFamily: MpTokens.serif,
-                                fontSize: 48,
+                                fontSize: 41.5,
                                 height: 1,
                                 letterSpacing: -1,
                                 color: MpTokens.ink,
@@ -1254,7 +1254,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                 titulo,
                 style: const TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 24,
+                  fontSize: 20.5,
                   letterSpacing: -0.4,
                   color: MpTokens.ink,
                 ),
@@ -1339,7 +1339,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
               valor,
               style: const TextStyle(
                 fontFamily: MpTokens.serif,
-                fontSize: 48,
+                fontSize: 41.5,
                 height: 1,
                 color: MpTokens.ink,
               ),
@@ -1438,7 +1438,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                       color: Color(0xFFFFFFFF),
                       shape: BoxShape.circle,
                       boxShadow: [
-                        BoxShadow(color: MpTokens.primary, offset: Offset(0, 6)),
+                        BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
                       ],
                     ),
                     child: Icon(
@@ -1463,7 +1463,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                             : tr('Sumá el video de tu empresa'),
                         style: const TextStyle(
                           fontFamily: MpTokens.serif,
-                          fontSize: 32,
+                          fontSize: 27.5,
                           height: 1.05,
                           color: Color(0xFFFFFFFF),
                         ),
@@ -1543,7 +1543,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 fontFamily: MpTokens.serif,
-                                fontSize: 24,
+                                fontSize: 20.5,
                                 height: 1.05,
                                 color: MpTokens.ink,
                               ),
@@ -1687,8 +1687,8 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-      fontFamily: 'Tinos',
-                          fontSize: 24,
+      fontFamily: 'Titulos',
+                          fontSize: 20.5,
                           fontWeight: FontWeight.w400,
                           letterSpacing: -0.5,
                           color: d.text,

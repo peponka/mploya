@@ -333,8 +333,8 @@ class _ScreenHeader extends StatelessWidget {
         Text(
           title,
           style: TextStyle(
-            fontFamily: 'Tinos',
-            fontSize: 32,
+            fontFamily: 'Titulos',
+            fontSize: 27.5,
             height: 1.1,
             fontWeight: FontWeight.w400,
             color: context.textPrimary,
@@ -389,9 +389,9 @@ class _DarkSummaryHero extends StatelessWidget {
                     child: Text(
                       profile.initials,
                       style: const TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                         color: Colors.white,
-                        fontSize: 28,
+                        fontSize: 24,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -406,8 +406,8 @@ class _DarkSummaryHero extends StatelessWidget {
                 Text(
                   profile.name,
                   style: const TextStyle(
-      fontFamily: 'Tinos',
-                    fontSize: 28,
+      fontFamily: 'Titulos',
+                    fontSize: 24,
                     fontWeight: FontWeight.w400,
                     color: Colors.white,
                   ),
@@ -474,9 +474,9 @@ class _LightSummaryHero extends StatelessWidget {
                     child: Text(
                       profile.initials,
                       style: TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                         color: context.primaryAccent,
-                        fontSize: 28,
+                        fontSize: 24,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -491,8 +491,8 @@ class _LightSummaryHero extends StatelessWidget {
                 Text(
                   profile.name,
                   style: TextStyle(
-      fontFamily: 'Tinos',
-                    fontSize: 28,
+      fontFamily: 'Titulos',
+                    fontSize: 24,
                     fontWeight: FontWeight.w400,
                     color: context.textPrimary,
                   ),
@@ -843,9 +843,9 @@ class _ReferencesHero extends StatelessWidget {
                     child: Text(
                       profile.initials,
                       style: TextStyle(
-      fontFamily: 'Tinos',
+      fontFamily: 'Titulos',
                         color: context.primaryAccent,
-                        fontSize: 26,
+                        fontSize: 22.5,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -860,8 +860,8 @@ class _ReferencesHero extends StatelessWidget {
                 Text(
                   profile.name,
                   style: TextStyle(
-      fontFamily: 'Tinos',
-                    fontSize: 26,
+      fontFamily: 'Titulos',
+                    fontSize: 22.5,
                     fontWeight: FontWeight.w400,
                     color: context.textPrimary,
                   ),

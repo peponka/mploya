@@ -168,7 +168,7 @@ class _MpStatCardState extends State<MpStatCard> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: lifted ? const Color(0xFF0B1220) : d.border),
         boxShadow: lifted
-            ? const [BoxShadow(color: Color(0xFF0B1220), offset: Offset(0, 4))]
+            ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
             : const [],
       ),
       clipBehavior: Clip.antiAlias,
@@ -193,8 +193,8 @@ class _MpStatCardState extends State<MpStatCard> {
                 Text(
                   widget.value,
                   style: TextStyle(
-                    fontFamily: 'Tinos',
-                    fontSize: 38,
+                    fontFamily: 'Titulos',
+                    fontSize: 32.5,
                     fontWeight: FontWeight.w400,
                     letterSpacing: -0.8,
                     height: 1.0,
@@ -324,8 +324,8 @@ class MpHeroBanner extends StatelessWidget {
                         title,
                         style: const TextStyle(
                           color: Color(0xFFFFFFFF),
-                          fontFamily: 'Tinos',
-                          fontSize: 38,
+                          fontFamily: 'Titulos',
+                          fontSize: 32.5,
                           fontWeight: FontWeight.w400,
                           letterSpacing: -0.8,
                           height: 1.05,
@@ -547,7 +547,7 @@ class _MpDeskCardState extends State<MpDeskCard> {
           color: lifted ? const Color(0xFF0B1220) : d.border,
         ),
         boxShadow: lifted
-            ? const [BoxShadow(color: Color(0xFF0B1220), offset: Offset(0, 4))]
+            ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
             : const [],
       ),
       child: widget.child,
@@ -635,8 +635,8 @@ class MpDeskSection extends StatelessWidget {
           child: Text(
             title,
             style: TextStyle(
-              fontFamily: 'Tinos',
-              fontSize: 24,
+              fontFamily: 'Titulos',
+              fontSize: 20.5,
               fontWeight: FontWeight.w400,
               letterSpacing: -0.4,
               color: d.text,

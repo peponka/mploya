@@ -368,7 +368,7 @@ class _MisPostulacionesScreenState extends State<MisPostulacionesScreen> {
           Text('$valor',
               style: const TextStyle(
                   fontFamily: MpTokens.serif,
-                  fontSize: 28,
+                  fontSize: 24,
                   height: 1,
                   color: cpInk)),
           const SizedBox(height: 4),
