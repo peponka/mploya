@@ -114,7 +114,10 @@ class _HistoriasFilaState extends State<HistoriasFila> {
       _cargada = true;
       _yo = (yo != null && yo.id == uid) ? yo : null;
     });
-    widget.alCambiarVisible?.call(grupos.any((g) => !g.isMe));
+    // Siempre visible una vez cargada, como Instagram: aunque nadie tenga
+    // historias queda "Tu historia" para publicar (8/12/2026: en el celular
+    // la fila desaparecía cuando vencían las de los demás).
+    widget.alCambiarVisible?.call(true);
   }
 
   Future<void> _abrirVisor(int indice) async {
@@ -141,7 +144,7 @@ class _HistoriasFilaState extends State<HistoriasFila> {
   Widget build(BuildContext context) {
     final mia = _grupos.where((g) => g.isMe).toList();
     final otros = _grupos.where((g) => !g.isMe).toList();
-    if (widget.ocultarSiVacia && (!_cargada || otros.isEmpty)) {
+    if (widget.ocultarSiVacia && !_cargada) {
       return const SizedBox.shrink();
     }
 
@@ -317,7 +320,7 @@ class _Burbuja extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: tamano >= 60 ? 12.5 : 11.5,
                   fontWeight: FontWeight.w600,
                   color: colorTexto,
                   shadows: sobreVideo

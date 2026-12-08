@@ -723,18 +723,24 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
         // el alto de la pantalla. El ancho sale del alto (9:16) y se recorta
         // sólo si no entra la ficha de la derecha (mínimo 340).
         final conLateral = vista.maxWidth >= 1150;
+        // Lo que ocupa la fila de historias de arriba (64 + nombre + aire).
+        final double altoHistorias = widget.previewData == null ? 108 : 0;
         final anchoPagina = vista.maxWidth.clamp(0.0, 1440.0).toDouble() - 64;
         final double altoVideo;
         final double anchoVideo;
         if (conLateral) {
           final anchoMax = anchoPagina - 276 - 104 - 340;
-          var alto = (vista.maxHeight - 40).clamp(560.0, 1200.0).toDouble();
+          var alto = (vista.maxHeight - 40 - altoHistorias)
+              .clamp(560.0, 1200.0)
+              .toDouble();
           if (alto * 9 / 16 > anchoMax) alto = anchoMax * 16 / 9;
           altoVideo = alto;
           anchoVideo = alto * 9 / 16;
         } else {
           final anchoMax = anchoPagina - 104 - 320;
-          var alto = (vista.maxHeight - 170).clamp(520.0, 1000.0).toDouble();
+          var alto = (vista.maxHeight - 170 - altoHistorias)
+              .clamp(520.0, 1000.0)
+              .toDouble();
           if (alto * 9 / 16 > anchoMax) alto = (anchoMax * 16 / 9).clamp(480.0, 1000.0).toDouble();
           altoVideo = alto;
           anchoVideo = alto * 9 / 16;
@@ -841,6 +847,16 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   ),
                   const SizedBox(height: 20),
                   ],
+                  // Historias arriba del video, como Instagram (8/12/2026,
+                  // Pedro): en la columna izquierda no se veían.
+                  if (widget.previewData != null)
+                    const SizedBox.shrink()
+                  else
+                    Padding(
+                      padding: EdgeInsets.only(
+                          left: conLateral ? 276 : 0, bottom: 18),
+                      child: const HistoriasFila(tamano: 64),
+                    ),
                   Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -882,19 +898,6 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                           _botonMapa(claro: true),
                                         ],
                                       ),
-                                    ],
-                                    if (widget.previewData == null) ...[
-                                      const SizedBox(height: 22),
-                                      Text(
-                                        tr('Historias'),
-                                        style: const TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
-                                          color: _ink,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 10),
-                                      const HistoriasFila(tamano: 50),
                                     ],
                                     const SizedBox(height: 20),
                                     _columnaYo(perfil),
@@ -2339,8 +2342,8 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                   ],
                 ],
               ),
-                // Historias (6/12/2026): candidatos ven las de empresas y
-                // headhunters, y al revés. Si nadie tiene, no ocupa lugar.
+                // Historias: candidatos ven las de empresas y
+                // headhunters, y al revés. Siempre visible, como Instagram.
                 if (widget.previewData == null)
                   const Padding(
                     padding: EdgeInsets.only(top: 12),

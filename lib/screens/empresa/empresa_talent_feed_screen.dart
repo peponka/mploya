@@ -491,6 +491,15 @@ class _EmpresaTalentFeedScreenState
           children: [
             _deskToolbar(),
             const SizedBox(height: 20),
+            // Historias de candidatos arriba del video, como Instagram
+            // (8/12/2026, Pedro): en la columna izquierda no se veían.
+            LayoutBuilder(
+              builder: (context, c) => Padding(
+                padding: EdgeInsets.only(
+                    left: c.maxWidth >= 1180 ? 280 : 0, bottom: 18),
+                child: const HistoriasFila(tamano: 64),
+              ),
+            ),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -634,31 +643,6 @@ class _EmpresaTalentFeedScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Historias de candidatos (6/12/2026).
-          Container(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-            margin: const EdgeInsets.only(bottom: 14),
-            decoration: BoxDecoration(
-              color: MpTokens.lightCard,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: MpTokens.lightBorder),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  tr('Historias'),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: MpTokens.ink,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const HistoriasFila(tamano: 48),
-              ],
-            ),
-          ),
           KeyedSubtree(
             key: cmEmpresaFeedMatchKey,
             child: Container(
@@ -1138,8 +1122,8 @@ class _EmpresaTalentFeedScreenState
                   ],
                 ),
               ],
-              // Historias de candidatos (6/12/2026), sólo en el celular: en
-              // la compu van en la columna izquierda. Si no hay, no ocupa lugar.
+              // Historias de candidatos, sólo en el celular (en la compu van
+              // arriba del video). Siempre visible, como Instagram.
               if (!mpIsWide(context))
                 Padding(
                   padding: const EdgeInsets.only(top: MpTokens.space12),
