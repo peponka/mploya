@@ -93,6 +93,7 @@ class PrimerosPasosService {
     final skills = _lleno(perfil['skills']);
     final about = _lleno(perfil['about']);
     final titular = _lleno(perfil['headline']);
+    final ubicacion = _lleno(perfil['city']);
 
     final List<Paso> pasos;
     switch (rol) {
@@ -107,6 +108,9 @@ class PrimerosPasosService {
               tr('Mostrá el equipo y la oficina en un minuto.'), video),
           Paso('vacante', tr('Publicá tu primera vacante'),
               tr('Empezá a recibir candidatos con video.'), vacantes > 0),
+          Paso('verificacion', tr('Verificá tu empresa'),
+              tr('La insignia de verificada da confianza a los candidatos.'),
+              perfil['is_verified'] == true),
         ];
       case 'headhunter':
         final busquedas = await _contar('jobs', 'company_id', uid);
@@ -140,6 +144,8 @@ class PrimerosPasosService {
               tr('Un perfil con foto recibe más mensajes.'), foto),
           Paso('video', tr('Grabá tu video de presentación'),
               tr('Un minuto contando quién sos. Es lo que te distingue.'), video),
+          Paso('ubicacion', tr('Contá dónde vivís'),
+              tr('Así te mostramos primero las vacantes cerca tuyo.'), ubicacion),
           Paso('habilidades', tr('Sumá tus habilidades'),
               tr('Así te muestran las vacantes que encajan con vos.'), skills),
           Paso('postulacion', tr('Postulate a tu primera vacante'),

@@ -1,4 +1,6 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../services/company_verification_service.dart';
 import '../../widgets/ds/mploya_ds.dart';
@@ -119,6 +121,78 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
     );
 
     if (r == ResultadoAutoVerificacion.verificada) await _load();
+  }
+
+  bool _enviandoDocs = false;
+
+  /// Documentación legal (080): la empresa elige 1 a 5 archivos (PDF o foto),
+  /// se suben a su carpeta privada y se pide la revisión. Status siempre
+  /// "pending": lo aprueba un moderador desde el panel de administración.
+  Future<void> _enviarDocumentacion() async {
+    if (_enviandoDocs || widget.previewData != null) return;
+    final db = Supabase.instance.client;
+    final uid = db.auth.currentUser?.id;
+    if (uid == null) return;
+    final res = await FilePicker.platform.pickFiles(
+      allowMultiple: true,
+      type: FileType.custom,
+      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png', 'webp'],
+      withData: true,
+    );
+    if (res == null || res.files.isEmpty || !mounted) return;
+    final archivos = res.files.take(5).toList();
+    if (archivos.any((f) => (f.size) > 10 * 1024 * 1024)) {
+      await _aviso(tr('Archivo muy pesado'), tr('Cada archivo puede pesar hasta 10 MB.'));
+      return;
+    }
+    setState(() => _enviandoDocs = true);
+    try {
+      final rutas = <String>[];
+      final ts = DateTime.now().millisecondsSinceEpoch;
+      for (var i = 0; i < archivos.length; i++) {
+        final f = archivos[i];
+        final bytes = f.bytes;
+        if (bytes == null) continue;
+        final ext = (f.extension ?? 'pdf').toLowerCase();
+        final mime = ext == 'pdf'
+            ? 'application/pdf'
+            : (ext == 'png' ? 'image/png' : (ext == 'webp' ? 'image/webp' : 'image/jpeg'));
+        final ruta = '$uid/${ts}_$i.$ext';
+        await db.storage.from('verificaciones').uploadBinary(
+              ruta,
+              bytes,
+              fileOptions: FileOptions(contentType: mime, upsert: false),
+            );
+        rutas.add(ruta);
+      }
+      if (rutas.isEmpty) throw Exception('sin archivos');
+      await db.rpc('request_company_verification', params: {'p_docs': rutas, 'p_notes': ''});
+      if (!mounted) return;
+      setState(() => _enviandoDocs = false);
+      await _aviso(tr('Documentación enviada'),
+          tr('La revisamos en 1 a 2 días hábiles. Te avisamos en la app cuando esté lista.'));
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _enviandoDocs = false);
+      final msg = e is PostgrestException && e.message.trim().isNotEmpty
+          ? e.message
+          : tr('No pudimos enviar la documentación. Probá de nuevo en un momento.');
+      await _aviso(tr('No se pudo enviar'), msg);
+    }
+  }
+
+  Future<void> _aviso(String titulo, String mensaje) {
+    return showCupertinoDialog<void>(
+      context: context,
+      builder: (ctx) => CupertinoAlertDialog(
+        title: Text(titulo),
+        content: Text(mensaje),
+        actions: [
+          CupertinoDialogAction(onPressed: () => Navigator.pop(ctx), child: Text(tr('Entendido'))),
+        ],
+      ),
+    );
   }
 
   // ── Build ───────────────────────────────────────────────────────────────────
@@ -283,7 +357,20 @@ class _EmpresaVerificacionScreenState extends State<EmpresaVerificacionScreen> {
           icono: CupertinoIcons.doc_text,
           titulo: tr('Documentación legal'),
           criterio: tr('Un moderador revisa la documentación de la empresa.'),
-          nota: tr('Todavía no se puede enviar desde la app.'),
+          nota: _data.tieneAprobado(VerificationLevel.verified) || _data.pendienteDe(VerificationLevel.verified) != null
+              ? null
+              : tr('Subí el RUC, la constancia de inscripción o el contrato social, en PDF o foto. Lo revisamos en 1 a 2 días hábiles.'),
+          accion: _data.tieneAprobado(VerificationLevel.verified) || _data.pendienteDe(VerificationLevel.verified) != null
+              ? null
+              : MpButton(
+                  label: _data.rechazoDe(VerificationLevel.verified) != null
+                      ? tr('Volver a enviar')
+                      : tr('Enviar documentación'),
+                  icon: CupertinoIcons.doc_on_doc,
+                  size: MpButtonSize.small,
+                  loading: _enviandoDocs,
+                  onPressed: _enviarDocumentacion,
+                ),
         ),
         const SizedBox(height: MpTokens.space8),
         _fichaNivel(

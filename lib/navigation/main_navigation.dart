@@ -1,3 +1,4 @@
+import '../services/event_analytics_service.dart';
 import '../services/pagos_service.dart';
 import '../services/deep_link_service.dart';
 import '../services/pais_service.dart';
@@ -208,6 +209,7 @@ class _MainNavigationState extends State<MainNavigation> {
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      EventAnalyticsService.instance.screenView('feed');
       if (mounted) CoachMarkService.showNavTour(context);
       // Primero el país (una vez), después la vuelta del checkout de
       // dLocal Go y el aviso de plan por vencer. Con una pausa para no
@@ -500,6 +502,25 @@ class _MainNavigationState extends State<MainNavigation> {
     }
     setState(() => _currentIndex = index);
     currentMainTabNotifier.value = index;
+    EventAnalyticsService.instance.screenView(_nombrePestana(index));
+  }
+
+  /// Nombre de cada ranura para el panel de analytics (mismo contrato que
+  /// [_screens]).
+  String _nombrePestana(int i) {
+    final empresa = _accountType == 'empresa';
+    final hh = _accountType == 'headhunter';
+    switch (i) {
+      case 0: return 'feed';
+      case 1: return empresa ? 'candidatos' : (hh ? 'busquedas' : 'vacantes');
+      case 2: return empresa ? 'mapa' : (hh ? 'explorar' : 'red');
+      case 3: return empresa ? 'actividad' : 'notificaciones';
+      case 4: return 'perfil_empresa';
+      case 5: return 'mensajes';
+      case 6: return empresa ? 'vacantes' : 'herramientas';
+      case 9: return 'perfil';
+      default: return 'pestana_$i';
+    }
   }
 
 

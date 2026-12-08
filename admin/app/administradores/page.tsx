@@ -11,13 +11,13 @@ type A = { user_id: string; nombre: string | null; email: string | null; rol: st
 
 const ROLES: [string, string][] = [
   ['super_admin', 'Acceso total. Ver identidad de confidenciales con motivo.'],
-  ['operaciones', 'Usuarios, empresas, vacantes y contenido. Puede suspender.'],
+  ['operaciones', 'Usuarios, empresas, vacantes, contenido, analytics y verificaciones. Puede suspender.'],
   ['finanzas', 'Pagos, créditos, precios y planes.'],
-  ['moderador', 'Denuncias, contenido y suspensiones.'],
+  ['moderador', 'Denuncias, contenido, verificaciones y suspensiones.'],
   ['soporte', 'Consulta de usuarios y vacantes, sin acciones.'],
-  ['marketing', 'Dashboard y geografía (campañas en la fase 2).'],
-  ['tecnico', 'Dashboard y auditoría.'],
-  ['analista', 'Solo lectura de indicadores y finanzas agregadas.'],
+  ['marketing', 'Dashboard, analytics y geografía.'],
+  ['tecnico', 'Dashboard, analytics y auditoría.'],
+  ['analista', 'Solo lectura de indicadores, analytics y finanzas agregadas.'],
 ];
 
 export default function Administradores() {

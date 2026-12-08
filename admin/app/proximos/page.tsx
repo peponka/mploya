@@ -3,7 +3,6 @@ import { PageHead, Card } from '@/components/ui';
 
 const FASES: { fase: string; items: [string, string][] }[] = [
   { fase: 'Fase 2: requiere cambios chicos en la app o en el servidor', items: [
-    ['Analytics de producto', 'Retención D1/D7/D30, sesiones, pantallas y embudos de registro y compra. Falta que la app registre eventos (la tabla app_events ya existe, pero está vacía).'],
     ['Reproducciones y errores de video', 'Contar reproducciones, tiempo visto y fallas de carga, desde el reproductor de la app.'],
     ['Impresiones del feed y efecto del Destacate', 'Registrar cada vez que un perfil aparece en el feed para medir lo que recibe quien paga.'],
     ['Notificaciones y campañas', 'Mandar push y mails segmentados desde el panel, con consentimiento. La infraestructura de push (send-fcm) y de mails ya existe.'],
@@ -14,7 +13,6 @@ const FASES: { fase: string; items: [string, string][] }[] = [
     ['Estado de la infraestructura', 'Semáforo de Supabase, Vercel, Agora y dLocal con chequeos reales. Necesita tokens de solo lectura guardados como secretos.'],
     ['Reportes automáticos', 'Resumen diario, semanal y mensual por mail, más exportación a Excel y PDF y un reporte para inversores.'],
     ['Mensajes y videollamadas', 'Métricas agregadas de uso (sin leer conversaciones). El acceso a contenido privado solo con caso de soporte justificado.'],
-    ['Verificación de empresas', 'Cola para aprobar las solicitudes de verificación (la tabla company_verifications ya existe).'],
   ] },
   { fase: 'Fase 3: depende de funcionalidades que la app todavía no tiene', items: [
     ['Suscripciones Empresa Standard y Premium', 'Ya están cargadas apagadas en Precios. Falta ofrecerlas en la app y aplicar el radio de 50 km / global.'],

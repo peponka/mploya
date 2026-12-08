@@ -1,3 +1,4 @@
+import '../services/deep_link_service.dart';
 import '../services/sala_video.dart';
 import 'dart:math';
 import '../utils/user_columns.dart';
@@ -158,6 +159,21 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   /// responderla; la empresa ve la respuesta en el detalle de la oferta.
   static bool _esOferta(String t) =>
       t == 'offer_received' || t == 'offer_response';
+
+  /// Alertas de vacantes (080): traen el id de la vacante en data.job_id.
+  static String? _jobIdDe(Map<String, dynamic> n) {
+    final raw = n['data'];
+    if (raw is! Map) return null;
+    final id = (raw['job_id'] ?? '').toString();
+    return RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(id) ? id : null;
+  }
+
+  void _abrirVacante(Map<String, dynamic> n) {
+    _markAsRead(n);
+    final id = _jobIdDe(n);
+    if (id == null) return;
+    DeepLinkService.instance.handleDeepLink(Uri.parse('https://app.mploya.ai/j/$id'));
+  }
 
   void _abrirOferta(Map<String, dynamic> n) {
     _markAsRead(n);
@@ -1059,7 +1075,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                   ? () => _abrirVideollamada(n)
                   : _esOferta(type)
                       ? () => _abrirOferta(n)
-                      : () => _markAsRead(n),
+                      : _jobIdDe(n) != null
+                          ? () => _abrirVacante(n)
+                          : () => _markAsRead(n),
           actions: (isConnection && !isRead)
               ? [
                   _miniBtn(
@@ -2209,6 +2227,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     } else if (_esOferta(type)) {
       actions.add(_deskBtn(tr('Ver oferta'),
           filled: true, arrow: true, onTap: () => _abrirOferta(n)));
+    } else if (_jobIdDe(n) != null && !esEmpresa) {
+      actions.add(_deskBtn(tr('Ver vacante'),
+          filled: true, arrow: true, onTap: () => _abrirVacante(n)));
     } else if (cat == 'jobs' && esEmpresa) {
       actions.add(_deskBtn(tr('Ver candidatos'), filled: true, arrow: true,
           onTap: () {

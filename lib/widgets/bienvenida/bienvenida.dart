@@ -8,6 +8,7 @@ import '../../screens/candidate_profile_form_screen.dart';
 import '../../screens/candidato/cand_vacantes_hub_screen.dart'
     show abrirVacantesCandidato;
 import '../../screens/empresa/empresa_publicar_vacante_screen.dart';
+import '../../screens/empresa/empresa_verificacion_screen.dart';
 import '../../screens/headhunter/headhunter_client_form_screen.dart';
 import '../../screens/headhunter/headhunter_edit_profile_screen.dart';
 import '../../screens/headhunter/headhunter_publish_job_screen.dart';
@@ -68,7 +69,7 @@ Future<void> abrirPaso(BuildContext context, String rol, String paso) async {
       await ir(rol == 'headhunter'
           ? const HeadhunterVideoPitchScreen()
           : OnboardingPitchScreen(isCompany: rol == 'empresa'));
-    case 'foto' || 'habilidades' || 'titular':
+    case 'foto' || 'habilidades' || 'titular' || 'ubicacion':
       await ir(switch (rol) {
         'headhunter' => const HeadhunterEditProfileScreen(),
         'confidencial' => const StealthProfileFormScreen(editando: true),
@@ -80,6 +81,8 @@ Future<void> abrirPaso(BuildContext context, String rol, String paso) async {
       requestEmpresaTabNotifier.value = 4;
     case 'vacante':
       await ir(const EmpresaPublicarVacanteScreen());
+    case 'verificacion':
+      await ir(const EmpresaVerificacionScreen());
     case 'busqueda':
       await ir(const HeadhunterPublishJobScreen());
     case 'cliente':

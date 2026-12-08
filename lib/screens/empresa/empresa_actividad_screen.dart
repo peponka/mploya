@@ -1,3 +1,4 @@
+import '../../widgets/bienvenida/bienvenida.dart' show PrimerosPasosCard;
 import '../notifications_screen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -241,6 +242,8 @@ class _EmpresaActividadScreenState extends State<EmpresaActividadScreen> {
                           _encabezado(),
                           const SizedBox(height: MpTokens.space16),
                         ],
+                        // Primeros pasos de la empresa (se esconde sola cuando están completos).
+                        const PrimerosPasosCard(padding: EdgeInsets.only(bottom: MpTokens.space16)),
                         // En escritorio el resumen va arriba, como métricas.
                         if (MpShellScope.isDesktop(context) &&
                             _data.items.isNotEmpty) ...[

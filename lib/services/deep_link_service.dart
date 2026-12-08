@@ -1,3 +1,5 @@
+import '../screens/job_detail_screen.dart';
+import 'job_application_flow.dart';
 import 'dart:async';
 import '../utils/user_columns.dart';
 import 'package:app_links/app_links.dart';
@@ -126,10 +128,10 @@ class DeepLinkService {
         _navigateToProfile(segments[1]);
         return true;
 
-      case 'j' when segments.length >= 2:
-        // Job: https://mploya.ai/j/{jobId} — implementar después
-        debugPrint('📌 Job deep link: ${segments[1]} (próximamente)');
-        return false;
+      case 'j' || 'empleos' when segments.length >= 2:
+        // Vacante: mploya.ai/j/{id}, mploya.ai/empleos/{id} o app.mploya.ai/?vacante={id}
+        _abrirVacante(segments[1], 0);
+        return true;
 
       default:
         debugPrint('⚠️ Ruta deep link no reconocida: ${uri.path}');
@@ -143,6 +145,12 @@ class DeepLinkService {
     final p = uri.queryParameters['p']?.trim() ?? '';
     if (RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(p)) {
       _pendingDeepLink = Uri.parse('https://app.mploya.ai/?p=$p');
+      return;
+    }
+    // Vacante pública (mploya.ai/empleos/<id> → "Postularme"): app.mploya.ai/?vacante=<id>
+    final v = uri.queryParameters['vacante']?.trim() ?? '';
+    if (RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(v)) {
+      _pendingDeepLink = Uri.parse('https://app.mploya.ai/j/$v');
     }
   }
 
@@ -154,6 +162,41 @@ class DeepLinkService {
       final uri = _pendingDeepLink!;
       _pendingDeepLink = null;
       handleDeepLink(uri);
+    }
+  }
+
+  /// Abre el detalle de una vacante (con postulación) cuando el inicio ya
+  /// está montado.
+  Future<void> _abrirVacante(String jobId, int intento) async {
+    if (!RegExp(r'^[0-9a-fA-F-]{36}$').hasMatch(jobId)) return;
+    final nav = navigatorKey.currentState;
+    if (nav == null) {
+      if (intento < _maxRetries) {
+        Future.delayed(const Duration(seconds: 1), () => _abrirVacante(jobId, intento + 1));
+      }
+      return;
+    }
+    try {
+      final job = await Supabase.instance.client
+          .from('jobs')
+          .select()
+          .eq('id', jobId)
+          .maybeSingle();
+      if (job == null) return;
+      final ctx = navigatorKey.currentContext;
+      if (ctx == null) return;
+      nav.push(CupertinoPageRoute<void>(
+        builder: (_) => JobDetailScreen(
+          job: job,
+          onApply: () => JobApplicationFlow.apply(
+            context: navigatorKey.currentContext ?? ctx,
+            jobId: jobId,
+            jobTitle: job['title']?.toString() ?? '',
+          ),
+        ),
+      ));
+    } catch (e) {
+      debugPrint('⚠️ No se pudo abrir la vacante $jobId: $e');
     }
   }
 

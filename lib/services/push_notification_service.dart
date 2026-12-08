@@ -163,6 +163,11 @@ class PushNotificationService {
       return;
     }
     final tipo = m.data['type'] ?? '';
+    final jobId = m.data['job_id'] ?? '';
+    if (jobId.isNotEmpty) {
+      DeepLinkService.instance.handleDeepLink(Uri.parse('https://app.mploya.ai/j/$jobId'));
+      return;
+    }
     final Widget destino = (tipo == 'message' || tipo == 'call')
         ? const MessagesScreen()
         : const NotificationsScreen();

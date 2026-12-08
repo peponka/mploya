@@ -1,3 +1,4 @@
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import 'empresa_proceso_screen.dart' show empresaProcesoPestanaNotifier;
 import '../../widgets/ds/adaptive_sheet.dart';
@@ -1331,20 +1332,43 @@ class _EmpresaTalentFeedScreenState
   }
 
   Widget _empty() {
-    return MpEmptyState(
-      icon: CupertinoIcons.videocam,
-      title: _selectedJobId != null
-          ? tr('Sin candidatos para esta vacante')
-          : tr('Todavía no hay talento con video'),
-      message: _selectedJobId != null
-          ? tr('Todavía no hay candidatos con video que coincidan con la vacante elegida.')
-          : tr('Cuando los candidatos suban su video los vas a descubrir acá.'),
-      actionLabel: _jobs.isEmpty ? tr('Publicar vacante') : tr('Elegir otra vacante'),
-      onAction: _jobs.isEmpty
-          ? () => Navigator.of(context).push(
-                CupertinoPageRoute(builder: (_) => const EmpresaPublicarVacanteScreen()),
-              )
-          : _openJobSelector,
+    final job = _selectedJobId;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MpEmptyState(
+          icon: CupertinoIcons.videocam,
+          title: job != null
+              ? tr('Sin candidatos para esta vacante')
+              : tr('Todavía no hay talento con video'),
+          message: job != null
+              ? tr('Todavía no hay candidatos con video que coincidan. Compartí la vacante: tiene su propia página pública y se puede encontrar en Google.')
+              : tr('Cuando los candidatos suban su video los vas a descubrir acá.'),
+          actionLabel: _jobs.isEmpty
+              ? tr('Publicar vacante')
+              : (job != null ? tr('Compartir vacante') : tr('Elegir otra vacante')),
+          onAction: _jobs.isEmpty
+              ? () => Navigator.of(context).push(
+                    CupertinoPageRoute(builder: (_) => const EmpresaPublicarVacanteScreen()),
+                  )
+              : (job != null ? () => _compartirVacante(job) : _openJobSelector),
+        ),
+        if (job != null)
+          CupertinoButton(
+            onPressed: _openJobSelector,
+            child: Text(tr('Elegir otra vacante')),
+          ),
+      ],
     );
+  }
+
+  /// Link público de la vacante (mploya.ai/empleos/<id>, con datos para Google).
+  Future<void> _compartirVacante(String jobId) async {
+    final url = 'https://mploya.ai/empleos/$jobId';
+    try {
+      await Share.share(tr('Estamos buscando gente. Postulate con tu video en Mploya: {1}', {'1': url}));
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: url));
+    }
   }
 }

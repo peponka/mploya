@@ -15,7 +15,7 @@ import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts';
 
 export type Idioma = 'es' | 'en' | 'pt';
 export type Rol = 'candidato' | 'confidencial' | 'empresa' | 'headhunter';
-export type Tipo = 'bienvenida' | 'recordatorio' | 'premio';
+export type Tipo = 'bienvenida' | 'recordatorio' | 'recordatorio2' | 'premio' | 'semanal' | 'alertas';
 
 export interface DatosMail {
   tipo: Tipo;
@@ -24,6 +24,10 @@ export interface DatosMail {
   pais?: string | null;
   /** Para "premio": 'creditos' o 'boost'. */
   premio?: string | null;
+  /** Números del resumen semanal o vacantes de la alerta (los arma la base). */
+  datos?: Record<string, unknown> | null;
+  /** Link firmado para darse de baja en un clic. */
+  bajaUrl?: string | null;
 }
 
 export interface MailArmado {
@@ -33,6 +37,7 @@ export interface MailArmado {
 }
 
 const APP = 'https://app.mploya.ai';
+const WEB = 'https://mploya.ai';
 
 export function idiomaDePais(pais?: string | null): Idioma {
   const p = (pais ?? '').trim().toUpperCase();
@@ -66,7 +71,10 @@ interface Contenido {
   bajada: string;
   puntos: [string, string][]; // [emoji, texto]
   cta: string;
+  ctaUrl?: string;
   posdata?: string;
+  /** Lista de vacantes con link (alertas). */
+  lista?: { titulo: string; sub: string; url: string }[];
 }
 
 function hola(idioma: Idioma, n: string): string {
@@ -170,6 +178,71 @@ function contenido(d: DatosMail, idioma: Idioma): Contenido {
     };
   }
 
+  if (d.tipo === 'recordatorio2') {
+    const empresa = d.rol === 'empresa' || d.rol === 'headhunter';
+    return {
+      asunto: empresa
+        ? T('¿Seguís buscando a alguien?', 'Still looking for someone?', 'Ainda procurando alguém?')
+        : T('Tu perfil está casi listo', 'Your profile is almost ready', 'Seu perfil está quase pronto'),
+      titulo: hola(idioma, n),
+      bajada: empresa
+        ? T('Todavía no publicaste tu primera vacante. Con una sola ya empezás a ver candidatos con video de tu zona, y es gratis.',
+            'You haven\'t posted your first job yet. With just one you start seeing candidates with video near you, and it\'s free.',
+            'Você ainda não publicou sua primeira vaga. Com uma só você já começa a ver candidatos com vídeo da sua região, e é grátis.')
+        : T('Te falta el video para que las empresas te encuentren. Son 60 segundos: quién sos, qué hacés bien y qué buscás.',
+            'You\'re missing the video for companies to find you. It\'s 60 seconds: who you are, what you do well and what you\'re looking for.',
+            'Falta o vídeo para as empresas te encontrarem. São 60 segundos: quem você é, no que é bom e o que procura.'),
+      puntos: empresa ? [] : [
+        ['💡', T('Grabalo con buena luz, mirando a la cámara.', 'Record it in good light, looking at the camera.', 'Grave com boa luz, olhando para a câmera.')],
+        ['🔁', T('Si no te gusta, lo repetís las veces que quieras.', 'If you don\'t like it, redo it as many times as you want.', 'Se não gostar, refaça quantas vezes quiser.')],
+      ],
+      cta: empresa ? T('Publicar mi vacante', 'Post my job', 'Publicar minha vaga') : T('Grabar mi video', 'Record my video', 'Gravar meu vídeo'),
+    };
+  }
+
+  if (d.tipo === 'semanal') {
+    const x = (k: string) => Number((d.datos ?? {})[k] ?? 0);
+    const empresa = d.rol === 'empresa' || d.rol === 'headhunter';
+    const puntos: [string, string][] = [];
+    if (empresa) {
+      if (x('candidatos_nuevos')) puntos.push(['🎥', T(`${x('candidatos_nuevos')} candidatos nuevos con video esta semana.`, `${x('candidatos_nuevos')} new candidates with video this week.`, `${x('candidatos_nuevos')} novos candidatos com vídeo esta semana.`)]);
+      if (x('postulaciones_pendientes')) puntos.push(['📥', T(`${x('postulaciones_pendientes')} postulaciones esperando tu respuesta.`, `${x('postulaciones_pendientes')} applications waiting for your answer.`, `${x('postulaciones_pendientes')} candidaturas esperando sua resposta.`)]);
+    } else {
+      if (x('vistas')) puntos.push(['👀', T(`${x('vistas')} ${x('vistas') === 1 ? 'empresa vio' : 'veces vieron'} tu perfil.`, `Your profile was viewed ${x('vistas')} ${x('vistas') === 1 ? 'time' : 'times'}.`, `Seu perfil foi visto ${x('vistas')} ${x('vistas') === 1 ? 'vez' : 'vezes'}.`)]);
+      if (x('vacantes_nuevas')) puntos.push(['💼', T(`${x('vacantes_nuevas')} vacantes nuevas que coinciden con tu perfil.`, `${x('vacantes_nuevas')} new jobs that match your profile.`, `${x('vacantes_nuevas')} novas vagas que combinam com seu perfil.`)]);
+    }
+    if (x('mensajes_sin_leer')) puntos.push(['💬', T(`${x('mensajes_sin_leer')} ${x('mensajes_sin_leer') === 1 ? 'mensaje sin leer' : 'mensajes sin leer'}.`, `${x('mensajes_sin_leer')} unread ${x('mensajes_sin_leer') === 1 ? 'message' : 'messages'}.`, `${x('mensajes_sin_leer')} ${x('mensajes_sin_leer') === 1 ? 'mensagem não lida' : 'mensagens não lidas'}.`)]);
+    return {
+      asunto: T('Tu semana en Mploya', 'Your week on Mploya', 'Sua semana no Mploya'),
+      titulo: hola(idioma, n),
+      bajada: T('Esto pasó en Mploya en los últimos 7 días:', 'Here\'s what happened on Mploya in the last 7 days:', 'Isto aconteceu no Mploya nos últimos 7 dias:'),
+      puntos,
+      cta: T('Ver en Mploya', 'See it on Mploya', 'Ver no Mploya'),
+    };
+  }
+
+  if (d.tipo === 'alertas') {
+    const vac = (((d.datos ?? {}) as { vacantes?: unknown[] }).vacantes ?? []) as
+      { id: string; titulo: string; empresa?: string | null; lugar?: string | null }[];
+    return {
+      asunto: vac.length === 1
+        ? T(`Nueva vacante: ${vac[0].titulo}`, `New job: ${vac[0].titulo}`, `Nova vaga: ${vac[0].titulo}`)
+        : T(`${vac.length} vacantes nuevas para vos`, `${vac.length} new jobs for you`, `${vac.length} novas vagas para você`),
+      titulo: hola(idioma, n),
+      bajada: T('Se publicaron vacantes que coinciden con tu perfil. Las primeras postulaciones son las que más se miran.',
+                'New jobs matching your profile were posted. Early applications get the most attention.',
+                'Foram publicadas vagas que combinam com seu perfil. As primeiras candidaturas são as mais vistas.'),
+      puntos: [],
+      lista: vac.slice(0, 5).map((v) => ({
+        titulo: v.titulo,
+        sub: [v.empresa, v.lugar].filter(Boolean).join(' · '),
+        url: `${WEB}/empleos/${v.id}`,
+      })),
+      cta: T('Ver todas en Mploya', 'See all on Mploya', 'Ver todas no Mploya'),
+      posdata: T('Podés apagar estas alertas en Ajustes → Alertas de empleo.', 'You can turn these alerts off in Settings → Job alerts.', 'Você pode desativar estes alertas em Ajustes → Alertas de vagas.'),
+    };
+  }
+
   // premio
   const creditos = d.premio === 'creditos';
   return {
@@ -200,9 +273,14 @@ export function armarMail(d: DatosMail): MailArmado {
   const T = (es: string, en: string, pt: string) =>
     idioma === 'en' ? en : idioma === 'pt' ? pt : es;
   const pie = T(
-    'Recibís este mail porque tenés una cuenta en Mploya. Si no querés recibir más, respondé con la palabra BAJA.',
-    'You\'re getting this email because you have a Mploya account. To stop receiving them, reply with the word STOP.',
-    'Você recebe este e-mail porque tem uma conta no Mploya. Para não receber mais, responda com a palavra SAIR.');
+    'Recibís este mail porque tenés una cuenta en Mploya.',
+    'You\'re getting this email because you have a Mploya account.',
+    'Você recebe este e-mail porque tem uma conta no Mploya.');
+  const bajaTxt = T('Darme de baja', 'Unsubscribe', 'Cancelar inscrição');
+  const bajaHtml = d.bajaUrl
+    ? `<br/><a href="${esc(d.bajaUrl)}" style="color:#8A93A3;text-decoration:underline">${esc(bajaTxt)}</a>`
+    : '';
+  const ctaUrl = c.ctaUrl ?? APP;
 
   const LOGO = 'https://app.mploya.ai/icons/Icon-192.png';
   const AZUL = '#1F5ED9';
@@ -247,12 +325,18 @@ export function armarMail(d: DatosMail): MailArmado {
             <div style="font-family:Georgia,'Times New Roman',serif;font-size:36px;line-height:40px;color:#FFFFFF">${esc(c.titulo)}</div>
             <div style="padding-top:14px;font-family:${FUENTE};font-size:16px;line-height:25px;color:#DCE7FB">${esc(c.bajada)}</div>
           </td></tr>
+          ${c.lista && c.lista.length ? `<tr><td style="padding:22px 34px 4px">${c.lista.map((v) => `
+            <a href="${esc(v.url)}" style="display:block;text-decoration:none;border:1px solid #E1E7F0;border-radius:14px;padding:14px 16px;margin:0 0 10px">
+              <span style="display:block;font-family:${FUENTE};font-size:16px;line-height:22px;font-weight:700;color:${TINTA}">${esc(v.titulo)}</span>
+              ${v.sub ? `<span style="display:block;padding-top:3px;font-family:${FUENTE};font-size:14px;line-height:20px;color:#5A6475">${esc(v.sub)}</span>` : ''}
+            </a>`).join('')}
+          </td></tr>` : ''}
           ${c.puntos.length ? `<tr><td style="padding:26px 34px 6px">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${puntosHtml}
             </table>
           </td></tr>` : ''}
           <tr><td style="padding:22px 34px 8px">
-            <a href="${APP}" style="display:inline-block;background:${AZUL};color:#FFFFFF;text-decoration:none;font-family:${FUENTE};font-weight:700;font-size:16px;line-height:20px;padding:15px 32px;border-radius:999px">${esc(c.cta)}</a>
+            <a href="${ctaUrl}" style="display:inline-block;background:${AZUL};color:#FFFFFF;text-decoration:none;font-family:${FUENTE};font-weight:700;font-size:16px;line-height:20px;padding:15px 32px;border-radius:999px">${esc(c.cta)}</a>
           </td></tr>
           ${c.posdata ? `<tr><td style="padding:18px 34px 0;font-family:${FUENTE};font-size:14px;line-height:21px;color:#5A6475">${esc(c.posdata)}</td></tr>` : ''}
           <tr><td style="padding:30px 34px 0"><div style="border-top:1px solid #E7ECF3;font-size:0;line-height:0">&nbsp;</div></td></tr>
@@ -262,7 +346,7 @@ export function armarMail(d: DatosMail): MailArmado {
         </table>
       </td></tr>
       <tr><td align="center" style="padding:24px 28px 0;font-family:${FUENTE};font-size:12px;line-height:18px;color:#8A93A3">
-        ${esc(pie)}<br/>Mploya · Asunción, Paraguay
+        ${esc(pie)}${bajaHtml}<br/>Mploya · Asunción, Paraguay
       </td></tr>
     </table>
   </td></tr>
@@ -274,13 +358,15 @@ export function armarMail(d: DatosMail): MailArmado {
     c.titulo,
     '',
     c.bajada,
+    ...(c.lista && c.lista.length ? ['', ...c.lista.map((v) => `• ${v.titulo}${v.sub ? ` (${v.sub})` : ''}: ${v.url}`)] : []),
     ...(c.puntos.length ? ['', ...c.puntos.map(([, t]) => `• ${t}`)] : []),
     '',
-    `${c.cta}: ${APP}`,
+    `${c.cta}: ${ctaUrl}`,
     ...(c.posdata ? ['', c.posdata] : []),
     '',
     '—',
     pie,
+    ...(d.bajaUrl ? [`${bajaTxt}: ${d.bajaUrl}`] : []),
     'Mploya · Asunción, Paraguay',
   ].join('\n');
 
@@ -305,6 +391,8 @@ export interface Pendiente {
   pais: string | null;
   tipo: string; // 'bienvenida' | 'recordatorio' | 'premio_<id>'
   premio?: string | null;
+  datos?: Record<string, unknown> | null;
+  baja_url?: string | null;
 }
 
 /** Acceso a la base con la llave que mandó quien llama. */
@@ -332,8 +420,10 @@ const json = (status: number, body: unknown) =>
   });
 
 function tipoBase(t: string): Tipo | null {
-  if (t === 'bienvenida' || t === 'recordatorio') return t;
+  if (t === 'bienvenida' || t === 'recordatorio' || t === 'recordatorio2') return t;
   if (t.startsWith('premio_')) return 'premio';
+  if (t.startsWith('semanal_')) return 'semanal';
+  if (t.startsWith('alertas_')) return 'alertas';
   return null;
 }
 
@@ -376,6 +466,8 @@ export async function handleEnviarMails(req: Request, deps: Deps): Promise<Respo
       nombre: p.nombre ?? '',
       pais: p.pais,
       premio: p.premio ?? null,
+      datos: p.datos ?? null,
+      bajaUrl: p.baja_url ?? null,
     });
     try {
       await deps.enviar({ para: p.email, ...mail });

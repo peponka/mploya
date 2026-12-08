@@ -16,6 +16,8 @@ export interface Pendiente {
   pais: string | null;
   tipo: string; // 'bienvenida' | 'recordatorio' | 'premio_<id>'
   premio?: string | null;
+  datos?: Record<string, unknown> | null;
+  baja_url?: string | null;
 }
 
 /** Acceso a la base con la llave que mandó quien llama. */
@@ -43,8 +45,10 @@ const json = (status: number, body: unknown) =>
   });
 
 function tipoBase(t: string): Tipo | null {
-  if (t === 'bienvenida' || t === 'recordatorio') return t;
+  if (t === 'bienvenida' || t === 'recordatorio' || t === 'recordatorio2') return t;
   if (t.startsWith('premio_')) return 'premio';
+  if (t.startsWith('semanal_')) return 'semanal';
+  if (t.startsWith('alertas_')) return 'alertas';
   return null;
 }
 
@@ -87,6 +91,8 @@ export async function handleEnviarMails(req: Request, deps: Deps): Promise<Respo
       nombre: p.nombre ?? '',
       pais: p.pais,
       premio: p.premio ?? null,
+      datos: p.datos ?? null,
+      bajaUrl: p.baja_url ?? null,
     });
     try {
       await deps.enviar({ para: p.email, ...mail });

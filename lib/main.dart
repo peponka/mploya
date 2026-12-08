@@ -22,6 +22,7 @@ import 'screens/empresa/empresa_sala_preview_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
 import 'navigation/main_navigation.dart' show feedRouteObserver;
+import 'services/event_analytics_service.dart';
 import 'services/push_notification_service.dart';
 import 'firebase_options.dart';
 import 'services/deep_link_service.dart';
@@ -179,6 +180,11 @@ Future<void> _initCore() async {
 Future<void> _initDeferredServices() async {
   // Connectivity monitoring (no-blocking)
   ConnectivityService.instance.initialize();
+
+  // Uso de la app (pantallas y aperturas) para el panel de analytics. Las
+  // acciones de negocio las registra la base con triggers (081).
+  EventAnalyticsService.instance.init();
+  _registrarAperturas();
 
   // Código de referido del link de invitación (/app/?ref=CODE): se guarda ahora
   // y se canjea cuando haya sesión (ver _redeemPendingReferral).
@@ -513,4 +519,21 @@ class _RenderMedidorDeAncho extends RenderProxyBox {
     super.performLayout();
     if (constraints.hasBoundedWidth) onAncho(constraints.maxWidth);
   }
+}
+
+
+/// Anota una apertura al entrar con sesión y cada vez que la app vuelve al
+/// frente; al irse a segundo plano manda lo que haya en cola.
+void _registrarAperturas() {
+  Supabase.instance.client.auth.onAuthStateChange.listen((e) {
+    if (e.session != null &&
+        (e.event == AuthChangeEvent.initialSession || e.event == AuthChangeEvent.signedIn)) {
+      EventAnalyticsService.instance.appAbierta();
+    }
+  });
+  AppLifecycleListener(
+    onResume: () => EventAnalyticsService.instance.appAbierta(),
+    onPause: () => EventAnalyticsService.instance.flush(),
+    onHide: () => EventAnalyticsService.instance.flush(),
+  );
 }

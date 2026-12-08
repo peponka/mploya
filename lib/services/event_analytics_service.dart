@@ -74,6 +74,31 @@ class EventAnalyticsService {
     debugPrint('📊 EventAnalyticsService initialized (flush every ${_flushIntervalSeconds}s)');
   }
 
+  /// Plataforma desde la que se usa la app (la lee el admin para separar
+  /// app Android, iOS y web).
+  static String get plataforma {
+    if (kIsWeb) return 'web';
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return 'android';
+      case TargetPlatform.iOS:
+        return 'ios';
+      default:
+        return 'otra';
+    }
+  }
+
+  DateTime? _ultimaApertura;
+
+  /// Apertura de la app (al iniciar y al volver de segundo plano). Como
+  /// mucho una cada 10 minutos, para no inflar los números.
+  void appAbierta() {
+    final ahora = DateTime.now();
+    if (_ultimaApertura != null && ahora.difference(_ultimaApertura!).inMinutes < 10) return;
+    _ultimaApertura = ahora;
+    track('session', 'app_abierta');
+  }
+
   /// Registra un evento.
   void track(String eventType, String eventName, [Map<String, dynamic>? metadata]) {
     final uid = _db.auth.currentUser?.id;
@@ -83,7 +108,7 @@ class EventAnalyticsService {
       userId: uid,
       eventType: eventType,
       eventName: eventName,
-      metadata: metadata ?? {},
+      metadata: {'platform': plataforma, ...?metadata},
       createdAt: DateTime.now(),
     ));
 
