@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Darme de baja — Mploya</title>
+<meta name="description" content="Dejar de recibir mails de Mploya.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1F5ED9">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<script>
+// Evita el parpadeo en español cuando el idioma es otro.
+(function(){try{var q=new URLSearchParams(location.search).get('lang'),s=localStorage.getItem('mploya_lang'),n=(navigator.language||'en').slice(0,2).toLowerCase(),l=q||s||n;if(l!=='es'){var h=document.documentElement;h.classList.add('i18n-wait');setTimeout(function(){h.classList.remove('i18n-wait')},1500)}}catch(e){}})();
+</script>
+<style>
+:root{--blue:#1F5ED9;--sky:#65CDF3;--ink:#0D1A32;--text:#122032;--soft:#5C6B7A;--line:#D9E3EA;--wash:#EFF9FD;--paper:#FCFEFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:"DM Sans",system-ui,sans-serif;color:var(--text);background:var(--paper);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);font-weight:600}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:6px}
+.top{border-bottom:1px solid var(--line);background:#fff}
+.top .in{max-width:760px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.25rem;letter-spacing:-.03em}
+.brand span{color:var(--blue)}
+.top nav{display:flex;align-items:center;gap:18px;font-size:.95rem}
+.top nav a{text-decoration:none;color:var(--soft)}
+.top nav a[aria-current]{color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:56px 24px 88px}
+h1{margin:0;color:var(--ink);font-size:clamp(2rem,4.4vw,2.8rem);line-height:1.1;letter-spacing:-.02em}
+.meta{margin:12px 0 0;color:var(--soft)}
+.sum{margin:32px 0 8px;background:var(--wash);border-radius:18px;padding:20px 22px}
+.sum p{margin:0}
+h2{margin:44px 0 10px;color:var(--ink);font-size:1.3rem;letter-spacing:-.01em;line-height:1.25}
+h3{margin:28px 0 8px;color:var(--ink);font-size:1.08rem;line-height:1.3}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:1.2em}
+li{margin:0 0 6px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:.92rem}
+footer .in{max-width:760px;margin:0 auto;padding:26px 24px 40px;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between}
+footer nav{display:flex;gap:18px}
+footer a{text-decoration:none}
+
+/* Selector de idioma */
+html.i18n-wait body{visibility:hidden}
+[hidden]{display:none!important}
+.lang{display:inline-flex;padding:3px;border-radius:12px;background:var(--wash);gap:2px}
+.lang button{appearance:none;border:0;background:transparent;font:700 .8rem/1 "DM Sans",sans-serif;color:var(--soft);padding:8px 9px;border-radius:9px;cursor:pointer;letter-spacing:.02em}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,26,50,.12)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="/" aria-label="Mploya, inicio">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1F5ED9"/><stop offset="1" stop-color="#65CDF3"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#lg)"/><path fill="#fff" d="M20.68,7.2c-1.82,0-3.48,0.74-4.68,1.95c-1.2-1.2-2.86-1.95-4.68-1.95c-3.65,0-6.62,2.97-6.62,6.62v10.56c0,0.24,0.19,0.43,0.43,0.43h3c0.24,0,0.43-0.19,0.43-0.43V13.81c0-1.63,1.44-2.94,3.11-2.72c1.38,0.18,2.38,1.42,2.38,2.82v6.33c0,0.24,0.19,0.43,0.43,0.43h3c0.24,0,0.43-0.19,0.43-0.43v-6.42c0-1.63,1.43-2.94,3.11-2.72c1.39,0.18,2.39,1.42,2.39,2.82v2.55c0,0.16,0.08,0.3,0.22,0.38l3,1.74c0.29,0.17,0.65-0.04,0.65-0.38v-4.38C27.3,10.16,24.34,7.2,20.68,7.2z"/><path fill="#fff" d="M27.07,21.04l-4.6-2.65c-0.32-0.18-0.71,0.05-0.71,0.41v5.31c0,0.37,0.4,0.59,0.71,0.41l4.6-2.65C27.38,21.68,27.38,21.22,27.07,21.04z"/></svg>
+      <b>mploya<span>.ai</span></b>
+    </a>
+    <nav aria-label="Legales">
+      <a href="/terms" data-i18n>Términos</a>
+      <a href="/privacy" data-i18n>Privacidad</a>
+      <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" value="es" lang="es" aria-label="Español">ES</button><button type="button" value="pt" lang="pt" aria-label="Português">PT</button><button type="button" value="en" lang="en" aria-label="English">EN</button></div>
+    </nav>
+  </div>
+</header>
+<main>
+<div id="caja" class="sum" style="margin-top:0">
+  <h1 id="t" data-i18n>Procesando…</h1>
+  <p id="m" class="meta" data-i18n>Un segundo, estamos actualizando tus preferencias.</p>
+</div>
+<p class="meta" id="extra" hidden><span data-i18n>Los avisos importantes de tu cuenta (como seguridad o pagos) te van a seguir llegando. Si cambiás de idea, podés volver a activar los mails en la app, en Ajustes.</span></p>
+</main>
+<script>
+(function(){
+  var T={ok:['Listo, te diste de baja','No te vamos a mandar más mails de novedades ni recordatorios.'],
+         mal:['Este link no es válido','Puede que esté incompleto. Probá abriéndolo de nuevo desde el mail, o escribinos desde el formulario de contacto.'],
+         err:['No pudimos completar la baja','Probá de nuevo en un minuto.']};
+  function show(k){var t=T[k];var I=(window.MPLOYA_T||function(x){return x});document.getElementById('t').textContent=I(t[0]);document.getElementById('m').textContent=I(t[1]);if(k==='ok')document.getElementById('extra').hidden=false;}
+  var q=new URLSearchParams(location.search),u=q.get('u'),t=q.get('t');
+  if(!u||!t||!/^[0-9a-f-]{36}$/i.test(u)){show('mal');return;}
+  fetch('https://qclipzefqndcefwwixdy.supabase.co/rest/v1/rpc/mail_baja',{method:'POST',headers:{'apikey':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjbGlwemVmcW5kY2Vmd3dpeGR5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2MzQ1MjYsImV4cCI6MjA5MDIxMDUyNn0.Pl6xdBAHP0yuSq91Dpv1SamSFkn4lTVsLOcu2EKdwkM','Authorization':'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFjbGlwemVmcW5kY2Vmd3dpeGR5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2MzQ1MjYsImV4cCI6MjA5MDIxMDUyNn0.Pl6xdBAHP0yuSq91Dpv1SamSFkn4lTVsLOcu2EKdwkM','Content-Type':'application/json'},body:JSON.stringify({p_user:u,p_token:t})})
+   .then(function(r){return r.ok?r.json():Promise.reject(r.status)}).then(function(ok){show(ok===true?'ok':'mal')}).catch(function(){show('err')});
+})();
+</script>
+<footer>
+  <div class="in">
+    <span data-i18n>© 2026 Mploya. Asunción, Paraguay.</span>
+    <nav aria-label="Pie"><a href="/" data-i18n>Inicio</a><a href="/#contacto" data-i18n>Contacto</a><a href="https://app.mploya.ai/" data-i18n>Entrar</a></nav>
+  </div>
+</footer>
+<script>window.MPLOYA_I18N = {"en": {"Procesando…":"Processing…","Un segundo, estamos actualizando tus preferencias.":"One second, we're updating your preferences.","Listo, te diste de baja":"Done, you're unsubscribed","No te vamos a mandar más mails de novedades ni recordatorios.":"We won't send you any more news or reminder emails.","Este link no es válido":"This link isn't valid","Puede que esté incompleto. Probá abriéndolo de nuevo desde el mail, o escribinos desde el formulario de contacto.":"It may be incomplete. Try opening it again from the email, or write to us through the contact form.","No pudimos completar la baja":"We couldn't unsubscribe you","Probá de nuevo en un minuto.":"Try again in a minute.","Los avisos importantes de tu cuenta (como seguridad o pagos) te van a seguir llegando. Si cambiás de idea, podés volver a activar los mails en la app, en Ajustes.":"Important account notices (like security or payments) will still reach you. If you change your mind, turn emails back on in the app under Settings.","Términos":"Terms","Privacidad":"Privacy","Inicio":"Home","Contacto":"Contact","Entrar":"Sign in"}, "pt": {"Procesando…":"Processando…","Un segundo, estamos actualizando tus preferencias.":"Um segundo, estamos atualizando suas preferências.","Listo, te diste de baja":"Pronto, você cancelou a inscrição","No te vamos a mandar más mails de novedades ni recordatorios.":"Não vamos mais enviar e-mails de novidades nem lembretes.","Este link no es válido":"Este link não é válido","Puede que esté incompleto. Probá abriéndolo de nuevo desde el mail, o escribinos desde el formulario de contacto.":"Pode estar incompleto. Tente abrir de novo pelo e-mail ou escreva pelo formulário de contato.","No pudimos completar la baja":"Não conseguimos cancelar a inscrição","Probá de nuevo en un minuto.":"Tente de novo em um minuto.","Los avisos importantes de tu cuenta (como seguridad o pagos) te van a seguir llegando. Si cambiás de idea, podés volver a activar los mails en la app, en Ajustes.":"Os avisos importantes da sua conta (como segurança ou pagamentos) vão continuar chegando. Se mudar de ideia, reative os e-mails no app, em Ajustes.","Términos":"Termos","Privacidad":"Privacidade","Inicio":"Início","Contacto":"Contato","Entrar":"Entrar"}};
+window.MPLOYA_T=function(s){try{var l=localStorage.getItem('mploya_lang')||(navigator.language||'es').slice(0,2);var d=(window.MPLOYA_I18N||{})[l];return (d&&d[s])||s}catch(e){return s}};</script>
+<script src="/i18n.js"></script>
+</body>
+</html>
