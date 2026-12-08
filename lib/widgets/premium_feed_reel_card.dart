@@ -212,6 +212,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     _isMatched = widget.post.isLiked;
     _matchCount = widget.post.likes;
     currentMainTabNotifier.addListener(_onTabChanged);
+    appEnPrimerPlano.addListener(_onAppPlano);
     // En render aislado no hay plugin de video ni sesión: se dibuja la portada
     // del reel sin abrir nada.
     if (widget.esPreview) return;
@@ -282,6 +283,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
         !widget.esPreview &&
         _isInitialized &&
         c != null &&
+        appEnPrimerPlano.value &&
         widget.isActive &&
         _routeVisible &&
         currentMainTabNotifier.value == 0 &&
@@ -325,6 +327,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     _chromeTimer?.cancel();
     _muteFeedbackTimer?.cancel();
     currentMainTabNotifier.removeListener(_onTabChanged);
+    appEnPrimerPlano.removeListener(_onAppPlano);
     feedRouteObserver.unsubscribe(this);
     VideoPreloadManager.instance.pauseForCard(this);
     super.dispose();
@@ -391,10 +394,14 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     });
   }
 
+  /// La app volvió o se fue a segundo plano (8/12/2026).
+  void _onAppPlano() => _syncPlayback();
+
   void _syncPlayback() {
     final controller = _controller;
     if (!mounted || !_isInitialized || controller == null) return;
-    final shouldPlay = widget.isActive &&
+    final shouldPlay = appEnPrimerPlano.value &&
+        widget.isActive &&
         _routeVisible &&
         currentMainTabNotifier.value == 0;
     if (shouldPlay) {
@@ -406,7 +413,12 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
 
   void _handleVisibility(VisibilityInfo info) {
     if (!_isInitialized || _controller == null) return;
-    if (!widget.isActive || !_routeVisible || currentMainTabNotifier.value != 0) return;
+    if (!appEnPrimerPlano.value ||
+        !widget.isActive ||
+        !_routeVisible ||
+        currentMainTabNotifier.value != 0) {
+      return;
+    }
     if (info.visibleFraction > 0.6) {
       if (!_controller!.value.isPlaying) {
         _syncPlayback();

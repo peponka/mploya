@@ -22,6 +22,7 @@ import 'screens/empresa/empresa_sala_preview_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
 import 'navigation/main_navigation.dart' show feedRouteObserver;
+import 'services/video_preload_manager.dart';
 import 'services/event_analytics_service.dart';
 import 'services/push_notification_service.dart';
 import 'firebase_options.dart';
@@ -532,8 +533,24 @@ void _registrarAperturas() {
     }
   });
   AppLifecycleListener(
-    onResume: () => EventAnalyticsService.instance.appAbierta(),
-    onPause: () => EventAnalyticsService.instance.flush(),
-    onHide: () => EventAnalyticsService.instance.flush(),
+    onResume: () {
+      appEnPrimerPlano.value = true;
+      EventAnalyticsService.instance.appAbierta();
+    },
+    onShow: () => appEnPrimerPlano.value = true,
+    onPause: () {
+      _aSegundoPlano();
+      EventAnalyticsService.instance.flush();
+    },
+    onHide: () {
+      _aSegundoPlano();
+      EventAnalyticsService.instance.flush();
+    },
   );
+}
+
+/// Minimizó la app o apagó la pantalla: ningún video sigue sonando.
+void _aSegundoPlano() {
+  appEnPrimerPlano.value = false;
+  VideoPreloadManager.instance.pausarTodo();
 }

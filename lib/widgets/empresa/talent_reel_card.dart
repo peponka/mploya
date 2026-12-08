@@ -158,6 +158,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
   @override
   void initState() {
     super.initState();
+    appEnPrimerPlano.addListener(_syncPlayback);
     _initVideo();
     _loadSavedState();
     _scheduleChromeHide();
@@ -243,6 +244,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
   @override
   void dispose() {
     _chromeTimer?.cancel();
+    appEnPrimerPlano.removeListener(_syncPlayback);
     feedRouteObserver.unsubscribe(this);
     if (_controller != null && !_usesPreloaded) {
       _controller!.dispose();
@@ -326,7 +328,12 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
   /// Todo lo demás se pausa y se silencia.
   void _syncPlayback() {
     if (!mounted || _controller == null || !_isInitialized) return;
-    if (widget.isActive && widget.screenVisible && !_userPaused && !_tapada) {
+    // Con la app minimizada no suena nada (8/12/2026).
+    if (appEnPrimerPlano.value &&
+        widget.isActive &&
+        widget.screenVisible &&
+        !_userPaused &&
+        !_tapada) {
       _controller!.setVolume(widget.muted ? 0 : 1);
       _controller!.play();
     } else {

@@ -64,15 +64,14 @@ class MpBottomNav extends StatelessWidget {
     this.centerButtonKey,
   }) : assert(items.length == 4, 'La barra lleva 4 pestañas + acción central');
 
-  /// Alto de la barra flotante (boceto mploya.ai, nov 2026).
-  static const double _barHeight = 72;
-
-  /// Margen alrededor de la barra: flota sobre el fondo, no toca los bordes.
-  static const double _margin = 12;
+  /// Alto de la barra (sin la zona de gestos del sistema).
+  static const double _barHeight = 66;
 
   /// Alto total que ocupa la barra (para dejar espacio al contenido).
+  /// 8/12/2026 (Pedro): la barra va de borde a borde, pegada abajo, como
+  /// Instagram o TikTok; antes flotaba con margen y esquinas redondeadas.
   static double totalHeight(BuildContext context) =>
-      _barHeight + _margin + MediaQuery.paddingOf(context).bottom;
+      _barHeight + MediaQuery.paddingOf(context).bottom;
 
   static const Color _ink = Color(0xFF0B1220);
   static const Color _muted = Color(0xFF6B7585);
@@ -82,32 +81,21 @@ class MpBottomNav extends StatelessWidget {
     final s = context.mp;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        _margin,
-        0,
-        _margin,
-        bottomInset > 0 ? bottomInset : _margin,
+    return Container(
+      width: double.infinity,
+      // El fondo llega hasta abajo de todo (detrás de la zona de gestos).
+      padding: EdgeInsets.only(bottom: bottomInset),
+      decoration: BoxDecoration(
+        color: s.isDark ? s.card : const Color(0xFFFFFFFF),
+        border: Border(
+          top: BorderSide(
+            color: s.isDark ? s.border : const Color(0xFFE2E5EA),
+          ),
+        ),
       ),
       child: Container(
         height: _barHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        decoration: BoxDecoration(
-          color: s.isDark
-              ? s.card
-              : const Color(0xFFFFFFFF).withValues(alpha: 0.97),
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(
-            color: s.isDark ? s.border : const Color(0xFFE2E5EA),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: _ink.withValues(alpha: 0.12),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Row(
           children: [
             Expanded(child: _tab(context, 0)),

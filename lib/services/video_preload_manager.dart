@@ -9,6 +9,11 @@ import 'video_cache.dart';
 /// Estrategia: mantiene hasta [_maxCache] controllers inicializados.
 /// Cuando el usuario está en el card N, pre-carga N+1 y N+2.
 /// Los controllers más de [_maxCache] posiciones atrás se disponen.
+/// La app está a la vista (8/12/2026). Al minimizarla o apagar la pantalla
+/// pasa a `false` y todo video se pausa: antes se seguía oyendo la voz con la
+/// app en segundo plano. Lo actualiza main.dart.
+final ValueNotifier<bool> appEnPrimerPlano = ValueNotifier<bool>(true);
+
 class VideoPreloadManager {
   VideoPreloadManager._();
   static final instance = VideoPreloadManager._();
@@ -129,6 +134,16 @@ class VideoPreloadManager {
     _playingController = controller;
     controller.setVolume(volume);
     if (!controller.value.isPlaying) controller.play();
+  }
+
+  /// La app se fue a segundo plano: se calla todo lo que esté sonando.
+  void pausarTodo() {
+    _playingController?.setVolume(0);
+    _playingController?.pause();
+    for (final c in _cache.values) {
+      final ctrl = c.controller;
+      if (c.isReady && ctrl != null && ctrl.value.isPlaying) ctrl.pause();
+    }
   }
 
   void pauseForCard(Object card) {
