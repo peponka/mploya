@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 
 import '../../widgets/ds/mploya_ds.dart';
 import 'empresa_candidato_perfil_screen.dart';
+import '../freelancer/freelancer_perfil_screen.dart';
+import '../../widgets/freelancer/freelancer_ui.dart' show FreelancerTag;
 import 'empresa_filtros_data.dart';
 import '../../l10n/tr.dart';
 
@@ -61,6 +63,9 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
       TextEditingController(text: _f.ciudad);
 
   ResultadoBusqueda _res = ResultadoBusqueda.vacio;
+
+  /// 0 todos, 1 candidatos, 2 freelancers. Se aplica sobre los resultados.
+  int _tipoVer = 0;
   List<String> _sugerencias = const [];
   bool _loading = true;
   bool _panelAbierto = true;
@@ -451,17 +456,41 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
       return bloques;
     }
 
+    final nFreelancers = _res.talentos.where((t) => t.freelancer).length;
+    final tipoVer = nFreelancers == 0 ? 0 : _tipoVer;
+    final lista = switch (tipoVer) {
+      1 => _res.talentos.where((t) => !t.freelancer).toList(),
+      2 => _res.talentos.where((t) => t.freelancer).toList(),
+      _ => _res.talentos,
+    };
+    if (nFreelancers > 0) {
+      bloques
+        ..add(
+          MpSegmentedFilter(
+            options: [
+              MpFilterOption(tr('Todos'), count: _res.talentos.length),
+              MpFilterOption(tr('Candidatos'),
+                  count: _res.talentos.length - nFreelancers),
+              MpFilterOption(tr('Freelancers'), count: nFreelancers),
+            ],
+            selectedIndex: tipoVer,
+            onChanged: (i) => setState(() => _tipoVer = i),
+          ),
+        )
+        ..add(const SizedBox(height: MpTokens.space12));
+    }
+
     bloques
       ..add(
         Text(
-          '${_res.talentos.length} '
-          '${tr(_res.talentos.length == 1 ? 'candidato' : 'candidatos')}',
+          '${lista.length} '
+          '${tipoVer == 2 ? tr(lista.length == 1 ? 'freelancer' : 'freelancers') : tr(lista.length == 1 ? 'candidato' : 'candidatos')}',
           style: MpTokens.h2.copyWith(color: s.text, fontSize: 17),
         ),
       )
       ..add(const SizedBox(height: MpTokens.space12));
 
-    for (final t in _res.talentos) {
+    for (final t in lista) {
       bloques
         ..add(_ficha(t))
         ..add(const SizedBox(height: MpTokens.space8));
@@ -486,7 +515,9 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
       padding: const EdgeInsets.all(MpTokens.space12),
       onTap: () => Navigator.of(context).push(
         CupertinoPageRoute(
-          builder: (_) => EmpresaCandidatoPerfilScreen(candidatoId: t.id),
+          builder: (_) => t.freelancer
+              ? FreelancerPerfilScreen(freelancerId: t.id)
+              : EmpresaCandidatoPerfilScreen(candidatoId: t.id),
         ),
       ),
       child: Row(
@@ -517,6 +548,10 @@ class _EmpresaFiltrosScreenState extends State<EmpresaFiltrosScreen> {
                     if (t.verificado) ...[
                       const SizedBox(width: 4),
                       const MpVerifiedBadge(size: 14),
+                    ],
+                    if (t.freelancer) ...[
+                      const SizedBox(width: 6),
+                      const FreelancerTag(chica: true),
                     ],
                   ],
                 ),

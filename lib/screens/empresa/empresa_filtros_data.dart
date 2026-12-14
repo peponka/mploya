@@ -145,6 +145,9 @@ class TalentoEncontrado {
   /// Distancia a la empresa. Null si falta alguna coordenada.
   final double? distanciaKm;
 
+  /// Freelancer (14/12/2026): se abre su perfil con servicios.
+  final bool freelancer;
+
   const TalentoEncontrado({
     required this.id,
     required this.nombre,
@@ -156,6 +159,7 @@ class TalentoEncontrado {
     this.disponible = false,
     this.expectativa,
     this.distanciaKm,
+    this.freelancer = false,
   });
 }
 
@@ -203,6 +207,25 @@ Future<ResultadoBusqueda> buscarTalento(
       'p_limit': limite,
     }) as List<dynamic>;
 
+    // Quiénes son freelancers (14/12/2026). La búsqueda no devuelve el tipo
+    // de cuenta; se pide aparte, en una sola consulta.
+    final freelancers = <String>{};
+    final ids = [for (final raw in filas) (raw as Map)['id'].toString()];
+    if (ids.isNotEmpty) {
+      try {
+        final r = await client
+            .from('accessible_user_profiles')
+            .select('id')
+            .inFilter('id', ids)
+            .eq('account_type', 'freelancer');
+        for (final f in r as List) {
+          freelancers.add((f as Map)['id'].toString());
+        }
+      } catch (e) {
+        debugPrint('buscar talento · freelancers: $e');
+      }
+    }
+
     final talentos = <TalentoEncontrado>[];
     for (final raw in filas) {
       final m = raw as Map<String, dynamic>;
@@ -226,6 +249,7 @@ Future<ResultadoBusqueda> buscarTalento(
           disponible: m['open_to_work'] == true,
           expectativa: _texto(m['salary_expectation']),
           distanciaKm: km,
+          freelancer: freelancers.contains(m['id'].toString()),
         ),
       );
     }
