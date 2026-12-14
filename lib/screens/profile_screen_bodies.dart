@@ -36,6 +36,9 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
     return t == 'confidencial' || t == 'stealth';
   }
 
+  /// Freelancer (dic 2026): el perfil de candidato más sus servicios.
+  bool get _esFreelancer => esFreelancer(profile.accountType);
+
   /// Sólo números que existen de verdad: vistas medidas, conexiones guardadas y
   /// el puntaje de completitud, que se calcula sobre el propio perfil.
   List<CandMetrica> get _metricas => [
@@ -415,7 +418,13 @@ class _PerfilDeskCandidato extends StatelessWidget {
                                   : const Color(0xFFB9A7FF)),
                           const SizedBox(height: 14),
                           _sobreMi(),
-
+                          if (b._esFreelancer) ...[
+                            const SizedBox(height: 14),
+                            FlPerfilPropioFreelancer(
+                              piezasPortfolio: f.portfolio.length,
+                              onAbrirPortfolio: b.onOpenPortfolio,
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -577,6 +586,13 @@ class _PerfilDeskCandidato extends StatelessWidget {
               _boost(context),
               const SizedBox(height: 14),
               _sobreMi(),
+              if (b._esFreelancer) ...[
+                const SizedBox(height: 14),
+                FlPerfilPropioFreelancer(
+                  piezasPortfolio: f.portfolio.length,
+                  onAbrirPortfolio: b.onOpenPortfolio,
+                ),
+              ],
               const SizedBox(height: 22),
               Text(
                 tr('Todo tu perfil'),
@@ -765,6 +781,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                 spacing: 6,
                 runSpacing: 6,
                 children: [
+                  if (b._esFreelancer) const FreelancerTag(),
                   b._esConfidencial
                       ? chip('🔒 ${tr('Modo confidencial')}',
                           const Color(0xFFEDE7FF), const Color(0xFF4C1D95))
@@ -1131,6 +1148,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                             spacing: 8,
                             runSpacing: 6,
                             children: [
+                              if (b._esFreelancer) const FreelancerTag(),
                               b._esConfidencial
                                   ? chip('🔒 ${tr('Modo confidencial')}',
                                       const Color(0xFFEDE7FF),

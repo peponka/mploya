@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/auth_service.dart';
@@ -16,6 +17,7 @@ import 'micro_pitch_web_stub.dart'
     if (dart.library.html) 'micro_pitch_web_recorder.dart';
 import '../navigation/main_navigation.dart';
 import 'talent_onboarding_complete_screen.dart';
+import 'freelancer/freelancer_servicio_screen.dart';
 import '../l10n/tr.dart';
 import '../theme/mploya_tokens.dart';
 import '../widgets/candidato/cand_pagina.dart';
@@ -40,6 +42,9 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
   /// no se le dice "es lo primero que ven las empresas".
   bool _esConfidencial = false;
 
+  /// Freelancer (dic 2026): después del video carga su primer servicio.
+  bool _esFreelancer = false;
+
   @override
   void initState() {
     super.initState();
@@ -49,6 +54,8 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
         if (!mounted) return;
         if (t == 'confidencial' || t == 'stealth') {
           setState(() => _esConfidencial = true);
+        } else if (t == 'freelancer') {
+          setState(() => _esFreelancer = true);
         }
       }).catchError((_) {});
     }
@@ -131,6 +138,32 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
     }
 
     if (!mounted) return;
+
+    var esFreelancer = _esFreelancer;
+    if (!esFreelancer) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        esFreelancer = prefs.getString('mploya_account_type') == 'freelancer';
+      } catch (_) {}
+      if (!mounted) return;
+    }
+    if (esFreelancer) {
+      // Paso 3 de 3 del alta freelancer: su primer servicio con precio.
+      Navigator.of(context, rootNavigator: true).pushReplacement(
+        CupertinoPageRoute(
+          builder: (ctx) => FreelancerServicioScreen(
+            registro: true,
+            alTerminar: () => Navigator.of(ctx, rootNavigator: true)
+                .pushReplacement(
+              CupertinoPageRoute(
+                builder: (_) => const TalentOnboardingCompleteScreen(),
+              ),
+            ),
+          ),
+        ),
+      );
+      return;
+    }
 
     Navigator.of(context, rootNavigator: true).pushReplacement(
       PageRouteBuilder(
@@ -364,7 +397,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
     final pasos = [
       ('1', cpAmarillo, tr('Quién sos'), tr('Tu nombre y a qué te dedicás.'), '0 – 15 s'),
       ('2', cpVerde, tr('Qué sabés hacer'), tr('Dónde generás más valor, con un ejemplo.'), '15 – 40 s'),
-      ('3', cpVioleta, tr('Qué buscás'), tr('Puesto, industria o modalidad que te interesa.'), '40 – 60 s'),
+      ('3', cpVioleta, _esFreelancer ? tr('Qué ofrecés') : tr('Qué buscás'), _esFreelancer ? tr('Tus servicios y para qué clientes trabajás.') : tr('Puesto, industria o modalidad que te interesa.'), '40 – 60 s'),
     ];
     final consejos = [
       ('💡', tr('Buena luz de frente'), const Color(0xFFFFF4D6)),
@@ -665,7 +698,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
         : [
             ('1', cpAmarillo, tr('Quién sos'), tr('Tu nombre y a qué te dedicás.')),
             ('2', cpVerde, tr('Qué sabés hacer'), tr('Dónde generás más valor, con un ejemplo.')),
-            ('3', cpVioleta, tr('Qué buscás'), tr('Puesto, industria o modalidad que te interesa.')),
+            ('3', cpVioleta, _esFreelancer ? tr('Qué ofrecés') : tr('Qué buscás'), _esFreelancer ? tr('Tus servicios y para qué clientes trabajás.') : tr('Puesto, industria o modalidad que te interesa.')),
           ];
     final consejos = [
       ('💡', tr('Buena luz de frente'), const Color(0xFFFFF4D6)),

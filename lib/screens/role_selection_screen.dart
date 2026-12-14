@@ -69,7 +69,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
               builder: (_) => const StealthProfileFormScreen(),
             ),
           );
-        } else if (role == 'candidato') {
+        } else if (role == 'candidato' || role == 'freelancer') {
           Navigator.of(context).pushReplacement(
             CupertinoPageRoute(
               builder: (_) => const CandidateProfileFormScreen(),
@@ -126,6 +126,14 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
         icon: CupertinoIcons.person_crop_circle_fill,
         tint: Color(0xFF1F5ED9),
         background: Color(0xFFE5F5FD),
+      ),
+      _RoleCardData(
+        title: tr('Freelancer'),
+        subtitle: tr('Mostrá tus servicios con precio y conseguí proyectos.'),
+        role: 'freelancer',
+        icon: CupertinoIcons.briefcase_fill,
+        tint: Color(0xFF6D4FE0),
+        background: Color(0xFFEEE8FF),
       ),
       _RoleCardData(
         title: tr('Confidencial'),

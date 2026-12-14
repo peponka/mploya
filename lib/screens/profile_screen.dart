@@ -66,6 +66,8 @@ import '../utils/headhunter_candidate_privacy.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
 import '../widgets/invita/invita.dart' show FundadorPill;
+import '../widgets/freelancer/freelancer_ui.dart' show FreelancerTag, esFreelancer;
+import '../widgets/freelancer/mis_servicios.dart';
 part 'profile_screen_bodies.dart';
 part 'profile_screen_hero.dart';
 part 'profile_screen_sections.dart';
@@ -966,7 +968,12 @@ class _ProfileShell extends StatelessWidget {
 
   /// Candidato (incluida su variante confidencial). Empresa y Headhunter
   /// conservan intacto el cuerpo anterior: esta tanda es sólo de Candidato.
-  static const _tiposCandidato = {'candidato', 'confidencial', 'stealth'};
+  static const _tiposCandidato = {
+    'candidato',
+    'confidencial',
+    'stealth',
+    'freelancer',
+  };
 
   @override
   Widget build(BuildContext context) {
