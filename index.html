@@ -507,7 +507,7 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 // "Continuar" abre la app con el perfil elegido (?rol=), como hacía la portada anterior.
 // La app todavía no tiene perfil de freelancer: por ahora entra como candidato.
 (function () {
-  var ROL_APP = { candidato: 'candidato', confidencial: 'confidencial', empresa: 'empresa', headhunter: 'headhunter', freelancer: 'candidato' };
+  var ROL_APP = { candidato: 'candidato', confidencial: 'confidencial', empresa: 'empresa', headhunter: 'headhunter', freelancer: 'freelancer' };
   var go = document.getElementById('go');
   function sync() {
     var r = document.querySelector('input[name="rol"]:checked');
