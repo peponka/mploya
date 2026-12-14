@@ -190,8 +190,13 @@ class _SplashScreenState extends State<SplashScreen>
     if (kIsWeb && !_processingOAuth) {
       final rol = Uri.base.queryParameters['rol'];
       if (rol != null &&
-          const {'candidato', 'confidencial', 'empresa', 'headhunter'}
-              .contains(rol)) {
+          const {
+            'candidato',
+            'confidencial',
+            'empresa',
+            'headhunter',
+            'freelancer',
+          }.contains(rol)) {
         Future.delayed(const Duration(milliseconds: 1100), () {
           if (!mounted || _hasNavigated) return;
           if (AuthService.instance.currentSession != null) return;
@@ -343,6 +348,7 @@ class _SplashScreenState extends State<SplashScreen>
           'confidencial',
           'empresa',
           'headhunter',
+          'freelancer',
         }.contains(rolPaso0)) {
           Navigator.of(context).pushReplacement(
             CupertinoPageRoute(builder: (_) => formularioDeRol(rolPaso0)),
@@ -818,6 +824,8 @@ class _SplashScreenState extends State<SplashScreen>
         return tr('Continuar como empresa');
       case 'headhunter':
         return tr('Continuar como headhunter');
+      case 'freelancer':
+        return tr('Continuar como freelancer');
       default:
         return tr('Continuar como candidato');
     }
@@ -877,6 +885,22 @@ class _SplashScreenState extends State<SplashScreen>
                 onTap: () => setState(() => _selectedRole = r.value),
               ),
           ],
+        ),
+        // Freelancer (14/12/2026, pantalla aprobada): quinta opción, a lo
+        // ancho debajo de las cuatro de siempre.
+        SizedBox(height: compact ? 10 : 14),
+        _RoleTile(
+          option: _RoleOption(
+              'freelancer',
+              tr('Soy freelancer'),
+              tr('Mostrá tus servicios con precio y conseguí proyectos'),
+              CupertinoIcons.device_laptop,
+              const Color(0xFFEEE8FF),
+              const Color(0xFF5B3FD6)),
+          selected: _selectedRole == 'freelancer',
+          compact: compact,
+          ancho: true,
+          onTap: () => setState(() => _selectedRole = 'freelancer'),
         ),
         SizedBox(height: compact ? 18 : 22),
         _PillButton(
@@ -1009,11 +1033,15 @@ class _RoleTile extends StatelessWidget {
   final bool compact;
   final VoidCallback onTap;
 
+  /// A lo ancho: ícono a la izquierda y texto al lado (opción freelancer).
+  final bool ancho;
+
   const _RoleTile({
     required this.option,
     required this.selected,
     required this.compact,
     required this.onTap,
+    this.ancho = false,
   });
 
   @override
@@ -1043,6 +1071,56 @@ class _RoleTile extends StatelessWidget {
             ),
             child: Stack(
               children: [
+                if (ancho)
+                  Padding(
+                    padding: EdgeInsets.only(right: compact ? 28 : 34),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: compact ? 44 : 48,
+                          height: compact ? 44 : 48,
+                          decoration: BoxDecoration(
+                            color: option.soft,
+                            borderRadius:
+                                BorderRadius.circular(compact ? 12 : 14),
+                          ),
+                          child: Icon(option.icon,
+                              size: compact ? 22 : 23, color: option.color),
+                        ),
+                        SizedBox(width: compact ? 14 : 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                option.title,
+                                style: TextStyle(
+                                  fontSize: compact ? 15.5 : 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: ink,
+                                  decoration: TextDecoration.none,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                option.detail,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: compact ? 12.5 : 13.5,
+                                  height: 1.35,
+                                  color: const Color(0xFF3B4556),
+                                  decoration: TextDecoration.none,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
