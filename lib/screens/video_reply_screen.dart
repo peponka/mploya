@@ -11,6 +11,7 @@ import '../services/error_handler.dart';
 import '../services/video_shrink/video_shrink.dart';
 import '../services/social_service.dart';
 import 'package:video_player/video_player.dart';
+import '../widgets/freelancer/abrir_conversacion.dart' show puedeEscribirA;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Video Reply Screen
@@ -181,6 +182,17 @@ class _VideoReplyScreenState extends State<VideoReplyScreen>
 
   Future<void> _sendReply() async {
     if (_recordedFile == null || _isSending) return;
+    // Freelancer (14/12/2026): la primera vez que una empresa le escribe,
+    // pasa por el aviso de créditos antes de subir el video.
+    if (!await puedeEscribirA(
+      context,
+      otroId: widget.targetUser.id,
+      otroTipo: widget.targetUser.accountType,
+      otroNombre: widget.targetUser.name,
+    )) {
+      return;
+    }
+    if (!mounted) return;
     setState(() => _isSending = true);
 
     try {

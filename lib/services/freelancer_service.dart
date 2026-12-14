@@ -264,6 +264,36 @@ class FreelancerService {
     }
   }
 
+  /// El servicio del que hablan, si la conversación se abrió desde uno.
+  /// Sirve para los dos lados: la empresa que la abrió y el freelancer.
+  Future<ServicioFreelancer?> servicioDeConversacion(String otroId) async {
+    final uid = _uid;
+    if (uid == null) return null;
+    try {
+      final r = await _db
+          .from('freelancer_contact_ledger')
+          .select('service_id')
+          .or('and(actor_id.eq.$uid,freelancer_id.eq.$otroId),'
+              'and(actor_id.eq.$otroId,freelancer_id.eq.$uid)')
+          .not('service_id', 'is', null)
+          .limit(1)
+          .maybeSingle();
+      final id = r?['service_id']?.toString();
+      if (id == null || id.isEmpty) return null;
+      final fila = await _db
+          .from('freelancer_services')
+          .select()
+          .eq('id', id)
+          .maybeSingle();
+      return fila == null
+          ? null
+          : ServicioFreelancer.fromJson(Map<String, dynamic>.from(fila));
+    } catch (e) {
+      debugPrint('FreelancerService.servicioDeConversacion: $e');
+      return null;
+    }
+  }
+
   Future<AperturaConversacion> abrirConversacion(
     String freelancerId, {
     String? servicioId,

@@ -35,6 +35,8 @@ import '../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
 import 'boost_profile_screen.dart';
 import 'onboarding_pitch_screen.dart';
 import '../widgets/moderation_sheet.dart';
+import '../widgets/freelancer/abrir_conversacion.dart' show puedeEscribirA;
+import '../widgets/freelancer/freelancer_ui.dart' show esFreelancer;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MessagingScreen — inbox & matches reales (Premium "No-Line" Theme)
@@ -1855,7 +1857,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
     final text = _controller.text.trim();
     if (text.isEmpty || _isSending) return;
     if (_currentUserId == null) return;
-    if (!await puedeContactarComoHeadhunter(context)) return;
+    if (!await _puedeEscribir()) return;
 
     // ── Filtro de datos personales ──
     if (_containsContactInfo(text)) {
@@ -2012,7 +2014,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
 
   Future<void> _startJitsiCall() async {
     if (_currentUserId == null) return;
-    if (!await puedeContactarComoHeadhunter(context)) return;
+    if (!await _puedeEscribir()) return;
     HapticFeedback.mediumImpact();
 
     // ── 0. Pedir permisos de cámara y micrófono ──
@@ -2140,7 +2142,25 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
     );
   }
 
+  /// Antes de mandar algo: el aviso de créditos si el otro es freelancer
+  /// (14/12/2026); si no, el aviso de plan del headhunter de siempre.
+  Future<bool> _puedeEscribir() async {
+    final otro = widget.otherUser;
+    if (!await puedeEscribirA(
+      context,
+      otroId: otro.id,
+      otroTipo: otro.accountType,
+      otroNombre: otro.name,
+    )) {
+      return false;
+    }
+    if (!mounted) return false;
+    if (esFreelancer(otro.accountType)) return true;
+    return puedeContactarComoHeadhunter(context);
+  }
+
   Future<void> _pickAndSendImage() async {
+    if (!await _puedeEscribir()) return;
     final file = await ChatService.instance.pickImage();
     if (file == null) return;
     final path = file.path;
@@ -2161,6 +2181,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
   }
 
   Future<void> _pickAndSendFile() async {
+    if (!await _puedeEscribir()) return;
     final file = await ChatService.instance.pickFile();
     if (file == null) return;
     final path = file.path;

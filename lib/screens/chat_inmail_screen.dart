@@ -12,6 +12,9 @@ import '../models/models.dart';
 import 'videollamada_screen.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
+import '../services/freelancer_service.dart';
+import '../widgets/freelancer/abrir_conversacion.dart';
+import '../widgets/freelancer/freelancer_ui.dart' show esFreelancer;
 import '../services/headhunter_pipeline_candidates_service.dart'
     show pipelineStageLabel, setPipelineCandidateStage;
 import 'headhunter/headhunter_busqueda_detalle_screen.dart';
@@ -62,6 +65,167 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
       _messagesStream = Stream.value([]);
     }
     _cargarBusquedaOrigen();
+    _cargarContextoFreelancer();
+  }
+
+  // ── Freelancer (14/12/2026) ───────────────────────────────────────────────
+  // Si uno de los dos es freelancer: arriba, el servicio del que hablan (si
+  // la empresa abrió la conversación desde uno) y el aviso de que los
+  // teléfonos, mails y redes se ocultan. La primera vez que una empresa o un
+  // headhunter le escribe, pasa por el aviso de créditos.
+
+  bool _conFreelancer = false;
+  ServicioFreelancer? _servicioCharla;
+
+  Future<void> _cargarContextoFreelancer() async {
+    final otro = widget.targetUser;
+    if (otro == null) return;
+    var con = esFreelancer(otro.accountType);
+    if (!con) {
+      try {
+        final yo = perfilPropioEnMemoria(client: _supabase) ??
+            await loadMyProfile(client: _supabase);
+        con = esFreelancer(yo?['account_type']?.toString());
+      } catch (_) {}
+    }
+    if (!con || !mounted) return;
+    setState(() => _conFreelancer = true);
+    final s = await FreelancerService.instance.servicioDeConversacion(otro.id);
+    if (mounted && s != null) setState(() => _servicioCharla = s);
+  }
+
+  /// Antes de mandar algo: el aviso de créditos si el otro es freelancer; si
+  /// no, el aviso de plan del headhunter de siempre.
+  Future<bool> _puedeEscribir() async {
+    final otro = widget.targetUser;
+    if (otro != null && esFreelancer(otro.accountType)) {
+      return puedeEscribirleAFreelancer(
+        context,
+        otroId: otro.id,
+        otroTipo: otro.accountType,
+        otroNombre: otro.name,
+      );
+    }
+    return puedeContactarComoHeadhunter(context);
+  }
+
+  /// El perfil que abrió este chat puede no traer el tipo de cuenta. Si la
+  /// base rechazó el mensaje, se averigua si el otro es freelancer.
+  Future<bool> _otroEsFreelancerEnLaBase() async {
+    final id = widget.targetUser?.id;
+    if (id == null) return false;
+    try {
+      final r = await _supabase
+          .from('accessible_user_profiles')
+          .select('account_type')
+          .eq('id', id)
+          .maybeSingle();
+      return esFreelancer(r?['account_type']?.toString());
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Widget _franjaFreelancer() {
+    if (!_conFreelancer) return const SizedBox.shrink();
+    final s = _servicioCharla;
+    return ColoredBox(
+      color: const Color(0xFFFBFBF9),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (s != null) ...[
+              Container(
+                padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _ink, width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            tr('Hablan sobre').toUpperCase(),
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                              color: Color(0xFF3B4556),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${s.titulo} · ${s.plazoTexto}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: _ink,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      tr('desde {1}', {'1': s.precioTexto}),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: _ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFE2E5EA)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDDF7EC),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: _ink, width: 1.5),
+                    ),
+                    child: const Icon(CupertinoIcons.checkmark_shield,
+                        size: 16, color: _ink),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      tr('Ocultamos teléfonos, mails y redes. Si arreglan y pagan por Mploya, después pueden dejarse una reseña.'),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.45,
+                        color: Color(0xFF3B4556),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   // ── Búsqueda de origen (headhunter, 1/12/2026) ────────────────────────────
@@ -172,7 +336,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
   }
 
   void _startVideoCall(BuildContext context) async {
-    if (!await puedeContactarComoHeadhunter(context)) return;
+    if (!await _puedeEscribir()) return;
     final myId = _supabase.auth.currentUser?.id;
     final otherId = widget.targetUser?.id;
     if (myId == null || otherId == null) return;
@@ -221,8 +385,9 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
   Future<void> _sendMessage() async {
     final text = _msgController.text.trim();
     if (text.isEmpty) return;
-    if (!await puedeContactarComoHeadhunter(context)) return;
-    
+    if (!await _puedeEscribir()) return;
+    if (!mounted) return;
+
     final myId = _supabase.auth.currentUser?.id;
     final otherId = widget.targetUser?.id;
     if (myId == null || otherId == null) return;
@@ -230,18 +395,52 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
     _msgController.clear();
     FocusScope.of(context).unfocus();
 
+    final fila = {
+      'sender_id': myId,
+      'receiver_id': otherId,
+      'content': text,
+      'text': text,
+      'type': 'text',
+      'is_read': false,
+    };
     try {
-      await _supabase.from('messages').insert({
-        'sender_id': myId,
-        'receiver_id': otherId,
-        'content': text,
-        'text': text,
-        'type': 'text',
-        'is_read': false,
-      });
+      await _supabase.from('messages').insert(fila);
       await _marcarContactadoSiHaceFalta();
     } catch (e) {
       debugPrint('Error sending message: $e');
+      // Freelancer sin conversación abierta: la base frena el mensaje. Se
+      // muestra el aviso de créditos y, si la abre, se manda de nuevo.
+      final otro = widget.targetUser;
+      if (otro == null ||
+          esFreelancer(otro.accountType) ||
+          !await _otroEsFreelancerEnLaBase() ||
+          !mounted) {
+        if (mounted && _msgController.text.isEmpty) {
+          _msgController.text = text;
+        }
+        return;
+      }
+      final ok = await puedeEscribirleAFreelancer(
+        context,
+        otroId: otro.id,
+        otroTipo: 'freelancer',
+        otroNombre: otro.name,
+      );
+      if (!ok) {
+        if (mounted && _msgController.text.isEmpty) {
+          _msgController.text = text;
+        }
+        return;
+      }
+      try {
+        await _supabase.from('messages').insert(fila);
+        if (mounted) setState(() => _conFreelancer = true);
+      } catch (e2) {
+        debugPrint('Error sending message (reintento): $e2');
+        if (mounted && _msgController.text.isEmpty) {
+          _msgController.text = text;
+        }
+      }
     }
   }
 
@@ -471,6 +670,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
           ),
         ),
         _franjaOrigen(),
+        _franjaFreelancer(),
         Expanded(
           child: ColoredBox(
             color: const Color(0xFFFBFBF9),

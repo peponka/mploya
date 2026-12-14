@@ -72,6 +72,47 @@ Future<bool> puedeEscribirleAFreelancer(
   return abierta;
 }
 
+final Map<String, String> _tipos = <String, String>{};
+
+/// Igual que [puedeEscribirleAFreelancer], para pantallas que no siempre
+/// saben el tipo de cuenta del otro (Mensajes, respuestas en video). Si
+/// quien escribe paga (empresa o headhunter) y el tipo que llega no es
+/// freelancer, lo confirma en la base una vez por persona.
+Future<bool> puedeEscribirA(
+  BuildContext context, {
+  required String otroId,
+  String? otroTipo,
+  String? otroNombre,
+}) async {
+  var tipo = otroTipo;
+  if (!esFreelancer(tipo)) {
+    final yo = perfilPropioEnMemoria() ?? await loadMyProfile();
+    if (!_esQuienPaga(yo?['account_type']?.toString())) return true;
+    tipo = _tipos[otroId];
+    if (tipo == null) {
+      try {
+        final r = await Supabase.instance.client
+            .from('accessible_user_profiles')
+            .select('account_type')
+            .eq('id', otroId)
+            .maybeSingle();
+        tipo = r?['account_type']?.toString() ?? '';
+        _tipos[otroId] = tipo;
+      } catch (e) {
+        debugPrint('abrir conversación · tipo del otro: $e');
+        return true;
+      }
+    }
+  }
+  if (!context.mounted) return false;
+  return puedeEscribirleAFreelancer(
+    context,
+    otroId: otroId,
+    otroTipo: tipo,
+    otroNombre: otroNombre,
+  );
+}
+
 Future<bool> _elFreelancerEscribioPrimero(String otroId, String uid) async {
   try {
     final filas = await Supabase.instance.client
