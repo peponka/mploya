@@ -24,6 +24,9 @@ import 'reel_card_video.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
 import '../utils/texto_prolijo.dart';
+import '../services/freelancer_service.dart';
+import '../utils/ocultar_contacto.dart';
+import 'freelancer/freelancer_ui.dart' show esFreelancer, flVioletaClaro;
 
 /// Color de acción del feed (8/12/2026): el único que llama la atención.
 const Color _amarilloAccion = Color(0xFFFFC93C);
@@ -138,6 +141,23 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     final lista = await busquedasAbiertasDe(id);
     if (mounted && widget.post.author.id == id) setState(() => _busquedas = lista);
   }
+  /// Servicios del freelancer que publica el video (14/12/2026).
+  List<ServicioFreelancer> _servicios = const [];
+
+  Future<void> _cargarServicios() async {
+    final a = widget.post.author;
+    if (!esFreelancer(a.accountType)) return;
+    final id = a.id;
+    try {
+      final l = await FreelancerService.instance.servicios(id);
+      if (mounted && widget.post.author.id == id) {
+        setState(() => _servicios = l.where((s) => s.activo).toList());
+      }
+    } catch (e) {
+      debugPrint('feed · servicios freelancer: $e');
+    }
+  }
+
   bool _isBookmarked = false;
   int _matchCount = 0;
   bool _routeVisible = false;
@@ -221,6 +241,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     _loadBookmarkState();
     _scheduleChromeHide();
     _cargarBusquedas();
+    _cargarServicios();
   }
 
   @override
@@ -245,9 +266,11 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
       _matchCount = widget.post.likes;
       _isBookmarked = false;
       _busquedas = const [];
+      _servicios = const [];
       if (!widget.esPreview) {
         _loadBookmarkState();
         _cargarBusquedas();
+        _cargarServicios();
       }
     }
     if (cambioAutor || oldWidget.post.videoUrl != widget.post.videoUrl ||
@@ -541,14 +564,21 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
     final subtitle = prolijo(author.name, cadaPalabra: true);
     // El CTA describe el destino, no el rol del espectador: un candidato
     // puede ver empresas y headhunters en el mismo feed.
-    final detailActionLabel = isCompany ? tr('Ver vacante') : tr('Ver perfil');
+    final esFl = esFreelancer(author.accountType);
+    final detailActionLabel = isCompany
+        ? tr('Ver vacante')
+        : esFl
+            ? tr('Ver servicios y precios')
+            : tr('Ver perfil');
     // Etiqueta del tipo de perfil, bien visible: en el feed del headhunter
     // se mezclan candidatos, confidenciales y empresas (informe 1/12/2026).
     final roleLabel = isCompany
         ? tr('Empresa')
         : isHeadhunter
             ? tr('Headhunter')
-            : author.isConfidential
+            : esFl
+                ? tr('Freelancer')
+                : author.isConfidential
                 ? tr('Confidencial')
                 : tr('Candidato');
     // El reel llega a Supabase sin abrir el video en el render aislado
@@ -816,8 +846,11 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                   // Sin repetir: si el nombre ya es "Empresa", no va la etiqueta.
                   // La etiqueta del tipo sólo hace falta donde se mezclan
                   // tipos: el feed del headhunter (y la compu).
+                  // El freelancer lleva su etiqueta siempre: en el feed de la
+                  // empresa se mezcla con candidatos (14/12/2026).
                   if (subtitle.toLowerCase() != roleLabel.toLowerCase() &&
-                      (widget.webMode ||
+                      (esFl ||
+                          widget.webMode ||
                           (widget.viewerAccountType ?? '').toLowerCase() ==
                               'headhunter')) ...[
                   const SizedBox(width: 8),
@@ -825,8 +858,13 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                     padding: const EdgeInsets.symmetric(
                         horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.92),
+                      color: esFl
+                          ? flVioletaClaro
+                          : Colors.white.withValues(alpha: 0.92),
                       borderRadius: BorderRadius.circular(999),
+                      border: esFl
+                          ? Border.all(color: const Color(0xFFB9A7FF))
+                          : null,
                     ),
                     child: Text(
                       roleLabel,
@@ -857,6 +895,26 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                   shadows: _textShadow,
                 ),
               ),
+              if (esFl && _servicios.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  [
+                    '${ocultarContacto(_servicios.first.titulo)} · ${tr('desde {1}', {'1': _servicios.first.precioTexto})}',
+                    if (_servicios.length > 1)
+                      _servicios.length == 2
+                          ? tr('+1 servicio')
+                          : tr('+{1} servicios', {'1': _servicios.length - 1}),
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                    shadows: _textShadow,
+                  ),
+                ),
+              ],
               if (salary.isNotEmpty || location.isNotEmpty) ...[
                 const SizedBox(height: 3),
                 Text(

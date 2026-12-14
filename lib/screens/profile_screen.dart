@@ -68,6 +68,7 @@ import '../l10n/tr.dart';
 import '../widgets/invita/invita.dart' show FundadorPill;
 import '../widgets/freelancer/freelancer_ui.dart' show FreelancerTag, esFreelancer;
 import '../widgets/freelancer/mis_servicios.dart';
+import 'freelancer/freelancer_perfil_screen.dart';
 part 'profile_screen_bodies.dart';
 part 'profile_screen_hero.dart';
 part 'profile_screen_sections.dart';
@@ -516,6 +517,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         preview.isOwnProfile,
         viewerAccountType: preview.viewerAccountType,
       );
+    }
+
+    // Perfil de un freelancer visto por otro (14/12/2026): su pantalla
+    // propia, con servicios, precios y el aviso de créditos para escribirle.
+    final otro = widget.user;
+    if (otro != null &&
+        esFreelancer(otro.accountType) &&
+        otro.id != Supabase.instance.client.auth.currentUser?.id) {
+      return FreelancerPerfilScreen(freelancerId: otro.id);
     }
 
     if (widget.user != null) {

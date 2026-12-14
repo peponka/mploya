@@ -127,6 +127,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   static Map<String, String> get _categoryLabels => {
     'todos': tr('Para vos'),
     'candidatos': tr('Candidatos'),
+    'freelancers': tr('Freelancers'),
     'empresas': 'Empresas',
     'headhunter': 'Headhunters',
     'tecnologia': 'Tecnología',
@@ -138,7 +139,13 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   };
 
   /// Filtros por tipo de cuenta; el resto son áreas.
-  static const _categoriasTipo = {'todos', 'empresas', 'headhunter'};
+  static const _categoriasTipo = {
+    'todos',
+    'candidatos',
+    'freelancers',
+    'empresas',
+    'headhunter',
+  };
 
   bool _esPrimeraArea(
       String key, List<MapEntry<String, String>> entradas) {
@@ -306,6 +313,11 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           .where((row) => row['account_type']?.toString() == 'headhunter')
           .toList();
     }
+    if (_selectedCategory == 'freelancers') {
+      return items
+          .where((row) => row['account_type']?.toString() == 'freelancer')
+          .toList();
+    }
     if (_selectedCategory == 'candidatos') {
       return items.where((row) {
         final t = row['account_type']?.toString() ?? '';
@@ -342,6 +354,19 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
           return t == 'candidato' || t == 'confidencial' || t == 'stealth';
         })) {
       present.add('candidatos');
+    }
+    // Freelancers (14/12/2026): empresa y headhunter los filtran aparte, y
+    // la empresa puede quedarse solo con candidatos cuando hay de los dos.
+    final hayFreelancers =
+        items.any((row) => row['account_type']?.toString() == 'freelancer');
+    if (!esCandidato && hayFreelancers) {
+      present.add('freelancers');
+      if (items.any((row) {
+        final t = row['account_type']?.toString() ?? '';
+        return t == 'candidato' || t == 'confidencial' || t == 'stealth';
+      })) {
+        present.add('candidatos');
+      }
     }
     for (final entry in _categoryKeywords.entries) {
       final hasMatch = items.any((row) {

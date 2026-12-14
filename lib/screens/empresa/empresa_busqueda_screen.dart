@@ -6,6 +6,8 @@ import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_confidenciales_screen.dart';
 import 'empresa_perfil_screen.dart';
 import '../../l10n/tr.dart';
+import '../freelancer/freelancer_perfil_screen.dart';
+import '../../widgets/freelancer/freelancer_ui.dart' show esFreelancer;
 
 /// Búsqueda de talento (Empresa móvil).
 ///
@@ -584,10 +586,12 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
       padding: const EdgeInsets.all(MpTokens.space12),
       onTap: () => Navigator.of(context).push(
         CupertinoPageRoute(
-          builder: (_) => EmpresaCandidatoPerfilScreen(
-            candidatoId: r.usuario.id,
-            match: r.match,
-          ),
+          builder: (_) => esFreelancer(r.usuario.accountType)
+              ? FreelancerPerfilScreen(freelancerId: r.usuario.id)
+              : EmpresaCandidatoPerfilScreen(
+                  candidatoId: r.usuario.id,
+                  match: r.match,
+                ),
         ),
       ),
       child: Row(

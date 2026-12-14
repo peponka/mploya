@@ -11,6 +11,8 @@ import '../../services/interes_service.dart';
 import '../../theme/mploya_tokens.dart';
 import '../ds/mploya_ds.dart';
 import '../ds/mp_desk.dart';
+import '../../screens/freelancer/freelancer_perfil_screen.dart';
+import '../freelancer/freelancer_ui.dart' show esFreelancer;
 
 /// Panel lateral del feed de talento en escritorio.
 ///
@@ -337,7 +339,9 @@ class _TalentCandidatePanelState extends State<TalentCandidatePanel> {
                     size: MpButtonSize.small,
                     trailingArrow: true,
                     onPressed: () => _push(
-                      EmpresaCandidatoPerfilScreen(candidatoId: c.id),
+                      esFreelancer(c.accountType)
+                          ? FreelancerPerfilScreen(freelancerId: c.id)
+                          : EmpresaCandidatoPerfilScreen(candidatoId: c.id),
                     ),
                   ),
                 ],

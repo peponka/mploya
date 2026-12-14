@@ -92,7 +92,7 @@ class FeedService {
         final tipos = myAccountType == 'headhunter'
             ? null
             : myAccountType == 'empresa'
-                ? ['candidato', 'confidencial']
+                ? ['candidato', 'confidencial', 'freelancer']
                 : ['empresa', 'headhunter'];
         try {
           final r = await _db.rpc('feed_cerca', params: {
@@ -114,7 +114,7 @@ class FeedService {
           // Headhunter = visibilidad cruzada completa: ve candidatos, confidenciales
           // Y empresas. Es el único rol que ve ambos lados → no se filtra por tipo.
         } else if (myAccountType == 'empresa') {
-          query = query.inFilter('account_type', ['candidato', 'confidencial']);
+          query = query.inFilter('account_type', ['candidato', 'confidencial', 'freelancer']);
         } else {
           query = query.inFilter('account_type', ['empresa', 'headhunter']);
         }
@@ -132,7 +132,7 @@ class FeedService {
           var q2 = _db.from('feed_ranked').select();
           if (_uid != null) q2 = q2.neq('id', _uid!);
           if (myAccountType == 'empresa') {
-            q2 = q2.inFilter('account_type', ['candidato', 'confidencial']);
+            q2 = q2.inFilter('account_type', ['candidato', 'confidencial', 'freelancer']);
           } else if (myAccountType != 'headhunter') {
             q2 = q2.inFilter('account_type', ['empresa', 'headhunter']);
           }
@@ -156,7 +156,7 @@ class FeedService {
           // Headhunter = visibilidad cruzada completa: ve candidatos, confidenciales
           // Y empresas. Es el único rol que ve ambos lados → no se filtra por tipo.
         } else if (myAccountType == 'empresa') {
-          query = query.inFilter('account_type', ['candidato', 'confidencial']);
+          query = query.inFilter('account_type', ['candidato', 'confidencial', 'freelancer']);
         } else {
           query = query.inFilter('account_type', ['empresa', 'headhunter']);
         }

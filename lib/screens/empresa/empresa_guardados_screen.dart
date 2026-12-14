@@ -6,6 +6,8 @@ import 'empresa_candidato_perfil_screen.dart';
 import 'empresa_guardados_data.dart';
 import 'empresa_talent_feed_screen.dart';
 import '../../l10n/tr.dart';
+import '../freelancer/freelancer_perfil_screen.dart';
+import '../../widgets/freelancer/freelancer_ui.dart' show esFreelancer;
 
 /// Candidatos guardados de la Empresa.
 ///
@@ -142,9 +144,11 @@ class _EmpresaGuardadosScreenState extends State<EmpresaGuardadosScreen> {
     Navigator.of(context)
         .push(
           CupertinoPageRoute(
-            builder: (_) => EmpresaCandidatoPerfilScreen(
-              candidatoId: c.usuario.id,
-            ),
+            builder: (_) => esFreelancer(c.usuario.accountType)
+                ? FreelancerPerfilScreen(freelancerId: c.usuario.id)
+                : EmpresaCandidatoPerfilScreen(
+                    candidatoId: c.usuario.id,
+                  ),
           ),
         )
         // Al volver puede haberse desguardado desde el perfil.

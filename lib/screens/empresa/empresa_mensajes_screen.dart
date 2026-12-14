@@ -20,6 +20,8 @@ import '../../l10n/tr.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import '../../utils/user_columns.dart';
+import '../freelancer/freelancer_perfil_screen.dart';
+import '../../widgets/freelancer/freelancer_ui.dart' show esFreelancer;
 
 /// Mensajes de Empresa — lista de conversaciones a pantalla completa.
 ///
@@ -895,7 +897,10 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
                                 accountType: c.tipo,
                               ),
                             )
-                          : EmpresaCandidatoPerfilScreen(candidatoId: c.otroId),
+                          : esFreelancer(c.tipo)
+                              ? FreelancerPerfilScreen(freelancerId: c.otroId)
+                              : EmpresaCandidatoPerfilScreen(
+                                  candidatoId: c.otroId),
                     ),
                   ),
                 ),
