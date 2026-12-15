@@ -692,6 +692,10 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
     setState(() => _loading = true);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('pending_oauth_account_type', widget.accountType);
+    // 15/12/2026: igual que con email. Al volver de Google, el listener de
+    // auth guarda el rol que lee de acá; sin esto no encontraba ninguno y
+    // pasaba la cuenta a 'candidato' aunque se hubiera elegido otro.
+    await prefs.setString('mploya_account_type', widget.accountType);
     final error = await AuthService.instance.signInWithGoogle();
     if (!mounted) return;
     setState(() => _loading = false);
@@ -700,6 +704,9 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
 
   Future<void> _submitApple() async {
     setState(() => _loading = true);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('pending_oauth_account_type', widget.accountType);
+    await prefs.setString('mploya_account_type', widget.accountType);
     final error = await AuthService.instance.signInWithApple();
     if (!mounted) return;
     setState(() => _loading = false);

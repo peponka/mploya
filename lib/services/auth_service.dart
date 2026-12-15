@@ -195,6 +195,9 @@ class AuthService {
         'headhunter',
         'confidencial',
         'stealth',
+        // Freelancer (15/12/2026): sin esta línea, cada vez que un freelancer
+        // abría la app o entraba, la fila volvía a 'candidato'.
+        'freelancer',
       };
       final metadataRole = user.userMetadata?['account_type']?.toString();
 
