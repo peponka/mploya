@@ -24,6 +24,7 @@ import '../services/video_preload_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/inicio/inicio_movil.dart';
 import '../services/rol_al_entrar.dart';
+import '../widgets/aviso_rol_cuenta.dart';
 import 'freelancer/pasar_a_freelancer_screen.dart';
 
 /// El formulario de perfil que le corresponde a cada rol.
@@ -430,25 +431,23 @@ class _SplashScreenState extends State<SplashScreen>
         nav.push(
           CupertinoPageRoute(builder: (_) => const PasarAFreelancerScreen()),
         );
-      } else if (accion == AccionAlEntrar.avisarRolDeLaCuenta) {
-        Future.delayed(const Duration(milliseconds: 700), () {
+      } else if (accion == AccionAlEntrar.avisarRolDeLaCuenta &&
+          elegido != null) {
+        final conGoogle = Supabase.instance.client.auth.currentUser
+                ?.appMetadata['provider'] ==
+            'google';
+        Future.delayed(const Duration(milliseconds: 700), () async {
           if (!nav.mounted) return;
-          showCupertinoDialog<void>(
-            context: nav.context,
-            builder: (ctx) => CupertinoAlertDialog(
-              title: Text(tr('Entraste con tu cuenta de {1}',
-                  {'1': tr(nombreDeRol(rolCuenta))})),
-              content: Text(tr('Este mail ya tiene una cuenta de {1}, así que entraste ahí. Para usar Mploya como {2}, creá una cuenta con otro mail.',
-                  {'1': tr(nombreDeRol(rolCuenta)), '2': tr(nombreDeRol(elegido))})),
-              actions: [
-                CupertinoDialogAction(
-                  isDefaultAction: true,
-                  onPressed: () => Navigator.pop(ctx),
-                  child: Text(tr('Entendido')),
-                ),
-              ],
-            ),
+          final r = await mostrarAvisoRolDeLaCuenta(
+            nav.context,
+            rolCuenta: rolCuenta,
+            elegido: elegido,
+            conGoogle: conGoogle,
           );
+          if (r == RespuestaAvisoRol.otraCuenta && nav.mounted) {
+            await entrarConOtraCuenta(nav.context,
+                rol: elegido, conGoogle: conGoogle);
+          }
         });
       }
 

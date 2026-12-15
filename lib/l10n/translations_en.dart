@@ -4175,4 +4175,11 @@ const Map<String, String> translationsEn = {
   'headhunter': 'headhunter',
   'candidato confidencial': 'confidential candidate',
   'freelancer': 'freelancer',
+  // Aviso de rol al entrar con otra cuenta (15/12/2026)
+  'Este mail ya es de una cuenta de {1}': 'This email already belongs to a {1} account',
+  'Entraste a tu cuenta de {1}, que queda como está. Para usar Mploya como {2}, entrá con otra cuenta de Google.': 'You signed in to your {1} account, which stays as it is. To use Mploya as {2}, sign in with another Google account.',
+  'Entraste a tu cuenta de {1}, que queda como está. Para usar Mploya como {2}, creá una cuenta con otro mail.': 'You signed in to your {1} account, which stays as it is. To use Mploya as {2}, create an account with another email.',
+  'Entrar con otra cuenta de Google': 'Sign in with another Google account',
+  'Usar otro mail': 'Use another email',
+  'Seguir como {1}': 'Continue as {1}',
 };

@@ -147,7 +147,10 @@ class AuthService {
   // ── OAuth ────────────────────────────────────────────────────────────────
 
   /// Inicia sesión con Google (OAuth). Abre el navegador/WebView del sistema.
-  Future<String?> signInWithGoogle() async {
+  ///
+  /// [elegirCuenta]: Google muestra la lista de cuentas aunque ya haya una
+  /// abierta (para entrar con otro mail, 15/12/2026).
+  Future<String?> signInWithGoogle({bool elegirCuenta = false}) async {
     try {
       // En web usamos la URL actual del navegador (funciona en local y en producción).
       // En Android/iOS el scheme io.supabase.mploya captura el callback via intent-filter.
@@ -157,6 +160,7 @@ class AuthService {
       await _client.auth.signInWithOAuth(
         OAuthProvider.google,
         redirectTo: redirectTo,
+        queryParams: elegirCuenta ? const {'prompt': 'select_account'} : null,
       );
       return null;
     } on AuthException catch (e) {
