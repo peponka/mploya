@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../models/models.dart';
-import '../screens/role_selection_screen.dart';
+import '../l10n/tr.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reel Card Overlays — Visual overlays del TikTokReelCard
@@ -57,11 +57,23 @@ class ReelStealthOverlay extends StatelessWidget {
             child: GestureDetector(
               onTap: () {
                 // Empresa y headhunter pueden pagar para desbloquear confidenciales.
-                // El resto (candidato/confidencial) no recluta → va a selección de rol.
+                // El resto no recluta: se le explica, sin cambiarle el rol
+                // (una cuenta, un rol, 086).
                 final t = currentUser?.accountType;
                 if (t != 'empresa' && t != 'headhunter') {
-                  Navigator.of(context).pushReplacement(
-                    CupertinoPageRoute(builder: (_) => const RoleSelectionScreen()),
+                  showCupertinoDialog<void>(
+                    context: context,
+                    builder: (ctx) => CupertinoAlertDialog(
+                      title: Text(tr('Perfil confidencial')),
+                      content: Text(tr('Sólo las empresas y los headhunters pueden ver quién es.')),
+                      actions: [
+                        CupertinoDialogAction(
+                          isDefaultAction: true,
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          child: Text(tr('Entendido')),
+                        ),
+                      ],
+                    ),
                   );
                   return;
                 }

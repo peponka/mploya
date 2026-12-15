@@ -7,8 +7,10 @@ import '../navigation/main_navigation.dart';
 import '../screens/company_profile_form_screen.dart';
 import '../screens/headhunter_profile_form_screen.dart';
 import '../services/my_profile_service.dart';
+import '../services/rol_al_entrar.dart';
 import '../screens/splash_screen.dart';
 import '../screens/stealth_profile_form_screen.dart';
+import '../widgets/aviso_rol_cuenta.dart';
 import '../widgets/ds/mp_brand.dart';
 import '../widgets/web_centered.dart';
 import '../l10n/tr.dart';
@@ -32,7 +34,8 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
     await setMyInitialRole(role: role, completeSelection: true);
   }
 
-  Future<void> _selectRole(String role) async {
+  Future<void> _selectRole(String elegido) async {
+    var role = elegido;
     setState(() {
       _isLoading = true;
       _selectedRole = role;
@@ -40,6 +43,37 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
     try {
       final user = Supabase.instance.client.auth.currentUser;
       if (user != null) {
+        // Una cuenta, un rol (086): si la cuenta ya tiene rol, sigue con el
+        // suyo. Si tocó otro (una empresa que toca candidato o freelancer),
+        // se le avisa y puede entrar con otra cuenta para ese rol.
+        Map<String, dynamic>? fila;
+        try {
+          fila = await loadMyProfile();
+        } catch (_) {}
+        final paso = fila?['onboarding_step'];
+        final queda = rolQueSeQueda(
+          elegido: role,
+          deLaCuenta: fila?['account_type'] as String?,
+          pasoAlta: paso is num ? paso.toInt() : 0,
+        );
+        if (queda != null) {
+          if (familiaDeRol(queda) != familiaDeRol(role)) {
+            if (!mounted) return;
+            final conGoogle = user.appMetadata['provider'] == 'google';
+            final r = await mostrarAvisoRolDeLaCuenta(
+              context,
+              rolCuenta: queda,
+              elegido: role,
+              conGoogle: conGoogle,
+            );
+            if (!mounted) return;
+            if (r == RespuestaAvisoRol.otraCuenta) {
+              await entrarConOtraCuenta(context, rol: role, conGoogle: conGoogle);
+              return;
+            }
+          }
+          role = queda;
+        }
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('mploya_account_type', role);
         // Guardamos primero la experiencia elegida. Si el servidor todavía

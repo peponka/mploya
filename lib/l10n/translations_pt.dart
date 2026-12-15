@@ -4182,4 +4182,5 @@ const Map<String, String> translationsPt = {
   'Entrar con otra cuenta de Google': 'Entrar com outra conta do Google',
   'Usar otro mail': 'Usar outro e-mail',
   'Seguir como {1}': 'Continuar como {1}',
+  'Sólo las empresas y los headhunters pueden ver quién es.': 'Só as empresas e os headhunters podem ver quem é.',
 };

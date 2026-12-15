@@ -85,3 +85,25 @@ String nombreDeRol(String? rol) {
       return 'candidato';
   }
 }
+
+/// Familia de rol, igual que en el servidor (086): candidato y confidencial
+/// son la misma cuenta, que sólo cambia su privacidad.
+String familiaDeRol(String? rol) {
+  final r = normalizarRol(rol);
+  return r == 'confidencial' ? 'candidato' : r;
+}
+
+/// Con qué rol sigue la cuenta cuando toca [elegido] en la pantalla de roles.
+/// Una cuenta que ya eligió rol ([pasoAlta] >= 1) no cambia de rol (086): una
+/// empresa no puede volverse candidato ni freelancer con el mismo mail.
+/// Devuelve null cuando puede quedarse con [elegido].
+String? rolQueSeQueda({
+  required String? elegido,
+  required String? deLaCuenta,
+  required int pasoAlta,
+}) {
+  final c = normalizarRol(deLaCuenta);
+  if (pasoAlta < 1 || c.isEmpty) return null;
+  if (c == normalizarRol(elegido)) return null;
+  return c;
+}
