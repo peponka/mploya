@@ -4087,4 +4087,10 @@ const Map<String, String> translationsEn = {
   'Continuar como freelancer': 'Continue as a freelancer',
   '¿Ya tenés cuenta?': 'Already have an account?',
   'Entrá': 'Sign in',
+  // Entrada en la compu (15/12/2026)
+  'La red profesional en video para conseguir trabajo, descubrir talento y conectar en minutos. Grabá tu presentación, mostrale al mundo quién sos y encontrá oportunidades reales.': 'The video professional network to find work, discover talent and connect in minutes. Record your intro, show the world who you are and find real opportunities.',
+  'Vacantes en video': 'Video job posts',
+  'Mi presentación': 'My intro',
+  'Diseñadora UX': 'UX designer',
+  '92% match': '92% match',
 };

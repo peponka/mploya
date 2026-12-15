@@ -10,15 +10,23 @@
 //
 // La pantalla no guarda estado: el rol elegido y las acciones vienen de
 // SplashScreen, que sigue abriendo el mismo registro e inicio de sesión.
+//
+// En la compu (pantallas anchas) se usa InicioCompu, en inicio_compu.dart:
+// la misma portada de mploya.ai en tres columnas.
 // ════════════════════════════════════════════════════════════════════════════
 
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
+import 'package:flutter/services.dart' show SystemMouseCursors, SystemUiOverlayStyle;
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../l10n/tr.dart';
 import '../ds/mp_brand.dart';
 import '../language_picker.dart';
+
+part 'inicio_compu.dart';
 
 /// Colores de la portada web (index.html de mploya.ai).
 class _P {
@@ -398,26 +406,40 @@ class _Opcion extends StatelessWidget {
   final InicioRol rol;
   final bool elegida;
   final bool ancha;
+
+  /// Medidas de la compu (íconos de 40/46 y textos un poco más grandes).
+  final bool grande;
   final VoidCallback onTap;
 
-  const _Opcion({required this.rol, required this.elegida, required this.onTap, this.ancha = false});
+  const _Opcion({
+    required this.rol,
+    required this.elegida,
+    required this.onTap,
+    this.ancha = false,
+    this.grande = false,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final lado = ancha ? (grande ? 46.0 : 44.0) : (grande ? 40.0 : 38.0);
     final icono = Container(
-      width: ancha ? 44 : 38,
-      height: ancha ? 44 : 38,
+      width: lado,
+      height: lado,
       decoration: BoxDecoration(color: rol.fondo, borderRadius: BorderRadius.circular(11)),
       alignment: Alignment.center,
-      child: SvgPicture.string(_trazos(rol.icono, rol.color), width: ancha ? 23 : 21, height: ancha ? 23 : 21),
+      child: SvgPicture.string(_trazos(rol.icono, rol.color), width: lado * 0.5, height: lado * 0.5),
     );
     final textos = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(rol.titulo, style: _estilo(ancha ? 15 : 14.5, FontWeight.w800, _P.ink, h: 1.25)),
-        const SizedBox(height: 2),
-        Text(rol.detalle, style: _estilo(12, FontWeight.w400, _P.text, h: 1.35)),
+        Text(
+          rol.titulo,
+          style: _estilo(ancha ? (grande ? 16.5 : 15) : (grande ? 15.5 : 14.5), FontWeight.w800, _P.ink,
+              h: 1.25, ls: grande ? -0.2 : 0),
+        ),
+        SizedBox(height: grande ? 3 : 2),
+        Text(rol.detalle, style: _estilo(grande ? (ancha ? 13 : 12.5) : 12, FontWeight.w400, _P.text, h: 1.4)),
       ],
     );
     return Semantics(
@@ -426,11 +448,13 @@ class _Opcion extends StatelessWidget {
       label: rol.titulo,
       child: GestureDetector(
         onTap: onTap,
-        child: AnimatedContainer(
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: ancha
-              ? const EdgeInsets.fromLTRB(13, 13, 36, 13)
-              : const EdgeInsets.fromLTRB(11, 13, 11, 12),
+              ? (grande ? const EdgeInsets.fromLTRB(16, 14, 40, 14) : const EdgeInsets.fromLTRB(13, 13, 36, 13))
+              : (grande ? const EdgeInsets.fromLTRB(14, 15, 14, 14) : const EdgeInsets.fromLTRB(11, 13, 11, 12)),
           decoration: BoxDecoration(
             color: elegida ? _P.goldWash : (ancha ? null : const Color(0xFFFFFFFF)),
             gradient: ancha && !elegida
@@ -446,16 +470,23 @@ class _Opcion extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               if (ancha)
-                Row(children: [icono, const SizedBox(width: 12), Expanded(child: textos)])
+                Row(children: [icono, SizedBox(width: grande ? 16 : 12), Expanded(child: textos)])
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [icono, const SizedBox(height: 10), textos],
+                  children: [icono, SizedBox(height: grande ? 12 : 10), textos],
                 ),
               if (elegida)
-                Positioned(right: ancha ? -26 : -2, top: -4, child: const _Tilde()),
+                Positioned(right: ancha ? (grande ? -30 : -26) : -2, top: -4, child: const _Tilde())
+              else if (ancha && grande)
+                Positioned(
+                  right: -30,
+                  top: -2,
+                  child: SvgPicture.string(_chispa('#F2A900'), width: 24, height: 24),
+                ),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -592,3 +623,8 @@ const _icMundo =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#FFC531" stroke-width="2.2"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c3.6 3.3 5.4 7.3 5.4 12S19.6 24.7 16 28c-3.6-3.3-5.4-7.3-5.4-12S12.4 7.3 16 4z"/></svg>';
 const _icRayo =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke="#FFC531" stroke-width="2.2" stroke-linejoin="round"><path d="M18 3 7 18h8l-2 11 12-16h-8z"/></svg>';
+
+/// Las tres rayitas amarillas de la portada.
+String _chispa(String color) =>
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" fill="none" stroke="$color" '
+    'stroke-width="3.4" stroke-linecap="round"><path d="M6 4l4 9M18 2l-1 10M30 10l-8 6"/></svg>';
