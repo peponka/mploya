@@ -4077,4 +4077,14 @@ const Map<String, String> translationsPt = {
   'Vacantes y personas cerca, en el mapa': 'Vagas e pessoas por perto, no mapa',
   '¿Querés que te vean primero? Con Destacate salís arriba ante las empresas durante 7 días.': 'Quer ser visto primeiro? Com Destaque-se você aparece no topo para as empresas durante 7 dias.',
   'Destacarme': 'Quero me destacar',
+  // Primera pantalla en el celular, como la portada de mploya.ai (15/12/2026)
+  'Tu talento se ve.\nTu próxima *oportunidad*\ntambién.': 'Seu talento aparece.\nSua próxima *oportunidade*\ntambém.',
+  'La red profesional en video para conseguir trabajo, descubrir talento y conectar en minutos.': 'A rede profissional em vídeo para conseguir emprego, descobrir talentos e se conectar em minutos.',
+  'de video': 'de vídeo',
+  'Soy freelancer': 'Sou freelancer',
+  'Mostrá tus servicios y conseguí proyectos': 'Mostre seus serviços e consiga projetos',
+  'Mostrá tus servicios con precio y conseguí proyectos': 'Mostre seus serviços com preço e consiga projetos',
+  'Continuar como freelancer': 'Continuar como freelancer',
+  '¿Ya tenés cuenta?': 'Já tem conta?',
+  'Entrá': 'Entrar',
 };
