@@ -30,14 +30,6 @@ class MpWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.mp;
-    final base = onDark ? MpTokens.darkText : s.text;
-
-    final textStyle = TextStyle(
-      fontSize: fontSize,
-      fontWeight: FontWeight.w800,
-      letterSpacing: -1.2,
-      height: 1.1,
-    );
 
     // Desde el 15/12/2026 los dos estilos muestran el logo oficial
     // ("m" con play en degradé + "ploya").
