@@ -9,6 +9,7 @@ import '../screens/headhunter_profile_form_screen.dart';
 import '../services/my_profile_service.dart';
 import '../screens/splash_screen.dart';
 import '../screens/stealth_profile_form_screen.dart';
+import '../widgets/ds/mp_brand.dart';
 import '../widgets/web_centered.dart';
 import '../l10n/tr.dart';
 
@@ -498,49 +499,7 @@ class _BrandLockup extends StatelessWidget {
   const _BrandLockup();
 
   @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 84,
-          height: 84,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF1F5ED9), Color(0xFF65CDF3)],
-            ),
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(
-                color: _RoleSelectionScreenState._accent.withValues(
-                  alpha: 0.26,
-                ),
-                blurRadius: 30,
-                offset: const Offset(0, 16),
-              ),
-            ],
-          ),
-          child: const Icon(
-            CupertinoIcons.sparkles,
-            color: CupertinoColors.white,
-            size: 34,
-          ),
-        ),
-        const SizedBox(height: 16),
-        const Text(
-          'mploya.ai',
-          style: TextStyle(
-      fontFamily: 'Titulos',
-            fontSize: 22.5,
-            fontWeight: FontWeight.w400,
-            letterSpacing: -0.9,
-            color: _RoleSelectionScreenState._textPrimary,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const MployaLogo(alto: 52);
 }
 
 class _AuthCta extends StatelessWidget {

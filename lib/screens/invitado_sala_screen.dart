@@ -127,10 +127,7 @@ class _InvitadoSalaScreenState extends State<InvitadoSalaScreen> {
   Widget _marca(MpSurfaceStyle s) {
     return Row(
       children: [
-        const MployaIsotipo(size: 30),
-        const SizedBox(width: 8),
-        Text('mploya',
-            style: MpTokens.title.copyWith(color: s.text, fontSize: 18)),
+        MployaLogo(alto: 30, sobreOscuro: s.isDark),
       ],
     );
   }

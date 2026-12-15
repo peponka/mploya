@@ -229,27 +229,11 @@ class CandSidebar extends StatelessWidget {
 class CandLogotipo extends StatelessWidget {
   const CandLogotipo({super.key, this.claro = false});
 
+  /// true: "ploya" en blanco (sobre fondo oscuro).
   final bool claro;
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const MployaIsotipo(size: 26),
-        const SizedBox(width: 8),
-        Text(
-          'mploya',
-          style: TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.6,
-            color: claro ? CupertinoColors.white : MpTokens.lightText,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => MployaLogo(alto: 28, sobreOscuro: claro);
 }
 
 /// Avatar por iniciales: sin imágenes remotas, el preview funciona sin red.
