@@ -1109,19 +1109,10 @@ class _DesktopTopNav extends StatelessWidget {
             child: Row(
               children: [
                 // ── Marca ──
-                const MployaIsotipo(size: 32),
-                if (!compact) ...[
-                  const SizedBox(width: 9),
-                  Text(
-                    'mploya',
-                    style: TextStyle(
-                      color: d.text,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                ],
+                if (compact)
+                  const MployaIsotipo(size: 32)
+                else
+                  MployaLogo(alto: 32, sobreOscuro: identical(d, MpDesk.dark)),
                 const SizedBox(width: 28),
                 // ── Destinos ──
                 Expanded(

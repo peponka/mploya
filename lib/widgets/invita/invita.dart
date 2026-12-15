@@ -442,14 +442,7 @@ class _TarjetaPerfil extends StatelessWidget {
         children: [
           Row(
             children: [
-              const MployaIsotipo(size: 26),
-              const SizedBox(width: 8),
-              const Text('Mploya',
-                  style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: cpInk,
-                      decoration: sinSubrayado)),
+              const MployaLogo(alto: 26),
               const Spacer(),
               FundadorPill(userId: userId),
             ],

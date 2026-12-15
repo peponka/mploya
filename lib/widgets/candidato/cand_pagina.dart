@@ -122,29 +122,12 @@ class CandPaginaCompu extends StatelessWidget {
   }
 }
 
-/// Logo chico: cuadradito azul con la "m" y la palabra mploya.
+/// Logo chico de Mploya sobre fondo claro.
 class CandMarcaMploya extends StatelessWidget {
   const CandMarcaMploya({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const MployaIsotipo(size: 32),
-        const SizedBox(width: 8),
-        const Text(
-          'mploya',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-            color: cpInk,
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => const MployaLogo(alto: 32);
 }
 
 Widget cpClic({required VoidCallback? onTap, required Widget child}) =>

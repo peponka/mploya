@@ -164,12 +164,7 @@ class _Portada extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(20, top + 14, 20, 0),
           child: Row(
             children: [
-              const MployaIsotipo(size: 32, invertido: true),
-              const SizedBox(width: 9),
-              Text(
-                'mploya',
-                style: _estilo(22, FontWeight.w800, const Color(0xFFFFFFFF), ls: -0.6),
-              ),
+              const MployaLogo(alto: 34, sobreOscuro: true),
               const Spacer(),
               const LanguagePill(onDark: true),
             ],

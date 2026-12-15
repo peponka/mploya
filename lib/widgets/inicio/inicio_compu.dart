@@ -208,23 +208,7 @@ class _Marca extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: const [BoxShadow(color: Color(0x40000000), blurRadius: 18, offset: Offset(0, 6))],
-          ),
-          child: MployaIsotipo(size: chica ? 34 : 38, invertido: true),
-        ),
-        const SizedBox(width: 11),
-        Text(
-          'mploya',
-          style: _estilo(chica ? 24 : 27, FontWeight.w800, const Color(0xFFFFFFFF), ls: -0.8),
-        ),
-      ],
-    );
+    return MployaLogo(alto: chica ? 36 : 42, sobreOscuro: true);
   }
 }
 
