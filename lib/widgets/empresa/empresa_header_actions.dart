@@ -30,11 +30,14 @@ const int _kPerfil = 4;
 const int _kPanel = 7;
 const int _kHerramientas = 8;
 
-class EmpresaHeaderActions extends StatelessWidget {
+class EmpresaHeaderActions extends StatelessWidget with MpAccionDeCuenta {
   const EmpresaHeaderActions({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Sobre el encabezado azul (15/12/2026): campanita translúcida y "Tu
+    // empresa" amarillo sin borde.
+    final azul = MpSobreAzul.de(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -50,16 +53,21 @@ class EmpresaHeaderActions extends StatelessWidget {
                   onTap: () => requestEmpresaTabNotifier.value = _kAlertas,
                   behavior: HitTestBehavior.opaque,
                   child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFFFFF),
-                      shape: BoxShape.circle,
-                      border:
-                          Border.all(color: const Color(0xFF0B1220), width: 1.5),
-                    ),
-                    child: const Icon(CupertinoIcons.bell,
-                        size: 17, color: Color(0xFF0B1220)),
+                    width: azul ? 38 : 40,
+                    height: azul ? 38 : 40,
+                    decoration: azul
+                        ? mpBotonAzulDeco()
+                        : BoxDecoration(
+                            color: const Color(0xFFFFFFFF),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: const Color(0xFF0E1A3D), width: 1.5),
+                          ),
+                    child: Icon(CupertinoIcons.bell,
+                        size: azul ? 18 : 17,
+                        color: azul
+                            ? const Color(0xFFFFFFFF)
+                            : const Color(0xFF0E1A3D)),
                   ),
                 ),
               ),
@@ -71,10 +79,10 @@ class EmpresaHeaderActions extends StatelessWidget {
                     width: 9,
                     height: 9,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF26B3A),
+                      color: azul ? MpTokens.gold : const Color(0xFFF26B3A),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: const Color(0xFFFFFFFF),
+                        color: azul ? MpTokens.navy : const Color(0xFFFFFFFF),
                         width: 1.5,
                       ),
                     ),
@@ -92,17 +100,20 @@ class EmpresaHeaderActions extends StatelessWidget {
             button: true,
             label: tr('Tu empresa'),
             child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFC93C),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFF0B1220), width: 1.5),
-              ),
+              width: azul ? 38 : 40,
+              height: azul ? 38 : 40,
+              decoration: azul
+                  ? mpBotonAzulDeco(principal: true)
+                  : BoxDecoration(
+                      color: const Color(0xFFFFC531),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: const Color(0xFF0E1A3D), width: 1.5),
+                    ),
               child: const Icon(
                 CupertinoIcons.building_2_fill,
                 size: 18,
-                color: Color(0xFF0B1220),
+                color: Color(0xFF0E1A3D),
               ),
             ),
           ),

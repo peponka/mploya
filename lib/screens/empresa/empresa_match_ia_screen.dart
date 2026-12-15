@@ -195,7 +195,7 @@ class _EmpresaMatchIaScreenState extends State<EmpresaMatchIaScreen> {
   Widget _banda() {
     return Container(
       width: double.infinity,
-      color: const Color(0xFFF7F7F4),
+      color: const Color(0xFFF5F6FA),
       padding: const EdgeInsets.fromLTRB(
         MpTokens.space12,
         MpTokens.space8,

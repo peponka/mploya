@@ -499,7 +499,7 @@ class _EmpresaMapaScreenState extends State<EmpresaMapaScreen> {
   static const _posters = [
     Color(0xFF7FE0B6),
     Color(0xFF3E8EE8),
-    Color(0xFFFFC93C),
+    Color(0xFFFFC531),
     Color(0xFFB9A7FF),
     Color(0xFFF26B3A),
   ];

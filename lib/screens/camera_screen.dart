@@ -283,7 +283,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
       builder: (ctx) {
         final size = MediaQuery.sizeOf(ctx);
         final ancho = size.width >= 900;
-        const ink = Color(0xFF0B1220);
+        const ink = Color(0xFF0E1A3D);
 
         void cerrarY(VoidCallback accion) {
           Navigator.pop(ctx);
@@ -442,13 +442,13 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
             child: Container(
               margin: ancho ? const EdgeInsets.all(24) : EdgeInsets.zero,
               decoration: BoxDecoration(
-                color: const Color(0xFFF7F7F4),
+                color: const Color(0xFFF5F6FA),
                 borderRadius: ancho
                     ? BorderRadius.circular(28)
                     : const BorderRadius.vertical(top: Radius.circular(28)),
                 border: ancho ? Border.all(color: ink, width: 1.5) : null,
                 boxShadow: ancho
-                    ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
+                    ? const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))]
                     : null,
               ),
               child: SingleChildScrollView(
@@ -468,7 +468,7 @@ class _CameraScreenState extends State<CameraScreen> with SingleTickerProviderSt
                           width: 40,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: const Color(0x330B1220),
+                            color: const Color(0x330E1A3D),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -1291,7 +1291,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                             color: Colors.white,
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            fontFamily: 'Inter',
+                            fontFamily: 'Plus Jakarta Sans',
                             letterSpacing: -0.4,
                           ),
                         ),
@@ -1300,7 +1300,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.5),
                             fontSize: 13,
-                            fontFamily: 'Inter',
+                            fontFamily: 'Plus Jakarta Sans',
                           ),
                         ),
                       ],
@@ -1333,7 +1333,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                                 color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
-                                fontFamily: 'Inter',
+                                fontFamily: 'Plus Jakarta Sans',
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -1343,7 +1343,7 @@ class _TeleprompterSetupSheetState extends State<_TeleprompterSetupSheet> {
                                 color: MployaTheme.brandAccent,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                fontFamily: 'Inter',
+                                fontFamily: 'Plus Jakarta Sans',
                               ),
                             ),
                           ],
@@ -1463,7 +1463,7 @@ class _RoleRow extends StatelessWidget {
                       color: Colors.white,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      fontFamily: 'Inter',
+                      fontFamily: 'Plus Jakarta Sans',
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -1472,7 +1472,7 @@ class _RoleRow extends StatelessWidget {
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.45),
                       fontSize: 12,
-                      fontFamily: 'Inter',
+                      fontFamily: 'Plus Jakarta Sans',
                     ),
                   ),
                 ],
@@ -1722,7 +1722,7 @@ class _SheetActionButton extends StatelessWidget {
     this.tinte = const Color(0xFFEFF1F4),
   });
 
-  static const _ink = Color(0xFF0B1220);
+  static const _ink = Color(0xFF0E1A3D);
 
   @override
   Widget build(BuildContext context) {
@@ -1746,7 +1746,7 @@ class _SheetActionButton extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: principal ? const Color(0xFFFFC93C) : tinte,
+                  color: principal ? const Color(0xFFFFC531) : tinte,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: _ink, size: 20),

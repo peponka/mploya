@@ -626,7 +626,7 @@ class _MainNavigationState extends State<MainNavigation> {
       context: context,
       barrierDismissible: true,
       barrierLabel: tr('Cerrar'),
-      barrierColor: const Color(0x590B1220),
+      barrierColor: const Color(0x590E1A3D),
       pageBuilder: (ctx, _, __) => _CrearMenu(
         alineadoArriba: MediaQuery.of(ctx).size.width >= 980,
         confidencial: _accountType == 'confidencial',
@@ -1675,7 +1675,7 @@ class _CrearMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF0B1220);
+    const ink = Color(0xFF0E1A3D);
     Widget opcion({
       required String valor,
       required String emoji,
@@ -1750,7 +1750,7 @@ class _CrearMenu extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           height: 1.35,
-                          color: Color(0xFF3B4556),
+                          color: Color(0xFF4A5468),
                         ),
                       ),
                     ],
@@ -1772,7 +1772,7 @@ class _CrearMenu extends StatelessWidget {
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: ink, width: 1.5),
-        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1805,7 +1805,7 @@ class _CrearMenu extends StatelessWidget {
             confidencial
                 ? tr('Tu video solo lo ven las empresas que te desbloquean.')
                 : tr('Lo que publiques lo ven las empresas y tu red.'),
-            style: const TextStyle(fontSize: 14, color: Color(0xFF3B4556)),
+            style: const TextStyle(fontSize: 14, color: Color(0xFF4A5468)),
           ),
           const SizedBox(height: 4),
           opcion(
@@ -1814,7 +1814,7 @@ class _CrearMenu extends StatelessWidget {
             titulo: tr('Mi video de presentación'),
             etiqueta: tr('Lo más importante'),
             detalle: tr('Grabalo o actualizalo. Es lo primero que miran las empresas.'),
-            fondo: const Color(0xFFFFC93C),
+            fondo: const Color(0xFFFFC531),
           ),
           if (!confidencial) ...[
           opcion(
@@ -1847,7 +1847,7 @@ class _CrearMenu extends StatelessWidget {
               : const EdgeInsets.fromLTRB(10, 0, 10, 10),
           child: DefaultTextStyle(
             style: const TextStyle(
-              fontFamily: 'Inter',
+              fontFamily: 'Plus Jakarta Sans',
               decoration: TextDecoration.none,
             ),
             child: tarjeta,
@@ -1994,7 +1994,7 @@ class _TopNavBoost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF0B1220);
+    const ink = Color(0xFF0E1A3D);
     return Semantics(
       button: true,
       label: tr('Destacate'),
@@ -2015,7 +2015,7 @@ class _TopNavBoost extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: const Color(0xFFE2E5EA)),
+              border: Border.all(color: const Color(0xFFE4E7EE)),
             ),
             // "Destacate" con ícono, no emoji (6/12/2026): en la web el emoji
             // se veía como una raya hasta que cargaba su fuente.

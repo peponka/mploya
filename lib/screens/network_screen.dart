@@ -368,11 +368,11 @@ class _NetworkScreenState extends State<NetworkScreen> {
 
   // ── Compu: Red del candidato (muestra aprobada 26/11/2026) ───────────────
 
-  static const _rInk = Color(0xFF0B1220);
+  static const _rInk = Color(0xFF0E1A3D);
   static const _rColores = [
     Color(0xFF7FE0B6),
     Color(0xFFB9A7FF),
-    Color(0xFFFFC93C),
+    Color(0xFFFFC531),
     Color(0xFF3E8EE8),
     Color(0xFFF26B3A),
   ];
@@ -573,7 +573,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: _rInk, width: 1.5),
             boxShadow: const [
-              BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+              BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
             ],
           ),
           child: Row(
@@ -608,7 +608,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
                             color: _rInk)),
                     Text(d,
                         style: const TextStyle(
-                            fontSize: 13, color: Color(0xFF3B4556))),
+                            fontSize: 13, color: Color(0xFF4A5468))),
                   ],
                 ),
               ),
@@ -671,7 +671,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
             width: 420,
             child: Column(
               children: [
-                paso('1', const Color(0xFFFFC93C), tr('Descubrí gente afín'),
+                paso('1', const Color(0xFFFFC531), tr('Descubrí gente afín'),
                     tr('Mploya te sugiere personas de tu rubro')),
                 paso('2', const Color(0xFF7FE0B6), tr('Mandá una solicitud'),
                     tr('Cuando la aceptan, quedan conectados')),
@@ -718,7 +718,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: on ? const Color(0xFFFFFFFF) : const Color(0xFF3B4556),
+                color: on ? const Color(0xFFFFFFFF) : const Color(0xFF4A5468),
               ),
             ),
           ),
@@ -831,7 +831,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: _rInk, width: 1.5),
-        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -939,7 +939,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
                       style: const TextStyle(
                         fontSize: 13,
                         height: 1.4,
-                        color: Color(0xFF3B4556),
+                        color: Color(0xFF4A5468),
                       ),
                     ),
                   ),
@@ -1006,7 +1006,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(CupertinoIcons.bolt_fill,
-                  size: 22, color: Color(0xFFFFC93C)),
+                  size: 22, color: Color(0xFFFFC531)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -1030,7 +1030,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
                   Text(
                     tr('Las elegimos con tu perfil, tus habilidades y tu rubro.'),
                     style: const TextStyle(
-                        fontSize: 14.5, color: Color(0xFF3B4556)),
+                        fontSize: 14.5, color: Color(0xFF4A5468)),
                   ),
                 ],
               ),
@@ -1164,7 +1164,7 @@ class _NetworkScreenState extends State<NetworkScreen> {
           ),
           const SizedBox(height: 2),
           Text(sub,
-              style: const TextStyle(fontSize: 13.5, color: Color(0xFF3B4556))),
+              style: const TextStyle(fontSize: 13.5, color: Color(0xFF4A5468))),
           const SizedBox(height: 14),
           hijo,
         ],
@@ -1286,10 +1286,10 @@ class _NetworkScreenState extends State<NetworkScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFC93C),
+        color: const Color(0xFFFFC531),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: _rInk, width: 1.5),
-        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

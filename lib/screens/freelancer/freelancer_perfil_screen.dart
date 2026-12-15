@@ -261,7 +261,7 @@ class _FreelancerPerfilScreenState extends State<FreelancerPerfilScreen> {
             width: 44,
             height: 44,
             decoration: const BoxDecoration(
-              color: Color(0x8C0B1220),
+              color: Color(0x8C0E1A3D),
               shape: BoxShape.circle,
             ),
             child: Icon(i, size: 19, color: const Color(0xFFFFFFFF)),
@@ -381,7 +381,7 @@ class _FreelancerPerfilScreenState extends State<FreelancerPerfilScreen> {
                   border: Border.all(color: cpFondo, width: 3),
                   boxShadow: const [
                     BoxShadow(
-                        color: Color(0x2E0B1220),
+                        color: Color(0x2E0E1A3D),
                         blurRadius: 14,
                         offset: Offset(0, 4)),
                   ],

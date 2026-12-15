@@ -5,6 +5,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../widgets/ds/adaptive_sheet.dart';
 import '../widgets/ds/mp_nav.dart';
+import '../widgets/ds/mp_banda.dart';
+import '../widgets/candidato/cand_pagina.dart' show cpCabeceraMovil, cpCirculo;
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1308,35 +1310,39 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
   Widget _candidatoMovil() {
     final visible = _visibleJobs;
     final abajo = MpBottomNav.totalHeight(context) + 16;
+    // Dentro de "Vacantes" el título ya está en el encabezado azul de
+    // arriba (15/12/2026); suelta (se abre desde Inicio), lleva el suyo.
+    final enHub = MpEnHub.de(context);
     return ListView(
       padding: EdgeInsets.only(bottom: abajo),
       children: [
-        SizedBox(height: candTopInset(context)),
-        SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    tr('Vacantes'),
-                    style: const TextStyle(
-                      fontFamily: MpTokens.serif,
-                      fontSize: 29,
-                      height: 1.05,
-                      letterSpacing: -0.6,
-                      color: _vInk,
-                    ),
-                  ),
-                ),
-                _vRedondo(CupertinoIcons.bookmark, _abrirGuardados),
-                const SizedBox(width: 8),
-                _vRedondo(CupertinoIcons.map_pin_ellipse, _abrirCerca),
-              ],
-            ),
+        if (enHub)
+          const SizedBox(height: 14)
+        else
+          cpCabeceraMovil(
+            context,
+            tr('Vacantes'),
+            antes: Navigator.of(context).canPop()
+                ? cpCirculo(
+                    CupertinoIcons.chevron_back,
+                    () => Navigator.of(context).maybePop(),
+                    etiqueta: tr('Volver'),
+                  )
+                : null,
+            acciones: [
+              cpCirculo(
+                CupertinoIcons.bookmark,
+                _abrirGuardados,
+                etiqueta: tr('Guardados'),
+              ),
+              cpCirculo(
+                CupertinoIcons.map_pin_ellipse,
+                _abrirCerca,
+                etiqueta: tr('Mapa'),
+              ),
+            ],
           ),
-        ),
+        if (!enHub) const SizedBox(height: 14),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           child: _vHeroMovil(),
@@ -1353,7 +1359,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           for (var i = 0; i < visible.length; i++)
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-              child: _vTarjetaMovil(visible[i], _vColores[i % _vColores.length]),
+              child: _vTarjetaMovil(
+                visible[i],
+                _vColores[i % _vColores.length],
+              ),
             ),
       ],
     );
@@ -1377,7 +1386,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 width: 80,
                 height: 100,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFC93C),
+                  color: const Color(0xFFFFC531),
                   borderRadius: BorderRadius.circular(18),
                 ),
               ),
@@ -1388,15 +1397,34 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  tr('Encontrá tu próximo trabajo'),
-                  style: const TextStyle(
-                    fontFamily: MpTokens.serif,
-                    fontSize: 23,
-                    height: 1.05,
-                    letterSpacing: -0.4,
-                    color: Color(0xFFFFFFFF),
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        tr('Encontrá tu próximo trabajo'),
+                        style: const TextStyle(
+                          fontFamily: MpTokens.serif,
+                          fontSize: 23,
+                          height: 1.05,
+                          letterSpacing: -0.4,
+                          color: Color(0xFFFFFFFF),
+                        ),
+                      ),
+                    ),
+                    // El mapa (vacantes cerca) queda a mano también cuando
+                    // el título está en el encabezado de arriba.
+                    if (MpEnHub.de(context)) ...[
+                      const SizedBox(width: 10),
+                      MpSobreAzul(
+                        child: cpCirculo(
+                          CupertinoIcons.map_pin_ellipse,
+                          _abrirCerca,
+                          etiqueta: tr('Mapa'),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 const SizedBox(height: 12),
                 Container(
@@ -1644,9 +1672,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 
   // ── Compu: Vacantes del candidato (muestra aprobada 26/11/2026) ──────────
 
-  static const _vInk = Color(0xFF0B1220);
+  static const _vInk = Color(0xFF0E1A3D);
   static const _vColores = [
-    Color(0xFFFFC93C),
+    Color(0xFFFFC531),
     Color(0xFF7FE0B6),
     Color(0xFF3E8EE8),
     Color(0xFFF26B3A),
@@ -1790,7 +1818,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               color: c,
               borderRadius: BorderRadius.circular(22),
               boxShadow: const [
-                BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
               ],
             ),
             child: Column(
@@ -1841,7 +1869,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               child: hoja(
                 tr('Nueva'),
                 primeras.first['title']?.toString() ?? '',
-                const Color(0xFFFFC93C),
+                const Color(0xFFFFC531),
                 -0.16,
               ),
             ),
@@ -1890,7 +1918,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: _vInk, width: 1.5),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                      BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                   child: Row(
@@ -2102,7 +2130,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               width: seleccionada ? 1.5 : 1,
             ),
             boxShadow: seleccionada
-                ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
+                ? const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))]
                 : const [],
           ),
           clipBehavior: Clip.antiAlias,
@@ -2337,7 +2365,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: _vInk, width: 1.5),
-        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

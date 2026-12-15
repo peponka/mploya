@@ -216,7 +216,7 @@ class _EmpresaBusquedaScreenState extends State<EmpresaBusquedaScreen> {
             color: MpTokens.primary,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: MpTokens.ink, width: 1.5),
-            boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+            boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

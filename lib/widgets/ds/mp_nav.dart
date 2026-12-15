@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../theme/mploya_tokens.dart';
+import 'mp_banda.dart';
 import 'mp_surface.dart';
 import '../../l10n/tr.dart';
 
@@ -73,8 +74,8 @@ class MpBottomNav extends StatelessWidget {
   static double totalHeight(BuildContext context) =>
       _barHeight + MediaQuery.paddingOf(context).bottom;
 
-  static const Color _ink = Color(0xFF0B1220);
-  static const Color _muted = Color(0xFF6B7585);
+  static const Color _ink = MpTokens.ink;
+  static const Color _muted = MpTokens.navMuted;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +90,7 @@ class MpBottomNav extends StatelessWidget {
         color: s.isDark ? s.card : const Color(0xFFFFFFFF),
         border: Border(
           top: BorderSide(
-            color: s.isDark ? s.border : const Color(0xFFE2E5EA),
+            color: s.isDark ? s.border : const Color(0xFFE4E7EE),
           ),
         ),
       ),
@@ -119,11 +120,11 @@ class MpBottomNav extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'Plus Jakarta Sans',
           fontSize: 10.5,
           height: 1.1,
           color: color,
-          fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+          fontWeight: FontWeight.w700,
         ),
       );
 
@@ -146,56 +147,58 @@ class MpBottomNav extends StatelessWidget {
           children: [
             SizedBox(
               height: _iconZone,
-              child: Center(
-                // La pestaña elegida lleva una pastilla suave detrás del
-                // ícono: se ve dónde estás sin depender sólo del color.
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  curve: Curves.easeOut,
-                  width: 48,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: active
-                        ? (s.isDark
-                            ? const Color(0x22FFFFFF)
-                            : _ink.withValues(alpha: 0.08))
-                        : const Color(0x00000000),
-                    borderRadius: BorderRadius.circular(15),
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  // Estilo de la portada (15/12/2026): la pestaña elegida
+                  // lleva una rayita amarilla arriba, pegada al borde de la
+                  // barra, en vez de una pastilla detrás del ícono.
+                  Positioned(
+                    top: -((_barHeight - _iconZone - 3 - 12) / 2) + 1,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      width: active ? 28 : 0,
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: MpTokens.gold,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
                   ),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.center,
-                    children: [
-                      Icon(icono, size: 22, color: color),
-                      if (item.badge > 0)
-                        Positioned(
-                          top: 0,
-                          right: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            constraints: const BoxConstraints(
-                                minWidth: 16, minHeight: 16),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF26B3A),
-                              borderRadius: BorderRadius.circular(9),
-                              border: Border.all(
-                                  color: const Color(0xFFFFFFFF), width: 1.5),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              item.badge > 99 ? '99+' : '${item.badge}',
-                              style: const TextStyle(
-                                color: Color(0xFFFFFFFF),
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w700,
-                                fontFamily: 'Inter',
-                              ),
+                  Icon(icono, size: 22, color: color),
+                  if (item.badge > 0)
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      left: 22,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          constraints:
+                              const BoxConstraints(minWidth: 16, minHeight: 16),
+                          decoration: BoxDecoration(
+                            color: MpTokens.gold,
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(
+                                color: const Color(0xFFFFFFFF), width: 1.5),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            item.badge > 99 ? '99+' : '${item.badge}',
+                            style: const TextStyle(
+                              color: MpTokens.ink,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w800,
+                              fontFamily: 'Plus Jakarta Sans',
                             ),
                           ),
                         ),
-                    ],
-                  ),
-                ),
+                      ),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: 3),
@@ -225,22 +228,20 @@ class MpBottomNav extends StatelessWidget {
                 child: Container(
                   width: 50,
                   height: 32,
+                  // Acción principal en amarillo, como los botones de la
+                  // portada (15/12/2026).
                   decoration: BoxDecoration(
-                    color: s.isDark ? const Color(0xFFFFFFFF) : _ink,
+                    color: MpTokens.gold,
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: _ink.withValues(alpha: 0.25),
+                        color: MpTokens.goldDeep.withValues(alpha: 0.35),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
                     ],
                   ),
-                  child: Icon(
-                    centerIcon,
-                    size: 22,
-                    color: s.isDark ? _ink : const Color(0xFFFFFFFF),
-                  ),
+                  child: Icon(centerIcon, size: 22, color: _ink),
                 ),
               ),
             ),
@@ -278,6 +279,22 @@ class MpIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.mp;
+
+    // Sobre el encabezado azul: cuadrado translúcido (15/12/2026).
+    if (MpSobreAzul.de(context)) {
+      return GestureDetector(
+        onTap: onPressed,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: mpBotonAzulDeco(principal: solid),
+          child: Icon(icon,
+              size: 18,
+              color: solid ? MpTokens.ink : const Color(0xFFFFFFFF)),
+        ),
+      );
+    }
 
     return GestureDetector(
       onTap: onPressed,

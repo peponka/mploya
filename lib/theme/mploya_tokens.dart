@@ -103,10 +103,44 @@ class MpTokens {
   static const Color accentDeep = Color(0xFF009D82);
 
   /// Azul tinta (bloques oscuros, texto sobre celeste).
-  static const Color ink = Color(0xFF0B1220);
+  static const Color ink = Color(0xFF0E1A3D);
 
   /// Celeste muy claro de fondos secundarios y botones secundarios.
   static const Color secondarySoft = Color(0xFFE5F5FD);
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // ESTILO DE LA PORTADA (mploya.ai, 15/12/2026)
+  // Aprobado por Pedro para toda la app: encabezados azul noche con una franja
+  // amarilla, la barra de abajo blanca con una rayita amarilla en la pestaña
+  // elegida, y el amarillo para lo elegido y la acción principal.
+  // ───────────────────────────────────────────────────────────────────────────
+
+  /// Azul noche de los encabezados (fondo del bloque de arriba).
+  static const Color navy = Color(0xFF0B1433);
+  static const Color navyTop = Color(0xFF0E1B44);
+  static const Color navyBottom = Color(0xFF081029);
+
+  /// Brillo azul del encabezado, arriba a la derecha.
+  static const Color navyGlow = Color(0xFF1C3270);
+
+  /// Amarillo de marca y su versión más honda (bordes, texto sobre claro).
+  static const Color gold = Color(0xFFFFC531);
+  static const Color goldDeep = Color(0xFFF2A900);
+
+  /// Fondo amarillo muy suave (mensajes sin leer, opción elegida).
+  static const Color goldWash = Color(0xFFFFF7DF);
+  static const Color goldLine = Color(0xFFF7D98A);
+
+  /// Verde del "% match" y de "Abierta a ofertas".
+  static const Color green = Color(0xFF1E9E6A);
+  static const Color greenWash = Color(0xFFE3F6EC);
+
+  /// Violeta del perfil freelancer.
+  static const Color purple = Color(0xFF6D4AE0);
+  static const Color purpleWash = Color(0xFFF0EBFF);
+
+  /// Gris de las pestañas sin elegir de la barra de abajo.
+  static const Color navMuted = Color(0xFF98A0B0);
 
   // ───────────────────────────────────────────────────────────────────────────
   // TINTES DE CATEGORÍA
@@ -141,7 +175,7 @@ class MpTokens {
 
   /// Fondo de página. Medido: #F8F8FF (blanco fantasma, levísimo tinte violeta)
   /// — aparece masivamente en `crear vacante.png` y `creditos y planes.png`.
-  static const Color lightBg = Color(0xFFF7F7F4); // blanco cálido de mploya.ai (25/11/2026)
+  static const Color lightBg = Color(0xFFF5F6FA); // blanco cálido de mploya.ai (25/11/2026)
 
   /// Superficie de tarjeta: blanco puro. Es el neutral dominante de todas las
   /// pantallas claras (n≈110.000–127.000 por imagen).
@@ -151,7 +185,7 @@ class MpTokens {
   static const Color lightFill = Color(0xFFF1F4F8);
 
   /// Borde de tarjeta e input. Medido: #F0F0F8 / #F0F0FF.
-  static const Color lightBorder = Color(0xFFE2E5EA);
+  static const Color lightBorder = Color(0xFFE4E7EE);
 
   /// Borde algo más marcado (divisores, input enfocado en reposo).
   static const Color lightBorderStrong = Color(0xFFD6DAE1);
@@ -159,13 +193,13 @@ class MpTokens {
   /// Texto principal. Los mockups tipografían los títulos en negro real: la
   /// rampa medida es #000000 → #202020 (puro antialiasing sobre blanco).
   /// Se usa un negro apenas desaturado para no vibrar en pantallas OLED.
-  static const Color lightText = Color(0xFF0B1220);
+  static const Color lightText = Color(0xFF0E1A3D);
 
   /// Texto secundario (subtítulos, descripciones).
-  static const Color lightTextSecondary = Color(0xFF3B4556);
+  static const Color lightTextSecondary = Color(0xFF4A5468);
 
   /// Texto terciario (timestamps, ayudas, placeholders).
-  static const Color lightTextTertiary = Color(0xFF8792A2);
+  static const Color lightTextTertiary = Color(0xFF6B7486);
 
   // ───────────────────────────────────────────────────────────────────────────
   // NEUTRALES · SUPERFICIE OSCURA

@@ -347,7 +347,7 @@ class _MenuCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: DefaultTextStyle(
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'Plus Jakarta Sans',
             fontSize: 14.5,
             fontWeight: FontWeight.w500,
             color: text,
@@ -684,7 +684,7 @@ class _MobileSheet extends StatelessWidget {
         ),
         child: DefaultTextStyle(
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'Plus Jakarta Sans',
             fontSize: 15.5,
             fontWeight: FontWeight.w500,
             color: text,

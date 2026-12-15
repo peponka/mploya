@@ -10,6 +10,7 @@ import '../../screens/settings_screen.dart' show SettingsScreen;
 import '../../services/cerrar_sesion.dart';
 import '../candidato/cand_pagina.dart' show cpInk;
 import '../ds/adaptive_sheet.dart' show showMpMenu, MpMenuItem;
+import '../ds/mp_banda.dart' show MpSobreAzul, MpAccionDeCuenta, mpBotonAzulDeco;
 
 /// Menú de la cuenta del headhunter (navegación nueva, 1/12/2026).
 ///
@@ -58,7 +59,7 @@ Future<void> mostrarMenuCuentaHeadhunter(BuildContext context) async {
 }
 
 /// Botón redondo que abre el menú de la cuenta.
-class BotonCuentaHeadhunter extends StatelessWidget {
+class BotonCuentaHeadhunter extends StatelessWidget with MpAccionDeCuenta {
   const BotonCuentaHeadhunter({super.key, this.tam = 40, this.claro = false});
 
   final double tam;
@@ -68,6 +69,24 @@ class BotonCuentaHeadhunter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Sobre el encabezado azul (15/12/2026): cuadrado translúcido.
+    if (MpSobreAzul.de(context)) {
+      return Semantics(
+        button: true,
+        label: tr('Tu cuenta'),
+        child: GestureDetector(
+          onTap: () => mostrarMenuCuentaHeadhunter(context),
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            width: 38,
+            height: 38,
+            decoration: mpBotonAzulDeco(),
+            child: const Icon(CupertinoIcons.person_fill,
+                size: 18, color: Color(0xFFFFFFFF)),
+          ),
+        ),
+      );
+    }
     return Semantics(
       button: true,
       label: tr('Tu cuenta'),

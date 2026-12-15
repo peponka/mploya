@@ -109,14 +109,14 @@ class MployaPrimaryButton extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 20),
         // Modelo D (8/12/2026): amarillo plano, rectangular, texto negro.
         decoration: BoxDecoration(
-          color: const Color(0xFFFFC93C),
+          color: const Color(0xFFFFC531),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: compact ? 16 : 18, color: const Color(0xFF0B1220)),
+              Icon(icon, size: compact ? 16 : 18, color: const Color(0xFF0E1A3D)),
               const SizedBox(width: 8),
             ],
             Flexible(
@@ -124,7 +124,7 @@ class MployaPrimaryButton extends StatelessWidget {
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: const Color(0xFF0B1220),
+                  color: const Color(0xFF0E1A3D),
                   fontWeight: FontWeight.w700,
                   fontSize: compact ? 13.5 : 14.5,
                   letterSpacing: -0.2,

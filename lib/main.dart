@@ -475,7 +475,7 @@ class _BarraSoloPrincipalState extends State<_BarraSoloPrincipal> {
         thumbVisibility: visible,
         thickness: visible ? (_principal ? 9 : 7) : 0,
         radius: const Radius.circular(8),
-        thumbColor: const Color(0x8C0B1220),
+        thumbColor: const Color(0x8C0E1A3D),
         crossAxisMargin: 2,
         mainAxisMargin: 4,
         child: medido,

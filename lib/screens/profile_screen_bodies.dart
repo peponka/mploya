@@ -340,8 +340,8 @@ class _CandidatoOwnProfileBody extends StatelessWidget {
 
 // ── Compu: Perfil propio del candidato (muestra aprobada 26/11/2026) ─────────
 
-const _pInk = Color(0xFF0B1220);
-const _pTexto2 = Color(0xFF3B4556);
+const _pInk = Color(0xFF0E1A3D);
+const _pTexto2 = Color(0xFF4A5468);
 
 class _PerfilDeskCandidato extends StatelessWidget {
   const _PerfilDeskCandidato({required this.b, this.movil = false});
@@ -394,9 +394,9 @@ class _PerfilDeskCandidato extends StatelessWidget {
                           // en su lugar, qué hacer para que suba.
                           f.viewCount > 0
                               ? _numero('${f.viewCount}', tr('vistas de tu perfil'),
-                                  const Color(0xFFFFC93C))
+                                  const Color(0xFFFFC531))
                               : _numero('👀', tr('Compartí tu perfil para recibir tus primeras visitas'),
-                                  const Color(0xFFFFC93C)),
+                                  const Color(0xFFFFC531)),
                           const SizedBox(height: 14),
                           // 2/12/2026: el confidencial no paga; pagan la
                           // empresa o el headhunter que lo desbloquean.
@@ -514,9 +514,9 @@ class _PerfilDeskCandidato extends StatelessWidget {
                           Expanded(
                             child: f.viewCount > 0
                                 ? _numeroChico('${f.viewCount}',
-                                    tr('vistas de tu perfil'), const Color(0xFFFFC93C))
+                                    tr('vistas de tu perfil'), const Color(0xFFFFC531))
                                 : _numeroChico('👀', tr('Compartí tu perfil'),
-                                    const Color(0xFFFFC93C)),
+                                    const Color(0xFFFFC531)),
                           ),
                           const SizedBox(height: 10),
                           Expanded(
@@ -663,19 +663,27 @@ class _PerfilDeskCandidato extends StatelessWidget {
                 right: 0,
                 top: 0,
                 height: banda,
+                // Estilo de la portada (15/12/2026): azul noche con brillo.
                 child: ClipRect(
-                  child: ColoredBox(
-                    color: MpTokens.primary,
+                  child: DecoratedBox(
+                    decoration: _pFondoAzul,
                     child: Stack(
                       children: [
+                        const Positioned.fill(
+                            child: DecoratedBox(decoration: _pBrilloAzul)),
                         Positioned(
                             right: 92,
                             top: top + 14,
-                            child: carta(const Color(0xFFFFC93C), -0.1)),
+                            child: carta(MpTokens.gold, -0.1)),
                         Positioned(
                             right: -14,
                             top: top + 8,
                             child: carta(const Color(0xFF7FE0B6), 0.14)),
+                        Positioned(
+                            left: 18,
+                            top: top + 16,
+                            child:
+                                Text(tr('Mi perfil'), style: _pTituloAzul)),
                       ],
                     ),
                   ),
@@ -684,8 +692,10 @@ class _PerfilDeskCandidato extends StatelessWidget {
               Positioned(
                 right: 16,
                 top: top + 10,
-                child: _pCirculo(CupertinoIcons.gear, b.onOpenSettings,
-                    tr('Configuración')),
+                child: MpSobreAzul(
+                  child: cpCirculo(CupertinoIcons.gear, b.onOpenSettings,
+                      etiqueta: tr('Configuración')),
+                ),
               ),
               Positioned(
                 left: 18,
@@ -701,7 +711,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: _pInk, width: 3),
                       boxShadow: const [
-                        BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                        BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                       ],
                       image: foto
                           ? DecorationImage(
@@ -794,8 +804,8 @@ class _PerfilDeskCandidato extends StatelessWidget {
                     chip(tr('Nombre oculto hasta que te desbloqueen'), const Color(0xFFFFF4D6),
                         const Color(0xFF7A4B00)),
                   if (p.isOpenToWork)
-                    chip(tr('Abierto a ofertas'), const Color(0xFFFFF4D6),
-                        const Color(0xFF7A4B00)),
+                    chip('● ${tr('Abierto a ofertas')}', MpTokens.greenWash,
+                        MpTokens.green),
                 ],
               ),
               const SizedBox(height: 14),
@@ -1090,7 +1100,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                       Positioned(
                           right: 230,
                           top: 18,
-                          child: carta(const Color(0xFFFFC93C), -0.08)),
+                          child: carta(const Color(0xFFFFC531), -0.08)),
                       Positioned(
                           right: 100,
                           top: 28,
@@ -1216,7 +1226,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: _pInk, width: 3),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                    BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                   ],
                   image: foto
                       ? DecorationImage(
@@ -1379,10 +1389,10 @@ class _PerfilDeskCandidato extends StatelessWidget {
   Widget _boost(BuildContext context) => Container(
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFC93C),
+          color: const Color(0xFFFFC531),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: _pInk, width: 1.5),
-          boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+          boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1426,7 +1436,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
       decoration: BoxDecoration(
         color: _pInk,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1636,7 +1646,7 @@ class _PerfilDeskCandidato extends StatelessWidget {
           color: const Color(0xFFE8F0FF),
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: _pInk, width: 2),
-          boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+          boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -1966,6 +1976,31 @@ Widget _pPildora(String label, VoidCallback? onTap,
       ),
     );
 
+/// Encabezado azul noche del perfil en el celular (estilo de la portada,
+/// 15/12/2026).
+const _pFondoAzul = BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment(-0.35, -1),
+    end: Alignment(0.35, 1),
+    colors: [MpTokens.navyTop, MpTokens.navy, MpTokens.navyBottom],
+    stops: [0, 0.55, 1],
+  ),
+);
+const _pBrilloAzul = BoxDecoration(
+  gradient: RadialGradient(
+    center: Alignment(0.9, -1.1),
+    radius: 1.1,
+    colors: [Color(0x8C1C3270), Color(0x001C3270)],
+  ),
+);
+const _pTituloAzul = TextStyle(
+  fontFamily: 'Plus Jakarta Sans',
+  fontSize: 22,
+  fontWeight: FontWeight.w800,
+  letterSpacing: -0.5,
+  color: Color(0xFFFFFFFF),
+);
+
 Widget _pCirculo(IconData icono, VoidCallback onTap, String etiqueta) =>
     Semantics(
       button: true,
@@ -2108,7 +2143,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
         color: _pInk,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: _pInk, width: 2),
-        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
       ),
       clipBehavior: Clip.antiAlias,
       child: _clic(
@@ -2157,7 +2192,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x000B1220), Color(0xE60B1220)],
+                    colors: [Color(0x000E1A3D), Color(0xE60E1A3D)],
                   ),
                 ),
               ),
@@ -2192,7 +2227,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: const Color(0xB30B1220),
+                    color: const Color(0xB30E1A3D),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
@@ -2235,7 +2270,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                     color: Color(0xFFFFFFFF),
                     shape: BoxShape.circle,
                     boxShadow: [
-                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                      BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                   child: Icon(CupertinoIcons.play_fill,
@@ -2250,7 +2285,7 @@ class _VideoVerticalPerfilState extends State<_VideoVerticalPerfil> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xBF0B1220),
+                    color: const Color(0xBF0E1A3D),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -3728,10 +3763,13 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                 right: 0,
                 top: 0,
                 height: banda,
+                // Estilo de la portada (15/12/2026): azul noche con brillo.
                 child: ClipRect(
-                  child: ColoredBox(
-                    color: MpTokens.primary,
+                  child: DecoratedBox(
+                    decoration: _pFondoAzul,
                     child: Stack(children: [
+                      const Positioned.fill(
+                          child: DecoratedBox(decoration: _pBrilloAzul)),
                       Positioned(
                           right: 90,
                           top: top + 14,
@@ -3740,6 +3778,10 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                           right: -12,
                           top: top + 8,
                           child: carta(cpVioleta, 0.14)),
+                      Positioned(
+                          left: 18,
+                          top: top + 16,
+                          child: Text(tr('Mi perfil'), style: _pTituloAzul)),
                     ]),
                   ),
                 ),
@@ -3747,9 +3789,11 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
               Positioned(
                 right: 16,
                 top: top + 10,
-                child: cpCirculo(CupertinoIcons.gear, widget.onOpenSettings,
-                    etiqueta: tr('Configuración'),
-                    fondo: const Color(0xFFFFFFFF)),
+                child: MpSobreAzul(
+                  child: cpCirculo(CupertinoIcons.gear, widget.onOpenSettings,
+                      etiqueta: tr('Configuración'),
+                      fondo: const Color(0xFFFFFFFF)),
+                ),
               ),
               Positioned(
                 left: 18,
@@ -3765,7 +3809,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                       shape: BoxShape.circle,
                       border: Border.all(color: cpInk, width: 3),
                       boxShadow: const [
-                        BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))
+                        BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))
                       ],
                       image: foto
                           ? DecorationImage(
@@ -4160,7 +4204,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                     child: Container(
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        boxShadow: [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+                        boxShadow: [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
                       ),
                       child: hhAvatar(p.name,
                           foto: p.avatarUrl, tam: 124, fondo: const Color(0xFFE8F0FF)),
@@ -4286,7 +4330,7 @@ class _HhPerfilDeskState extends State<_HhPerfilDesk> {
                                 borderRadius: BorderRadius.circular(28),
                                 border: Border.all(color: cpInk, width: 2),
                                 boxShadow: const [
-                                  BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))
+                                  BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))
                                 ],
                               ),
                               child: Column(

@@ -2,7 +2,9 @@ import 'package:flutter/cupertino.dart';
 
 import '../../l10n/tr.dart';
 import '../../widgets/candidato/cand_pagina.dart' show cpFondo;
+import '../../widgets/ds/mp_banda.dart';
 import '../../widgets/ds/mp_desk.dart' show MpShellScope;
+import '../../widgets/empresa/empresa_header_actions.dart';
 import '../headhunter/headhunter_trabajo_screen.dart' show HhPestana;
 import 'empresa_dashboard_screen.dart';
 import 'empresa_entrevistas_screen.dart';
@@ -75,6 +77,43 @@ class _EmpresaProcesoScreenState extends State<EmpresaProcesoScreen> {
       (1, tr('Candidatos')),
       (2, tr('Entrevistas')),
     ];
+
+    // Celular (15/12/2026): encabezado azul noche de la portada, con el
+    // título, la campanita y "Tu empresa", y las pestañas adentro.
+    if (!compu) {
+      final i0 = pestanas.indexWhere((p) => p.$1 == actual);
+      final elegida = i0 < 0 ? 0 : i0;
+      return ColoredBox(
+        color: cpFondo,
+        child: Column(
+          children: [
+            MpBanda(
+              titulo: tr('Candidatos'),
+              acciones: const [EmpresaHeaderActions()],
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 22),
+              abajo: MpBandaPestanas(
+                textos: [for (final p in pestanas) p.$2],
+                elegida: elegida,
+                onElegir: (i) =>
+                    empresaProcesoPestanaNotifier.value = pestanas[i].$1,
+              ),
+            ),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: MpEnHub(
+                  child: IndexedStack(
+                    index: actual,
+                    children: [for (var i = 0; i < 4; i++) _pantalla(i)],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return ColoredBox(
       color: cpFondo,

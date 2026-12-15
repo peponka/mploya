@@ -641,7 +641,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
   // Centro: el video con flechas grandes. Derecha: la ficha de la persona
   // del video y "Gente que te puede interesar".
 
-  static const _ink = Color(0xFF0B1220);
+  static const _ink = Color(0xFF0E1A3D);
 
   /// Mismo cálculo que el Perfil (profile_screen_metrics), sin el portfolio,
   /// que acá no se carga.
@@ -944,7 +944,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                                   borderRadius: BorderRadius.circular(20),
                                   boxShadow: const [
                                     BoxShadow(
-                                      color: Color(0x290B1220),
+                                      color: Color(0x290E1A3D),
                                       blurRadius: 30,
                                       offset: Offset(0, 14),
                                     ),
@@ -1135,7 +1135,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
               shape: BoxShape.circle,
               border: Border.all(color: _ink, width: 1.5),
               boxShadow: primaria
-                  ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
+                  ? const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))]
                   : const [],
             ),
             child: Icon(icon,
@@ -2374,7 +2374,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                           child: Icon(
                             CupertinoIcons.star_fill,
                             size: 23,
-                            color: Color(0xFFFFC93C),
+                            color: Color(0xFFFFC531),
                             shadows: [
                               Shadow(color: Color(0x59000000), blurRadius: 6),
                             ],
@@ -2674,7 +2674,7 @@ class _FichaInicio extends StatefulWidget {
 }
 
 class _FichaInicioState extends State<_FichaInicio> {
-  static const _ink = Color(0xFF0B1220);
+  static const _ink = Color(0xFF0E1A3D);
   late bool _like = widget.likeInicial;
   bool _guardado = false;
 
@@ -2758,7 +2758,7 @@ class _FichaInicioState extends State<_FichaInicio> {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           // Modelo D (8/12/2026): la principal amarilla, todas rectangulares.
           decoration: BoxDecoration(
-            color: lleno ? const Color(0xFFFFC93C) : const Color(0xFFFFFFFF),
+            color: lleno ? const Color(0xFFFFC531) : const Color(0xFFFFFFFF),
             borderRadius: BorderRadius.circular(12),
             border: lleno ? null : Border.all(color: _ink, width: 1.5),
           ),
@@ -2809,7 +2809,7 @@ class _FichaInicioState extends State<_FichaInicio> {
         borderRadius: BorderRadius.circular(20),
         // Modelo D: borde suave en vez del negro.
         border: Border.all(color: const Color(0xFFE6E8EC)),
-        boxShadow: const [BoxShadow(color: Color(0x140B1220), blurRadius: 20, offset: Offset(0, 8))],
+        boxShadow: const [BoxShadow(color: Color(0x140E1A3D), blurRadius: 20, offset: Offset(0, 8))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

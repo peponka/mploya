@@ -238,7 +238,7 @@ class _EmpresaVacanteDetalleScreenState
     // Boceto 57: bloque amarillo de cabecera con el título en serif.
     return MpCard(
       radius: MpTokens.radiusXL,
-      color: v.confidencial ? const Color(0xFFB9A7FF) : const Color(0xFFFFC93C),
+      color: v.confidencial ? const Color(0xFFB9A7FF) : const Color(0xFFFFC531),
       padding: const EdgeInsets.all(MpTokens.space20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

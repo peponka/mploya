@@ -363,7 +363,7 @@ class _EmpresaCrearOfertaScreenState extends State<EmpresaCrearOfertaScreen> {
               MpButton(
                 label: esRevision ? tr('Guardar cambios') : tr('Enviar oferta'),
                 expand: true,
-                color: const Color(0xFFFFC93C),
+                color: const Color(0xFFFFC531),
                 loading: _enviando,
                 onPressed: _puedeEnviar ? _enviar : null,
               ),

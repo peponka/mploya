@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show SystemMouseCursors, MouseCursor;
 
 import '../../l10n/tr.dart';
 import '../../theme/mploya_tokens.dart';
+import '../ds/mp_banda.dart';
 import '../ds/mp_brand.dart';
 
 /// Piezas compartidas por las pantallas de compu del candidato que se abren
@@ -10,10 +11,10 @@ import '../ds/mp_brand.dart';
 /// Mismo lenguaje que mploya.ai: Tinos, azul #1F5ED9, píldoras negras y
 /// sombra negra dura.
 
-const cpInk = Color(0xFF0B1220);
-const cpTexto2 = Color(0xFF3B4556);
-const cpFondo = Color(0xFFF7F7F4);
-const cpAmarillo = Color(0xFFFFC93C);
+const cpInk = Color(0xFF0E1A3D);
+const cpTexto2 = Color(0xFF4A5468);
+const cpFondo = Color(0xFFF5F6FA);
+const cpAmarillo = Color(0xFFFFC531);
 const cpVerde = Color(0xFF7FE0B6);
 const cpCeleste = Color(0xFF3E8EE8);
 const cpNaranja = Color(0xFFF26B3A);
@@ -232,7 +233,7 @@ BoxDecoration cpTarjeta({bool poster = false, Color color = const Color(0xFFFFFF
           ? Border.all(color: cpInk, width: 1.5)
           : Border.all(color: const Color(0xFFE6E7EB)),
       boxShadow:
-          poster ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))] : null,
+          poster ? const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))] : null,
     );
 
 /// Cuadradito con emoji y borde negro, como en los íconos de la landing.
@@ -254,26 +255,36 @@ Widget cpIcono(String emoji, {Color fondo = const Color(0xFFFFFFFF), double tam 
 /// Botón redondo con borde tinta (atrás, buscar, configuración…).
 Widget cpCirculo(IconData icono, VoidCallback? onTap,
         {String? etiqueta, Color? fondo, double tam = 40}) =>
-    Semantics(
-      button: true,
-      label: etiqueta,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          width: tam,
-          height: tam,
-          decoration: BoxDecoration(
-            color: fondo,
-            shape: BoxShape.circle,
-            border: Border.all(color: cpInk, width: 1.5),
+    Builder(builder: (context) {
+      // Sobre el encabezado azul (15/12/2026): cuadrado translúcido; la
+      // acción principal (fondo tinta) pasa a amarillo.
+      final azul = MpSobreAzul.de(context);
+      final principal = fondo == cpInk;
+      return Semantics(
+        button: true,
+        label: etiqueta,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            width: azul ? 38 : tam,
+            height: azul ? 38 : tam,
+            decoration: azul
+                ? mpBotonAzulDeco(principal: principal)
+                : BoxDecoration(
+                    color: fondo,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: cpInk, width: 1.5),
+                  ),
+            child: Icon(icono,
+                size: azul ? 18 : tam * 0.42,
+                color: azul
+                    ? (principal ? cpInk : const Color(0xFFFFFFFF))
+                    : (principal ? const Color(0xFFFFFFFF) : cpInk)),
           ),
-          child: Icon(icono,
-              size: tam * 0.42,
-              color: fondo == cpInk ? const Color(0xFFFFFFFF) : cpInk),
         ),
-      ),
-    );
+      );
+    });
 
 /// Encabezado de pestaña en celular: título serif grande y acciones a la
 /// derecha. Respeta la barra de estado.
@@ -283,27 +294,20 @@ Widget cpCabeceraMovil(
   List<Widget> acciones = const [],
   Widget? antes,
   EdgeInsets padding = const EdgeInsets.fromLTRB(18, 8, 18, 12),
-}) =>
-    Padding(
-      padding: padding.copyWith(
-          top: padding.top + MediaQuery.paddingOf(context).top),
+}) {
+  // Dentro de un grupo con pestañas el título ya está en el encabezado azul
+  // de arriba: acá quedan sólo las acciones (15/12/2026).
+  if (MpEnHub.de(context) && antes == null) {
+    acciones = [
+      for (final a in acciones)
+        if (a is! MpAccionDeCuenta) a,
+    ];
+    if (acciones.isEmpty) return const SizedBox(height: 10);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Row(
         children: [
-          if (antes != null) ...[antes, const SizedBox(width: 10)],
-          Expanded(
-            child: Text(
-              titulo,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontFamily: MpTokens.serif,
-                fontSize: 29,
-                height: 1.05,
-                letterSpacing: -0.6,
-                color: cpInk,
-              ),
-            ),
-          ),
+          const Spacer(),
           for (var i = 0; i < acciones.length; i++) ...[
             if (i > 0) const SizedBox(width: 8),
             acciones[i],
@@ -311,6 +315,16 @@ Widget cpCabeceraMovil(
         ],
       ),
     );
+  }
+  // Estilo de la portada (15/12/2026): encabezado azul noche con la franja
+  // amarilla, que llega hasta arriba de todo.
+  return MpBanda(
+    titulo: titulo,
+    inicio: antes,
+    acciones: acciones,
+    padding: EdgeInsets.fromLTRB(padding.left, 10, padding.right, 24),
+  );
+}
 
 /// Barra de pantalla interna en celular: atrás + título chico.
 ///
@@ -321,7 +335,11 @@ Widget cpBarraInterna(BuildContext context, String titulo,
     {List<Widget?> acciones = const [], VoidCallback? onVolver}) {
   final comoPestana = onVolver == null && !Navigator.of(context).canPop();
   if (comoPestana) {
-    final acc = acciones.whereType<Widget>().toList();
+    final enHub = MpEnHub.de(context);
+    final acc = [
+      for (final a in acciones.whereType<Widget>())
+        if (!(enHub && a is MpAccionDeCuenta)) a,
+    ];
     if (acc.isEmpty) return const SizedBox(height: 8);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -341,33 +359,15 @@ Widget cpBarraInterna(BuildContext context, String titulo,
 
 Widget _cpBarraInternaConVolver(BuildContext context, String titulo,
         List<Widget?> acciones, VoidCallback? onVolver) =>
-    Padding(
-      padding: EdgeInsets.fromLTRB(
-          16, MediaQuery.paddingOf(context).top + 8, 16, 8),
-      child: Row(
-        children: [
-          cpCirculo(CupertinoIcons.chevron_back,
-              onVolver ?? () => Navigator.of(context).maybePop(),
-              etiqueta: tr('Volver')),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              titulo,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: cpInk,
-              ),
-            ),
-          ),
-          for (final a in acciones.whereType<Widget>()) ...[
-            const SizedBox(width: 8),
-            a,
-          ],
-        ],
-      ),
+    // Estilo de la portada (15/12/2026): azul noche con la franja amarilla.
+    MpBanda(
+      tituloChico: true,
+      titulo: titulo,
+      inicio: cpCirculo(CupertinoIcons.chevron_back,
+          onVolver ?? () => Navigator.of(context).maybePop(),
+          etiqueta: tr('Volver')),
+      acciones: acciones.whereType<Widget>().toList(),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
     );
 
 /// Píldora de filtro (activa negra, inactiva blanca con borde).
@@ -379,18 +379,19 @@ Widget cpFiltro(String label, bool activo, VoidCallback onTap) =>
         padding: const EdgeInsets.symmetric(horizontal: 14),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: activo ? cpInk : const Color(0xFFFFFFFF),
+          // Elegido en amarillo, como en la portada (15/12/2026).
+          color: activo ? MpTokens.gold : const Color(0xFFFFFFFF),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-              color: activo ? cpInk : const Color(0xFFD6DAE1)),
+              color: activo ? MpTokens.gold : const Color(0xFFD6DAE1)),
         ),
         child: Text(
           label,
           maxLines: 1,
           style: TextStyle(
             fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: activo ? const Color(0xFFFFFFFF) : cpInk,
+            fontWeight: activo ? FontWeight.w700 : FontWeight.w600,
+            color: cpInk,
           ),
         ),
       ),

@@ -6,6 +6,7 @@ import '../services/my_profile_service.dart';
 import 'dart:async';
 import 'package:flutter/cupertino.dart' hide showCupertinoModalPopup;
 import '../widgets/ds/mp_nav.dart';
+import '../widgets/ds/mp_banda.dart';
 import '../widgets/ds/adaptive_sheet.dart';
 // Material widgets (SliverAppBar, Colors, Icons) have no Cupertino equivalent
 import 'package:flutter/material.dart';
@@ -663,124 +664,60 @@ class _MessagingScreenState extends State<MessagingScreen> {
         _searchQuery.trim().isEmpty &&
         _convFilter == 'todos';
 
-    Widget seg(String label, int n, String valor) {
-      final on = _convFilter == valor;
-      return Expanded(
-        child: GestureDetector(
-          onTap: () => setState(() => _convFilter = valor),
-          child: Container(
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: on ? _mInk : null,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              '$label $n',
-              maxLines: 1,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: on ? const Color(0xFFFFFFFF) : const Color(0xFF3B4556),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
     return ListView(
       padding: EdgeInsets.only(bottom: abajo),
       children: [
-        SizedBox(height: candTopInset(context)),
-        SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    tr('Mensajes'),
-                    style: const TextStyle(
-                      fontFamily: MpTokens.serif,
-                      fontSize: 29,
-                      height: 1.05,
-                      letterSpacing: -0.6,
-                      color: _mInk,
-                    ),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => _showNewMessageSheet(context),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: _mInk, width: 1.5),
-                    ),
-                    child: const Icon(CupertinoIcons.square_pencil,
-                        size: 17, color: _mInk),
-                  ),
-                ),
-              ],
+        // Estilo de la portada (15/12/2026): encabezado azul noche con el
+        // buscador y los filtros adentro.
+        MpBanda(
+          titulo: tr('Mensajes'),
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
+          acciones: [
+            MpBandaBoton(
+              icono: CupertinoIcons.square_pencil,
+              etiqueta: tr('Nuevo mensaje'),
+              onTap: () => _showNewMessageSheet(context),
             ),
-          ),
+          ],
+          abajo: bandejaVacia
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    MpBandaBuscador(
+                      placeholder: tr('Buscar conversación…'),
+                      onChanged: (v) => setState(() => _searchQuery = v),
+                    ),
+                    const SizedBox(height: 12),
+                    MpBandaPestanas(
+                      textos: [
+                        '${tr('Todos')} $total',
+                        '${tr('Sin leer')} $sinLeer',
+                        '${tr('Empresas')} $empresas',
+                      ],
+                      elegida: const [
+                        'todos',
+                        'noleidos',
+                        'empresas',
+                      ].indexOf(_convFilter).clamp(0, 2),
+                      onElegir: (i) => setState(
+                        () => _convFilter = const [
+                          'todos',
+                          'noleidos',
+                          'empresas',
+                        ][i],
+                      ),
+                    ),
+                  ],
+                ),
         ),
+        const SizedBox(height: 16),
         if (bandejaVacia)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: _mEmpezarMovil(),
           )
         else ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Container(
-              height: 46,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFFFF),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: MpTokens.lightBorderStrong),
-              ),
-              child: Row(
-                children: [
-                  const Icon(CupertinoIcons.search,
-                      size: 16, color: MpTokens.lightTextTertiary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: CupertinoTextField(
-                      placeholder: tr('Buscar conversación…'),
-                      placeholderStyle: const TextStyle(
-                          fontSize: 14.5, color: MpTokens.lightTextTertiary),
-                      style: const TextStyle(fontSize: 14.5, color: _mInk),
-                      decoration: null,
-                      padding: EdgeInsets.zero,
-                      onChanged: (v) => setState(() => _searchQuery = v),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
-            child: Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEEF0F3),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Row(
-                children: [
-                  seg(tr('Todos'), total, 'todos'),
-                  seg(tr('Sin leer'), sinLeer, 'noleidos'),
-                  seg(tr('Empresas'), empresas, 'empresas'),
-                ],
-              ),
-            ),
-          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Container(
@@ -1015,7 +952,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
 
   // ── Compu: Mensajes del candidato (muestra aprobada 26/11/2026) ─────────
 
-  static const _mInk = Color(0xFF0B1220);
+  static const _mInk = Color(0xFF0E1A3D);
 
   void _irAPestana(int i) => requestEmpresaTabNotifier.value = i;
 
@@ -1052,7 +989,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 const SizedBox(height: 4),
                 Text(
                   (_esConfidencialM ? tr('Tus conversaciones con empresas.') : tr('Tus conversaciones con empresas y con tu red.')),
-                  style: const TextStyle(fontSize: 15, color: Color(0xFF3B4556)),
+                  style: const TextStyle(fontSize: 15, color: Color(0xFF4A5468)),
                 ),
                 const SizedBox(height: 22),
                 SizedBox(
@@ -1131,7 +1068,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
               style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
-                color: on ? const Color(0xFFFFFFFF) : const Color(0xFF3B4556),
+                color: on ? const Color(0xFFFFFFFF) : const Color(0xFF4A5468),
               ),
             ),
           ),
@@ -1255,7 +1192,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 tr('Acá van a aparecer tus charlas con empresas y personas.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    fontSize: 14, height: 1.45, color: Color(0xFF3B4556)),
+                    fontSize: 14, height: 1.45, color: Color(0xFF4A5468)),
               ),
             ],
           ),
@@ -1276,7 +1213,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: _mInk, width: 1.5),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                  BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                 ],
               ),
               child: Text(
@@ -1301,7 +1238,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: _mInk, width: 1.5),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                    BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                   ],
                 ),
                 child: Column(
@@ -1332,7 +1269,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
                     Text(
                       detalle,
                       style: const TextStyle(
-                          fontSize: 13.5, height: 1.4, color: Color(0xFF3B4556)),
+                          fontSize: 13.5, height: 1.4, color: Color(0xFF4A5468)),
                     ),
                     const SizedBox(height: 14),
                     Text(
@@ -1383,7 +1320,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
             child: Column(
               children: [
                 burbuja('🏢 ${tr('¡Hola! Vimos tu video, ¿charlamos mañana?')}',
-                    const Color(0xFFFFC93C), -0.03,
+                    const Color(0xFFFFC531), -0.03,
                     derecha: false),
                 const SizedBox(height: 20),
                 burbuja(tr('¡Sí! Mañana a las 10 me queda bien'),
@@ -1496,7 +1433,7 @@ class _MessagingScreenState extends State<MessagingScreen> {
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13.5, color: Color(0xFF3B4556)),
+              style: const TextStyle(fontSize: 13.5, color: Color(0xFF4A5468)),
             ),
           ],
           const SizedBox(height: 16),
@@ -2256,7 +2193,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       color: context.textPrimary,
-                      fontFamily: 'Inter',
+                      fontFamily: 'Plus Jakarta Sans',
                     ),
                   ),
                   Row(
@@ -2501,7 +2438,7 @@ class ChatDetailScreenState extends State<ChatDetailScreen> {
                         child: CupertinoTextField(
                           controller: _controller,
                           placeholder: tr('Escribí un mensaje…'),
-                          placeholderStyle: TextStyle(color: context.textTertiary, fontFamily: 'Inter'),
+                          placeholderStyle: TextStyle(color: context.textTertiary, fontFamily: 'Plus Jakarta Sans'),
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                           style: TextStyle(fontSize: 16, color: context.textPrimary),
                           maxLines: null,
@@ -2645,7 +2582,7 @@ class _EmptyChat extends StatelessWidget {
                 fontWeight: FontWeight.w800,
                 color: context.textPrimary,
                 letterSpacing: -0.5,
-                fontFamily: 'Inter',
+                fontFamily: 'Plus Jakarta Sans',
               ),
             ),
             const SizedBox(height: 16),
@@ -2920,7 +2857,7 @@ class _MessageBubble extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 16,
                                         color: isMe ? CupertinoColors.white : context.textPrimary,
-                                        fontFamily: 'Inter',
+                                        fontFamily: 'Plus Jakarta Sans',
                                         height: 1.35,
                                         letterSpacing: -0.2,
                                       ),

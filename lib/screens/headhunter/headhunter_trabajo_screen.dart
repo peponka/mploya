@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart' show SystemMouseCursors;
 
 import '../../l10n/tr.dart';
+import '../../theme/mploya_tokens.dart';
+import '../../widgets/ds/mp_banda.dart';
 import '../../widgets/candidato/cand_pagina.dart' show cpInk, cpFondo;
 import '../../widgets/ds/mp_desk.dart' show MpShellScope;
 import '../../widgets/headhunter/hh_menu_cuenta.dart';
@@ -83,6 +85,42 @@ class _HeadhunterTrabajoScreenState extends State<HeadhunterTrabajoScreen> {
     ];
     var actual = hhTrabajoPestanaNotifier.value;
     if (compu && actual == 4) actual = 0;
+
+    // Celular (15/12/2026): encabezado azul noche de la portada, con el
+    // título, la cuenta y las pestañas adentro.
+    if (!compu) {
+      final elegida = pestanas.indexWhere((p) => p.$1 == actual);
+      return ColoredBox(
+        color: cpFondo,
+        child: Column(
+          children: [
+            MpBanda(
+              titulo: tr('Búsquedas'),
+              acciones: const [BotonCuentaHeadhunter(tam: 38)],
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 22),
+              abajo: MpBandaPestanas(
+                textos: [for (final p in pestanas) p.$2],
+                elegida: elegida < 0 ? 0 : elegida,
+                onElegir: (i) =>
+                    hhTrabajoPestanaNotifier.value = pestanas[i].$1,
+              ),
+            ),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: MpEnHub(
+                  child: IndexedStack(
+                    index: actual,
+                    children: [for (var i = 0; i < 5; i++) _pantalla(i)],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     final barra = Row(
       children: [
@@ -168,16 +206,19 @@ class HhPestana extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: elegida ? cpInk : const Color(0xFFFFFFFF),
+              // Elegida en amarillo, como en la portada (15/12/2026).
+              color: elegida ? MpTokens.gold : const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: cpInk, width: 1.5),
+              border: Border.all(
+                  color: elegida ? MpTokens.gold : const Color(0xFFD6DAE1),
+                  width: 1.2),
             ),
             child: Text(
               texto,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: elegida ? const Color(0xFFFFFFFF) : cpInk,
+                color: cpInk,
               ),
             ),
           ),
@@ -252,7 +293,8 @@ class _HeadhunterTalentoScreenState extends State<HeadhunterTalentoScreen> {
                         ),
                       ],
                       const Spacer(),
-                      if (!compu) const BotonCuentaHeadhunter(tam: 38),
+                      if (!compu && !MpEnHub.de(context))
+                        const BotonCuentaHeadhunter(tam: 38),
                     ],
                   ),
                 ),

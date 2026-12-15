@@ -66,11 +66,16 @@ class CandFilaConversacion extends StatelessWidget {
             EdgeInsets.symmetric(horizontal: compacta ? 10 : 14, vertical: 3),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
         decoration: BoxDecoration(
+          // Sin leer: fondo amarillo suave, como en la portada (15/12/2026).
           color: seleccionada
               ? MpTokens.primary.withValues(alpha: 0.07)
-              : (compacta ? null : MpTokens.lightCard),
+              : c.sinLeer > 0
+                  ? MpTokens.goldWash
+                  : (compacta ? null : MpTokens.lightCard),
           borderRadius: BorderRadius.circular(MpTokens.radiusMD),
-          border: compacta ? null : Border.all(color: MpTokens.lightBorder),
+          border: c.sinLeer > 0 && !seleccionada
+              ? Border.all(color: MpTokens.goldLine)
+              : (compacta ? null : Border.all(color: MpTokens.lightBorder)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,7 +167,7 @@ class CandFilaConversacion extends StatelessWidget {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: MpTokens.primary,
+                            color: MpTokens.ink,
                             borderRadius:
                                 BorderRadius.circular(MpTokens.radiusPill),
                           ),

@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import '../../l10n/tr.dart';
 import '../../navigation/main_navigation.dart' show requestEmpresaTabNotifier;
 import '../../widgets/candidato/cand_pagina.dart' show cpFondo;
+import '../../widgets/ds/mp_banda.dart';
 import '../../widgets/ds/mp_desk.dart' show MpShellScope;
 import '../headhunter/headhunter_trabajo_screen.dart' show HhPestana;
 import '../jobs_screen.dart';
@@ -87,6 +88,39 @@ class _CandVacantesHubScreenState extends State<CandVacantesHubScreen> {
       tr('Ofertas'),
       tr('Guardadas'),
     ];
+
+    // Celular (15/12/2026): encabezado azul noche de la portada, con el
+    // título y las pestañas adentro.
+    if (!compu) {
+      return ColoredBox(
+        color: cpFondo,
+        child: Column(
+          children: [
+            MpBanda(
+              titulo: tr('Vacantes'),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 22),
+              abajo: MpBandaPestanas(
+                textos: pestanas,
+                elegida: actual,
+                onElegir: (i) => candVacantesPestanaNotifier.value = i,
+              ),
+            ),
+            Expanded(
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: MpEnHub(
+                  child: IndexedStack(
+                    index: actual,
+                    children: [for (var i = 0; i < 4; i++) _pantalla(i, compu)],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return ColoredBox(
       color: cpFondo,

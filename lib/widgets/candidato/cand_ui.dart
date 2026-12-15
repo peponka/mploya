@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 
 import '../../theme/mploya_tokens.dart';
 import '../../l10n/tr.dart';
+import '../ds/mp_banda.dart';
 import '../ds/mp_brand.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -437,14 +438,16 @@ class CandChip extends StatelessWidget {
         vertical: compacto ? 4 : 7,
       ),
       // Bocetos de celular: activa negra, inactiva blanca con borde.
+      // Estilo de la portada (15/12/2026): la elegida va amarilla con letra
+      // azul noche; sin elegir, blanca con borde.
       decoration: BoxDecoration(
         color: activo
-            ? (color == null ? MpTokens.ink : c)
+            ? (color == null ? MpTokens.gold : c)
             : const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(MpTokens.radiusPill),
         border: Border.all(
             color: activo
-                ? (color == null ? MpTokens.ink : c)
+                ? (color == null ? MpTokens.gold : c)
                 : MpTokens.lightBorderStrong),
       ),
       child: Text(
@@ -454,7 +457,7 @@ class CandChip extends StatelessWidget {
         style: TextStyle(
           fontSize: compacto ? 11 : 13,
           fontWeight: activo ? FontWeight.w700 : FontWeight.w600,
-          color: activo ? CupertinoColors.white : MpTokens.ink,
+          color: activo && color != null ? CupertinoColors.white : MpTokens.ink,
         ),
       ),
     );
@@ -698,6 +701,7 @@ class CandEncabezado extends StatelessWidget {
     this.acciones = const [],
     this.subtitulo,
     this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 12),
+    this.banda = false,
   });
 
   final String titulo;
@@ -705,8 +709,20 @@ class CandEncabezado extends StatelessWidget {
   final String? subtitulo;
   final EdgeInsets padding;
 
+  /// Encabezado azul noche de la portada, hasta arriba de todo (15/12/2026).
+  /// La pantalla no tiene que dejar el espacio de la barra de estado.
+  final bool banda;
+
   @override
   Widget build(BuildContext context) {
+    if (banda) {
+      return MpBanda(
+        titulo: titulo,
+        subtitulo: subtitulo,
+        padding: EdgeInsets.fromLTRB(padding.left, 10, padding.right, 24),
+        acciones: [for (final a in acciones) _BotonAccion(accion: a)],
+      );
+    }
     return Padding(
       padding: padding,
       child: Row(
@@ -761,6 +777,10 @@ class _BotonAccion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MpSobreAzul.de(context)) {
+      return MpBandaBoton(
+          icono: accion.icono, onTap: accion.onTap, badge: accion.badge);
+    }
     return GestureDetector(
       onTap: accion.onTap,
       behavior: HitTestBehavior.opaque,
@@ -897,7 +917,7 @@ class CandBoton extends StatelessWidget {
         height: alto,
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
-          color: secundario ? MpTokens.lightCard : const Color(0xFFFFC93C),
+          color: secundario ? MpTokens.lightCard : const Color(0xFFFFC531),
           borderRadius: BorderRadius.circular(12),
           border: secundario
               ? Border.all(color: MpTokens.ink, width: 1.5)

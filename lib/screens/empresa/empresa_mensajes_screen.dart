@@ -240,7 +240,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
   static const Map<EtapaPipeline, Color> _colorEtapa = {
     EtapaPipeline.nuevos: Color(0xFF3E8EE8),
     EtapaPipeline.vistos: Color(0xFF62CDE8),
-    EtapaPipeline.entrevista: Color(0xFFFFC93C),
+    EtapaPipeline.entrevista: Color(0xFFFFC531),
     EtapaPipeline.oferta: Color(0xFFB9A7FF),
     EtapaPipeline.contratados: Color(0xFF7FE0B6),
     EtapaPipeline.descartados: Color(0xFFF59B8F),
@@ -303,7 +303,7 @@ class _EmpresaMensajesScreenState extends State<EmpresaMensajesScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFC93C),
+                    color: const Color(0xFFFFC531),
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: MpTokens.ink, width: 1.5),
                     boxShadow: MpTokens.hardShadow(y: 4),
@@ -1286,7 +1286,7 @@ class _HojaNuevoMensajeState extends State<_HojaNuevoMensaje> {
           margin: const EdgeInsets.all(20),
           padding: const EdgeInsets.fromLTRB(22, 22, 22, 14),
           decoration: BoxDecoration(
-            color: const Color(0xFFF7F7F4),
+            color: const Color(0xFFF5F6FA),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: MpTokens.ink, width: 1.5),
             boxShadow: MpTokens.hardShadow(y: 6),

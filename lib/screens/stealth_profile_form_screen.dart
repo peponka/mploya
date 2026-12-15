@@ -171,7 +171,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
     // Rediseño 27/11/2026 (boceto 69 · "Confidencial · Activar modo"): bloque
     // negro de identidad anónima, campos blancos y botón verde con sombra dura.
     // Los campos y lo que se guarda son los mismos de antes.
-    const ink = Color(0xFF0B1220);
+    const ink = Color(0xFF0E1A3D);
     return CupertinoPageScaffold(
       backgroundColor: cpFondo,
       child: Column(
@@ -324,7 +324,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
                                 borderRadius: BorderRadius.circular(999),
                                 border: Border.all(color: ink, width: 1.5),
                                 boxShadow: const [
-                                  BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                                  BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                                 ],
                               ),
                               child: _isLoading
@@ -372,7 +372,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
             fontFamily: 'Titulos',
             fontSize: 19,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0B1220),
+            color: Color(0xFF0E1A3D),
           ),
         ),
       );
@@ -392,7 +392,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
           Text(
             label,
             style: const TextStyle(
-              color: Color(0xFF0B1220),
+              color: Color(0xFF0E1A3D),
               fontWeight: FontWeight.w700,
               fontSize: 13.5,
             ),
@@ -403,7 +403,7 @@ class _StealthProfileFormScreenState extends State<StealthProfileFormScreen> {
             placeholder: placeholder,
             placeholderStyle:
                 const TextStyle(color: MployaTheme.lightTertiary, fontSize: 14),
-            style: const TextStyle(color: Color(0xFF0B1220), fontSize: 15),
+            style: const TextStyle(color: Color(0xFF0E1A3D), fontSize: 15),
             maxLines: maxLines,
             keyboardType: keyboardType,
             decoration: BoxDecoration(

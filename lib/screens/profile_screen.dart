@@ -65,6 +65,7 @@ import '../services/portfolio_service.dart';
 import '../utils/headhunter_candidate_privacy.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
+import '../widgets/ds/mp_banda.dart';
 import '../widgets/invita/invita.dart' show FundadorPill;
 import '../widgets/freelancer/freelancer_ui.dart' show FreelancerTag, esFreelancer;
 import '../widgets/freelancer/mis_servicios.dart';

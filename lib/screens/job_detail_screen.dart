@@ -262,7 +262,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
 
     return CupertinoPageScaffold(
       backgroundColor: MediaQuery.of(context).size.width >= 1024
-          ? const Color(0xFFF7F7F4)
+          ? const Color(0xFFF5F6FA)
           : const Color(0xFFFAF8F5), // Premium light cream
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -281,10 +281,10 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
 
   // ── Compu del candidato (muestra aprobada 26/11/2026) ───────────────────
 
-  static const _ink = Color(0xFF0B1220);
-  static const _txt2 = Color(0xFF3B4556);
+  static const _ink = Color(0xFF0E1A3D);
+  static const _txt2 = Color(0xFF4A5468);
   static const _poster = [
-    Color(0xFFFFC93C),
+    Color(0xFFFFC531),
     Color(0xFF7FE0B6),
     Color(0xFFB9A7FF),
     Color(0xFF9CC3F5),
@@ -491,7 +491,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(color: _ink, width: 1.5),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                      BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -673,7 +673,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                             children: [
                               dato(tr('Sueldo'),
                                   salary.isEmpty ? tr('A convenir') : salary,
-                                  const Color(0xFFFFC93C)),
+                                  const Color(0xFFFFC531)),
                               const SizedBox(width: 12),
                               dato(tr('Modalidad'), modalidad ?? '—',
                                   const Color(0xFF7FE0B6)),
@@ -789,7 +789,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                                     border:
                                         Border.all(color: _ink, width: 1.5),
                                     boxShadow: const [
-                                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                                      BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                                     ],
                                   ),
                                   child: Stack(
@@ -798,7 +798,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                                         left: 16,
                                         top: 16,
                                         child: chip(tr('Video de la empresa'),
-                                            const Color(0xFFFFC93C), _ink),
+                                            const Color(0xFFFFC531), _ink),
                                       ),
                                       Center(
                                         child: Container(
@@ -808,7 +808,7 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
                                             color: Colors.white,
                                             shape: BoxShape.circle,
                                             boxShadow: [
-                                              BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                                              BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                                             ],
                                           ),
                                           child: const Icon(
@@ -1492,8 +1492,8 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
               MediaQuery.of(context).padding.bottom + 12,
             ),
             decoration: const BoxDecoration(
-              color: Color(0xFFF7F7F4),
-              border: Border(top: BorderSide(color: Color(0xFFE2E5EA))),
+              color: Color(0xFFF5F6FA),
+              border: Border(top: BorderSide(color: Color(0xFFE4E7EE))),
             ),
             child: _ctaMovil(),
           ),
@@ -1509,12 +1509,12 @@ class _JobDetailScreenState extends State<JobDetailScreen> {
         height: 52,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: _applied ? const Color(0xFFEEF0F3) : const Color(0xFFFFC93C),
+          color: _applied ? const Color(0xFFEEF0F3) : const Color(0xFFFFC531),
           borderRadius: BorderRadius.circular(999),
           border: _applied ? null : Border.all(color: _ink, width: 1.5),
           boxShadow: _applied
               ? null
-              : const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+              : const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
         ),
         child: _applying
             ? const CupertinoActivityIndicator()

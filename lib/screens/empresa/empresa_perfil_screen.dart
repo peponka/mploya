@@ -315,7 +315,15 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
             width: double.infinity,
             decoration: BoxDecoration(
               // Boceto 61: sin portada, franja amarilla de mploya.ai.
-              color: imagen == null ? const Color(0xFFFFC93C) : null,
+              // Sin portada (15/12/2026): azul noche de la portada de
+              // mploya.ai, con el brillo arriba a la derecha.
+              gradient: imagen == null
+                  ? const RadialGradient(
+                      center: Alignment(0.9, -1.2),
+                      radius: 1.4,
+                      colors: [MpTokens.navyGlow, MpTokens.navy],
+                    )
+                  : null,
               image: imagen == null
                   ? null
                   : DecorationImage(
@@ -896,7 +904,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
   // vacantes abiertas.
 
   static const _posterColores = [
-    Color(0xFFFFC93C),
+    Color(0xFFFFC531),
     Color(0xFF7FE0B6),
     Color(0xFF3E8EE8),
     Color(0xFFF26B3A),
@@ -980,7 +988,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                         _numero(
                           '${data.vacantes.length}',
                           tr('vacantes publicadas'),
-                          const Color(0xFFFFC93C),
+                          const Color(0xFFFFC531),
                         ),
                         const SizedBox(height: 16),
                         _numero(
@@ -1065,7 +1073,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
               color: c,
               borderRadius: BorderRadius.circular(20),
               boxShadow: const [
-                BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
               ],
             ),
           ),
@@ -1095,7 +1103,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                     Positioned(
                         right: 220,
                         top: 30,
-                        child: hoja(160, 200, const Color(0xFFFFC93C), -0.17)),
+                        child: hoja(160, 200, const Color(0xFFFFC531), -0.17)),
                     Positioned(
                         right: 90,
                         top: 40,
@@ -1405,7 +1413,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       stops: [0.55, 1],
-                      colors: [Color(0x000B1220), Color(0xCC0B1220)],
+                      colors: [Color(0x000E1A3D), Color(0xCC0E1A3D)],
                     ),
                   ),
                 ),
@@ -1416,7 +1424,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFC93C),
+                      color: const Color(0xFFFFC531),
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(color: MpTokens.ink, width: 1.5),
                     ),
@@ -1438,7 +1446,7 @@ class _EmpresaPerfilScreenState extends State<EmpresaPerfilScreen> {
                       color: Color(0xFFFFFFFF),
                       shape: BoxShape.circle,
                       boxShadow: [
-                        BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                        BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                       ],
                     ),
                     child: Icon(

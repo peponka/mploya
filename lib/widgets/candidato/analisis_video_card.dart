@@ -135,7 +135,7 @@ class _AnalisisVideoCardState extends State<AnalisisVideoCard> {
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: _tinta, width: 2),
-        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -163,7 +163,7 @@ class _AnalisisVideoCardState extends State<AnalisisVideoCard> {
     );
   }
 
-  static const _tinta = Color(0xFF0B1220);
+  static const _tinta = Color(0xFF0E1A3D);
 
   Widget _estadoAnalizando() => Row(
         children: [

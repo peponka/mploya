@@ -351,7 +351,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
     // la barra con el botón redondo de volver.
     final pushed = Navigator.of(context).canPop();
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F7F4),
+      backgroundColor: const Color(0xFFF5F6FA),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -1680,11 +1680,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
 
   String _deskCat = 'all';
 
-  static const _deskInk = Color(0xFF0B1220);
+  static const _deskInk = Color(0xFF0E1A3D);
   static const _deskPosters = [
     Color(0xFF3E8EE8),
     Color(0xFFB9A7FF),
-    Color(0xFFFFC93C),
+    Color(0xFFFFC531),
     Color(0xFF7FE0B6),
     Color(0xFFF26B3A),
   ];
@@ -1866,7 +1866,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                                 tr('Tocá una para ir directo a la persona o la vacante.'),
                                 style: const TextStyle(
                                   fontSize: 15,
-                                  color: Color(0xFF3B4556),
+                                  color: Color(0xFF4A5468),
                                 ),
                               ),
                             ],
@@ -1928,10 +1928,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                 width: 110,
                 height: 110,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFFFC93C),
+                  color: Color(0xFFFFC531),
                   shape: BoxShape.circle,
                   boxShadow: [
-                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                    BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                   ],
                 ),
                 child: const Icon(CupertinoIcons.bell_fill,
@@ -2035,7 +2035,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             borderRadius: BorderRadius.circular(18),
             boxShadow: sel
                 ? const [
-                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                    BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                   ]
                 : const [],
           ),
@@ -2155,7 +2155,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF3B4556),
+                    color: Color(0xFF4A5468),
                   ),
                 ),
               ],
@@ -2267,12 +2267,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               color: Colors.white,
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
-                color: isRead ? const Color(0xFFE2E5EA) : _deskInk,
+                color: isRead ? const Color(0xFFE4E7EE) : _deskInk,
                 width: isRead ? 1 : 1.5,
               ),
               boxShadow: isRead
                   ? const []
-                  : const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+                  : const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
             ),
             clipBehavior: Clip.antiAlias,
             child: IntrinsicHeight(

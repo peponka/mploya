@@ -33,7 +33,7 @@ class VideollamadaScreen extends StatefulWidget {
 }
 
 class _VideollamadaScreenState extends State<VideollamadaScreen> {
-  static const _tinta = Color(0xFF0B1220);
+  static const _tinta = Color(0xFF0E1A3D);
   static const _panel = Color(0xFF162033);
   static const _blanco = Color(0xFFFFFFFF);
   static const _rojo = Color(0xFFE5484D);
@@ -274,7 +274,7 @@ class _VideollamadaScreenState extends State<VideollamadaScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xCC0B1220),
+                  color: const Color(0xCC0E1A3D),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -342,7 +342,7 @@ class _VideollamadaScreenState extends State<VideollamadaScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: const Color(0xB30B1220),
+          color: const Color(0xB30E1A3D),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -395,7 +395,7 @@ class _VideollamadaScreenState extends State<VideollamadaScreen> {
           if (!p.conectado)
             Positioned.fill(
               child: Container(
-                color: const Color(0x990B1220),
+                color: const Color(0x990E1A3D),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

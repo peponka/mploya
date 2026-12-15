@@ -12,7 +12,7 @@ import '../candidato/cand_pagina.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 
 const flVioletaClaro = Color(0xFFEEE8FF);
-const flBorde = Color(0xFFE2E5EA);
+const flBorde = Color(0xFFE4E7EE);
 const flLinea = Color(0xFFEEF0F3);
 
 /// Si el `account_type` es freelancer.

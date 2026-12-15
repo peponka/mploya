@@ -423,7 +423,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(color: cpInk, width: 2),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                    BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                   ],
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -436,7 +436,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: const Color(0x590B1220),
+                          color: const Color(0x590E1A3D),
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: const Text(
@@ -633,7 +633,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                               borderRadius: BorderRadius.circular(999),
                               border: Border.all(color: cpInk, width: 1.5),
                               boxShadow: const [
-                                BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                                BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                               ],
                             ),
                             child: Text(
@@ -883,7 +883,7 @@ class _OnboardingPitchScreenState extends State<OnboardingPitchScreen> {
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(color: cpInk, width: 1.5),
                           boxShadow: const [
-                            BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                            BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                           ],
                         ),
                         child: _isUploading

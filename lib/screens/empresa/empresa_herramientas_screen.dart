@@ -992,7 +992,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
 
     if (widget.movil) {
       return ColoredBox(
-        color: const Color(0xFFF7F7F4),
+        color: const Color(0xFFF5F6FA),
         child: ListView(
           padding: EdgeInsets.fromLTRB(18,
               MediaQuery.paddingOf(context).top + 8, 18,
@@ -1200,7 +1200,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
           Positioned(
             right: 150,
             top: -6,
-            child: _hoja(const Color(0xFFFFC93C), -0.17,
+            child: _hoja(const Color(0xFFFFC531), -0.17,
                 CupertinoIcons.briefcase_fill),
           ),
           Positioned(
@@ -1241,7 +1241,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: _ink, width: 1.5),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                      BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                   child: Row(
@@ -1317,7 +1317,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
             color: color,
             borderRadius: BorderRadius.circular(22),
             boxShadow: const [
-              BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+              BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
             ],
           ),
           child: Icon(icon, size: 46, color: _ink),
@@ -1383,7 +1383,7 @@ class _HerramientasEscritorioState extends State<_HerramientasEscritorio> {
       );
 
   static const _posters = [
-    Color(0xFFFFC93C),
+    Color(0xFFFFC531),
     Color(0xFF7FE0B6),
     Color(0xFF3E8EE8),
     Color(0xFFB9A7FF),
@@ -1645,7 +1645,7 @@ class _FilaHerrState extends State<_FilaHerr> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           decoration: BoxDecoration(
-            color: _hover ? const Color(0xFFF7F7F4) : null,
+            color: _hover ? const Color(0xFFF5F6FA) : null,
             border: const Border(top: BorderSide(color: Color(0xFFEEF0F3))),
           ),
           child: widget.child,

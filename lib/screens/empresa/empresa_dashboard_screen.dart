@@ -939,7 +939,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
             color: MpTokens.primary,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: MpTokens.ink, width: 1.5),
-            boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+            boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -958,7 +958,7 @@ class _EmpresaDashboardScreenState extends State<EmpresaDashboardScreen> {
               Row(children: [
                 Expanded(
                     child: numero(_data.vacantesActivas, tr('vacantes activas'),
-                        const Color(0xFFFFC93C),
+                        const Color(0xFFFFC531),
                         () => requestEmpresaTabNotifier.value = 6)),
                 const SizedBox(width: 8),
                 Expanded(
@@ -1826,7 +1826,7 @@ class _IlustracionPortada extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned(left: 10, top: 14, child: tarjeta(const Color(0xFFFFC93C), -0.16)),
+          Positioned(left: 10, top: 14, child: tarjeta(const Color(0xFFFFC531), -0.16)),
           Positioned(
             left: 92,
             top: 0,

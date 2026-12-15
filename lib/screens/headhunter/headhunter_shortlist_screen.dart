@@ -306,8 +306,8 @@ class _HeadhunterShortlistScreenState extends State<HeadhunterShortlistScreen> {
           color: const Color(0xFFFFFFFF),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-              color: on ? cpInk : const Color(0xFFE2E5EA), width: on ? 2 : 1),
-          boxShadow: on ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))] : null,
+              color: on ? cpInk : const Color(0xFFE4E7EE), width: on ? 2 : 1),
+          boxShadow: on ? const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))] : null,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

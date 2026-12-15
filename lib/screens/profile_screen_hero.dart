@@ -314,7 +314,7 @@ class _CandidateReferencesScreen extends StatelessWidget {
                       const SizedBox(height: 14),
                       _PasoReferencia(
                         numero: '1',
-                        color: const Color(0xFFFFC93C),
+                        color: const Color(0xFFFFC531),
                         titulo: tr('Pedís una referencia'),
                         texto: tr('A un ex jefe, cliente o compañero, desde tu perfil.'),
                       ),
@@ -374,14 +374,14 @@ class _PasoReferencia extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF0B1220), width: 1.5),
+              border: Border.all(color: const Color(0xFF0E1A3D), width: 1.5),
             ),
             child: Text(
               numero,
               style: const TextStyle(
                 fontFamily: 'Titulos',
                 fontSize: 17,
-                color: Color(0xFF0B1220),
+                color: Color(0xFF0E1A3D),
               ),
             ),
           ),

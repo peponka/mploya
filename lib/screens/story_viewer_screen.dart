@@ -768,7 +768,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                   alignment: Alignment.center,
                   // El amarillo es el color de acción (modelo D).
                   decoration: const BoxDecoration(
-                    color: Color(0xFFFFC93C),
+                    color: Color(0xFFFFC531),
                     shape: BoxShape.circle,
                   ),
                   child: _enviando

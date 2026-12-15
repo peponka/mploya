@@ -250,7 +250,7 @@ class _Burbuja extends StatelessWidget {
                           ? const LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xFFFFC93C), MpTokens.primary],
+                              colors: [Color(0xFFFFC531), MpTokens.primary],
                             )
                           : null,
                       border: conAnillo && !vista
@@ -271,7 +271,7 @@ class _Burbuja extends StatelessWidget {
                         border: conAnillo
                             ? Border.all(
                                 color: sobreVideo
-                                    ? const Color(0xFF0B1220)
+                                    ? const Color(0xFF0E1A3D)
                                     : Colors.white,
                                 width: 2,
                               )
@@ -303,7 +303,7 @@ class _Burbuja extends StatelessWidget {
                             color: MpTokens.primary,
                             shape: BoxShape.circle,
                             border: Border.all(
-                                color: sobreVideo ? const Color(0xFF0B1220) : Colors.white,
+                                color: sobreVideo ? const Color(0xFF0E1A3D) : Colors.white,
                                 width: 2),
                           ),
                           child: const Icon(CupertinoIcons.add,

@@ -56,12 +56,12 @@ class MpDesk {
   static const double radiusSmall = 9;
 
   static const MpDesk light = MpDesk._(
-    page: Color(0xFFF7F7F4),
+    page: Color(0xFFF5F6FA),
     surface: Color(0xFFFFFFFF),
-    border: Color(0xFFE2E5EA),
+    border: Color(0xFFE4E7EE),
     borderStrong: Color(0xFFD6DAE1),
-    text: Color(0xFF0B1220),
-    text2: Color(0xFF3B4556),
+    text: Color(0xFF0E1A3D),
+    text2: Color(0xFF4A5468),
     text3: Color(0xFF8792A2),
     accentSoft: Color(0xFFEDF3FE),
     hover: Color(0xFFF1F4F8),
@@ -166,9 +166,9 @@ class _MpStatCardState extends State<MpStatCard> {
       decoration: BoxDecoration(
         color: d.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: lifted ? const Color(0xFF0B1220) : d.border),
+        border: Border.all(color: lifted ? const Color(0xFF0E1A3D) : d.border),
         boxShadow: lifted
-            ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
+            ? const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))]
             : const [],
       ),
       clipBehavior: Clip.antiAlias,
@@ -544,10 +544,10 @@ class _MpDeskCardState extends State<MpDeskCard> {
         color: d.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: lifted ? const Color(0xFF0B1220) : d.border,
+          color: lifted ? const Color(0xFF0E1A3D) : d.border,
         ),
         boxShadow: lifted
-            ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
+            ? const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))]
             : const [],
       ),
       child: widget.child,

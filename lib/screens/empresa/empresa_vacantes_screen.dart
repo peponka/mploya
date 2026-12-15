@@ -236,7 +236,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
   // ── Celular (boceto 43, aprobado 26/11/2026) ────────────────────────────
 
   static const _mColores = [
-    Color(0xFFFFC93C),
+    Color(0xFFFFC531),
     Color(0xFF7FE0B6),
     Color(0xFFB9A7FF),
     Color(0xFF9CC3F5),
@@ -936,7 +936,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
   }
 
   static const _posterColores = [
-    Color(0xFFFFC93C),
+    Color(0xFFFFC531),
     Color(0xFF7FE0B6),
     Color(0xFF3E8EE8),
     Color(0xFFF26B3A),
@@ -1054,7 +1054,7 @@ class _EmpresaVacantesScreenState extends State<EmpresaVacantesScreen> {
               width: hot ? 1.5 : 1,
             ),
             boxShadow: hot
-                ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
+                ? const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))]
                 : const [],
           ),
           clipBehavior: Clip.antiAlias,

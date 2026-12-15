@@ -149,7 +149,7 @@ class _Bienvenida extends StatelessWidget {
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: cpInk, width: 1.5),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                  BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                 ],
               ),
               child: Text(r.emoji, style: const TextStyle(fontSize: 40)),
@@ -288,7 +288,7 @@ class _Bienvenida extends StatelessWidget {
               border: movil ? null : Border.all(color: cpInk, width: 1.5),
               boxShadow: movil
                   ? null
-                  : const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+                  : const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
             ),
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(

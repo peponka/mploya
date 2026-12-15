@@ -982,7 +982,7 @@ class _EmpresaTalentFeedScreenState
                 border: Border.all(color: MpTokens.ink, width: 1.5),
                 boxShadow: primary
                     ? const [
-                        BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                        BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                       ]
                     : const [],
               ),
@@ -1195,7 +1195,7 @@ class _EmpresaTalentFeedScreenState
                     overflow: TextOverflow.ellipsis,
                     style: MpTokens.micro.copyWith(
                       color: claro
-                          ? const Color(0xFF0B1220)
+                          ? const Color(0xFF0E1A3D)
                           : const Color(0xFFFFFFFF),
                       fontSize: claro ? 13 : 14.5,
                       fontWeight: FontWeight.w700,
@@ -1207,7 +1207,7 @@ class _EmpresaTalentFeedScreenState
                 Icon(CupertinoIcons.chevron_down,
                     size: 11,
                     color: claro
-                        ? const Color(0xFF0B1220)
+                        ? const Color(0xFF0E1A3D)
                         : const Color(0xFFFFFFFF)),
               ],
             ),

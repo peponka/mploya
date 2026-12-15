@@ -1088,7 +1088,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
   static const Map<EtapaPipeline, Color> _colorEtapa = {
     EtapaPipeline.nuevos: Color(0xFF3E8EE8),
     EtapaPipeline.vistos: Color(0xFF62CDE8),
-    EtapaPipeline.entrevista: Color(0xFFFFC93C),
+    EtapaPipeline.entrevista: Color(0xFFFFC531),
     EtapaPipeline.oferta: Color(0xFFB9A7FF),
     EtapaPipeline.contratados: Color(0xFF7FE0B6),
     EtapaPipeline.descartados: Color(0xFFF59B8F),
@@ -1292,7 +1292,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                           color: _colorEtapa[muestra[i].etapa],
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: const [
-                            BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                            BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                           ],
                         ),
                         child: Column(
@@ -1365,7 +1365,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
                 ),
                 boxShadow: sel
                     ? const [
-                        BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                        BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                       ]
                     : const [],
               ),
@@ -1928,7 +1928,7 @@ class _EmpresaPipelineScreenState extends State<EmpresaPipelineScreen> {
               ),
               boxShadow: actual
                   ? const [
-                      BoxShadow(color: Color(0xFFFFC93C), spreadRadius: 5),
+                      BoxShadow(color: Color(0xFFFFC531), spreadRadius: 5),
                     ]
                   : const [],
             ),

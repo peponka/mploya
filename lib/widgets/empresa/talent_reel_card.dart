@@ -782,7 +782,7 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
                 icon,
                 size: solid ? 32 : 30,
                 color: active
-                    ? const Color(0xFFFFC93C)
+                    ? const Color(0xFFFFC531)
                     : const Color(0xFFFFFFFF),
                 shadows: const [
                   Shadow(color: Color(0x73000000), blurRadius: 8),
@@ -902,13 +902,13 @@ class _TalentReelCardState extends State<TalentReelCard> with RouteAware {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFC93C),
+              color: const Color(0xFFFFC531),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(
               tr('Ver perfil'),
               style: const TextStyle(
-                color: Color(0xFF0B1220),
+                color: Color(0xFF0E1A3D),
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
               ),

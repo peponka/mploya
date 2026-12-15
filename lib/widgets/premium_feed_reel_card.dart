@@ -29,7 +29,7 @@ import '../utils/ocultar_contacto.dart';
 import 'freelancer/freelancer_ui.dart' show esFreelancer, flVioletaClaro;
 
 /// Color de acción del feed (8/12/2026): el único que llama la atención.
-const Color _amarilloAccion = Color(0xFFFFC93C);
+const Color _amarilloAccion = Color(0xFFFFC531);
 
 class PremiumFeedReelCard extends ConsumerStatefulWidget {
   final Post post;
@@ -76,7 +76,7 @@ class _IdentityInitials extends StatelessWidget {
       child: Text(
         initials,
         style: TextStyle(
-          color: const Color(0xFF0B1220),
+          color: const Color(0xFF0E1A3D),
           fontWeight: FontWeight.w800,
           fontSize: size,
         ),
@@ -987,7 +987,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                               : tr('Ver {1} búsquedas',
                                   {'1': _busquedas.length}),
                           style: const TextStyle(
-                            color: Color(0xFF0B1220),
+                            color: Color(0xFF0E1A3D),
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1017,7 +1017,7 @@ class _PremiumFeedReelCardState extends ConsumerState<PremiumFeedReelCard>
                             ? tr('Ver perfil')
                             : detailActionLabel,
                         style: const TextStyle(
-                          color: Color(0xFF0B1220),
+                          color: Color(0xFF0E1A3D),
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                         ),

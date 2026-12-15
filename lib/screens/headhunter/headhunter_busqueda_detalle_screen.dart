@@ -548,7 +548,7 @@ class _HeadhunterBusquedaDetalleScreenState
       decoration: BoxDecoration(
         color: const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE2E5EA)),
+        border: Border.all(color: const Color(0xFFE4E7EE)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

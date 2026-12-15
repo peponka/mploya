@@ -586,7 +586,7 @@ class _HeadhunterPublishJobScreenState
                                     fontSize: 27.5,
                                     height: 1,
                                     color: titulo.isEmpty
-                                        ? const Color(0x800B1220)
+                                        ? const Color(0x800E1A3D)
                                         : cpInk,
                                   ),
                                 ),
@@ -680,7 +680,7 @@ class _HeadhunterPublishJobScreenState
         style: const TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF0B1220),
+          color: Color(0xFF0E1A3D),
         ),
       );
 

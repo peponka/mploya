@@ -226,10 +226,10 @@ class _EmpresaCreditosScreenState extends State<EmpresaCreditosScreen> {
       padding: const EdgeInsets.all(MpTokens.space20),
       // Boceto 62: casilla amarilla con borde y sombra dura de mploya.ai.
       decoration: BoxDecoration(
-        color: const Color(0xFFFFC93C),
+        color: const Color(0xFFFFC531),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: MpTokens.ink, width: 1.5),
-        boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

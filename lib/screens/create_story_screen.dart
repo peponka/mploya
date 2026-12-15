@@ -304,7 +304,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(color: cpInk, width: 2),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                    BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                   ],
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -345,7 +345,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
             decoration: BoxDecoration(
               color: _isRecording
                   ? const Color(0xFFFF3B30)
-                  : const Color(0xB30B1220),
+                  : const Color(0xB30E1A3D),
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
@@ -495,7 +495,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> with WidgetsBindi
                     shape: BoxShape.circle,
                     border: Border.all(color: cpInk, width: 3),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6)),
+                      BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6)),
                     ],
                   ),
                   child: Center(

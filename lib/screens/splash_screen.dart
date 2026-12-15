@@ -462,7 +462,7 @@ class _SplashScreenState extends State<SplashScreen>
                   fontSize: 15,
                   color: Color(0xFF8E8E93),
                   decoration: TextDecoration.none,
-                  fontFamily: 'Inter',
+                  fontFamily: 'Plus Jakarta Sans',
                 ),
               ),
             ],
@@ -483,11 +483,11 @@ class _SplashScreenState extends State<SplashScreen>
   // mosaicos estilo Claro, "Continuar" en negro y el acceso con Email,
   // Google o Apple. Celular: la misma idea en una columna.
 
-  static const _ink = Color(0xFF0B1220);
-  static const _ink2 = Color(0xFF3B4556);
+  static const _ink = Color(0xFF0E1A3D);
+  static const _ink2 = Color(0xFF4A5468);
   static const _blue = Color(0xFF1F5ED9);
-  static const _page = Color(0xFFF7F7F4);
-  static const _line = Color(0xFFE2E5EA);
+  static const _page = Color(0xFFF5F6FA);
+  static const _line = Color(0xFFE4E7EE);
 
   /// Celular (15/12/2026, muestra aprobada por Pedro): una sola pantalla con
   /// la portada de mploya.ai arriba y la tarjeta para elegir el rol abajo.
@@ -952,7 +952,7 @@ class _RoleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF0B1220);
+    const ink = Color(0xFF0E1A3D);
     return Semantics(
       button: true,
       selected: selected,
@@ -968,11 +968,11 @@ class _RoleTile extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(compact ? 18 : 20),
               border: Border.all(
-                color: selected ? ink : const Color(0xFFE2E5EA),
+                color: selected ? ink : const Color(0xFFE4E7EE),
                 width: selected ? 1.5 : 1,
               ),
               boxShadow: selected
-                  ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
+                  ? const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))]
                   : const [],
             ),
             child: Stack(
@@ -1016,7 +1016,7 @@ class _RoleTile extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: compact ? 12.5 : 13.5,
                                   height: 1.35,
-                                  color: const Color(0xFF3B4556),
+                                  color: const Color(0xFF4A5468),
                                   decoration: TextDecoration.none,
                                 ),
                               ),
@@ -1057,7 +1057,7 @@ class _RoleTile extends StatelessWidget {
                       style: TextStyle(
                         fontSize: compact ? 12.5 : 13.5,
                         height: 1.35,
-                        color: const Color(0xFF3B4556),
+                        color: const Color(0xFF4A5468),
                         decoration: TextDecoration.none,
                       ),
                     ),
@@ -1103,16 +1103,16 @@ class _Stepper extends StatelessWidget {
             height: 24,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: on ? const Color(0xFF0B1220) : null,
+              color: on ? const Color(0xFF0E1A3D) : null,
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF0B1220), width: 1.5),
+              border: Border.all(color: const Color(0xFF0E1A3D), width: 1.5),
             ),
             child: Text(
               '${i + 1}',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: on ? Colors.white : const Color(0xFF0B1220),
+                color: on ? Colors.white : const Color(0xFF0E1A3D),
                 decoration: TextDecoration.none,
               ),
             ),
@@ -1123,7 +1123,7 @@ class _Stepper extends StatelessWidget {
             style: TextStyle(
               fontSize: compact ? 11.5 : 13,
               fontWeight: FontWeight.w600,
-              color: on ? const Color(0xFF0B1220) : const Color(0xFF3B4556),
+              color: on ? const Color(0xFF0E1A3D) : const Color(0xFF4A5468),
               decoration: TextDecoration.none,
             ),
           ),
@@ -1161,7 +1161,7 @@ class _PillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF0B1220);
+    const ink = Color(0xFF0E1A3D);
     final fg = filled ? Colors.white : ink;
     return Semantics(
       button: true,
@@ -1227,7 +1227,7 @@ class _BrandMark extends StatelessWidget {
         Text(
           'mploya',
           style: TextStyle(
-            color: onDark ? Colors.white : const Color(0xFF0B1220),
+            color: onDark ? Colors.white : const Color(0xFF0E1A3D),
             fontWeight: FontWeight.w700,
             fontSize: size * 0.62,
             letterSpacing: -0.4,
@@ -1299,7 +1299,7 @@ class _HeroPhone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF0B1220);
+    const ink = Color(0xFF0E1A3D);
     return Transform.rotate(
       angle: -0.07,
       child: Container(
@@ -1318,7 +1318,7 @@ class _HeroPhone extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFC93C), Color(0xFFF59E0B)],
+                colors: [Color(0xFFFFC531), Color(0xFFF59E0B)],
               ),
             ),
             child: Stack(
@@ -1329,7 +1329,7 @@ class _HeroPhone extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xD90B1220),
+                      color: const Color(0xD90E1A3D),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: const Text(
@@ -1364,7 +1364,7 @@ class _HeroPhone extends StatelessWidget {
                       ),
                       Text(
                         tr('Diseñadora UX · Asunción'),
-                        style: const TextStyle(color: Color(0xCC0B1220), fontSize: 12, decoration: TextDecoration.none),
+                        style: const TextStyle(color: Color(0xCC0E1A3D), fontSize: 12, decoration: TextDecoration.none),
                       ),
                       const SizedBox(height: 8),
                       Container(
@@ -1772,7 +1772,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
                                 decoration: TextDecoration.none,
-                                fontFamily: 'Inter',
+                                fontFamily: 'Plus Jakarta Sans',
                               ),
                             ),
                     ),
@@ -1797,7 +1797,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                           fontSize: 12,
                           color: MployaTheme.lightTertiary,
                           decoration: TextDecoration.none,
-                          fontFamily: 'Inter',
+                          fontFamily: 'Plus Jakarta Sans',
                         ),
                       ),
                     ),
@@ -1839,7 +1839,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                             fontWeight: FontWeight.w600,
                             color: MployaTheme.lightText,
                             decoration: TextDecoration.none,
-                            fontFamily: 'Inter',
+                            fontFamily: 'Plus Jakarta Sans',
                           ),
                         ),
                       ],
@@ -1875,7 +1875,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
                             decoration: TextDecoration.none,
-                            fontFamily: 'Inter',
+                            fontFamily: 'Plus Jakarta Sans',
                           ),
                         ),
                       ],

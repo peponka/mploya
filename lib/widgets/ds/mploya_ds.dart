@@ -28,6 +28,7 @@
 library;
 
 export '../../theme/mploya_tokens.dart';
+export 'mp_banda.dart';
 export 'mp_brand.dart';
 export 'mp_button.dart';
 export 'mp_card.dart';

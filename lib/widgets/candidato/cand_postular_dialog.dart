@@ -31,7 +31,7 @@ Future<EleccionPostulacion?> mostrarEleccionPostulacion(
     context: context,
     barrierDismissible: true,
     barrierLabel: tr('Cerrar'),
-    barrierColor: const Color(0x8C0B1220),
+    barrierColor: const Color(0x8C0E1A3D),
     transitionDuration: const Duration(milliseconds: 160),
     pageBuilder: (ctx, _, __) => _DialogoPostular(
       puesto: puesto,
@@ -103,7 +103,7 @@ class _DialogoPostularState extends State<_DialogoPostular> {
                     width: elegida ? 2 : 1,
                   ),
                   boxShadow: elegida
-                      ? const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))]
+                      ? const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))]
                       : null,
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -215,7 +215,7 @@ class _DialogoPostularState extends State<_DialogoPostular> {
               color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(color: cpInk, width: 1.5),
-              boxShadow: const [BoxShadow(color: Color(0x1A0B1220), blurRadius: 16, offset: Offset(0, 6))],
+              boxShadow: const [BoxShadow(color: Color(0x1A0E1A3D), blurRadius: 16, offset: Offset(0, 6))],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

@@ -116,7 +116,7 @@ class MpButton extends StatelessWidget {
         // Modelo D (8/12/2026): la acción principal es amarilla, rectangular
         // y con texto negro, en toda la app. Antes era una píldora negra.
         // Con color propio (p. ej. danger) se rellena con ese color.
-        final fill = color ?? const Color(0xFFFFC93C);
+        final fill = color ?? const Color(0xFFFFC531);
         foreground = fill.computeLuminance() > 0.5
             ? MpTokens.ink
             : const Color(0xFFFFFFFF);

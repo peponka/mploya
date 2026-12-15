@@ -156,7 +156,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.5,
-                              color: Color(0xFF3B4556),
+                              color: Color(0xFF4A5468),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -192,7 +192,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E5EA)),
+                border: Border.all(color: const Color(0xFFE4E7EE)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,7 +215,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                       style: const TextStyle(
                         fontSize: 13,
                         height: 1.45,
-                        color: Color(0xFF3B4556),
+                        color: Color(0xFF4A5468),
                       ),
                     ),
                   ),
@@ -283,7 +283,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
       decoration: const BoxDecoration(
         color: Color(0xFFFFF4D6),
-        border: Border(bottom: BorderSide(color: Color(0x1A0B1220))),
+        border: Border(bottom: BorderSide(color: Color(0x1A0E1A3D))),
       ),
       child: Row(
         children: [
@@ -304,7 +304,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                   style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B1220)),
+                      color: Color(0xFF0E1A3D)),
                 ),
                 if (aviso != null)
                   Text(aviso,
@@ -322,7 +322,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
                   style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0B1220))),
+                      color: Color(0xFF0E1A3D))),
             ),
         ],
       ),
@@ -525,7 +525,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
 
   // ── Versión incrustada (compu) ─────────────────────────────────────────────
 
-  static const _ink = Color(0xFF0B1220);
+  static const _ink = Color(0xFF0E1A3D);
 
   static String _iniciales(String nombre) {
     final p = nombre.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
@@ -726,7 +726,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
               (movil ? 10 : 14) + (movil ? MediaQuery.paddingOf(context).bottom : 0)),
           decoration: const BoxDecoration(
             color: Colors.white,
-            border: Border(top: BorderSide(color: Color(0xFFE2E5EA))),
+            border: Border(top: BorderSide(color: Color(0xFFE4E7EE))),
           ),
           child: Row(
             children: [
@@ -815,7 +815,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: const Color(0xFFE2E5EA)),
+            border: Border.all(color: const Color(0xFFE4E7EE)),
           ),
           child: Text(
             label,
@@ -837,7 +837,7 @@ class _ChatInmailScreenState extends State<ChatInmailScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
           decoration: BoxDecoration(
             color: isMe ? _ink : Colors.white,
-            border: isMe ? null : Border.all(color: const Color(0xFFE2E5EA)),
+            border: isMe ? null : Border.all(color: const Color(0xFFE4E7EE)),
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(20),
               topRight: const Radius.circular(20),
