@@ -424,6 +424,10 @@ class _PerfilDeskCandidato extends StatelessWidget {
                               piezasPortfolio: f.portfolio.length,
                               onAbrirPortfolio: b.onOpenPortfolio,
                             ),
+                          ] else ...[
+                            // 15/12/2026: pasar a freelancer con la misma cuenta.
+                            const SizedBox(height: 14),
+                            const FlOfrecerServiciosCard(),
                           ],
                         ],
                       ),
@@ -592,6 +596,10 @@ class _PerfilDeskCandidato extends StatelessWidget {
                   piezasPortfolio: f.portfolio.length,
                   onAbrirPortfolio: b.onOpenPortfolio,
                 ),
+              ] else ...[
+                // 15/12/2026: pasar a freelancer con la misma cuenta.
+                const SizedBox(height: 14),
+                const FlOfrecerServiciosCard(),
               ],
               const SizedBox(height: 22),
               Text(

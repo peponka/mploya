@@ -23,6 +23,8 @@ import '../screens/forgot_password_screen.dart';
 import '../services/video_preload_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/inicio/inicio_movil.dart';
+import '../services/rol_al_entrar.dart';
+import 'freelancer/pasar_a_freelancer_screen.dart';
 
 /// El formulario de perfil que le corresponde a cada rol.
 ///
@@ -399,10 +401,56 @@ class _SplashScreenState extends State<SplashScreen>
       // vive en el lugar donde se usa: coach marks contextuales sobre los
       // controles reales (mismo patrón que ya usa el feed de Candidato vía
       // `CoachMarkService`), no una pantalla aparte al arrancar.
+      // 15/12/2026 (Pedro): entrar nunca cambia el rol de la cuenta. Se mira
+      // qué botón tocó al entrar ("Soy freelancer", "Soy empresa"…) contra
+      // el rol de su cuenta: el candidato que tocó "Soy freelancer" ve el
+      // paso a freelancer; cualquier otra diferencia entra con su rol y se le
+      // avisa cuál es.
+      final prefs = await SharedPreferences.getInstance();
+      final elegido = prefs.getString(kRolElegidoAlEntrar);
+      await prefs.remove(kRolElegidoAlEntrar);
+      await prefs.remove('pending_oauth_account_type');
+      final rolCuenta = (data?['account_type'] as String?) ?? '';
+      if (rolCuenta.isNotEmpty) {
+        // Así el menú arranca con el rol real y no con el botón que tocó.
+        await prefs.setString('mploya_account_type', rolCuenta);
+      }
+      final accion = accionAlEntrar(
+        elegido: elegido,
+        deLaCuenta: rolCuenta,
+        pasoAlta: step,
+      );
+
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
+      final nav = Navigator.of(context);
+      nav.pushReplacement(
         CupertinoPageRoute(builder: (_) => const MainNavigation()),
       );
+      if (accion == AccionAlEntrar.ofrecerPasarAFreelancer) {
+        nav.push(
+          CupertinoPageRoute(builder: (_) => const PasarAFreelancerScreen()),
+        );
+      } else if (accion == AccionAlEntrar.avisarRolDeLaCuenta) {
+        Future.delayed(const Duration(milliseconds: 700), () {
+          if (!nav.mounted) return;
+          showCupertinoDialog<void>(
+            context: nav.context,
+            builder: (ctx) => CupertinoAlertDialog(
+              title: Text(tr('Entraste con tu cuenta de {1}',
+                  {'1': tr(nombreDeRol(rolCuenta))})),
+              content: Text(tr('Este mail ya tiene una cuenta de {1}, así que entraste ahí. Para usar Mploya como {2}, creá una cuenta con otro mail.',
+                  {'1': tr(nombreDeRol(rolCuenta)), '2': tr(nombreDeRol(elegido))})),
+              actions: [
+                CupertinoDialogAction(
+                  isDefaultAction: true,
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(tr('Entendido')),
+                ),
+              ],
+            ),
+          );
+        });
+      }
 
       // Resolver deep links pendientes (si el usuario llegó desde un link sin estar logueado)
       Future.delayed(const Duration(milliseconds: 500), () {
@@ -643,6 +691,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
     // modo (por ejemplo Empresa) al entrar como Candidato.
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('mploya_account_type', widget.accountType);
+    await prefs.setString(kRolElegidoAlEntrar, widget.accountType);
 
     String? error;
     if (_tabIndex == 0) {
@@ -696,6 +745,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
     // auth guarda el rol que lee de acá; sin esto no encontraba ninguno y
     // pasaba la cuenta a 'candidato' aunque se hubiera elegido otro.
     await prefs.setString('mploya_account_type', widget.accountType);
+    await prefs.setString(kRolElegidoAlEntrar, widget.accountType);
     final error = await AuthService.instance.signInWithGoogle();
     if (!mounted) return;
     setState(() => _loading = false);
@@ -707,6 +757,7 @@ class _AuthBottomSheetState extends State<_AuthBottomSheet> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('pending_oauth_account_type', widget.accountType);
     await prefs.setString('mploya_account_type', widget.accountType);
+    await prefs.setString(kRolElegidoAlEntrar, widget.accountType);
     final error = await AuthService.instance.signInWithApple();
     if (!mounted) return;
     setState(() => _loading = false);

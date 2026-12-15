@@ -69,6 +69,7 @@ import '../widgets/ds/mp_banda.dart';
 import '../widgets/invita/invita.dart' show FundadorPill;
 import '../widgets/freelancer/freelancer_ui.dart' show FreelancerTag, esFreelancer;
 import '../widgets/freelancer/mis_servicios.dart';
+import '../widgets/freelancer/ofrecer_servicios_card.dart';
 import 'freelancer/freelancer_perfil_screen.dart';
 part 'profile_screen_bodies.dart';
 part 'profile_screen_hero.dart';

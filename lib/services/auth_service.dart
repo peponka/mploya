@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_strings.dart';
 import 'feed_service.dart';
 import 'my_profile_service.dart';
+import 'rol_al_entrar.dart' show debeGuardarRolInicial;
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import '../l10n/tr.dart';
 
@@ -189,6 +190,20 @@ class AuthService {
   /// actúa como fallback en caso de que el trigger no esté activo.
   Future<void> upsertUserProfile(User user) async {
     try {
+      // 15/12/2026 (Pedro): una cuenta que ya existe no cambia de rol por
+      // entrar. Antes esto corría en cada ingreso y, si la persona tocaba
+      // otro botón ("Soy candidato" siendo empresa), la cuenta cambiaba de
+      // rol sin avisar. Sólo escribe si la fila no existe o todavía está en
+      // el paso 0 (cuenta recién creada, sin rol elegido).
+      final Map<String, dynamic>? fila;
+      try {
+        fila = await loadMyProfile(client: _client);
+      } catch (e) {
+        debugPrint('upsertUserProfile: no se pudo leer el perfil, no se toca: $e');
+        return;
+      }
+      if (!debeGuardarRolInicial(fila)) return;
+
       const rolesValidos = {
         'candidato',
         'empresa',
@@ -268,6 +283,15 @@ class AuthService {
       debugPrint('🔴 updatePitchUrl error: $e');
       return _classifyNetworkError(e, context: 'updatePitchUrl');
     }
+  }
+
+  /// Borra los videos propios que no son [videoActivo]: el anterior después
+  /// de pasar a freelancer, o el nuevo si dejó el cambio a la mitad.
+  /// De mejor esfuerzo, como [_limpiarPitchesHuerfanos].
+  Future<void> limpiarVideosSinUsar(String? videoActivo) async {
+    final uid = _client.auth.currentUser?.id;
+    if (uid == null) return;
+    await _limpiarPitchesHuerfanos(uid, videoActivo ?? '');
   }
 
   /// Borra del bucket "videos" el pitch que acaba de ser reemplazado.

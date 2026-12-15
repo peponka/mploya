@@ -18,6 +18,8 @@ class FreelancerServicioScreen extends StatefulWidget {
     this.servicio,
     this.registro = false,
     this.alTerminar,
+    this.alConfirmar,
+    this.textoConfirmar,
   });
 
   final ServicioFreelancer? servicio;
@@ -25,6 +27,15 @@ class FreelancerServicioScreen extends StatefulWidget {
 
   /// Sólo en el registro: qué hacer al publicar o saltar este paso.
   final VoidCallback? alTerminar;
+
+  /// "Pasar a freelancer" (15/12/2026): en vez de guardar el servicio, se lo
+  /// pasa a quien abrió la pantalla, que lo guarda junto con el cambio de rol.
+  /// Devuelve el error a mostrar, o null si salió bien. Con esto no hay
+  /// "Agregar otro" ni "Lo hago después": el primer servicio es obligatorio.
+  final Future<String?> Function(ServicioFreelancer servicio)? alConfirmar;
+
+  /// Texto del botón principal cuando hay [alConfirmar].
+  final String? textoConfirmar;
 
   @override
   State<FreelancerServicioScreen> createState() =>
@@ -107,6 +118,15 @@ class _FreelancerServicioScreenState extends State<FreelancerServicioScreen> {
       _error = null;
     });
     try {
+      final confirmar = widget.alConfirmar;
+      if (confirmar != null) {
+        final error = await confirmar(_armar());
+        if (error != null) {
+          if (mounted) setState(() => _error = error);
+          return false;
+        }
+        return true;
+      }
       await FreelancerService.instance.guardar(_armar());
       return true;
     } catch (err) {
@@ -124,6 +144,7 @@ class _FreelancerServicioScreenState extends State<FreelancerServicioScreen> {
 
   Future<void> _publicar() async {
     if (!await _guardar() || !mounted) return;
+    if (widget.alConfirmar != null) return;
     if (widget.registro) {
       widget.alTerminar?.call();
     } else {
@@ -194,6 +215,7 @@ class _FreelancerServicioScreenState extends State<FreelancerServicioScreen> {
   @override
   Widget build(BuildContext context) {
     final registro = widget.registro;
+    final confirmando = widget.alConfirmar != null;
     final editando = _original != null;
     final hayContacto = tieneDatosDeContacto(_titulo.text) ||
         tieneDatosDeContacto(_descripcion.text);
@@ -210,7 +232,7 @@ class _FreelancerServicioScreenState extends State<FreelancerServicioScreen> {
                     ? tr('Editar servicio')
                     : tr('Nuevo servicio'),
             acciones: [
-              if (registro)
+              if (registro && !confirmando)
                 cpClic(
                   onTap: widget.alTerminar,
                   child: Padding(
@@ -291,15 +313,17 @@ class _FreelancerServicioScreenState extends State<FreelancerServicioScreen> {
                     ],
                     const SizedBox(height: 22),
                     cpPildora(
-                      registro
-                          ? tr('Publicar mi perfil')
-                          : tr('Guardar servicio'),
+                      confirmando
+                          ? (widget.textoConfirmar ?? tr('Publicar mi perfil'))
+                          : registro
+                              ? tr('Publicar mi perfil')
+                              : tr('Guardar servicio'),
                       _publicar,
                       lleno: true,
                       alto: 52,
                       cargando: _guardando,
                     ),
-                    if (registro) ...[
+                    if (registro && !confirmando) ...[
                       const SizedBox(height: 10),
                       cpPildora(tr('Agregar otro servicio'),
                           _guardando ? null : _agregarOtro,

@@ -167,6 +167,78 @@ class AperturaConversacion {
   }
 }
 
+/// Lo que manda "Pasar a freelancer" (migración 085, become_freelancer).
+class DatosPasoAFreelancer {
+  final String especialidad;
+  final String queHace;
+  final List<String> rubros;
+  final String ciudad;
+  final String videoUrl;
+  final ServicioFreelancer servicio;
+
+  const DatosPasoAFreelancer({
+    required this.especialidad,
+    required this.queHace,
+    required this.rubros,
+    required this.ciudad,
+    required this.videoUrl,
+    required this.servicio,
+  });
+
+  Map<String, dynamic> toParams() => {
+        'p_headline': especialidad.trim(),
+        'p_about': queHace.trim(),
+        'p_tags': rubros.map((r) => r.trim()).where((r) => r.isNotEmpty).toList(),
+        'p_city': ciudad.trim(),
+        'p_video_url': videoUrl,
+        'p_service_title': servicio.titulo.trim(),
+        'p_service_description': (servicio.descripcion?.trim().isEmpty ?? true)
+            ? null
+            : servicio.descripcion!.trim(),
+        'p_service_price': servicio.precioDesdeUsd,
+        'p_service_days': servicio.diasEntrega,
+      };
+}
+
+/// Por qué no se pudo pasar a freelancer.
+enum ErrorPasoAFreelancer {
+  sinSesion,
+  yaEsFreelancer,
+  rolNoPermitido,
+  faltaVideoNuevo,
+  video,
+  queHace,
+  ciudad,
+  servicio,
+  sinFuncion,
+  otro,
+}
+
+/// Lee el mensaje de la base (085) y devuelve el motivo.
+ErrorPasoAFreelancer errorPasoAFreelancer(Object e) {
+  final m = e.toString().toLowerCase();
+  if (m.contains('could not find the function') ||
+      m.contains('pgrst202') ||
+      (m.contains('become_freelancer') && m.contains('does not exist'))) {
+    return ErrorPasoAFreelancer.sinFuncion;
+  }
+  if (m.contains('sesion no disponible')) return ErrorPasoAFreelancer.sinSesion;
+  if (m.contains('ya es freelancer')) return ErrorPasoAFreelancer.yaEsFreelancer;
+  if (m.contains('rol no permitido')) return ErrorPasoAFreelancer.rolNoPermitido;
+  if (m.contains('falta el video nuevo')) {
+    return ErrorPasoAFreelancer.faltaVideoNuevo;
+  }
+  if (m.contains('video invalido')) return ErrorPasoAFreelancer.video;
+  if (m.contains('especialidad invalida') ||
+      m.contains('descripcion invalida') ||
+      m.contains('rubros invalidos')) {
+    return ErrorPasoAFreelancer.queHace;
+  }
+  if (m.contains('ciudad requerida')) return ErrorPasoAFreelancer.ciudad;
+  if (m.contains('servicio invalido')) return ErrorPasoAFreelancer.servicio;
+  return ErrorPasoAFreelancer.otro;
+}
+
 class FreelancerService {
   FreelancerService._();
   static final instance = FreelancerService._();
@@ -232,6 +304,20 @@ class FreelancerService {
         .delete()
         .eq('id', servicioId)
         .eq('freelancer_id', uid);
+  }
+
+  /// Pasa la cuenta actual de candidato o confidencial a freelancer, con el
+  /// video nuevo, qué hace y su primer servicio, todo junto (085). Si algo
+  /// falla no cambia nada. Devuelve null si salió bien.
+  Future<ErrorPasoAFreelancer?> pasarAFreelancer(DatosPasoAFreelancer d) async {
+    if (_uid == null) return ErrorPasoAFreelancer.sinSesion;
+    try {
+      await _db.rpc('become_freelancer', params: d.toParams());
+      return null;
+    } catch (e) {
+      debugPrint('FreelancerService.pasarAFreelancer: $e');
+      return errorPasoAFreelancer(e);
+    }
   }
 
   Future<PrecioContactoFreelancer> precioContacto() async {
